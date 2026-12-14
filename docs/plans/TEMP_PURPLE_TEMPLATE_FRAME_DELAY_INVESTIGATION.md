@@ -757,3 +757,27 @@ This latest direct test result **supersedes the earlier Section 9 and Section 10
 ### Updated next step
 
 Before expanding instrumentation, identify precisely which image elements still reproduce the delay and which do not, using the same build and comparable navigation/device conditions. Keep custom logo and watermark out of the primary suspect set for now. If further instrumentation is warranted, prioritize the affected home artwork/template paths and compare their asset/provider/widget context against the confirmed-normal logo and watermark cases. No production fix is authorized or accepted.
+
+
+### 10.2 User correction — both default and custom logos reproduce the delay (14 December 2026)
+
+The user has corrected the preceding clarification:
+
+- The delayed-appearance problem **is present with both the default logo and the custom logo**.
+- Therefore, the custom-logo `Image.file` path must not be excluded from investigation.
+- The watermark result remains separate: the latest correction specifically confirms both logo variants, but does not explicitly revise the prior report that the watermark itself was unaffected. Keep the watermark status provisional until reconfirmed.
+
+### Revised evidence interpretation
+
+The current working evidence is:
+- Home-page artwork: delay reported; removing those image renderings removed the corresponding symptom.
+- Original static exam-template artwork: delay reported; replacing it with programmatic drawing removed the corresponding symptom.
+- Default logo: delay present.
+- Custom logo: delay present.
+- Watermark: previously reported as unaffected, but its status should be treated as provisional pending explicit confirmation.
+
+The fact that both default and custom logos reproduce the issue means the symptom is not confined to a single asset source type. It may involve shared image rendering, shared widget ancestry/layout, image characteristics, or the conditions under which those elements are presented. No specific mechanism is proven.
+
+### Updated diagnostic priority
+
+Do not exclude either `Image.asset` or `Image.file`. If instrumentation is extended, compare the default logo and custom logo as separate cases, while retaining the affected home/template image paths as primary references. Keep the watermark as a control only if its unaffected status is reconfirmed. No production fix is authorized or accepted.
