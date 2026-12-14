@@ -7,6 +7,7 @@ import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
 import 'purple_exam_template_painter.dart';
 
+import '../diagnostics/route_snapshotting_diagnostics.dart';
 /// Build verification: duplicated trailing source removed.
 /// A4 exam sheet with a plain white diagnostic background.
 /// Text and question content are rendered as independent foreground layers.
@@ -137,6 +138,10 @@ class ExamPaperTemplate extends StatelessWidget {
       return flutter.Image.file(
         File(path),
         fit: BoxFit.contain,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          RouteSnapshottingDiagnostics.imageFrame('paper-template-custom-logo', frame, wasSynchronouslyLoaded);
+          return child;
+        },
         errorBuilder: (_, __, ___) => const SizedBox.shrink(),
       );
     }
@@ -148,6 +153,10 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget _buildDefaultLogo() => flutter.Image.asset(
     'assets/images/school_logo_noon.png',
     fit: BoxFit.contain,
+    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+      RouteSnapshottingDiagnostics.imageFrame('paper-template-default-logo', frame, wasSynchronouslyLoaded);
+      return child;
+    },
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
   );
 }
