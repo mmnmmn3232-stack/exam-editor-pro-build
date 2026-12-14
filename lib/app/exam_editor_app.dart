@@ -81,6 +81,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   onExams: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/exams'),
                         allowSnapshotting: false,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'exam',
@@ -91,6 +92,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   onTests: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/tests'),
                         allowSnapshotting: false,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'test',
@@ -104,6 +106,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   onUploadPdf: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/upload-pdf'),
                         builder: (_) =>
                             const ExamHomePage(autoStartUpload: true),
                       ),
