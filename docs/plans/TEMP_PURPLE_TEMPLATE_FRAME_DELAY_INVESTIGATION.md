@@ -5,7 +5,7 @@
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Active — home-page regression boundary narrowed; MaterialApp source comparison complete; controlled Scaffold/edge-sampling A/B builds in progress; no root cause or fix accepted  
+**Investigation status:** Active — four-way home-artwork A/B device test completed with the same symptom in every variant; Scaffold and edge-color sampling are not differentiating factors; cross-surface occurrence also reported in the exam template; root cause unproven and no fix accepted  
 **Date opened:** 12 December 2026
 
 ---
@@ -1037,3 +1037,51 @@ The trace is observational only: no artificial delay, cache clearing, precaching
 The four variants must be tested on the same device, in both light and dark modes, with the same launch and return sequence. Install and test one APK at a time; record the exact artifact name and result. CI success is not a device result.
 
 **Status at this update:** Diagnostic source and matrix workflow are committed to the isolated branch. CI execution and device results are pending. The investigation remains open and no production change is authorized.
+
+
+## 15. Four-variant device test — identical result across all variants (14 December 2026)
+
+### Tested artifacts and user-reported results
+
+The user installed and tested all four APK artifacts produced by diagnostic CI Run #5 on the same phone. The user reports that the symptom was present in **both light and dark modes**, and in **both the home page and the exam template**, for every artifact.
+
+| Test order | Artifact | Scaffold | Edge-color sampling | Device result |
+|---|---|---|---|---|
+| 1 | `home-artwork-legacy-scaffold-edge-disabled` | Flutter legacy (bridged) | Disabled | Same symptom |
+| 2 | `home-artwork-legacy-scaffold-edge-enabled` | Flutter legacy (bridged) | Enabled | Same symptom |
+| 3 | `home-artwork-modern-scaffold-edge-disabled` | material_ui | Disabled | Same symptom |
+| 4 | Fourth artifact — `home-artwork-modern-scaffold-edge-enabled` | material_ui | Enabled | Same symptom |
+
+The user explicitly confirmed that the fourth variant produced the same result as the preceding three. The results are therefore uniform across all four cells of the diagnostic matrix.
+
+### What this test establishes
+
+1. Changing the home page Scaffold implementation between the package Scaffold and Flutter SDK Scaffold did not change the observed symptom.
+2. Enabling or disabling the home page's edge-color sampling path did not change the observed symptom.
+3. Neither tested factor, individually or in combination, explains the symptom under the tested device conditions.
+4. The issue was observed in both light and dark modes.
+5. The user also observed the same symptom in the exam template in all four diagnostic builds. Since the diagnostic variants were designed around the home page and did not intentionally change the exam-template rendering path, this is an important cross-surface observation: the symptom is not confined to the home artwork widget.
+
+### Limits — do not overstate the conclusion
+
+- This result does **not** prove that all Scaffold behavior is irrelevant in every context; it shows that the tested Scaffold substitution did not alter the reported outcome.
+- It does **not** prove that image decoding, image-stream delivery, image cache, GPU texture upload, compositing, or application lifecycle is the cause. Those mechanisms were not isolated by this A/B matrix.
+- It does **not** prove that the home page and exam template share one specific underlying mechanism. Their common symptom may arise from a shared lower-level path, but that remains a hypothesis.
+- The device result is user-reported; the diagnostic CI success only confirms that the four APKs were built and uploaded, not that the issue was absent or present on a device.
+- No root cause has been established, and no production fix is authorized or accepted.
+
+### Revised investigation direction
+
+Close the four-cell Scaffold/edge-sampling comparison as a completed diagnostic experiment. Do not repeat these same factor changes.
+
+The next diagnostic round should instrument the image lifecycle at the point of use on the home page and exam template, distinguishing:
+1. image-provider resolution/request;
+2. image stream listener delivery and frame availability;
+3. decode completion where observable;
+4. first frame callback from the image widget;
+5. actual first visible paint/raster presentation, to the extent measurable with Flutter instrumentation;
+6. app/route lifecycle transitions around the occurrence.
+
+Use passive instrumentation and preserve the existing image providers, assets, layout, and production behavior. Compare the home artwork and exam-template image as separate observations. Do not infer a shared root cause merely because both exhibit a similar delay.
+
+**Round 14 closure:** The four-way A/B device comparison is complete and non-discriminating: all four variants show the symptom. The tested Scaffold and edge-sampling variables are not supported as causal differentiators. The investigation remains open pending image-lifecycle evidence.
