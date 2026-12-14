@@ -37,6 +37,8 @@ flutter:
   assets:
     - assets/images/school_logo_noon.png
     - assets/images/noon_home_background.png
+    - assets/images/noon_home_light.png
+    - assets/images/noon_home_dark.png
   fonts:
     - family: NotoKufiArabic
       fonts:
