@@ -1631,9 +1631,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 child: Opacity(
                   opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
                   child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
-                    ? Image.file(File(_sheetSettings.logoPath!),
-                        width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                        height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
+                    ? ImageLifecycleProbe(
+                        label: 'editor-canvas-watermark:custom-logo:page=$_pageIndex',
+                        child: Image.file(
+                          File(_sheetSettings.logoPath!),
+                          width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                          height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                          fit: BoxFit.contain,
+                          frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                            'editor-canvas-watermark:custom-logo:page=$_pageIndex',
+                          ),
+                          errorBuilder: (_, error, stackTrace) {
+                            ImageLifecycleDiagnostics.imageError(
+                              'editor-canvas-watermark:custom-logo:page=$_pageIndex',
+                              error,
+                            );
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      )
                     : const SizedBox.shrink())))),
             if (!_page.isImportedPdf)
               Positioned.fill(child: ImageLifecycleProbe(
@@ -1670,8 +1686,26 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     padding: EdgeInsets.all(5 * scale),
                     decoration: const BoxDecoration(),
                     child: element.type == 'image'
-                      ? Image.file(File(element.content), fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
+                      ? ImageLifecycleProbe(
+                          label: 'editor-page-element-image:id=${element.id}:page=$_pageIndex',
+                          child: Image.file(
+                            File(element.content),
+                            fit: BoxFit.contain,
+                            frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                              'editor-page-element-image:id=${element.id}:page=$_pageIndex',
+                            ),
+                            errorBuilder: (_, error, stackTrace) {
+                              ImageLifecycleDiagnostics.imageError(
+                                'editor-page-element-image:id=${element.id}:page=$_pageIndex',
+                                error,
+                              );
+                              return const Icon(
+                                Icons.broken_image_outlined,
+                                color: Colors.red,
+                              );
+                            },
+                          ),
+                        )
                       : _elementContent(element, scale),
                   ),
                 ),
