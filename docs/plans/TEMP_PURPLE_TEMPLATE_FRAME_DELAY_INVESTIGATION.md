@@ -5,7 +5,7 @@
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Active — four-way home-artwork A/B device test completed with the same symptom in every variant; Scaffold and edge-color sampling are not differentiating factors; cross-surface occurrence also reported in the exam template; root cause unproven and no fix accepted  
+**Investigation status:** Active — four-way home-artwork A/B test non-discriminating; passive image-lifecycle diagnostic implemented on isolated branch and awaiting CI/device trace; root cause unproven and no fix accepted  
 **Date opened:** 12 December 2026
 
 ---
@@ -1085,3 +1085,71 @@ The next diagnostic round should instrument the image lifecycle at the point of 
 Use passive instrumentation and preserve the existing image providers, assets, layout, and production behavior. Compare the home artwork and exam-template image as separate observations. Do not infer a shared root cause merely because both exhibit a similar delay.
 
 **Round 14 closure:** The four-way A/B device comparison is complete and non-discriminating: all four variants show the symptom. The tested Scaffold and edge-sampling variables are not supported as causal differentiators. The investigation remains open pending image-lifecycle evidence.
+
+
+## 16. Passive image-lifecycle diagnostic — implementation prepared (14 December 2026)
+
+### Isolated branch and purpose
+
+- Branch: `diagnostic/image-lifecycle-trace`
+- Base: the completed A/B investigation branch after recording the four identical device results.
+- Purpose: observe the home artwork and fixed exam-template bitmap across widget, route, app lifecycle, first-frame, post-frame, and raster-timing events.
+- This is a diagnostic-only branch. No production branch is changed, and no repair is proposed or authorized.
+
+### Instrumented image surfaces
+
+1. **Home artwork**
+   - Both responsive layout branches of `NoonHomePage` are instrumented.
+   - Assets remain `assets/images/noon_home_light.png` and `assets/images/noon_home_dark.png`.
+   - The existing `Image.asset` provider, dimensions, fit, alignment, filter quality, layout, and edge-color sampling remain unchanged.
+2. **Exam template**
+   - The fixed asset remains `assets/images/official_exam_template_v2.png`.
+   - The existing `flutter.Image.asset`, fit, positioning, and foreground layers remain unchanged.
+   - The existing error fallback remains `SizedBox.expand()`; the diagnostic callback only records the error before returning that same fallback.
+
+### Passive events recorded
+
+The compile-time flag `IMAGE_LIFECYCLE_TRACE=true` enables timestamped `[IMAGE_LIFECYCLE]` log entries:
+
+- `image-widget-mounted` and `image-widget-build`: the probe's image widget enters/builds in the tree.
+- `route-state`: whether the containing route is current when dependencies update.
+- `app-lifecycle`: Android/Flutter foreground/background lifecycle notifications while the probe is mounted.
+- `image-frame-pending`: the Image frame builder has run but has not yet received a decoded frame.
+- `first-image-frame-delivered`: the first frame has been delivered to the Image widget's frame builder, including frame index and synchronous-load flag.
+- `post-frame-after-image-delivery`: Flutter's post-frame callbacks have run after that delivery/build frame.
+- `raster-timing-after-image-frame`: the next delivered FrameTiming batch after a first image frame, including build, raster, and total durations.
+- `image-widget-disposed` and `image-error`: teardown and template image errors.
+
+The probe wrapper is a StatefulWidget that returns its child directly and introduces no RenderObject of its own. The image provider is not resolved a second time. No image bytes are read or decoded by the diagnostic helper; no precache, cache eviction, provider replacement, delay, repaint, or GPU workaround is introduced.
+
+### Interpretation limits
+
+- The Image frame-builder callback proves that an image frame became available to the widget; it does not expose a separate internal decoder-finished timestamp.
+- The post-frame callback indicates completion of Flutter's frame pipeline callbacks, not proof that the display panel has physically presented the pixels.
+- FrameTiming records raster/build timing. Its association with the preceding image-frame event is temporal and diagnostic, not a per-image GPU fence or proof of pixel presentation.
+- A missing new frame callback after route return or app resume may indicate the retained image widget/frame remained available; interpret it alongside mount/dispose and lifecycle events rather than calling it a failure.
+- The probe does not directly instrument the engine's ImageCache internals or Android GPU texture upload. Those remain possible later targets only if this trace leaves a specific evidence gap.
+
+### Workflow and verification
+
+- Workflow: `.github/workflows/image-lifecycle-diagnostic.yml`
+- Flutter SDK: `3.50.3`
+- Dependencies: existing `pubspec.lock`, enforced with `flutter pub get --enforce-lockfile`.
+- CI steps: Analyze, tests, release APK build with `IMAGE_LIFECYCLE_TRACE=true`, artifact upload.
+- Expected artifact: `image-lifecycle-trace-apk`.
+- No dependency declaration, lockfile, asset, or production behavior is intentionally changed.
+
+### Device test protocol
+
+Use the single diagnostic APK and reproduce the same conditions on the same phone:
+
+1. Cold-launch the app and observe the home artwork in light mode; repeat in dark mode.
+2. Open an exam and observe the template on first entry.
+3. Navigate from the editor to Paper Formatting and back; repeat through Question Editing.
+4. Exit to the exam list, reopen the same exam, and observe again.
+5. Background/resume the app from the home page and from the editor/template.
+6. Capture the complete `IMAGE_LIFECYCLE` log for each occurrence, preserving timestamps and event order.
+
+Do not compare different APK variants in this round; the purpose is event correlation on one instrumented build. If a trace is unavailable from the phone, first preserve the visual reproduction result and then choose a practical log-capture route; do not infer missing events.
+
+**Implementation status:** Instrumentation and isolated CI workflow have been added to `diagnostic/image-lifecycle-trace`. CI and on-device validation are pending. The investigation remains open; no root cause or production fix is accepted.
