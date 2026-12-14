@@ -1153,3 +1153,56 @@ Use the single diagnostic APK and reproduce the same conditions on the same phon
 Do not compare different APK variants in this round; the purpose is event correlation on one instrumented build. If a trace is unavailable from the phone, first preserve the visual reproduction result and then choose a practical log-capture route; do not infer missing events.
 
 **Implementation status:** Instrumentation and isolated CI workflow have been added to `diagnostic/image-lifecycle-trace`. CI and on-device validation are pending. The investigation remains open; no root cause or production fix is accepted.
+
+
+## 17. On-device passive image-lifecycle trace — first log analysis (14 December 2026)
+
+### Captured evidence
+
+The user captured and supplied `image-lifecycle.txt` from the diagnostic APK using LADB.
+
+- File size: 21,711 bytes.
+- Extracted matching lines: 119.
+- Device log window: approximately 10:31:27–10:31:43.
+- The file contains events for the home artwork and the exam-template image.
+- No `image-error` event appears in the captured trace.
+
+### First-frame delivery measurements
+
+| Surface / asset | `image-frame-pending` | `first-image-frame-delivered` | Observed interval |
+|---|---:|---:|---:|
+| Home artwork — light | 10:31:31.542 | 10:31:31.592 | ~50 ms |
+| Exam template | 10:31:34.709 | 10:31:34.747 | ~38 ms |
+
+For these two captured image requests, the Image widget received its first frame shortly after the pending event. This trace does not show a long wait between those two events.
+
+The home dark artwork was already present when log capture began: the trace starts with app lifecycle notifications and later build events for that asset, but contains no corresponding mount/pending/first-frame sequence. Therefore, this file does **not** measure the dark artwork's initial load, nor does it document a true cold launch from before the home image widget was created.
+
+### Route-return observation
+
+The template's first entry records mount, pending, first-frame delivery, and post-frame events. Later, after the route becomes non-current and then current again, the trace records a build but no new pending/first-frame-delivery pair before the template probe is disposed.
+
+This is consistent with the image widget/frame having remained available across that route interval, or otherwise not requiring a new first-frame delivery. It does not prove that the retained image was physically visible immediately, and it does not identify why the user still perceives a delay on return.
+
+### FrameTiming interpretation
+
+FrameTiming entries were emitted in a batch after the first-frame events. The reported build/raster/total durations are generally in the millisecond range, with some higher build/total samples. The later wall-clock log emission time is the time the diagnostic callback reported the batch; it must not be interpreted as the image's display delay.
+
+These timings are frame-level observations correlated with the image event, not a per-image GPU completion fence. They do not prove when the display panel presented the pixels.
+
+### What the trace supports — and does not support
+
+1. For the captured light-home and first template image requests, Flutter's Image frame builder received a frame within approximately 50 ms and 38 ms respectively after the pending event.
+2. The trace therefore does not support a long delay in first-frame delivery for those two specific requests.
+3. On the captured route return, the template rebuilt without a new first-frame delivery event. This makes a repeated image decode/first-frame request an insufficient explanation for that particular return sequence, but does not establish the actual visibility/paint cause.
+4. The trace does not directly measure first visible paint of the image pixels, compositor presentation, Android GPU texture upload, or panel presentation.
+5. It does not capture the home dark artwork's initial load and does not clearly distinguish every user-reported navigation path.
+6. The absence of `image-error` in this file means no such error was logged in this capture; it is not proof that every image-loading path is error-free.
+
+### Revised causal position and next diagnostic target
+
+The evidence shifts the leading investigation boundary downstream of Image widget first-frame delivery for the captured cases. The next investigation should examine whether the image is present in the widget/render tree but temporarily not painted or visible, including ancestor visibility/opacity, clipping, layer/compositing state, canvas readiness, and route-transition/overlay interactions. These are investigation targets, not established causes.
+
+Before implementing any change, the next experiment should correlate the user's exact moment of visible appearance with a passive observation of the image render object's paint/visibility path (or an equivalent frame-by-frame screen recording synchronized with the lifecycle trace). It must preserve the image provider, image bytes, layout, and production behavior.
+
+**Round 16 result:** The passive trace was successfully collected and analyzed. It narrows the evidence but does not establish root cause. Investigation remains open; no production fix is authorized or accepted.
