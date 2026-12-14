@@ -1,5 +1,3 @@
-import 'package:flutter/animation.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -65,6 +63,7 @@ class RouteSnapshottingObserver extends NavigatorObserver
   }
 
   void _watch(Route<dynamic> route) {
+    if (route is! TransitionRoute<dynamic>) return;
     final animation = route.animation;
     if (animation == null || _listeners.containsKey(route)) return;
 
@@ -88,7 +87,9 @@ class RouteSnapshottingObserver extends NavigatorObserver
 
   void _unwatch(Route<dynamic> route) {
     final listener = _listeners.remove(route);
-    if (listener != null) route.animation?.removeStatusListener(listener);
+    if (listener != null && route is TransitionRoute<dynamic>) {
+      route.animation?.removeStatusListener(listener);
+    }
     _transitioningRoutes.remove(route);
   }
 
