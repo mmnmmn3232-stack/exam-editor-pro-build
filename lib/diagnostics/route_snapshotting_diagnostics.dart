@@ -48,6 +48,7 @@ class RouteSnapshottingObserver extends NavigatorObserver
   }
 
   final Set<Route<dynamic>> _transitioningRoutes = <Route<dynamic>>{};
+  final Set<Route<dynamic>> _routesPopping = <Route<dynamic>>{};
   final Map<Route<dynamic>, AnimationStatusListener> _listeners =
       <Route<dynamic>, AnimationStatusListener>{};
 
@@ -76,6 +77,9 @@ class RouteSnapshottingObserver extends NavigatorObserver
         _transitioningRoutes.remove(route);
       }
       mark('ROUTE_ANIMATION route=${_routeLabel(route)} status=$status');
+      if (status == AnimationStatus.dismissed && _routesPopping.remove(route)) {
+        _unwatch(route);
+      }
     };
     _listeners[route] = listener;
     animation.addStatusListener(listener);
@@ -99,6 +103,7 @@ class RouteSnapshottingObserver extends NavigatorObserver
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     mark('ROUTE_POP route=${_routeLabel(route)} to=${_routeLabel(previousRoute)}');
+    _routesPopping.add(route);
     _watch(route);
     if (previousRoute != null) _watch(previousRoute);
     super.didPop(route, previousRoute);
