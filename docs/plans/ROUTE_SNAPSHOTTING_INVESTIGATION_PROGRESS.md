@@ -143,3 +143,25 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Changes in this session: documentation only. No application source, CI workflow, build configuration, merge, or cherry-pick was changed.
 - Frozen production branch and Run #1967: untouched.
 - Next action: Phase 1 — design and execute controlled reproduction/instrumentation against the same baseline commit and SDK identity before changing application behavior.
+
+
+### Session 2 — Phase 1 instrumentation round
+
+- Date: 2026-12-15
+- Branch: investigation/route-snapshotting-flutter-3.50.3.
+- Instrumentation commits (in order):
+  - 3aedc6b64e1518f4e408bc61cdacb893c9de2d85 — added opt-in route/image/frame diagnostic helper.
+  - 3a703f5d0d6cb34698a0ead8cb9e1d16cbe8ecd5 — attached observer to MaterialApp only when compile-time diagnostics are enabled.
+  - e4fce6709436e34c55a706e1cc13a78e80acc927 — logged home artwork edge-decode and first rendered frames.
+  - f67fd53eba5da94f99b5e6cd79687b63e3527a00 — logged editor image/PDF/watermark first frames.
+  - 99f63f4b8f48fa93cc2838f87eb4a2210f934862 — logged paper-template logo frames.
+  - 1ef3ac6b33fcc0bd6116f0d1951addabec592d2b and 4cf595a350348de06cd1db63aeab54dbe695429f — corrected observer imports and route-listener cleanup.
+  - d2f95061c8bfcef30499cca5dec800d02166d1d9, 38c8cb5f3abee0d44e4b4a9362b17d12324004a3, 4a6ed836b16fd159e5aacdbdb904054939809cac — added route names for navigation/editor paths.
+  - 33a244323bbcef4c0778340dcfda3811c3a47a5f — investigation-only CI trigger, SDK pin, and diagnostics define.
+  - 05f5ee3957eea538ad3d93ebdcbb6cb7c74ea46c — corrected the compile-time type error found in Run #1968.
+- Run #1968 (49406272068) failed at Analyze with two undefined Route.animation getter errors and two unnecessary-import infos. No tests or APK build ran. The failure was in the new probe; the code was corrected by restricting listener attachment/removal to TransitionRoute<dynamic>.
+- Run #1969 (49406710493) was started for the corrected commit. At the time of this log update, its final result has not yet been confirmed.
+- CI change scope: only the investigation branch was added to push triggers; only this branch is pinned to Flutter 3.50.3 and built with diagnostics enabled. Existing branch build behavior is unchanged.
+- No APK has been installed; no device reproduction or performance measurement has been claimed.
+- No forced Snapshotting override has been applied. Production fallback remains unchanged.
+- Next: verify Run #1969; if it passes, add a narrowly scoped A/B switch for only the home/list routes that were selectively disabled, build the diagnostic variants, and test light/dark home artwork plus push/pop/back behavior on the user's Samsung device.
