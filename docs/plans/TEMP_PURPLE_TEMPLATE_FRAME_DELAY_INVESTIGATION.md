@@ -735,7 +735,30 @@ Compare first-frame timing and synchronous-load status across asset and file pro
 Round 3 remains open; this commit/build identification completes the source provenance gap for the programmatic-template experiment, but does not replace the outstanding device trace or establish root cause.
 
 
-### 10.1 User correction — custom logo and watermark do not reproduce the delay (14 December 2026)
+### 10.1 Superseded user correction — logo and watermark do reproduce the delay (14 December 2026)
+
+The user has corrected the immediately preceding test clarification. The current authoritative report is:
+
+- The default logo exhibits delayed appearance.
+- The custom/selected logo exhibits delayed appearance.
+- The watermark associated with the default logo exhibits delayed appearance.
+- The watermark associated with the custom logo exhibits delayed appearance.
+
+Therefore the previous statement that the custom logo and watermark did not reproduce the delay is **superseded and must not be used as evidence**. The earlier report that logo and watermark show the same delayed-appearance symptom is restored as the current user-reported observation, now clarified to cover both default and custom logo variants and their watermarks.
+
+### Revised evidence interpretation
+
+- Both asset-backed and file-backed logo variants are reported affected in the tested scenario.
+- This makes a simple explanation limited only to `Image.asset` or only to `Image.file` insufficient.
+- The observation is consistent with a shared image presentation/rendering stage, but does not yet prove which stage is responsible.
+- Do not infer that every image in the application is affected; the previously removed home artwork and original template artwork remain separate observations.
+- Do not treat the logo/watermark as negative controls. They are positive reproductions of the reported symptom.
+
+### Next step
+
+Keep the default logo, custom logo, and both watermark cases in the diagnostic coverage. Compare them with the formerly affected home/template artwork under matched cold-entry, warm-navigation, and app-resume conditions. Continue passive instrumentation and preserve the current no-production-fix gate. Round 3 remains open; root cause is not established.
+
+ (14 December 2026)
 
 The user has now explicitly clarified the device-test result:
 
