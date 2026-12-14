@@ -1577,7 +1577,7 @@ This makes snapshotting a directly testable mechanism, rather than an inference 
 
 ### Diagnostic intervention
 
-Created isolated branch `diagnostic/disable-route-snapshotting-test` from the current lifecycle-diagnostic baseline. The branch sets `allowSnapshotting: false` on:
+Created isolated branch `diagnostic/disable-route-snapshotting-test` from the current lifecycle-diagnostic baseline. The branch sets `allowSnapshotting: false` on the relevant routes while retaining the normal Material route transition implementation. The initial route is explicitly generated as a `MaterialPageRoute` (not a bare `PageRouteBuilder`) so the experiment changes snapshotting only, not the transition animation. The branch sets `allowSnapshotting: false` on:
 
 1. The initial HomeNavigationShell route, using a PageRouteBuilder instead of MaterialApp's implicit home route.
 2. The three HomeNavigationShell routes that open ExamHomePage.
@@ -1595,7 +1595,7 @@ No image provider, decode, cache, widget layout, template artwork, opacity, or a
 
 - Branch: `diagnostic/disable-route-snapshotting-test`.
 - Baseline commit: `3be88c77eadd464858cdba662a663ea073718d5f`.
-- Diagnostic commits: app route intervention `479718dac53be525f5b364a3d82b82bd022dc6f3`; editor route intervention `cc5c80fe21e9ab92146dcbca9db7894c8cd78942`.
+- Diagnostic commits: app route intervention `479718dac53be525f5b364a3d82b82bd022dc6f3`; editor route intervention `cc5c80fe21e9ab92146dcbca9db7894c8cd78942`; root-route transition-preserving correction `51a6fda6012777261427ebb58f6581957c184d12`.
 - CI must pass Analyze, tests, and release APK build before device testing.
 - No production merge or release is authorized by this experiment.
 
