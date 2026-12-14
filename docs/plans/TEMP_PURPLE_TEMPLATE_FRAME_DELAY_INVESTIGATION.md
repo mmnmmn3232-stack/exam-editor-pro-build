@@ -1475,3 +1475,42 @@ No render object is inserted or removed by this iteration. No layout, constraint
 - Root cause remains unconfirmed until the next trace identifies the moving ancestor and the result is correlated with the screen recording.
 
 **Status:** Per-ancestor geometry tracing committed for CI validation. Awaiting Analyze/tests/build and then a device capture. No production fix accepted.
+
+
+## 23. Corrected template-entry coverage and per-artwork tracing — implementation (14 December 2026)
+
+### Finding from the preceding capture
+
+The latest recording contained lifecycle events only for `home-artwork:assets/images/noon_home_dark.png`. It contained no `exam-template` probe events, no `editor-paper-canvas` events, and no editor zoom/centering events. The screen recording showed navigation activity, but the trace did not establish that the actual `ExamPaperTemplate` subtree was built during the captured interval.
+
+The previous round therefore did not produce a template-image measurement. The home-image geometry result remains isolated to the home route and must not be used as evidence about template artwork.
+
+### Source review
+
+The editor's normal and zoom presentation paths both eventually call `_buildPaperCanvas`. The paper canvas only inserts `ExamPaperTemplate` when `_page.isImportedPdf == false`. Within `ExamPaperTemplate`, the fixed artwork is an asset image; the school header logo and watermark are separate image paths, and may be either the default asset or a custom file.
+
+The prior probe covered the fixed artwork image but did not independently prove:
+- that the editor route was building the paper canvas;
+- that the page was eligible to display the template (`isImportedPdf == false`);
+- that the complete template subtree mounted;
+- that the default/custom header logo and watermark image widgets mounted and delivered frames.
+
+### Diagnostic-only changes
+
+1. Added an `editor-paper-canvas` build event recording page index, imported-PDF state, zoom mode/readiness, scale, element count, watermark state, and logo selection state.
+2. Wrapped the complete `ExamPaperTemplate` subtree in an `ImageLifecycleProbe`, independently of the existing fixed-artwork image probe.
+3. Added an `exam-template-build` event from the template's own build method, recording page and artwork/logo configuration.
+4. Added separate lifecycle and frame-delivery probes for the watermark logo and header logo, covering both the default asset and custom file paths, with explicit image-error events.
+5. Preserved the existing fixed-artwork probe and its original image provider, fit, layout, and error fallback.
+
+These events are intentionally distinct: if the editor route is active but the paper canvas is not built, the canvas event will be absent; if the canvas is built for an imported PDF, its event will state that and the template subtree will correctly remain absent; if the template subtree is mounted, the parent/template/background/logo events should identify which layer actually entered the tree.
+
+### Constraints
+
+- Diagnostic branch only: `diagnostic/image-lifecycle-trace`.
+- No production navigation, image loading, decoding, layout, opacity, fit, dimensions, template artwork, or logo selection behavior is intentionally changed.
+- No dependency or lockfile changes.
+- No production repair is authorized by this instrumentation.
+- The next capture must start from a clean Logcat buffer and include a deliberate entry into a non-imported exam's template, followed by enough time for the first image frame and any delayed presentation to occur. Preserve the untrimmed screen recording.
+
+**Status:** Expanded template-entry and image-layer coverage committed for CI validation. The absence of template events in the preceding capture is recorded as a coverage failure, not a negative result about template rendering. Root cause remains unconfirmed.
