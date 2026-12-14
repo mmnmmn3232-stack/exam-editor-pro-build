@@ -22,6 +22,9 @@ class ExamEditorApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         home: const HomeNavigationShell(),
+        navigatorObservers: ImageLifecycleDiagnostics.enabled
+            ? <NavigatorObserver>[ImageLifecycleDiagnostics.routeObserver()]
+            : const <NavigatorObserver>[],
         builder: (context, child) {
           final content = child ?? const SizedBox.shrink();
           if (!ImageLifecycleDiagnostics.enabled) return content;
