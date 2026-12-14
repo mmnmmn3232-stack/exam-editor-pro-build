@@ -186,11 +186,10 @@ class ImagePaintProbe extends SingleChildRenderObjectWidget {
       _RenderImagePaintProbe(label);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderImagePaintProbe renderObject,
-  ) {
-    renderObject.label = label;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    if (renderObject is _RenderImagePaintProbe) {
+      renderObject.label = label;
+    }
   }
 }
 
@@ -229,7 +228,7 @@ class _RenderImagePaintProbe extends RenderProxyBox {
       if (ancestor is RenderAbsorbPointer) {
         state.add('absorbing=${ancestor.absorbing}');
       }
-      final size = ancestor.hasSize
+      final size = ancestor is RenderBox && ancestor.hasSize
           ? '${ancestor.size.width.toStringAsFixed(1)}x${ancestor.size.height.toStringAsFixed(1)}'
           : 'no-size';
       entries.add('${ancestor.runtimeType}(size=$size${state.isEmpty ? '' : ',${state.join(',')}'})');
