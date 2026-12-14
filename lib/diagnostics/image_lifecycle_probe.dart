@@ -169,6 +169,7 @@ class _ImageLifecycleProbeState extends State<ImageLifecycleProbe>
     if (ImageLifecycleDiagnostics.enabled) {
       ImageLifecycleDiagnostics._log(widget.label, 'image-widget-build');
     }
+    if (!ImageLifecycleDiagnostics.enabled) return widget.child;
     return ImagePaintProbe(label: widget.label, child: widget.child);
   }
 }
@@ -201,7 +202,7 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   bool _hasPainted = false;
   int _lastPaintAtUs = 0;
   String? _lastPaintAncestors;
-  String? _lastLayoutAncestors;
+  String? _lastLayoutSignature;
 
   String _ancestorSnapshot() {
     final entries = <String>[];
@@ -252,8 +253,9 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   void performLayout() {
     super.performLayout();
     final ancestors = _ancestorSnapshot();
-    if (_lastLayoutAncestors != ancestors) {
-      _lastLayoutAncestors = ancestors;
+    final signature = '${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)}|$ancestors';
+    if (_lastLayoutSignature != signature) {
+      _lastLayoutSignature = signature;
       ImageLifecycleDiagnostics.renderProbeEvent(
         label,
         'render-layout size=${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)} '
