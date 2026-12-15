@@ -66,6 +66,33 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
   });
 }
 
+Widget _buildHomeArtwork(String assetPath, double width, double height) {
+  if (routeSnapshotDiagnosticsEnabled) {
+    return _DiagnosedHomeArtwork(
+      assetPath: assetPath,
+      width: width,
+      height: height,
+    );
+  }
+  return Image.asset(
+    assetPath,
+    width: width,
+    height: height,
+    fit: BoxFit.fill,
+    alignment: Alignment.topCenter,
+    filterQuality: FilterQuality.high,
+    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+      RouteSnapshottingDiagnostics.imageFrame(
+        context,
+        'home-artwork:$assetPath',
+        frame,
+        wasSynchronouslyLoaded,
+      );
+      return child;
+    },
+  );
+}
+
 class _FirstFrameDiagnosticAssetImage extends AssetImage {
   const _FirstFrameDiagnosticAssetImage(super.assetName);
 
@@ -208,7 +235,9 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buildStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
+    final buildStartedAt = routeSnapshotDiagnosticsEnabled
+        ? RouteSnapshottingDiagnostics.elapsedMicroseconds
+        : null;
     // Read the effective theme selected by the app root. This keeps the
     // home artwork and surfaces aligned with every inherited theme update.
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -224,7 +253,9 @@ class NoonHomePage extends StatelessWidget {
         ? 'assets/images/noon_home_dark.png'
         : 'assets/images/noon_home_light.png';
 
-    RouteSnapshottingDiagnostics.homeBuildComplete(buildStartedAt);
+    if (buildStartedAt != null) {
+      RouteSnapshottingDiagnostics.homeBuildComplete(buildStartedAt);
+    }
     return FutureBuilder<Color>(
       future: _readArtworkBottomColor(artworkAsset),
       builder: (context, artworkColorSnapshot) {
@@ -355,11 +386,7 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        _DiagnosedHomeArtwork(
-                          assetPath: artworkAsset,
-                          width: constraints.maxWidth,
-                          height: artworkHeight,
-                        ),
+                        _buildHomeArtwork(artworkAsset, constraints.maxWidth, artworkHeight),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
@@ -477,11 +504,7 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        _DiagnosedHomeArtwork(
-                          assetPath: artworkAsset,
-                          width: constraints.maxWidth,
-                          height: artworkHeight,
-                        ),
+                        _buildHomeArtwork(artworkAsset, constraints.maxWidth, artworkHeight),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
