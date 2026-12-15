@@ -21,13 +21,39 @@ final Map<String, Future<Color>> _artworkBottomColorCache = {};
 
 Future<Color> _readArtworkBottomColor(String assetPath) {
   return _artworkBottomColorCache.putIfAbsent(assetPath, () async {
-    RouteSnapshottingDiagnostics.mark('ARTWORK_EDGE_DECODE_START asset=$assetPath');
+    final decodeStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_DECODE_START asset=$assetPath',
+    );
+    final loadStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
     final data = await rootBundle.load(assetPath);
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_LOAD_COMPLETE asset=$assetPath '
+      'duration=${RouteSnapshottingDiagnostics.elapsedMicroseconds - loadStartedAt}us',
+    );
+    final codecStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_CODEC_COMPLETE asset=$assetPath '
+      'duration=${RouteSnapshottingDiagnostics.elapsedMicroseconds - codecStartedAt}us',
+    );
+    final frameStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
     final frame = await codec.getNextFrame();
-    RouteSnapshottingDiagnostics.mark('ARTWORK_EDGE_DECODE_COMPLETE asset=$assetPath');
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_FRAME_COMPLETE asset=$assetPath '
+      'duration=${RouteSnapshottingDiagnostics.elapsedMicroseconds - frameStartedAt}us',
+    );
     final image = frame.image;
+    final pixelReadStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
     final pixelData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_PIXEL_READ_COMPLETE asset=$assetPath '
+      'duration=${RouteSnapshottingDiagnostics.elapsedMicroseconds - pixelReadStartedAt}us',
+    );
+    RouteSnapshottingDiagnostics.mark(
+      'ARTWORK_EDGE_DECODE_COMPLETE asset=$assetPath '
+      'total=${RouteSnapshottingDiagnostics.elapsedMicroseconds - decodeStartedAt}us',
+    );
     if (pixelData == null) {
       image.dispose();
       codec.dispose();
@@ -153,10 +179,28 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
   }
 
   void _onHomeReturn() {
-    unawaited(_recordCacheStatus());
+    final cycle = RouteSnapshottingDiagnostics.homeReturnSequence;
+    RouteSnapshottingDiagnostics.mark(
+      'HOME_IMAGE_CACHE_PROBE_SCHEDULED cycle=$cycle asset=${widget.assetPath}',
+    );
+    for (final delay in const <Duration>[
+      Duration.zero,
+      Duration(milliseconds: 16),
+      Duration(milliseconds: 50),
+      Duration(milliseconds: 100),
+      Duration(milliseconds: 250),
+      Duration(milliseconds: 500),
+    ]) {
+      Future<void>.delayed(delay, () {
+        if (mounted &&
+            cycle == RouteSnapshottingDiagnostics.homeReturnSequence) {
+          unawaited(_recordCacheStatus(cycle, delay.inMilliseconds));
+        }
+      });
+    }
   }
 
-  Future<void> _recordCacheStatus() async {
+  Future<void> _recordCacheStatus(int cycle, int afterMs) async {
     if (!mounted) return;
     final provider = AssetImage(widget.assetPath);
     final configuration = createLocalImageConfiguration(
@@ -167,14 +211,17 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
       configuration: configuration,
       handleError: (error, stack) {
         RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_CACHE_ERROR phase=home_return asset=${widget.assetPath} error=$error',
+          'HOME_IMAGE_CACHE_ERROR cycle=$cycle after_ms=$afterMs '
+          'asset=${widget.assetPath} error=$error',
         );
       },
     );
-    if (!mounted) return;
+    if (!mounted || cycle != RouteSnapshottingDiagnostics.homeReturnSequence) {
+      return;
+    }
     RouteSnapshottingDiagnostics.mark(
-      'HOME_IMAGE_CACHE_STATUS cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
-      'phase=home_return asset=${widget.assetPath} pending=${cacheStatus?.pending} '
+      'HOME_IMAGE_CACHE_STATUS cycle=$cycle after_ms=$afterMs '
+      'asset=${widget.assetPath} pending=${cacheStatus?.pending} '
       'keepAlive=${cacheStatus?.keepAlive} live=${cacheStatus?.live} '
       'tracked=${cacheStatus?.tracked}',
     );
