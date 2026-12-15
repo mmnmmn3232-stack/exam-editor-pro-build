@@ -218,3 +218,16 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Phase 1: the device comparison task is complete; the phase remains open for exact reproduction-sequence capture and diagnostic trace correlation.
 - Next: inspect the available diagnostic evidence and Flutter 3.50.3 implementation before designing another candidate. Avoid speculative code changes.
 - Scope control: this documentation update changes only the two investigation documents on the investigation branch. No application source, workflow, production branch, merge, or cherry-pick was changed.
+
+
+### Session 5 — preliminary Flutter 3.50.3 source audit
+
+- Date: 2026-12-15
+- Source inspected at the Flutter 3.50.3 tag: `widgets/routes.dart`, `material/page_transitions_theme.dart`, `material/predictive_back_page_transitions_builder.dart`, and `widgets/snapshot_widget.dart`.
+- Confirmed source behavior: Android's default `PageTransitionsTheme` builder is `PredictiveBackPageTransitionsBuilder`. For ordinary programmatic push/pop (when no predictive-back gesture is in progress), it falls back to `FadeForwardsPageTransitionsBuilder`; the latter's fade/slide transition and delegated transition do not use the route's `allowSnapshotting` flag to create a SnapshotWidget.
+- Confirmed source behavior: the Flutter `SnapshotWidget` render object captures a child raster using `OffsetLayer.toImageSync` when snapshotting is active and no cached raster exists; it can then paint the cached raster instead of the live child. This describes the framework mechanism, not proof that this app's tested navigation used it.
+- Critical correction to the A/B interpretation: the Run #1971 variants changed `allowSnapshotting` on the target routes, but we have not proven that the transition builder on the device consumed that flag. Under the default Android 16 programmatic navigation path, the inspected framework code suggests it does not. The user's A/B visual difference remains recorded as an observation, but it does not yet establish Snapshotting as the cause.
+- The app's `AppTheme` does not explicitly set `platform` or `pageTransitionsTheme`; verify effective runtime theme and any wrapper overrides before finalizing the path.
+- Probe review: diagnostic output is `debugPrint` device logging, no A/B logcat/trace has been supplied, SnapshotWidget capture is not directly instrumented, and the Home image first-frame marker is one-shot per asset label per process. The alternate scroll-layout image call site lacks the frameBuilder marker. These limitations prevent event-order reconstruction from the current evidence alone.
+- No root cause declared. No app code or CI workflow changed in this audit. Production branch and Run #1967 remain untouched.
+- Next action: establish the actual device transition path and reproduction gesture, then prepare a controlled test-only transition that demonstrably uses SnapshotWidget; improve per-navigation image timing/log retrieval before another A/B build.
