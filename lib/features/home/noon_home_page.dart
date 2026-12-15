@@ -242,6 +242,7 @@ class NoonHomePage extends StatelessWidget {
                           filterQuality: FilterQuality.high,
                           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                             RouteSnapshottingDiagnostics.imageFrame(
+                              context,
                               'home-artwork:$artworkAsset',
                               frame,
                               wasSynchronouslyLoaded,
@@ -373,6 +374,15 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            RouteSnapshottingDiagnostics.imageFrame(
+                              context,
+                              'home-artwork:$artworkAsset',
+                              frame,
+                              wasSynchronouslyLoaded,
+                            );
+                            return child;
+                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
