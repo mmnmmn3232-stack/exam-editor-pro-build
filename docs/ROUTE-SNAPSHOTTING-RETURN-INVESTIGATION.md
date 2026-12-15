@@ -452,3 +452,87 @@
 - لم يُجر تغيير على الفرع الإنتاجي المجمد.
 - **التحقق البرمجي لم يُنفذ بعد:** لم نشغّل `flutter analyze` أو `flutter test` أو APK build بعد هذين التعديلين. لذلك لا تُعد التغييرات متحققة من ناحية الترجمة أو التشغيل حتى نجاح CI.
 - الخطوة التالية: تشغيل CI على فرع التحقيق للتحقق من التحليل والاختبارات وبناء APK التشخيصي C، بعد موافقة المستخدم الصريحة على تشغيل CI.
+
+
+## 18. مراجعة مسار Snapshotting الفعلي في material_ui 1.13.0 — 2026-12-15
+
+أُعيد فحص ملفات التطبيق والحزمة المحلولة على فرع التحقيق، مع تصحيح الاستنتاج السابق الذي اكتفى بالقول إن PredictiveBackPageTransitionsBuilder لا يعرّف delegatedTransition. هذا الوصف وحده لا يجيب عن مسار Snapshotting الذي تنفذه الصفحة نفسها عبر secondaryAnimation.
+
+### 18.1 تثبيت مصدر التنفيذ
+
+- `lib/app/app_theme.dart` يستورد `package:material_ui/material_ui.dart`، ويُنشئ ThemeData فاتحًا وداكنًا من دون تمرير `pageTransitionsTheme`.
+- `pubspec.lock` يثبت أن النسخة المحلولة هي `material_ui 1.13.0`، لا مجرد نطاق الاعتماد في pubspec.yaml.
+- المصدر المرجعي هو الوسم `material_ui-v1.13.0` في مستودع flutter/packages.
+- إعداد Android الافتراضي في `PageTransitionsTheme` هو `PredictiveBackPageTransitionsBuilder()`.
+
+### 18.2 مسار الرجوع العادي مقابل إيماءة الرجوع التنبؤية
+
+مصدر `PredictiveBackPageTransitionsBuilder.buildTransitions` يفرّق بين مسارين:
+
+1. عندما تكون `route.popGestureInProgress == true`، يستخدم `_PredictiveBackSharedElementPageTransition`، وهو مسار الإيماءة التنبؤية.
+2. في غير ذلك، بما فيه الرجوع البرمجي/العادي، ينشئ `FadeForwardsPageTransitionsBuilder` ويمرر إليه قيمة `allowSnapshotting` الخاصة بالـbuilder.
+
+وبالتالي فإن نتائج الرجوع عبر سهم التطبيق أو زر النظام لا يجوز تفسيرها على أنها قياس لمسار الإيماءة التنبؤية. يلزم تسجيل `popGestureInProgress` أو ما يكافئه إذا أردنا إسناد تجربة إيماءة الحافة إلى الفرع الداخلي المحدد.
+
+### 18.3 كيف يدخل Home في Snapshot أثناء رجوع /exams
+
+مصدر `FadeForwardsPageTransitionsBuilder` يوضح أن `_FadeForwardsPageTransition` يركب مسارين:
+
+- Snapshot مرتبط بـ`animation` الأساسية للـRoute.
+- Snapshot آخر مرتبط بـ`secondaryAnimation` التي تتحرك عندما تظهر Route سابقة بعد دفع Route فوقها أو إزالتها.
+
+ويستخدم كلا المسارين `_FadeForwardsSnapshot`، الذي يضبط `SnapshotController.allowSnapshotting` إلى true ما دامت الحركة المقابلة في حالة isAnimating، ثم يضع محتوى الصفحة داخل `SnapshotWidget(mode: SnapshotMode.permissive, autoresize: true)`.
+
+الأثر على الحالة C:
+
+- Route الرئيسية `/` تملك `allowSnapshotting=true`.
+- Route `/exams` تملك `allowSnapshotting=false`.
+- تعطيل Snapshotting على `/exams` لا يعطّل تلقائيًا Snapshot الذي تنشئه Route Home لنفسها عبر secondaryAnimation.
+- عند رجوع عادي، يمكن أن يدخل محتوى Home في `_FadeForwardsSnapshot` الخاص بحركته الثانوية، لأن إعداد Home نفسه يسمح بالالتقاط.
+- لذلك تتفق نتيجة C (المشكلة ظهرت) وD (Home snapshotting معطل والمشكلة لم تظهر) مع فرضية أن Snapshot الخاص بـHome أثناء secondaryAnimation هو موضع العزل الأهم.
+
+هذا يثبت وجود مسار Snapshot مناسب لتفسير C/D في المصدر، لكنه لا يثبت أن لقطة بعينها التُقطت قبل وصول ImageStream frame في جلسة الهاتف.
+
+### 18.4 توقيت الالتقاط وعلاقته بوصول صورة Home
+
+تعليق المصدر على `_FadeForwardsSnapshot` يقرر أن محتوى الطفل يُحوّل إلى Raster عند بداية الحركة، ثم تُركّب الصورة الناتجة خلال الإطارات التالية بدل إعادة رسم الشجرة الحية. وبناءً عليه، تبقى الفرضية التالية قيد الاختبار:
+
+إذا بدأ Snapshot الخاص بـHome بينما صورة الخلفية في حالة waiting، فقد تعرض الحركة لقطة لا تحتوي على الصورة حتى نهاية الحركة، رغم وصول ImageStream frame عند +37ms وframeBuilder/Post-frame عند +47ms في سجل C.
+
+لا يثبت Post-frame callback أن الصورة دخلت Raster المعروض على الشاشة. ولا يوجد في السجل الحالي توقيت مباشر يحدد متى التقط Snapshot أو متى ظهرت الصورة الحية بعد انتهاء الحركة.
+
+### 18.5 فجوات القياس التي بقيت غير محسومة
+
+- `ARTWORK_EDGE_*`: المصدر يضع جميع هذه الأحداث داخل Future محفوظ في `_artworkBottomColorCache.putIfAbsent(assetPath, ...)`. لذلك تُسجل عند أول تنفيذ للـFuture لكل أصل في عمر العملية، لا عند كل عودة إلى Home. غيابها من مقطع العودة وحده متوقع إذا سبق تنفيذ الـFuture؛ أما غيابها من سجل جلسة كامل فلا يمكن تفسيره دون معرفة وقت بدء التقاط السجل وما إذا كان الـFuture قد نُفذ قبله.
+- `HOME_RETURN_FRAME_TIMING`: المصدر يثبت تسجيل `SchedulerBinding.addTimingsCallback`، ووجود نافذة ثانية بعد HOME_RETURN، وشرط تسجيل هذه الأحداث داخل callback. السجلات المتاحة لا تحدد لماذا لم تظهر الأحداث؛ السبب غير محسوم ولا يُنسب إلى عطل في callback دون دليل.
+- لا يوجد حتى الآن حدث تشخيصي مباشر يثبت لحظة التقاط SnapshotWidget أو يربط snapshot image بإطار Raster محدد.
+
+### 18.6 الاختبار السببي التالي المعتمد
+
+**السؤال:** هل اختفاء المشكلة عند تعطيل Snapshotting على مستوى Material transition builder، مع إبقاء إعدادات C للمسارات كما هي، يؤكد أن Snapshot الذي يسمح به Home هو الآلية المسؤولة؟
+
+**التدخل الوحيد:**
+- في كل من `AppTheme.lightTheme` و`AppTheme.darkTheme`، تحديد `pageTransitionsTheme` مخصص يحافظ على builders الافتراضيين للمنصات الأخرى، ويستخدم على Android:
+  `PredictiveBackPageTransitionsBuilder(allowSnapshotting: false)`.
+- لا تتغير قيم Route-level `allowSnapshotting` في إعداد C: Home ON، وExams OFF، وTests OFF.
+- لا تتغير خوارزمية الانتقال أو مدته أو صور Home أو ImageProvider أو ImageCache أو FilterQuality أو التشخيصات.
+- يُبنى APK تشخيصي C واحد عبر Workflow الفرع الحالي، ثم يكرر المستخدم نفس سيناريو /exams → / الذي أظهر المشكلة في C.
+
+**حدود الأثر:** override الخاص بالـbuilder يوقف Snapshotting في انتقالات Material على Android عمومًا؛ لكن في مصفوفة C الحالية تظل Route Home هي Route الاختبار الوحيدة من الزوج التي تسمح route-level بالالتقاط. يظل الاختبار محصورًا في الرجوع من /exams إلى /، ولا يتضمن تعديلًا سلوكيًا دائمًا أو نقلًا إلى فرع آخر.
+
+**قراءة النتيجة:**
+- إذا اختفت المشكلة: يدعم ذلك أن Snapshotting الذي يسمح به Home أثناء transition هو الآلية السببية القريبة.
+- إذا استمرت: لا نعلن استبعاد كل Snapshotting؛ نراجع أولًا أن builder الفعلي على الجهاز هو النسخة المعدلة وأن نفس مسار الرجوع نُفذ، ثم ننتقل إلى آلية أخرى.
+
+### 18.7 حالة التنفيذ
+
+- تمت مراجعة المصدر وتحديث هذا القسم.
+- التعديل المقترح محصور في `lib/app/app_theme.dart` على فرع التحقيق.
+- لم يُنفذ التعديل البرمجي أو البناء وقت كتابة هذه الفقرة.
+- الفرع الإنتاجي المجمد لم يُمس، ولم يحدث دمج أو نقل تغييرات.
+
+### 18.8 مراجع المصدر
+
+- [material_ui 1.13.0 — PredictiveBackPageTransitionsBuilder](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/predictive_back_page_transitions_builder.dart)
+- [material_ui 1.13.0 — FadeForwardsPageTransitionsBuilder وSnapshotWidget](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/page_transitions_theme.dart)
+- [material_ui 1.13.0 — PageTransitionsTheme والـAndroid default builder](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/page_transitions_theme.dart)
