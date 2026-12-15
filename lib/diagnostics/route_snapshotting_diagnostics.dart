@@ -17,6 +17,8 @@ class RouteSnapshottingDiagnostics {
   static final Stopwatch _clock = Stopwatch()..start();
   static int _imageEventSequence = 0;
   static int _homeReturnSequence = 0;
+  static int _homeReturnTimingUntilMicroseconds = 0;
+  static int _frameTimingSequence = 0;
   static final Set<VoidCallback> _homeReturnListeners = <VoidCallback>{};
 
   static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
@@ -71,6 +73,14 @@ class RouteSnapshottingDiagnostics {
       'routeSnapshot=$snapshot platform=${theme.platform} '
       'configuredTransition=${configuredBuilder?.runtimeType ?? "framework-fallback"}',
     );
+    if (frame != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        mark(
+          'HOME_IMAGE_POST_FRAME cycle=$_homeReturnSequence event=$event '
+          'source=$source frame=$frame',
+        );
+      });
+    }
   }
 
   static void imageStreamFirstFrame(String asset, bool synchronousCall) {
@@ -84,6 +94,8 @@ class RouteSnapshottingDiagnostics {
   static void homeReturn(String route, String destination) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     final cycle = ++_homeReturnSequence;
+    _homeReturnTimingUntilMicroseconds =
+        _clock.elapsedMicroseconds + const Duration(seconds: 1).inMicroseconds;
     mark('HOME_RETURN cycle=$cycle from=$route to=$destination');
     for (final listener in List<VoidCallback>.of(_homeReturnListeners)) {
       listener();
@@ -192,14 +204,33 @@ class RouteSnapshottingObserver extends NavigatorObserver
   }
 
   void _onFrameTimings(List<FrameTiming> timings) {
-    if (_transitioningRoutes.isEmpty) return;
+    final inHomeReturnWindow =
+        RouteSnapshottingDiagnostics.elapsedMicroseconds <=
+        RouteSnapshottingDiagnostics._homeReturnTimingUntilMicroseconds;
+    if (_transitioningRoutes.isEmpty && !inHomeReturnWindow) return;
     for (final timing in timings) {
-      mark(
-        'TRANSITION_FRAME build=${timing.buildDuration.inMicroseconds}us '
-        'raster=${timing.rasterDuration.inMicroseconds}us '
-        'total=${timing.totalSpan.inMicroseconds}us '
-        'vsync_overhead=${timing.vsyncOverhead.inMicroseconds}us',
-      );
+      if (_transitioningRoutes.isNotEmpty) {
+        mark(
+          'TRANSITION_FRAME build=${timing.buildDuration.inMicroseconds}us '
+          'raster=${timing.rasterDuration.inMicroseconds}us '
+          'total=${timing.totalSpan.inMicroseconds}us '
+          'vsync_overhead=${timing.vsyncOverhead.inMicroseconds}us',
+        );
+      }
+      if (inHomeReturnWindow) {
+        final sequence = ++RouteSnapshottingDiagnostics._frameTimingSequence;
+        mark(
+          'HOME_RETURN_FRAME_TIMING cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
+          'event=$sequence '
+          'build_start=${timing.timestampInMicroseconds(FramePhase.buildStart)}us '
+          'build_finish=${timing.timestampInMicroseconds(FramePhase.buildFinish)}us '
+          'raster_start=${timing.timestampInMicroseconds(FramePhase.rasterStart)}us '
+          'raster_finish=${timing.timestampInMicroseconds(FramePhase.rasterFinish)}us '
+          'build=${timing.buildDuration.inMicroseconds}us '
+          'raster=${timing.rasterDuration.inMicroseconds}us '
+          'total=${timing.totalSpan.inMicroseconds}us',
+        );
+      }
     }
   }
 }
