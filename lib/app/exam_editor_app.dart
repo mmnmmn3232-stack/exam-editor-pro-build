@@ -6,10 +6,14 @@ import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
 
-/// A/B experiment switch. When true, Snapshotting is enabled only for the
-/// initial Home route and the Exams/Tests list routes listed below.
-const bool routeSnapshotForceHomeRoutesEnabled = bool.fromEnvironment(
-  'ROUTE_SNAPSHOT_FORCE_HOME_ROUTES',
+/// Independent A/B switches for isolating Home and Exams route snapshotting.
+const bool routeSnapshotHomeEnabled = bool.fromEnvironment(
+  'ROUTE_SNAPSHOT_HOME_ENABLED',
+  defaultValue: false,
+);
+
+const bool routeSnapshotExamsEnabled = bool.fromEnvironment(
+  'ROUTE_SNAPSHOT_EXAMS_ENABLED',
   defaultValue: false,
 );
 
@@ -44,7 +48,7 @@ class ExamEditorApp extends StatelessWidget {
         onGenerateInitialRoutes: (initialRoute) => [
           MaterialPageRoute<void>(
             settings: RouteSettings(name: initialRoute),
-            allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
+            allowSnapshotting: routeSnapshotHomeEnabled,
             builder: (_) => const HomeNavigationShell(),
           ),
         ],
@@ -89,7 +93,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
                         settings: const RouteSettings(name: '/exams'),
-                        allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
+                        allowSnapshotting: routeSnapshotExamsEnabled,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'exam',
                         ),
@@ -100,7 +104,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
                         settings: const RouteSettings(name: '/tests'),
-                        allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
+                        allowSnapshotting: false,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'test',
                         ),
