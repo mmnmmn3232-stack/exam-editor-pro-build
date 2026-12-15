@@ -239,3 +239,16 @@ Add dated updates below. Each update must state what was actually inspected or c
 - This excludes the in-app Back-button path for the reported reproduction.
 - Remaining ambiguity: whether the phone is configured for three-button navigation (tap Back) or gesture navigation (swipe inward from the screen edge). This matters because Flutter's predictive-back gesture path differs from ordinary system Back handling.
 - Next: ask only which system navigation method is active, then map the observed path against Flutter 3.50.3. No APK or code change is warranted yet.
+
+
+### Session 7 — Variant B retested with three-button system Back
+
+- Date: 2026-12-15
+- User repeated the Variant B test using Android's three-button navigation Back control.
+- Result: the same Home-image delay was present. This is distinct from the previously reported edge-swipe test, which also showed the delay.
+- The earlier Variant A test did not show the delay. Logo and watermark remained unaffected in the reported B tests.
+- Flutter 3.50.3 source cross-check: `handleStartBackGesture` rejects a `PredictiveBackEvent` when `isButtonEvent` is true, so this event does not start `route.popGestureInProgress`. The default `PredictiveBackPageTransitionsBuilder` therefore selects its non-gesture `FadeForwardsPageTransitionsBuilder` fallback.
+- The inspected FadeForwards transition path does not use `allowSnapshotting` to create/use SnapshotWidget. Thus the three-button result further weakens the claim that SnapshotWidget or the route flag alone explains the delay. The effective runtime builder and any app-level transition overrides/wrappers still need verification.
+- Evidence limit: user-reported visual result only; no logcat, trace, frame timings, recording, or repeat count supplied.
+- Decision: no new APK or code change from this result. Variant B remains unapproved; keep the selective production fallback and frozen production branch unchanged.
+- Next: verify the effective transition builder at runtime and identify any alternate path/wrapper that could make the A/B flag consequential. Design instrumentation before another build.
