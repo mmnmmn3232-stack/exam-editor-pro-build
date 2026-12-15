@@ -1,6 +1,6 @@
-// ignore: deprecated_member_use
 import 'dart:ui' show FramePhase;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
