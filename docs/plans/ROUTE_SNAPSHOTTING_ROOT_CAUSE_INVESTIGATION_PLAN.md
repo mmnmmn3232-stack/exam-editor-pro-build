@@ -1,6 +1,6 @@
 # Route Snapshotting Root-Cause Investigation Plan
 
-- Status: **Phase 1 in progress — route-scoped A/B builds submitted; device comparison pending**
+- Status: **Phase 1 — route-scoped A/B device comparison completed; root-cause investigation remains open**
 - Scope: Exam Editor Pro / Noon
 - Working branch: `investigation/route-snapshotting-flutter-3.50.3`
 - Frozen production baseline: `feature/purple-template-programmatic`
@@ -373,3 +373,28 @@ The user has confirmed normal behavior on the diagnostic fallback. The route-sco
 - Both artifacts are attached to branch `investigation/route-snapshotting-flutter-3.50.3` at workflow head commit `478f988cb30fc8359a9686220e30dd1d245c2506`.
 - Build and static validation are complete. Neither artifact has yet been reported installed/tested by the user; no runtime conclusion about Snapshotting-enabled behavior is available.
 - Next gate: install A and B separately and execute identical navigation/image scenarios. Record which APK is installed for each trial. Keep the production branch frozen.
+
+
+## 11. Phase 1 — user-reported A/B device comparison (2026-12-15)
+
+### Test evidence
+
+The user installed and tested both release variants from Run #1971 on the same Samsung Galaxy S21 FE Snapdragon device:
+
+- **Variant B** (route-snapshotting-B-home-exams-tests): the familiar delay in displaying the Home images remained/returned. The school/template logo and watermark showed no reported problem.
+- **Variant A** (route-snapshotting-A-fallback): the familiar Home-image delay was not observed. No issue was reported for the logo or watermark.
+
+The comparison is recorded strictly at the level reported by the user. No screen recording, device log, exact repetition count, frame-time trace, or memory measurement was supplied with this result.
+
+### Interpretation and limits
+
+- In this tested configuration, enabling Snapshotting on the initial Home route, /exams, and /tests correlates with the return of the Home-image delay; the fallback A did not show that delay.
+- The result is evidence against adopting this B configuration. It does **not** establish the internal root cause, prove that every Snapshotting-enabled route is affected, or isolate whether the cause is image readiness, frame scheduling, snapshot capture/refresh, provider/cache behavior, or another lifecycle interaction.
+- The unaffected logo and watermark are useful negative observations, but they do not by themselves identify the cause.
+- No performance or memory conclusion can be drawn because no measurements were supplied.
+
+### Phase 1 status and next gate
+
+The route-scoped A/B device comparison has been performed and its user-reported visual outcome is recorded. Phase 1 is **not fully closed**: the exact reproduction sequence and diagnostic trace correlation remain outstanding. Proceed next with evidence review of the diagnostic logs and Flutter 3.50.3 source path before proposing another implementation candidate.
+
+Variant B is not approved for production. Preserve the selective allowSnapshotting: false fallback. The frozen production branch, baseline commit, and Run #1967 remain unchanged; no merge or cherry-pick is authorized or performed by this update.
