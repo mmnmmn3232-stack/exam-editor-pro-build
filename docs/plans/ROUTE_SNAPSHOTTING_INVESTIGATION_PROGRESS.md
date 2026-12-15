@@ -274,3 +274,18 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Next action: design/implement narrowly scoped diagnostics for effective transition path, per-return route lifecycle, and repeat image readiness/frame events before producing another APK. No application behavior change is authorized by this entry.
 - Changes in this session: documentation only. No application source, CI workflow, build configuration, production branch, merge, or cherry-pick was changed.
 - Frozen production branch feature/purple-template-programmatic at 217a9cb4169d6d64522e8ecfdbcd16417408a039 remains untouched.
+### Session 6 — route-return diagnostics implemented
+
+- Date: 2026-12-15
+- Working branch: `investigation/route-snapshotting-flutter-3.50.3`.
+- Updated `RouteSnapshottingDiagnostics.imageFrame` to record every frameBuilder callback invocation with a sequence number, frame/waiting state, sync-load flag, current route, route Snapshotting flag, platform, and ThemeData-selected transition builder.
+- Added the same image callback probe to both Home artwork layout branches; previously the scroll-layout branch had no probe.
+- Added numbered `HOME_RETURN` logging when a popped route returns to the root route named `/`. Existing route push/pop, route animation, app lifecycle, and transition frame timing logging remain.
+- CI workflow now produces one diagnostic APK on this branch using the already tested Variant B route settings and `ROUTE_SNAPSHOT_DIAGNOSTICS=true`; artifact name `route-return-diagnostics-B`.
+- Scope: no route configuration, Snapshotting flag, transition implementation, image provider/cache, or visible rendering behavior was changed. Application source changes are diagnostic callbacks only.
+- Interpretation limit: the logged transition is the platform-selected builder in the active ThemeData; it does not establish whether a delegated transition wraps it at runtime.
+- Interpretation limit: `Image.frameBuilder` logs callback invocations, not independent proof of new image decode/delivery. No second ImageStream subscription was added because that could perturb image loading.
+- The `HOME_RETURN` marker currently requires the destination route name `/`; inspect actual route labels in device logs.
+- Commits: helper `7c9ee361db28c06a973d70a3b8034b5765d1ee9a`; Home probe `03c0c5602e5fefd0513ee11da718ddf4c6755b99`; workflow `b50dc9415e0de8d1b7abf5240789f44f85e9c45c`.
+- CI Run #1984 / `49535967605` was observed in progress. No build success or artifact availability is claimed at this point.
+- Production branch `feature/purple-template-programmatic` at `217a9cb4169d6d64522e8ecfdbcd16417408a039` was not modified.
