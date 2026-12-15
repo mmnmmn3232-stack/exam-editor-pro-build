@@ -536,3 +536,21 @@
 - [material_ui 1.13.0 — PredictiveBackPageTransitionsBuilder](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/predictive_back_page_transitions_builder.dart)
 - [material_ui 1.13.0 — FadeForwardsPageTransitionsBuilder وSnapshotWidget](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/page_transitions_theme.dart)
 - [material_ui 1.13.0 — PageTransitionsTheme والـAndroid default builder](https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/page_transitions_theme.dart)
+
+
+## 19. تنفيذ تدخل تعطيل Snapshotting على Android — 2026-12-15
+
+### 19.1 التغيير البرمجي
+
+- Commit `0d2bfab95da35b805e28b9a7a65fb759a2fba9d2`: أضيف `PageTransitionsTheme` تشخيصي إلى كل من الثيم الفاتح والداكن، مع `PredictiveBackPageTransitionsBuilder(allowSnapshotting: false)` لمنصة Android.
+- أبقى هذا التغيير قيم `allowSnapshotting` على Routes كما هي في C، ولم يغيّر الصور أو ImageProvider أو ImageCache أو FilterQuality أو التشخيصات.
+- CI #2021 / ID `49622107454` فشل في `flutter analyze` لأن `CupertinoPageTransitionsBuilder` غير معرّف عبر تصدير `material_ui.dart`. لم يصل التشغيل إلى الاختبارات أو البناء.
+- فحص `material_ui.dart` عند الوسم `material_ui-v1.13.0` أظهر أن `PageTransitionsTheme` يعالج المنصات غير الموجودة في الخريطة عبر fallback داخلي؛ لذلك لا حاجة لإعادة تعريف Cupertino أو Zoom صراحة.
+- Commit الإصلاح `cafb1c42856f34d3d2f896600c7a6f56af81452a`: حُذفت إدخالات المنصات غير Android من الخريطة، وأُبقي override الخاص بـAndroid فقط. بذلك يعود fallback الأصلي للحزمة للمنصات الأخرى.
+
+### 19.2 التحقق الجاري
+
+- Run #2022 — ID `49622337825`، على commit `cafb1c42856f34d3d2f896600c7a6f56af81452a`.
+- عند آخر مراجعة للحالة: `flutter analyze` نجح، و`flutter test` قيد التنفيذ؛ لم يبدأ بناء APK التشخيصي بعد.
+- لا تُعد هذه الخطوة متحققة بالكامل حتى ينجح الاختبار والبناء ورفع Artifact.
+- لم يحدث أي تعديل خارج `lib/app/app_theme.dart` في تدخل Snapshotting، ولم يُعدّل الفرع الإنتاجي المجمد.
