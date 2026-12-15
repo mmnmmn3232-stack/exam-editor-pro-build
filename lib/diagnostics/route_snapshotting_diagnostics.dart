@@ -65,6 +65,14 @@ class RouteSnapshottingDiagnostics {
     );
   }
 
+  static void imageStreamFirstFrame(String asset, bool synchronousCall) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    mark(
+      'HOME_IMAGE_STREAM_FIRST_FRAME cycle=$_homeReturnSequence '
+      'asset=$asset sync=$synchronousCall',
+    );
+  }
+
   static void homeReturn(String route, String destination) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     final cycle = ++_homeReturnSequence;

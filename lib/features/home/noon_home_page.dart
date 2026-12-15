@@ -66,6 +66,40 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
   });
 }
 
+class _FirstFrameDiagnosticAssetImage extends AssetImage {
+  const _FirstFrameDiagnosticAssetImage(super.assetName);
+
+  @override
+  void resolveStreamForKey(
+    ImageConfiguration configuration,
+    ImageStream stream,
+    AssetBundleImageKey key,
+    ImageErrorListener handleError,
+  ) {
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (imageInfo, synchronousCall) {
+        imageInfo.dispose();
+        RouteSnapshottingDiagnostics.imageStreamFirstFrame(
+          assetName,
+          synchronousCall,
+        );
+        stream.removeListener(listener);
+      },
+      onError: (error, stack) {
+        RouteSnapshottingDiagnostics.mark(
+          'HOME_IMAGE_STREAM_ERROR asset=$assetName error=$error',
+        );
+        stream.removeListener(listener);
+      },
+    );
+    // Observe the same stream before AssetImage resolves it. The surrounding
+    // Image widget still applies Flutter's ScrollAwareImageProvider unchanged.
+    stream.addListener(listener);
+    super.resolveStreamForKey(configuration, stream, key, handleError);
+  }
+}
+
 class _DiagnosedHomeArtwork extends StatefulWidget {
   const _DiagnosedHomeArtwork({
     required this.assetPath,
@@ -82,11 +116,6 @@ class _DiagnosedHomeArtwork extends StatefulWidget {
 }
 
 class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
-  ImageStream? _observedStream;
-  ImageStreamListener? _streamListener;
-  bool _firstFrameRecorded = false;
-  int _observationGeneration = 0;
-
   @override
   void initState() {
     super.initState();
@@ -94,136 +123,43 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
   }
 
   void _onHomeReturn() {
-    unawaited(_recordCacheStatus(phase: 'home_return'));
+    unawaited(_recordCacheStatus());
   }
 
-  Future<void> _recordCacheStatus({required String phase}) async {
+  Future<void> _recordCacheStatus() async {
     if (!mounted) return;
     final provider = AssetImage(widget.assetPath);
-    final configuration = createLocalImageConfiguration(context);
+    final configuration = createLocalImageConfiguration(
+      context,
+      size: Size(widget.width, widget.height),
+    );
     final cacheStatus = await provider.obtainCacheStatus(
       configuration: configuration,
       handleError: (error, stack) {
         RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_CACHE_ERROR phase=$phase asset=${widget.assetPath} error=$error',
+          'HOME_IMAGE_CACHE_ERROR phase=home_return asset=${widget.assetPath} error=$error',
         );
       },
     );
     if (!mounted) return;
     RouteSnapshottingDiagnostics.mark(
       'HOME_IMAGE_CACHE_STATUS cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
-      'phase=$phase asset=${widget.assetPath} pending=${cacheStatus?.pending} '
+      'phase=home_return asset=${widget.assetPath} pending=${cacheStatus?.pending} '
       'keepAlive=${cacheStatus?.keepAlive} live=${cacheStatus?.live} '
       'tracked=${cacheStatus?.tracked}',
     );
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _scheduleStreamObservation();
-  }
-
-  @override
-  void didUpdateWidget(covariant _DiagnosedHomeArtwork oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.assetPath != widget.assetPath) {
-      _removeStreamObserver();
-      _firstFrameRecorded = false;
-      _scheduleStreamObservation();
-    }
-  }
-
-  void _scheduleStreamObservation() {
-    final generation = ++_observationGeneration;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || generation != _observationGeneration) return;
-      unawaited(_observeExistingImageStream(generation));
-    });
-  }
-
-  Future<void> _observeExistingImageStream(int generation) async {
-    if (!mounted || _streamListener != null) return;
-
-    final provider = AssetImage(widget.assetPath);
-    final configuration = createLocalImageConfiguration(context);
-
-    // Cache status lookup computes the provider key but does not resolve the
-    // stream or start image loading.
-    final cacheStatus = await provider.obtainCacheStatus(
-      configuration: configuration,
-      handleError: (error, stack) {
-        RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_CACHE_ERROR phase=initial_observation asset=${widget.assetPath} error=$error',
-        );
-      },
-    );
-    if (!mounted || generation != _observationGeneration) return;
-    RouteSnapshottingDiagnostics.mark(
-      'HOME_IMAGE_CACHE_STATUS cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
-      'phase=initial_observation asset=${widget.assetPath} '
-      'pending=${cacheStatus?.pending} keepAlive=${cacheStatus?.keepAlive} '
-      'live=${cacheStatus?.live} tracked=${cacheStatus?.tracked}',
-    );
-
-    // This runs after the Image widget's first build. Resolving the same
-    // AssetImage key joins its existing cache entry; it does not precache it.
-    final stream = provider.resolve(configuration);
-    late final ImageStreamListener listener;
-    listener = ImageStreamListener(
-      (imageInfo, synchronousCall) {
-        imageInfo.dispose();
-        if (_firstFrameRecorded) return;
-        _firstFrameRecorded = true;
-        RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_STREAM_FIRST_FRAME '
-          'cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
-          'asset=${widget.assetPath} sync=$synchronousCall',
-        );
-        stream.removeListener(listener);
-        if (identical(_observedStream, stream)) {
-          _observedStream = null;
-          _streamListener = null;
-        }
-      },
-      onError: (error, stack) {
-        RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_STREAM_ERROR asset=${widget.assetPath} error=$error',
-        );
-        stream.removeListener(listener);
-        if (identical(_observedStream, stream)) {
-          _observedStream = null;
-          _streamListener = null;
-        }
-      },
-    );
-    _observedStream = stream;
-    _streamListener = listener;
-    stream.addListener(listener);
-  }
-
-  void _removeStreamObserver() {
-    final stream = _observedStream;
-    final listener = _streamListener;
-    if (stream != null && listener != null) {
-      stream.removeListener(listener);
-    }
-    _observedStream = null;
-    _streamListener = null;
-  }
-
-  @override
   void dispose() {
     RouteSnapshottingDiagnostics.removeHomeReturnListener(_onHomeReturn);
-    _observationGeneration++;
-    _removeStreamObserver();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      widget.assetPath,
+    return Image(
+      image: _FirstFrameDiagnosticAssetImage(widget.assetPath),
       width: widget.width,
       height: widget.height,
       fit: BoxFit.fill,
