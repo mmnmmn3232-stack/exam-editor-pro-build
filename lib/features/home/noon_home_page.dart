@@ -76,6 +76,10 @@ class _FirstFrameDiagnosticAssetImage extends AssetImage {
     AssetBundleImageKey key,
     ImageErrorListener handleError,
   ) {
+    if (!routeSnapshotDiagnosticsEnabled) {
+      super.resolveStreamForKey(configuration, stream, key, handleError);
+      return;
+    }
     late final ImageStreamListener listener;
     listener = ImageStreamListener(
       (imageInfo, synchronousCall) {
