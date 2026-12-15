@@ -41,7 +41,7 @@ class RouteSnapshottingDiagnostics {
     final theme = Theme.of(context);
     final configuredBuilder = theme.pageTransitionsTheme.builders[theme.platform];
     final snapshot = route is TransitionRoute<dynamic>
-        ? (route.allowSnapshotting?.toString() ?? 'null')
+        ? route!.allowSnapshotting.toString()
         : 'n/a';
     mark(
       'HOME_IMAGE_BUILDER event=$event source=$source '
