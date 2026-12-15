@@ -398,3 +398,38 @@ The comparison is recorded strictly at the level reported by the user. No screen
 The route-scoped A/B device comparison has been performed and its user-reported visual outcome is recorded. Phase 1 is **not fully closed**: the exact reproduction sequence and diagnostic trace correlation remain outstanding. Proceed next with evidence review of the diagnostic logs and Flutter 3.50.3 source path before proposing another implementation candidate.
 
 Variant B is not approved for production. Preserve the selective allowSnapshotting: false fallback. The frozen production branch, baseline commit, and Run #1967 remain unchanged; no merge or cherry-pick is authorized or performed by this update.
+
+
+## 12. Phase 2 — preliminary Flutter 3.50.3 transition-path source audit (2026-12-15)
+
+### Source files inspected
+
+- `packages/flutter/lib/src/widgets/routes.dart` at Flutter tag `3.50.3`: `TransitionRoute.allowSnapshotting` defaults to true and documents snapshot use only for transitions whose builders support it.
+- `packages/flutter/lib/src/material/page_transitions_theme.dart` at Flutter tag `3.50.3`: `PageTransitionsTheme` selects the transition builder using `Theme.of(context).platform`. Its default Android builder is `PredictiveBackPageTransitionsBuilder`.
+- `packages/flutter/lib/src/material/predictive_back_page_transitions_builder.dart` at Flutter tag `3.50.3`: for ordinary programmatic navigation when `route.popGestureInProgress` is false, `PredictiveBackPageTransitionsBuilder` delegates to `FadeForwardsPageTransitionsBuilder`. The predictive-back gesture path is a separate shared-element transition.
+- `packages/flutter/lib/src/widgets/snapshot_widget.dart` at Flutter tag `3.50.3`: the render object captures its child through `OffsetLayer.toImageSync` when snapshotting is enabled and no cached raster exists; while a cached raster is used, the child is painted through that image. When snapshotting is disabled, the live child is painted and the retained raster is disposed.
+
+### Critical A/B validity finding
+
+The app's `AppTheme.lightTheme` and `darkTheme` do not set a custom `pageTransitionsTheme` or `platform`. On the reported Android device, the framework's default Android transition selection therefore needs to be treated as `PredictiveBackPageTransitionsBuilder` unless runtime evidence shows an override elsewhere.
+
+For ordinary push/pop navigation, that builder falls back to `FadeForwardsPageTransitionsBuilder`. Its transition implementation is Fade/Slide; its delegated transition also does not use the `allowSnapshotting` argument. The `SnapshotWidget` implementation found in this source path is used by `ZoomPageTransitionsBuilder`, not by the ordinary Android 16 FadeForwards path. Predictive-back gesture handling is a distinct path and must not be conflated with button-driven navigation.
+
+**Consequence:** the Run #1971 A/B switch changed route flags, but the source audit has not established that those flags actually activated SnapshotWidget on the navigation actions used in the user's test. The reported B-vs-A visual difference remains a valid observation, but it is not yet a valid causal demonstration that Route Snapshotting caused the delay. The earlier interpretation that B's result demonstrates a Snapshotting/image interaction is therefore downgraded to an unverified correlation pending confirmation of the effective transition path.
+
+### SnapshotWidget mechanism — candidate hypothesis only
+
+The framework source shows a plausible mechanism for a transition builder that does use SnapshotWidget: on the first paint with snapshotting enabled, the child is rasterized synchronously from the current painted layer via `toImageSync`; subsequent paints can display the retained raster instead of live child widgets until snapshotting is disabled or the cache is cleared. If an image's decoded frame is not yet available at the capture paint, a snapshot could preserve the pre-image visual state for the duration of that snapshot. This is a **testable hypothesis**, not a confirmed explanation of this app's observed delay.
+
+### Instrumentation limitation found
+
+The app-side probe logs to `debugPrint` (device log output), and no device log/trace was supplied for either A or B. It does not instrument SnapshotWidget capture/cache events directly. In addition, the Home image first-frame probe is process-wide one-shot per asset label, so it cannot independently timestamp every later route revisit; the alternate scroll-layout Image.asset call site also has no frameBuilder hook. Consequently, the current probe cannot by itself establish the exact snapshot-capture/image-frame ordering across repeated transitions.
+
+### Required next action before another APK
+
+1. Verify the runtime `ThemeData.platform` and effective `PageTransitionsBuilder` on the device/build; inspect any wrapper/package behavior that could override the standard Flutter defaults.
+2. Record whether the user's reproduction was a button-driven push/pop, system back button, or predictive-back edge gesture. Keep these as separate cases.
+3. Build a test-only, explicitly controlled transition path that demonstrably invokes SnapshotWidget for the target route pair, or otherwise instrument the actual transition builder in use. Keep the A/B variants identical except for the snapshot behavior being tested.
+4. Improve image timing instrumentation to log each relevant image frame event per navigation cycle and make device logs retrievable; add capture-path evidence only through a supported test/instrumentation seam. Do not infer snapshot capture from `allowSnapshotting=true` alone.
+
+No root cause is declared and no application implementation candidate is approved by this source audit. Preserve the production fallback and keep all further work on the investigation branch.
