@@ -139,7 +139,7 @@ class ExamPaperTemplate extends StatelessWidget {
         File(path),
         fit: BoxFit.contain,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          RouteSnapshottingDiagnostics.imageFrame('paper-template-custom-logo', frame, wasSynchronouslyLoaded);
+          RouteSnapshottingDiagnostics.imageFrame(context, 'paper-template-custom-logo', frame, wasSynchronouslyLoaded);
           return child;
         },
         errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -154,7 +154,7 @@ class ExamPaperTemplate extends StatelessWidget {
     'assets/images/school_logo_noon.png',
     fit: BoxFit.contain,
     frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-      RouteSnapshottingDiagnostics.imageFrame('paper-template-default-logo', frame, wasSynchronouslyLoaded);
+      RouteSnapshottingDiagnostics.imageFrame(context, 'paper-template-default-logo', frame, wasSynchronouslyLoaded);
       return child;
     },
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
