@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:ui' as ui;
+import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +66,182 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
   });
 }
 
+class _DiagnosedHomeArtwork extends StatefulWidget {
+  const _DiagnosedHomeArtwork({
+    required this.assetPath,
+    required this.width,
+    required this.height,
+  });
+
+  final String assetPath;
+  final double width;
+  final double height;
+
+  @override
+  State<_DiagnosedHomeArtwork> createState() => _DiagnosedHomeArtworkState();
+}
+
+class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
+  ImageStream? _observedStream;
+  ImageStreamListener? _streamListener;
+  bool _firstFrameRecorded = false;
+  int _observationGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    RouteSnapshottingDiagnostics.addHomeReturnListener(_onHomeReturn);
+  }
+
+  void _onHomeReturn() {
+    unawaited(_recordCacheStatus(phase: 'home_return'));
+  }
+
+  Future<void> _recordCacheStatus({required String phase}) async {
+    if (!mounted) return;
+    final provider = AssetImage(widget.assetPath);
+    final configuration = createLocalImageConfiguration(context);
+    final cacheStatus = await provider.obtainCacheStatus(
+      configuration: configuration,
+      handleError: (error, stack) {
+        RouteSnapshottingDiagnostics.mark(
+          'HOME_IMAGE_CACHE_ERROR phase=$phase asset=${widget.assetPath} error=$error',
+        );
+      },
+    );
+    if (!mounted) return;
+    RouteSnapshottingDiagnostics.mark(
+      'HOME_IMAGE_CACHE_STATUS cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
+      'phase=$phase asset=${widget.assetPath} pending=${cacheStatus?.pending} '
+      'keepAlive=${cacheStatus?.keepAlive} live=${cacheStatus?.live} '
+      'tracked=${cacheStatus?.tracked}',
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scheduleStreamObservation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DiagnosedHomeArtwork oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath) {
+      _removeStreamObserver();
+      _firstFrameRecorded = false;
+      _scheduleStreamObservation();
+    }
+  }
+
+  void _scheduleStreamObservation() {
+    final generation = ++_observationGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _observationGeneration) return;
+      unawaited(_observeExistingImageStream(generation));
+    });
+  }
+
+  Future<void> _observeExistingImageStream(int generation) async {
+    if (!mounted || _streamListener != null) return;
+
+    final provider = AssetImage(widget.assetPath);
+    final configuration = createLocalImageConfiguration(context);
+
+    // Cache status lookup computes the provider key but does not resolve the
+    // stream or start image loading.
+    final cacheStatus = await provider.obtainCacheStatus(
+      configuration: configuration,
+      handleError: (error, stack) {
+        RouteSnapshottingDiagnostics.mark(
+          'HOME_IMAGE_CACHE_ERROR phase=initial_observation asset=${widget.assetPath} error=$error',
+        );
+      },
+    );
+    if (!mounted || generation != _observationGeneration) return;
+    RouteSnapshottingDiagnostics.mark(
+      'HOME_IMAGE_CACHE_STATUS cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
+      'phase=initial_observation asset=${widget.assetPath} '
+      'pending=${cacheStatus?.pending} keepAlive=${cacheStatus?.keepAlive} '
+      'live=${cacheStatus?.live} tracked=${cacheStatus?.tracked}',
+    );
+
+    // This runs after the Image widget's first build. Resolving the same
+    // AssetImage key joins its existing cache entry; it does not precache it.
+    final stream = provider.resolve(configuration);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (imageInfo, synchronousCall) {
+        imageInfo.dispose();
+        if (_firstFrameRecorded) return;
+        _firstFrameRecorded = true;
+        RouteSnapshottingDiagnostics.mark(
+          'HOME_IMAGE_STREAM_FIRST_FRAME '
+          'cycle=${RouteSnapshottingDiagnostics.homeReturnSequence} '
+          'asset=${widget.assetPath} sync=$synchronousCall',
+        );
+        stream.removeListener(listener);
+        if (identical(_observedStream, stream)) {
+          _observedStream = null;
+          _streamListener = null;
+        }
+      },
+      onError: (error, stack) {
+        RouteSnapshottingDiagnostics.mark(
+          'HOME_IMAGE_STREAM_ERROR asset=${widget.assetPath} error=$error',
+        );
+        stream.removeListener(listener);
+        if (identical(_observedStream, stream)) {
+          _observedStream = null;
+          _streamListener = null;
+        }
+      },
+    );
+    _observedStream = stream;
+    _streamListener = listener;
+    stream.addListener(listener);
+  }
+
+  void _removeStreamObserver() {
+    final stream = _observedStream;
+    final listener = _streamListener;
+    if (stream != null && listener != null) {
+      stream.removeListener(listener);
+    }
+    _observedStream = null;
+    _streamListener = null;
+  }
+
+  @override
+  void dispose() {
+    RouteSnapshottingDiagnostics.removeHomeReturnListener(_onHomeReturn);
+    _observationGeneration++;
+    _removeStreamObserver();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      widget.assetPath,
+      width: widget.width,
+      height: widget.height,
+      fit: BoxFit.fill,
+      alignment: Alignment.topCenter,
+      filterQuality: FilterQuality.high,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        RouteSnapshottingDiagnostics.imageFrame(
+          context,
+          'home-artwork:${widget.assetPath}',
+          frame,
+          wasSynchronouslyLoaded,
+        );
+        return child;
+      },
+    );
+  }
+}
+
 class NoonHomePage extends StatelessWidget {
   const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onHome, this.onExams, this.onTests, this.showSettings = false});
 
@@ -88,6 +267,7 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buildStartedAt = RouteSnapshottingDiagnostics.elapsedMicroseconds;
     // Read the effective theme selected by the app root. This keeps the
     // home artwork and surfaces aligned with every inherited theme update.
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -103,6 +283,7 @@ class NoonHomePage extends StatelessWidget {
         ? 'assets/images/noon_home_dark.png'
         : 'assets/images/noon_home_light.png';
 
+    RouteSnapshottingDiagnostics.homeBuildComplete(buildStartedAt);
     return FutureBuilder<Color>(
       future: _readArtworkBottomColor(artworkAsset),
       builder: (context, artworkColorSnapshot) {
@@ -233,22 +414,10 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          artworkAsset,
+                        _DiagnosedHomeArtwork(
+                          assetPath: artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
-                          fit: BoxFit.fill,
-                          alignment: Alignment.topCenter,
-                          filterQuality: FilterQuality.high,
-                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                            RouteSnapshottingDiagnostics.imageFrame(
-                              context,
-                              'home-artwork:$artworkAsset',
-                              frame,
-                              wasSynchronouslyLoaded,
-                            );
-                            return child;
-                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
@@ -367,22 +536,10 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          artworkAsset,
+                        _DiagnosedHomeArtwork(
+                          assetPath: artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
-                          fit: BoxFit.fill,
-                          alignment: Alignment.topCenter,
-                          filterQuality: FilterQuality.high,
-                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                            RouteSnapshottingDiagnostics.imageFrame(
-                              context,
-                              'home-artwork:$artworkAsset',
-                              frame,
-                              wasSynchronouslyLoaded,
-                            );
-                            return child;
-                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.

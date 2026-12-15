@@ -17,6 +17,7 @@ class RouteSnapshottingDiagnostics {
   static final Stopwatch _clock = Stopwatch()..start();
   static int _imageEventSequence = 0;
   static int _homeReturnSequence = 0;
+  static final Set<VoidCallback> _homeReturnListeners = <VoidCallback>{};
 
   static void mark(String event) {
     if (!routeSnapshotDiagnosticsEnabled) return;
@@ -47,6 +48,7 @@ class RouteSnapshottingDiagnostics {
       'HOME_IMAGE_BUILDER event=$event source=$source '
       'frame=${frame ?? "waiting"} sync=$wasSynchronouslyLoaded '
       'route=$routeName routeType=${route?.runtimeType ?? "none"} '
+      'cycle=$_homeReturnSequence '
       'routeSnapshot=$snapshot platform=${theme.platform} '
       'configuredTransition=${configuredBuilder?.runtimeType ?? "framework-fallback"}',
     );
@@ -56,6 +58,9 @@ class RouteSnapshottingDiagnostics {
     if (!routeSnapshotDiagnosticsEnabled) return;
     final cycle = ++_homeReturnSequence;
     mark('HOME_RETURN cycle=$cycle from=$route to=$destination');
+    for (final listener in List<VoidCallback>.of(_homeReturnListeners)) {
+      listener();
+    }
   }
 }
 
