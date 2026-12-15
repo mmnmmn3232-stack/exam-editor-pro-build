@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 
 /// Opt-in diagnostics for the Route Snapshotting investigation.
 ///
@@ -14,7 +14,8 @@ class RouteSnapshottingDiagnostics {
   RouteSnapshottingDiagnostics._();
 
   static final Stopwatch _clock = Stopwatch()..start();
-  static final Set<String> _firstImageFrames = <String>{};
+  static int _imageEventSequence = 0;
+  static int _homeReturnSequence = 0;
 
   static void mark(String event) {
     if (!routeSnapshotDiagnosticsEnabled) return;
@@ -23,16 +24,37 @@ class RouteSnapshottingDiagnostics {
     );
   }
 
-  /// Called by Image.frameBuilder. Logs the first rendered frame per source
-  /// label in this process; it does not resolve providers or trigger decoding.
-  static void imageFrame(String source, int? frame, bool wasSynchronouslyLoaded) {
-    if (!routeSnapshotDiagnosticsEnabled || frame == null) return;
-    if (_firstImageFrames.add(source)) {
-      mark(
-        'IMAGE_FIRST_FRAME source=$source frame=$frame '
-        'sync=$wasSynchronouslyLoaded',
-      );
-    }
+  /// Called by Image.frameBuilder. Records every callback invocation so
+  /// repeated Home exposures can be correlated with route-return cycles.
+  /// This is a frameBuilder callback trace, not proof of a newly decoded frame.
+  static void imageFrame(
+    BuildContext context,
+    String source,
+    int? frame,
+    bool wasSynchronouslyLoaded,
+  ) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    final event = ++_imageEventSequence;
+    final route = ModalRoute.of(context);
+    final routeName = route?.settings.name ?? route?.runtimeType.toString() ?? 'none';
+    final theme = Theme.of(context);
+    final configuredBuilder = theme.pageTransitionsTheme.builders[theme.platform];
+    final snapshot = route is TransitionRoute<dynamic>
+        ? route.allowSnapshotting.toString()
+        : 'n/a';
+    mark(
+      'HOME_IMAGE_BUILDER event=$event source=$source '
+      'frame=${frame ?? "waiting"} sync=$wasSynchronouslyLoaded '
+      'route=$routeName routeType=${route?.runtimeType ?? "none"} '
+      'routeSnapshot=$snapshot platform=${theme.platform} '
+      'configuredTransition=${configuredBuilder?.runtimeType ?? "framework-fallback"}',
+    );
+  }
+
+  static void homeReturn(String route, String destination) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    final cycle = ++_homeReturnSequence;
+    mark('HOME_RETURN cycle=$cycle from=$route to=$destination');
   }
 }
 
@@ -104,6 +126,9 @@ class RouteSnapshottingObserver extends NavigatorObserver
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     mark('ROUTE_POP route=${_routeLabel(route)} to=${_routeLabel(previousRoute)}');
+    if (previousRoute != null && previousRoute.settings.name == '/') {
+      homeReturn(_routeLabel(route), _routeLabel(previousRoute));
+    }
     _routesPopping.add(route);
     _watch(route);
     if (previousRoute != null) _watch(previousRoute);
