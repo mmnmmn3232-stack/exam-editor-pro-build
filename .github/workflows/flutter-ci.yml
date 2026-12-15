@@ -99,19 +99,33 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
-      # One diagnostic APK reproduces the user-observed Variant B route settings.
-      # Application behavior is otherwise unchanged; diagnostics are opt-in.
-      - name: Build route-return diagnostic APK
+
+      # C isolates Home snapshotting: Home ON, Exams OFF, Tests OFF.
+      - name: Build route-return diagnostic APK C
         if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
-        run: flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true --dart-define=ROUTE_SNAPSHOT_FORCE_HOME_ROUTES=true
-      - name: Upload route-return diagnostic APK
+        run: flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true --dart-define=ROUTE_SNAPSHOT_HOME_ENABLED=true --dart-define=ROUTE_SNAPSHOT_EXAMS_ENABLED=false
+      - name: Upload route-return diagnostic APK C
         if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
         uses: actions/upload-artifact@v4
         with:
-          name: route-return-diagnostics-B
+          name: route-return-diagnostics-C
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+      # D isolates Exams snapshotting: Home OFF, Exams ON, Tests OFF.
+      - name: Build route-return diagnostic APK D
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        run: flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true --dart-define=ROUTE_SNAPSHOT_HOME_ENABLED=false --dart-define=ROUTE_SNAPSHOT_EXAMS_ENABLED=true
+      - name: Upload route-return diagnostic APK D
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-return-diagnostics-D
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
       # Keep the normal single-APK behavior for every non-investigation branch.
       - name: Build APK
         if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3'
