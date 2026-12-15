@@ -12,10 +12,6 @@ class AppTheme {
       TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
         allowSnapshotting: false,
       ),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.windows: ZoomPageTransitionsBuilder(),
-      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
     },
   );
 
