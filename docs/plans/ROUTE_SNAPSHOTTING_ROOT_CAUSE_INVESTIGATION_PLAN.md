@@ -454,3 +454,42 @@ The Flutter 3.50.3 source path was checked against this clarification. In `_Pred
 This matters because the inspected FadeForwards path does not consume `allowSnapshotting` to instantiate/use SnapshotWidget. Therefore, the three-button reproduction is additional evidence that the observed delay cannot currently be attributed to SnapshotWidget or to the route flag alone. It also makes it especially important to verify the app's effective runtime transition builder and any wrappers/overrides before designing another experiment.
 
 The user result is visual testimony only; no device log or trace was supplied. Do not infer that every system-back implementation or every route uses this exact path without runtime verification. No new APK, code change, merge, or production-branch modification is authorized by this observation. Keep B unapproved and preserve the frozen production fallback.
+
+## 10. Phase 1 — route-return reproduction refinement and transition-source cross-check (2026-12-15)
+
+### User-reported reproduction refinement
+
+The user clarified the Variant B behavior on the Samsung Galaxy S21 FE:
+
+- Cold launch into Home: no delayed-image symptom.
+- Remaining on Home and temporarily backgrounding/resuming the app: no symptom by itself.
+- Entering Exams (/exams) and returning to Home: symptom appears.
+- Entering Tests (/tests) and returning to Home: symptom appears.
+- Entering the Home PDF-upload flow (/upload-pdf) and returning to Home: symptom appears.
+
+This is user-observed runtime evidence. No recording, route trace, repeat count, frame-time capture, or memory measurement accompanied the report.
+
+### Source facts checked during this session
+
+- In the investigation branch current exam_editor_app.dart, the A/B switch controls Snapshotting on the initial Home route, /exams, and /tests. The /upload-pdf route does not explicitly set allowSnapshotting, so it retains the framework default.
+- The Home route remains represented by HomeNavigationShell; the three flows are pushed through its Navigator rather than replacing Home with a new root route.
+- The current AppTheme.lightTheme and darkTheme do not specify pageTransitionsTheme or platform.
+- Flutter 3.50.3 Android default builder is PredictiveBackPageTransitionsBuilder.
+- In Flutter 3.50.3, a three-button Back event is excluded from starting route.popGestureInProgress; the predictive builder therefore uses its FadeForwardsPageTransitionsBuilder fallback.
+- The inspected FadeForwardsPageTransitionsBuilder implementation does not create or use SnapshotWidget. The predictive gesture path is separate and still needs to be traced against the actual device event.
+- The current diagnostic helper logs route push/pop, route animation status, and transition frame timings, but its image-frame probe records only the first frame per source label in the process. It therefore cannot establish whether the Home artwork emits a fresh frame, is reused from cache, or remains visually stale on each return.
+
+### Updated interpretation
+
+The repeatable trigger is now described as returning to Home after pushing any of the three Home flows, not cold launch or app resume alone. This points the next investigation at the shared covered-route / return lifecycle and the Home artwork image readiness/rendering on re-exposure.
+
+The A/B result remains a correlation, not proof that SnapshotWidget is the cause. In particular, the three-button result and Flutter 3.50.3 fallback implementation make it necessary to verify the effective runtime transition path and any delegated transition before attributing the behavior to Snapshotting.
+
+### Next diagnostic action
+
+Before another APK build or application behavior change:
+
+1. Add a source-backed check of the effective Android transition builder and route transition path for push and pop.
+2. Extend diagnostics to distinguish each Home return cycle and image frame/readiness event; do not use a process-wide one-shot image marker as evidence of revisit behavior.
+3. Capture the exact route sequence and transition/frame timing on the same device for each of /exams, /tests, and /upload-pdf.
+4. Keep the frozen production branch unchanged. Do not claim root cause until the new trace distinguishes transition behavior from image-provider/cache/readiness behavior.
