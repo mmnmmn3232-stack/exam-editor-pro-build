@@ -493,3 +493,26 @@ Before another APK build or application behavior change:
 2. Extend diagnostics to distinguish each Home return cycle and image frame/readiness event; do not use a process-wide one-shot image marker as evidence of revisit behavior.
 3. Capture the exact route sequence and transition/frame timing on the same device for each of /exams, /tests, and /upload-pdf.
 4. Keep the frozen production branch unchanged. Do not claim root cause until the new trace distinguishes transition behavior from image-provider/cache/readiness behavior.
+## 11. Phase 1 — diagnostic instrumentation implementation (2026-12-15)
+
+### Implemented on the investigation branch
+
+- `RouteSnapshottingDiagnostics.imageFrame` now records every `Image.frameBuilder` callback invocation with a monotonically increasing event number, frame index or waiting state, synchronous-load flag, current route identity/name, route `allowSnapshotting`, current platform, and the platform-selected `PageTransitionsTheme` builder type.
+- Both Home artwork layout branches now use the same image callback instrumentation. Previously only the tall-screen/column layout branch had a probe; the scroll-layout branch had none.
+- The Navigator observer now emits a numbered `HOME_RETURN` event when a popped route returns to the root route named `/`. Existing push/pop, animation-status, app-lifecycle, and transition-frame timing events remain enabled.
+- CI now builds one diagnostic APK for this investigation branch, using the already tested Variant B route flags plus `ROUTE_SNAPSHOT_DIAGNOSTICS=true`; artifact name: `route-return-diagnostics-B`. The two-APK A/B matrix was removed from this investigation workflow to keep this round to one diagnostic build.
+
+### Scope and interpretation limits
+
+- No route flag, page transition implementation, image provider, image cache, or user-visible rendering behavior was changed. The only application-source changes add diagnostic callbacks/logging.
+- `configuredTransition` records the platform-selected builder from the active `ThemeData`. It does not by itself prove whether a delegated transition wraps/replaces the route transition at runtime.
+- `HOME_IMAGE_BUILDER` records invocations of Flutter's `Image.frameBuilder`; it is not an independent `ImageStreamListener` and does not prove a new decode or a newly delivered frame. Its event sequence lets repeated callback invocations be distinguished without adding a second image stream subscription that could perturb image loading.
+- The new `HOME_RETURN` event is emitted only when the destination route is the root route named `/`. Verify the actual route labels in device logs before interpreting missing events.
+
+### Commits and CI
+
+- Diagnostics helper: `7c9ee361db28c06a973d70a3b8034b5765d1ee9a`.
+- Home image instrumentation: `03c0c5602e5fefd0513ee11da718ddf4c6755b99`.
+- Single diagnostic build workflow: `b50dc9415e0de8d1b7abf5240789f44f85e9c45c`.
+- CI Run #1984 / `49535967605` was observed in progress after the workflow commit; no success or artifact is claimed yet.
+- All changes are confined to `investigation/route-snapshotting-flutter-3.50.3`. The frozen production branch remains untouched.
