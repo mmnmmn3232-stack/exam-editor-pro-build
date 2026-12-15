@@ -95,6 +95,7 @@ class _FirstFrameDiagnosticAssetImage extends AssetImage {
           'HOME_IMAGE_STREAM_ERROR asset=$assetName error=$error',
         );
         stream.removeListener(listener);
+        Error.throwWithStackTrace(error, stack ?? StackTrace.current);
       },
     );
     // Observe the same stream before AssetImage resolves it. The surrounding
