@@ -438,3 +438,19 @@ No root cause is declared and no application implementation candidate is approve
 ### User clarification — back navigation method (2026-12-15)
 
 The user clarified that they always use the phone's system Back control, not an in-app Back button. This narrows the reproduction to system-initiated Back. It does **not yet** distinguish Android's three-button navigation Back control from the edge-swipe predictive-back gesture; record that distinction before assigning the exact Flutter transition path. Do not classify this as an in-app button-driven pop.
+
+
+### Follow-up device test — Variant B with three-button system Back (2026-12-15)
+
+The user repeated Variant B using Android's three-button navigation and reported that the same Home-image delay was still present. This is a separate confirmation from the earlier edge-swipe test:
+
+- Edge-swipe predictive Back in B: delay reported.
+- Three-button system Back in B: same delay reported.
+- Earlier Variant A test: delay not observed.
+- Logo and watermark: no issue reported in either B test.
+
+The Flutter 3.50.3 source path was checked against this clarification. In `_PredictiveBackGestureDetectorState.handleStartBackGesture`, a back event marked `isButtonEvent` is explicitly excluded from starting a route pop gesture. Consequently, `route.popGestureInProgress` is not set by that button event. `PredictiveBackPageTransitionsBuilder` then takes its non-gesture fallback, `FadeForwardsPageTransitionsBuilder`. This is distinct from the edge-swipe predictive-back transition.
+
+This matters because the inspected FadeForwards path does not consume `allowSnapshotting` to instantiate/use SnapshotWidget. Therefore, the three-button reproduction is additional evidence that the observed delay cannot currently be attributed to SnapshotWidget or to the route flag alone. It also makes it especially important to verify the app's effective runtime transition builder and any wrappers/overrides before designing another experiment.
+
+The user result is visual testimony only; no device log or trace was supplied. Do not infer that every system-back implementation or every route uses this exact path without runtime verification. No new APK, code change, merge, or production-branch modification is authorized by this observation. Keep B unapproved and preserve the frozen production fallback.
