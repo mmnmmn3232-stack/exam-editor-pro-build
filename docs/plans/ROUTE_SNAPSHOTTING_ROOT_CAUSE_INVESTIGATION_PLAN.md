@@ -433,3 +433,8 @@ The app-side probe logs to `debugPrint` (device log output), and no device log/t
 4. Improve image timing instrumentation to log each relevant image frame event per navigation cycle and make device logs retrievable; add capture-path evidence only through a supported test/instrumentation seam. Do not infer snapshot capture from `allowSnapshotting=true` alone.
 
 No root cause is declared and no application implementation candidate is approved by this source audit. Preserve the production fallback and keep all further work on the investigation branch.
+
+
+### User clarification — back navigation method (2026-12-15)
+
+The user clarified that they always use the phone's system Back control, not an in-app Back button. This narrows the reproduction to system-initiated Back. It does **not yet** distinguish Android's three-button navigation Back control from the edge-swipe predictive-back gesture; record that distinction before assigning the exact Flutter transition path. Do not classify this as an in-app button-driven pop.
