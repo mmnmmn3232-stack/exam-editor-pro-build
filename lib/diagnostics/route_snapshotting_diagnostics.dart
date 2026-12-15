@@ -19,6 +19,17 @@ class RouteSnapshottingDiagnostics {
   static int _homeReturnSequence = 0;
   static final Set<VoidCallback> _homeReturnListeners = <VoidCallback>{};
 
+  static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
+  static int get homeReturnSequence => _homeReturnSequence;
+
+  static void homeBuildComplete(int startedAtMicroseconds) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    mark(
+      'HOME_BUILD duration=${_clock.elapsedMicroseconds - startedAtMicroseconds}us '
+      'cycle=$_homeReturnSequence',
+    );
+  }
+
   static void mark(String event) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     debugPrint(
