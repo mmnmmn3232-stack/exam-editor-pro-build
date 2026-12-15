@@ -547,6 +547,7 @@ class ExamHomePageState extends State<ExamHomePage> {
                   systemNavigationBarIconBrightness: Brightness.light,
                 ),
                 automaticallyImplyLeading: false,
+                leading: const BackButton(),
                 centerTitle: true,
                 toolbarHeight: 56,
                 backgroundColor: const Color(0xFF303B49),
