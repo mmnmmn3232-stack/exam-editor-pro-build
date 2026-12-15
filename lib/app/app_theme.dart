@@ -4,6 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppTheme {
   AppTheme._();
 
+  // Diagnostic intervention: preserve each platform's existing transition
+  // builder, but disable SnapshotWidget-based snapshots on Android.
+  static const PageTransitionsTheme _diagnosticPageTransitionsTheme =
+      PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+        allowSnapshotting: false,
+      ),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+    },
+  );
+
   static final ValueNotifier<ThemeMode> mode =
       ValueNotifier<ThemeMode>(ThemeMode.system);
 
@@ -13,6 +28,7 @@ class AppTheme {
     fontFamily: 'Arial',
     scaffoldBackgroundColor: const Color(0xFFFFF7EC),
     appBarTheme: const AppBarTheme(centerTitle: false),
+    pageTransitionsTheme: _diagnosticPageTransitionsTheme,
   );
 
   static final ThemeData darkTheme = ThemeData(
@@ -22,6 +38,7 @@ class AppTheme {
       brightness: Brightness.dark,
     ),
     fontFamily: 'Arial',
+    pageTransitionsTheme: _diagnosticPageTransitionsTheme,
   );
 
   static ThemeMode get systemMode => ThemeMode.system;
