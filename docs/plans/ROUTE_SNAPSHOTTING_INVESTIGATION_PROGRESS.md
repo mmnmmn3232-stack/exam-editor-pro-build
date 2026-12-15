@@ -231,3 +231,11 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Probe review: diagnostic output is `debugPrint` device logging, no A/B logcat/trace has been supplied, SnapshotWidget capture is not directly instrumented, and the Home image first-frame marker is one-shot per asset label per process. The alternate scroll-layout image call site lacks the frameBuilder marker. These limitations prevent event-order reconstruction from the current evidence alone.
 - No root cause declared. No app code or CI workflow changed in this audit. Production branch and Run #1967 remain untouched.
 - Next action: establish the actual device transition path and reproduction gesture, then prepare a controlled test-only transition that demonstrably uses SnapshotWidget; improve per-navigation image timing/log retrieval before another A/B build.
+
+
+### Session 6 — system Back clarification
+
+- User confirmed: they always return using the phone's system Back control, never the in-app Back button.
+- This excludes the in-app Back-button path for the reported reproduction.
+- Remaining ambiguity: whether the phone is configured for three-button navigation (tap Back) or gesture navigation (swipe inward from the screen edge). This matters because Flutter's predictive-back gesture path differs from ordinary system Back handling.
+- Next: ask only which system navigation method is active, then map the observed path against Flutter 3.50.3. No APK or code change is warranted yet.
