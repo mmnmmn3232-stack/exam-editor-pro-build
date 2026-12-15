@@ -729,7 +729,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (element.type == 'pdf_background') {
       return Image.file(File(element.content), fit: BoxFit.fill,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          RouteSnapshottingDiagnostics.imageFrame('editor-pdf-background', frame, wasSynchronouslyLoaded);
+          RouteSnapshottingDiagnostics.imageFrame(context, 'editor-pdf-background', frame, wasSynchronouslyLoaded);
           return child;
         },
         errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.picture_as_pdf, color: Colors.red)));
@@ -1629,7 +1629,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                         height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain,
                         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                          RouteSnapshottingDiagnostics.imageFrame('editor-watermark-file', frame, wasSynchronouslyLoaded);
+                          RouteSnapshottingDiagnostics.imageFrame(context, 'editor-watermark-file', frame, wasSynchronouslyLoaded);
                           return child;
                         })
                     : const SizedBox.shrink())))),
@@ -1667,7 +1667,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     child: element.type == 'image'
                       ? Image.file(File(element.content), fit: BoxFit.contain,
                           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                            RouteSnapshottingDiagnostics.imageFrame('editor-element-image', frame, wasSynchronouslyLoaded);
+                            RouteSnapshottingDiagnostics.imageFrame(context, 'editor-element-image', frame, wasSynchronouslyLoaded);
                             return child;
                           },
                           errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
