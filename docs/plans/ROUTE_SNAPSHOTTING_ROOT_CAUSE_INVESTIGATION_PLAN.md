@@ -361,3 +361,15 @@ Phase 1 is in progress. Instrumentation source is present, but the diagnostic bu
 ### Phase 1 conclusion at this point
 
 The user has confirmed normal behavior on the diagnostic fallback. The route-scoped A/B switch and two-artifact workflow have been submitted, but no conclusion about Snapshotting-enabled behavior can be drawn until Variant B is installed and tested. No root cause is established; Phase 2 source investigation remains pending.
+
+
+### Run #1971 — A/B build completed successfully
+
+- Run: [#1971](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49410361675), Run ID `49410361675`, workflow conclusion: **success**.
+- Job `verify`: success. Flutter setup, Android scaffold/configuration, dependency resolution, `flutter analyze`, `flutter test`, both release builds, and both artifact uploads completed successfully.
+- The ordinary single-APK steps were correctly skipped on the investigation branch.
+- Artifact A: `route-snapshotting-A-fallback`; artifact ID `16817034776`; size 37,915,883 bytes; SHA-256 `85467195a9dd12f01748a39e5b38104bc31046a7b4eefe1af220f39a6953f673`; expires 2026-12-28.
+- Artifact B: `route-snapshotting-B-home-exams-tests`; artifact ID `16816298936`; size 37,915,889 bytes; SHA-256 `beccd6519f1036d59f04c35f2d38981feeb07fb7e186eee171a7236e1b237d32`; expires 2026-12-28.
+- Both artifacts are attached to branch `investigation/route-snapshotting-flutter-3.50.3` at workflow head commit `478f988cb30fc8359a9686220e30dd1d245c2506`.
+- Build and static validation are complete. Neither artifact has yet been reported installed/tested by the user; no runtime conclusion about Snapshotting-enabled behavior is available.
+- Next gate: install A and B separately and execute identical navigation/image scenarios. Record which APK is installed for each trial. Keep the production branch frozen.
