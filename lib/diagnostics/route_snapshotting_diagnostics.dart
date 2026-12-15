@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -40,7 +41,7 @@ class RouteSnapshottingDiagnostics {
     final theme = Theme.of(context);
     final configuredBuilder = theme.pageTransitionsTheme.builders[theme.platform];
     final snapshot = route is TransitionRoute<dynamic>
-        ? route.allowSnapshotting.toString()
+        ? (route.allowSnapshotting?.toString() ?? 'null')
         : 'n/a';
     mark(
       'HOME_IMAGE_BUILDER event=$event source=$source '
@@ -127,7 +128,10 @@ class RouteSnapshottingObserver extends NavigatorObserver
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     mark('ROUTE_POP route=${_routeLabel(route)} to=${_routeLabel(previousRoute)}');
     if (previousRoute != null && previousRoute.settings.name == '/') {
-      homeReturn(_routeLabel(route), _routeLabel(previousRoute));
+      RouteSnapshottingDiagnostics.homeReturn(
+        _routeLabel(route),
+        _routeLabel(previousRoute),
+      );
     }
     _routesPopping.add(route);
     _watch(route);
