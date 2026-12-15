@@ -252,3 +252,25 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Evidence limit: user-reported visual result only; no logcat, trace, frame timings, recording, or repeat count supplied.
 - Decision: no new APK or code change from this result. Variant B remains unapproved; keep the selective production fallback and frozen production branch unchanged.
 - Next: verify the effective transition builder at runtime and identify any alternate path/wrapper that could make the A/B flag consequential. Design instrumentation before another build.
+
+### Session 5 — route-return reproduction refinement and Flutter transition cross-check
+
+- Date: 2026-12-15
+- Working branch: investigation/route-snapshotting-flutter-3.50.3.
+- User clarified Variant B behavior on the Samsung Galaxy S21 FE:
+  - Cold launch: no Home-image delay.
+  - Staying on Home and temporarily backgrounding/resuming: no delay by itself.
+  - Entering Exams (/exams) and returning: delay appears.
+  - Entering Tests (/tests) and returning: delay appears.
+  - Entering the PDF-upload flow (/upload-pdf) and returning: delay appears.
+- This is recorded as user-reported device behavior; no screen recording, device log, exact repeat count, frame-time trace, or memory measurement was supplied.
+- Source review confirmed that the Home route is retained beneath pushed routes in HomeNavigationShell; the three flows are pushed through its Navigator.
+- The A/B switch affects the initial Home route, /exams, and /tests. The /upload-pdf route does not explicitly set allowSnapshotting and retains the framework default.
+- AppTheme.lightTheme and darkTheme do not set pageTransitionsTheme or platform.
+- Flutter 3.50.3 source identifies PredictiveBackPageTransitionsBuilder as the Android default. A three-button Back event does not start route.popGestureInProgress; the builder uses its FadeForwardsPageTransitionsBuilder fallback. The inspected FadeForwards implementation does not use SnapshotWidget.
+- Consequence: the three-button reproduction weakens a direct SnapshotWidget-only explanation. The effective runtime transition path, including any delegated transition, still requires verification.
+- Diagnostic limitation confirmed: RouteSnapshottingDiagnostics.imageFrame records only the first frame per source label for the entire process. It cannot characterize image readiness or frame delivery on subsequent Home returns.
+- Current interpretation: the reproducible trigger is the shared return to the retained Home route after any of the three flows. This is not yet a root-cause finding.
+- Next action: design/implement narrowly scoped diagnostics for effective transition path, per-return route lifecycle, and repeat image readiness/frame events before producing another APK. No application behavior change is authorized by this entry.
+- Changes in this session: documentation only. No application source, CI workflow, build configuration, production branch, merge, or cherry-pick was changed.
+- Frozen production branch feature/purple-template-programmatic at 217a9cb4169d6d64522e8ecfdbcd16417408a039 remains untouched.
