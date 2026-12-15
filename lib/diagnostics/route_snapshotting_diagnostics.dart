@@ -22,6 +22,14 @@ class RouteSnapshottingDiagnostics {
   static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
   static int get homeReturnSequence => _homeReturnSequence;
 
+  static void addHomeReturnListener(VoidCallback listener) {
+    _homeReturnListeners.add(listener);
+  }
+
+  static void removeHomeReturnListener(VoidCallback listener) {
+    _homeReturnListeners.remove(listener);
+  }
+
   static void homeBuildComplete(int startedAtMicroseconds) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     mark(
