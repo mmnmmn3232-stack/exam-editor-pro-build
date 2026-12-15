@@ -337,3 +337,88 @@
 - أُضيفت نتيجة اختبار الهاتف للحالتين C وD من Run #2003، مع حصر الاستنتاج في أثر تفعيل Snapshotting لمسار Home.
 - حُددت جلسة رصد واحدة على الحالة C كخطوة تالية؛ لم تُنفذ الجلسة ولم يُعتمد أي بناء أو تعديل إضافي.
 - لم يُعدّل الفرع الإنتاجي المجمد ولم تُنقل إليه أي تغييرات.
+
+
+## 14. نتائج جلسة الرصد C — Run #2013 وسجلات الهاتف
+
+### 14.1 هوية البناء
+
+- الفرع: `investigation/route-snapshotting-flutter-3.50.3`.
+- Commit البناء: `ebeb2ff45d2a0cfe41c83f81a8058b73fd2bcbbf`.
+- GitHub Actions Run #2013 — ID `49606877913` — النتيجة Success.
+- نجح `flutter analyze` و`flutter test` وبناء ورفع Artifact `route-return-diagnostics-C`.
+- إعداد C: Snapshotting لمسار `/` مفعّل، ولمساري `/exams` و`/tests` معطّل.
+- أبلغ المستخدم بعد تثبيت C أن المشكلة ما زالت تظهر عند الرجوع من «امتحاناتي» إلى الرئيسية.
+
+### 14.2 ما أظهرته سجلات الهاتف
+
+استُخرج ملفان من Logcat وأُرسلا في المحادثة: `route-snapshot-C-logs.txt` و`route-snapshot-C-all-probe.txt`. تحليل السجلات أظهر جلستين للعودة:
+
+| المؤشر | الجلسة الأولى | الجلسة الثانية |
+|---|---:|---:|
+| HOME_RETURN | 28219 ms | 3302 ms |
+| فحص ImageCache بعد العودة | +6 ms | +1 ms |
+| HOME_IMAGE_BUILDER: waiting | +16 ms | +12 ms |
+| HOME_IMAGE_STREAM_FIRST_FRAME | +49 ms | +44 ms |
+| HOME_IMAGE_BUILDER: frame 0 | +61 ms | +47 ms |
+
+وفي فحص Cache عند العودة، كانت القيم المسجلة للصورة النشطة `noon_home_dark.png`:
+`pending=false`, `keepAlive=false`, `live=false`, `tracked=false` في الجلستين.
+
+سُجلت كذلك قياسات TRANSITION_FRAME. في الجلسة الأولى: Build نحو 2.95 ms وRaster نحو 16.76 ms وTotal نحو 97.24 ms. وفي الثانية: Build نحو 0.11 ms وRaster نحو 4.78 ms وTotal نحو 42.10 ms. هذه القياسات تخص إطارات انتقال مرصودة، ولا يربط التشخيص الحالي إطارًا بعينه بظهور صورة Home على الشاشة.
+
+### 14.3 حدود ما تثبته السجلات
+
+**حقائق مثبتة من السجلات:**
+1. استمرت المشكلة في حالة C على جهاز المستخدم.
+2. عند لحظة فحص Cache بعد HOME_RETURN لم تكن الصورة ضمن حالات Cache الأربع المسجلة.
+3. سجل ImageBuilder حالة waiting ثم سجل ImageStream وصول أول إطار بعد نحو 44–49 ms من HOME_RETURN في الجلستين.
+4. توجد قياسات Build/Raster لإطارات انتقال، لكنها غير مرتبطة في السجل بإطار عرض الصورة تحديدًا.
+
+**استنتاج محدود:** الصورة لم تكن متاحة كإطار متزامن عند بداية العودة، ثم وصل أول إطار إلى ImageStream خلال نحو 44–49 ms. هذا لا يثبت أن هذه المدة هي كامل التأخر المرئي، ولا أن فقدان Cache هو السبب الجذري.
+
+**غير مثبت:** سبب خروج الصورة من حالات Cache؛ هل حدث إخلاء فعلي، أم تغير في هوية/دورة ImageStream أو توقيت فحص الحالة، أم عامل آخر. كذلك لا تثبت السجلات أن Raster هو موضع التعطيل أو أن SnapshotWidget هو من تسبب مباشرة في فقدان Cache.
+
+## 15. مراجعة تغطية التشخيص ومصدر صورة Home بعد جلسة C
+
+أُعيدت مراجعة المصدر الفعلي على الفرع المستهدف، وبالأخص:
+- `lib/features/home/noon_home_page.dart` (Blob: `02f566c93ea55ac25215f0e9a6a86a26bb660cc4`).
+- `lib/diagnostics/route_snapshotting_diagnostics.dart` (Blob: `3c79adc3c14704f766070113b091ed939fe55d8c`).
+
+### 15.1 مسار الصورة المعروضة
+
+- تُعرض الصورة عبر `Image(image: _FirstFrameDiagnosticAssetImage(...))` داخل `_DiagnosedHomeArtwork`.
+- `_FirstFrameDiagnosticAssetImage` يرث من `AssetImage` ويضيف مستمعًا إلى **نفس ImageStream** قبل استدعاء `super.resolveStreamForKey`؛ يسجل أول إطار ثم يزيل مستمعه. لا ينشئ هذا التشخيص resolve منفصلًا للصورة.
+- `Image.frameBuilder` يسجل callback وحالة frame، لكنه لا يثبت وحده أن الإطار رُسم فعليًا على الشاشة أو اكتمل Raster له.
+- فحص Cache يتم عبر `AssetImage.obtainCacheStatus` عند HOME_RETURN وباستخدام ImageConfiguration مبني على حجم الصورة. إنه فحص لحظي غير كافٍ وحده لتحديد سبب غياب الصورة من حالات Cache، ولا يسجل تاريخ الإخلاء أو من نفذه.
+
+### 15.2 مسار فك الترميز المنفصل للون الحافة
+
+- `_readArtworkBottomColor` ينفذ `rootBundle.load` ثم `instantiateImageCodec` و`getNextFrame` و`toByteData(rawRgba)`.
+- يحتفظ بـ`Future<Color>` في خريطة static `_artworkBottomColorCache` حسب مسار الأصل.
+- يسجل المصدر `ARTWORK_EDGE_DECODE_START` قبل التحميل، و`ARTWORK_EDGE_DECODE_COMPLETE` بعد `getNextFrame` وقبل `toByteData`. لذلك لا يغطي هذا الزوج كامل زمن معالجة لون الحافة، ولا يقيس فك ترميز ImageStream المستخدم لعرض الصورة مباشرة.
+- هذا مسار منفصل عن ImageProvider المستخدم في عرض الخلفية؛ وجوده في المصدر لا يثبت أنه سبب تأخر الصورة.
+
+### 15.3 فجوة القياس المتبقية
+
+التشخيص الحالي لا يحدد:
+1. متى ولماذا خرجت الصورة من ImageCache أو فقدت حالات التتبع.
+2. هل وصل frameBuilder callback قبل أول frame timing الذي يحتوي على Raster للصورة، وأي إطار Raster احتواها.
+3. متى اكتمل رسم الصورة فعليًا على الشاشة؛ أول ImageStream frame ليس مساويًا لإتمام العرض.
+4. الزمن الكامل لمسار لون الحافة، بما في ذلك `toByteData`، ومدى تداخله مع تحميل صورة الخلفية.
+
+كما أن `HOME_BUILD` يقيس الجزء المتزامن من `NoonHomePage.build` فقط، ولا يشمل بناء child داخل FutureBuilder أو layout أو Raster.
+
+### 15.4 الخطوة التالية المحددة
+
+قبل أي تدخل في سياسة الاحتفاظ أو Cache، يجب سد فجوة القياس فقط: تصميم إضافة تشخيصية محدودة تربط دورة العودة نفسها بـ(أ) حالة Cache عند نقاط زمنية متتابعة، (ب) callback الخاص بـImageStream/frameBuilder، و(ج) FrameTiming اللاحق، مع فصل ذلك عن مسار لون الحافة. يجب أن تكون الإضافة رصدية ولا تغيّر ImageProvider أو إعدادات Cache أو FilterQuality أو Snapshotting.
+
+لا يُنفذ هذا التعديل ولا يُنشأ APK جديد قبل عرض diff المقترح ونطاقه والحصول على موافقة المستخدم.
+
+## 16. سجل التحديث — جلسة C
+
+- أضيفت نتيجة اختبار الهاتف لنسخة C المبنية في Run #2013.
+- أضيفت التوقيتات المستخرجة من جلستي Logcat مع حدود الاستنتاج.
+- أُعيدت مراجعة مصدر `NoonHomePage` وطبقة التشخيص، ووُثقت الفجوة بين وصول ImageStream frame واكتمال Raster/العرض الفعلي.
+- لم يُجر أي تعديل برمجي في هذا التحديث، ولم يُشغّل بناء أو CI جديد.
+- لم يُعدّل الفرع الإنتاجي المجمد ولم تُنقل إليه أي تغييرات.
