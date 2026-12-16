@@ -86,6 +86,7 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    NoonDiagnosticConfig.log('HOME_REBUILD', 'NoonHomePage build', enabled: NoonDiagnosticConfig.logHomeRebuilds);
     // Read the effective theme selected by the app root. This keeps the
     // home artwork and surfaces aligned with every inherited theme update.
     final isDark = Theme.of(context).brightness == Brightness.dark;
