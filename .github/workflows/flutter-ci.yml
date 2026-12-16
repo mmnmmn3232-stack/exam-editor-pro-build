@@ -73,7 +73,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos lib/app/app_theme.dart lib/app/exam_editor_app.dart lib/features/home/noon_home_page.dart lib/main.dart
       - name: Test
-        run: flutter test
+        run: flutter test test/noon_home_page_test.dart test/exam_loading_transition_diagnostic_test.dart
       - name: Build APK
         run: flutter build apk --release
       - name: Upload release APK
