@@ -183,6 +183,30 @@ jobs:
           if source.count(old) != 1: raise SystemExit("RenderImage.paint anchor changed")
           render.write_text(source.replace(old, new, 1))
 
+          source = image.read_text()
+          line = next((line for line in source.splitlines() if "IMAGE_SOURCE_UPDATE" in line), None)
+          if line is None:
+              raise SystemExit("IMAGE_SOURCE_UPDATE diagnostic line missing")
+          replacement = """              debugPrint('[RouteSnapshotProbe SDK] IMAGE_SOURCE_UPDATE state=' + identityHashCode(this).toString() + ' oldStreamId=' + identityHashCode(_imageStream).toString() + ' oldCompleter=' + (_imageStream?.completer == null ? 'null' : identityHashCode(_imageStream!.completer!).toString()) + ' newStreamId=' + identityHashCode(newStream).toString() + ' newCompleter=' + (newStream.completer == null ? 'null' : identityHashCode(newStream.completer!).toString()) + ' oldStreamKey=' + (_imageStream?.key.toString() ?? 'null') + ' newStreamKey=' + newStream.key.toString());"""
+          source = source.replace(line, replacement, 1)
+          image.write_text(source)
+
+          scheduler = flutter_root / "packages/flutter/lib/src/scheduler/binding.dart"
+          source = scheduler.read_text()
+          old = """      addTimingsCallback((List<FrameTiming> timings) {
+        timings.forEach(_profileFramePostEvent);
+      });"""
+          new = """      addTimingsCallback((List<FrameTiming> timings) {
+        for (final FrameTiming timing in timings) {
+          debugPrint('[RouteSnapshotProbe SDK] FRAME_TIMING buildStart=' + timing.timestampInMicroseconds(FramePhase.buildStart).toString() + ' buildFinish=' + timing.timestampInMicroseconds(FramePhase.buildFinish).toString() + ' rasterStart=' + timing.timestampInMicroseconds(FramePhase.rasterStart).toString() + ' rasterFinish=' + timing.timestampInMicroseconds(FramePhase.rasterFinish).toString() + ' totalSpan=' + timing.totalSpan.inMicroseconds.toString());
+          _profileFramePostEvent(timing);
+        }
+      });"""
+          if source.count(old) != 1:
+              raise SystemExit("SchedulerBinding timing callback anchor changed")
+          scheduler.write_text(source.replace(old, new, 1))
+
+          print("Added explicit null-safe stream/completer fields and FrameTiming milestones.")
           print("Added memory-pressure, ImageCache clear/evict/LRU, Provider-key, frame-receipt and RenderImage.paint diagnostics.")
           print("Application code, navigation, snapshotting flags and ImageCache policy remain unchanged.")
           PY
