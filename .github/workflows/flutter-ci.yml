@@ -2,6 +2,7 @@ name: Flutter CI
 
 # APK artifact uploads are disabled by default. CI performs analysis, tests, and APK build only.
 # Settings batch branches are included to verify the settings experience without changing navigation.
+# Keep home-artwork stream/cache and SnapshotWidget lifecycle probes enabled for regression verification.
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
