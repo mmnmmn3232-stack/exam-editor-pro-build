@@ -62,15 +62,11 @@ jobs:
 
           image = candidates[1]
           source = image.read_text()
-          listen = """    _isListeningToStream = true;
-              _imageStream!.addListener(_getListener());
-              _completerHandle?.dispose();"""
-          listen_new = """    _isListeningToStream = true;
-              debugPrint('[RouteSnapshotProbe SDK] IMAGE_LISTEN state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
-              _imageStream!.addListener(_getListener());
-              _completerHandle?.dispose();"""
-          if listen not in source:
-              raise SystemExit("ImageState listen anchor changed")
+          listen = "    _isListeningToStream = true;"
+          listen_new = listen + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_LISTEN state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');"""
+          if source.count(listen) != 1:
+              raise SystemExit(f"Expected exactly one ImageState listen anchor, found {source.count(listen)}")
           source = source.replace(listen, listen_new, 1)
 
           stop = """    if (keepStreamAlive && _completerHandle == null && _imageStream?.completer != null) {
