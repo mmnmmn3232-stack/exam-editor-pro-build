@@ -91,33 +91,18 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
 }
 
 Widget _buildHomeArtwork(String assetPath, double width, double height) {
-  if (routeSnapshotDiagnosticsEnabled) {
-    RouteSnapshottingDiagnostics.mark(
-      'HOME_ARTWORK_BUILD asset=$assetPath width=$width height=$height '
-      'diagnosticStateful=true',
-    );
-    return _DiagnosedHomeArtwork(
-      assetPath: assetPath,
-      width: width,
-      height: height,
-    );
-  }
-  return Image.asset(
-    assetPath,
+  RouteSnapshottingDiagnostics.mark(
+    'HOME_ARTWORK_BUILD asset=$assetPath width=$width height=$height '
+    'retainedFrame=true diagnostics=$routeSnapshotDiagnosticsEnabled',
+  );
+  // Keep this stateful boundary in production as well as diagnostic builds:
+  // ImageCache eviction can replace the ImageStream while the route remains
+  // mounted. The last decoded frame must remain visible until its replacement
+  // is ready, so SnapshotWidget cannot capture a transient blank background.
+  return _DiagnosedHomeArtwork(
+    assetPath: assetPath,
     width: width,
     height: height,
-    fit: BoxFit.fill,
-    alignment: Alignment.topCenter,
-    filterQuality: FilterQuality.high,
-    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-      RouteSnapshottingDiagnostics.imageFrame(
-        context,
-        'home-artwork:$assetPath',
-        frame,
-        wasSynchronouslyLoaded,
-      );
-      return child;
-    },
   );
 }
 
@@ -162,6 +147,8 @@ class _DiagnosedHomeArtwork extends StatefulWidget {
 }
 
 class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
+  Widget? _lastDecodedFrame;
+
   @override
   void initState() {
     super.initState();
@@ -185,6 +172,15 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
       width: widget.width,
       height: widget.height,
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant _DiagnosedHomeArtwork oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath) {
+      // Never carry a light-theme frame into the dark theme (or vice versa).
+      _lastDecodedFrame = null;
+    }
   }
 
   void _onHomeReturn() {
@@ -251,8 +247,11 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
 
   @override
   Widget build(BuildContext context) {
+    final ImageProvider imageProvider = routeSnapshotDiagnosticsEnabled
+        ? _FirstFrameDiagnosticAssetImage(widget.assetPath)
+        : AssetImage(widget.assetPath);
     return Image(
-      image: _FirstFrameDiagnosticAssetImage(widget.assetPath),
+      image: imageProvider,
       width: widget.width,
       height: widget.height,
       fit: BoxFit.fill,
@@ -265,7 +264,13 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
           frame,
           wasSynchronouslyLoaded,
         );
-        return child;
+        if (frame != null) {
+          _lastDecodedFrame = child;
+          return child;
+        }
+        // The stream was recreated after cache eviction. Preserve the last
+        // successfully decoded RawImage while the new stream is pending.
+        return _lastDecodedFrame ?? child;
       },
     );
   }
