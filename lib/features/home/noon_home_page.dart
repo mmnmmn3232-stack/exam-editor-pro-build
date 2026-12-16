@@ -127,31 +127,17 @@ class _FirstFrameDiagnosticAssetImage extends AssetImage {
     AssetBundleImageKey key,
     ImageErrorListener handleError,
   ) {
-    if (!routeSnapshotDiagnosticsEnabled) {
-      super.resolveStreamForKey(configuration, stream, key, handleError);
-      return;
+    if (routeSnapshotDiagnosticsEnabled) {
+      RouteSnapshottingDiagnostics.imageStreamResolved(
+        asset: assetName,
+        streamId: identityHashCode(stream),
+        bundleId: identityHashCode(key.bundle),
+        keyName: key.name,
+        scale: key.scale,
+      );
     }
-    late final ImageStreamListener listener;
-    listener = ImageStreamListener(
-      (imageInfo, synchronousCall) {
-        imageInfo.dispose();
-        RouteSnapshottingDiagnostics.imageStreamFirstFrame(
-          assetName,
-          synchronousCall,
-        );
-        stream.removeListener(listener);
-      },
-      onError: (error, stack) {
-        RouteSnapshottingDiagnostics.mark(
-          'HOME_IMAGE_STREAM_ERROR asset=$assetName error=$error',
-        );
-        stream.removeListener(listener);
-        Error.throwWithStackTrace(error, stack ?? StackTrace.current);
-      },
-    );
-    // Observe the same stream before AssetImage resolves it. The surrounding
-    // Image widget still applies Flutter's ScrollAwareImageProvider unchanged.
-    stream.addListener(listener);
+    // Do not attach an extra ImageStreamListener here: an observer listener
+    // would itself affect stream liveness and contaminate the cache evidence.
     super.resolveStreamForKey(configuration, stream, key, handleError);
   }
 }
@@ -175,7 +161,26 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
   @override
   void initState() {
     super.initState();
+    RouteSnapshottingDiagnostics.homeImageStateLifecycle(
+      event: 'INIT',
+      stateId: identityHashCode(this),
+      asset: widget.assetPath,
+      width: widget.width,
+      height: widget.height,
+    );
     RouteSnapshottingDiagnostics.addHomeReturnListener(_onHomeReturn);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DiagnosedHomeArtwork oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    RouteSnapshottingDiagnostics.homeImageStateLifecycle(
+      event: 'UPDATE',
+      stateId: identityHashCode(this),
+      asset: '${oldWidget.assetPath}->${widget.assetPath}',
+      width: widget.width,
+      height: widget.height,
+    );
   }
 
   void _onHomeReturn() {
@@ -229,6 +234,13 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
 
   @override
   void dispose() {
+    RouteSnapshottingDiagnostics.homeImageStateLifecycle(
+      event: 'DISPOSE',
+      stateId: identityHashCode(this),
+      asset: widget.assetPath,
+      width: widget.width,
+      height: widget.height,
+    );
     RouteSnapshottingDiagnostics.removeHomeReturnListener(_onHomeReturn);
     super.dispose();
   }
@@ -382,6 +394,15 @@ class NoonHomePage extends StatelessWidget {
             final gridWidth = constraints.maxWidth - (horizontalPadding * 2);
             final cardHeight = ((gridWidth - 10) / 2) / 1.72;
             final gridHeight = (cardHeight * 2) + 10;
+            final useCompactColumn =
+                constraints.maxHeight >= artworkHeight + gridHeight;
+            RouteSnapshottingDiagnostics.homeLayout(
+              branch: useCompactColumn ? 'column' : 'scroll-view',
+              maxWidth: constraints.maxWidth,
+              maxHeight: constraints.maxHeight,
+              artworkHeight: artworkHeight,
+              gridHeight: gridHeight,
+            );
             final cardsGrid = Padding(
                     padding: EdgeInsets.fromLTRB(
                       horizontalPadding,
@@ -421,7 +442,7 @@ class NoonHomePage extends StatelessWidget {
                     ),
                   );
 
-            if (constraints.maxHeight >= artworkHeight + gridHeight) {
+            if (useCompactColumn) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
