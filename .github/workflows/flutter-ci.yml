@@ -63,8 +63,8 @@ jobs:
           image = candidates[1]
           source = image.read_text()
           listen = """    _isListeningToStream = true;
-    _imageStream!.addListener(_getListener());
-    _completerHandle?.dispose();"""
+                        _imageStream!.addListener(_getListener());
+                        _completerHandle?.dispose();"""
           listen_new = """    _isListeningToStream = true;
               debugPrint('[RouteSnapshotProbe SDK] IMAGE_LISTEN state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
               _imageStream!.addListener(_getListener());
@@ -74,8 +74,8 @@ jobs:
           source = source.replace(listen, listen_new, 1)
 
           stop = """    if (keepStreamAlive && _completerHandle == null && _imageStream?.completer != null) {
-      _completerHandle = _imageStream!.completer!.keepAlive();
-    }"""
+                        _completerHandle = _imageStream!.completer!.keepAlive();
+                      }"""
           stop_new = """    debugPrint('[RouteSnapshotProbe SDK] IMAGE_STOP_LISTEN state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} keepStreamAlive=${keepStreamAlive} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle_before=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
               if (keepStreamAlive && _completerHandle == null && _imageStream?.completer != null) {
                 _completerHandle = _imageStream!.completer!.keepAlive();
@@ -85,9 +85,9 @@ jobs:
           source = source.replace(stop, stop_new, 1)
 
           dispose_state = """    assert(_imageStream != null);
-    WidgetsBinding.instance.removeObserver(this);
-    _stopListeningToStream();
-    _completerHandle?.dispose();"""
+                        WidgetsBinding.instance.removeObserver(this);
+                        _stopListeningToStream();
+                        _completerHandle?.dispose();"""
           dispose_state_new = """    assert(_imageStream != null);
               debugPrint('[RouteSnapshotProbe SDK] IMAGE_STATE_DISPOSE state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
               WidgetsBinding.instance.removeObserver(this);
