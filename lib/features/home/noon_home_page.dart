@@ -247,7 +247,7 @@ class NoonHomePage extends StatelessWidget {
                             if (frame != null) {
                               NoonDiagnosticConfig.log('IMAGE_FRAME', 'frame=$frame sync=$wasSynchronouslyLoaded', enabled: NoonDiagnosticConfig.logImageFrames);
                             }
-                            return child ?? const SizedBox.shrink();
+                            return child;
                           },
                         ),
                         // Blend the final image edge into the page surface so
@@ -528,8 +528,8 @@ class NoonHomePage extends StatelessWidget {
               ),
             ),
             if (showSettings)
-              const SizedBox.expand(
-                key: ValueKey('settings-empty-page'),
+              SizedBox.expand(
+                key: const ValueKey('settings-empty-page'),
                 child: SettingsPage(onDiagnostics: onDiagnostics),
               ),
           ],
