@@ -53,7 +53,7 @@ jobs:
           dispose = """    _completer!._keepAliveHandles -= 1;
               _completer!._maybeDispose();"""
           dispose_new = """    debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE handle=${identityHashCode(this)} completer=${identityHashCode(_completer)} keepAliveCount_before=${_completer!._keepAliveHandles}');
-              debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE_STACK ${StackTrace.current.toString().replaceAll('\n', ' <- ')}');
+              debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE_STACK ${StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- ')}');
               _completer!._keepAliveHandles -= 1;
               _completer!._maybeDispose();"""
           if dispose not in source:
