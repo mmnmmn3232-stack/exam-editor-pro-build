@@ -193,17 +193,8 @@ jobs:
 
           scheduler = flutter_root / "packages/flutter/lib/src/scheduler/binding.dart"
           source = scheduler.read_text()
-          old = """    if (!kReleaseMode) {
-      addTimingsCallback((List<FrameTiming> timings) {
-          timings.forEach(_profileFramePostEvent);
-        });
-      }"""
-          new = """    addTimingsCallback((List<FrameTiming> timings) {
-        for (final FrameTiming timing in timings) {
-          debugPrint('[RouteSnapshotProbe SDK] FRAME_TIMING buildStart=' + timing.timestampInMicroseconds(FramePhase.buildStart).toString() + ' buildFinish=' + timing.timestampInMicroseconds(FramePhase.buildFinish).toString() + ' rasterStart=' + timing.timestampInMicroseconds(FramePhase.rasterStart).toString() + ' rasterFinish=' + timing.timestampInMicroseconds(FramePhase.rasterFinish).toString() + ' totalSpan=' + timing.totalSpan.inMicroseconds.toString());
-          _profileFramePostEvent(timing);
-        }
-      });
+          old = "    if (!kReleaseMode) {\n      addTimingsCallback((List<FrameTiming> timings) {\n        timings.forEach(_profileFramePostEvent);\n      });\n    }"
+          new = "    addTimingsCallback((List<FrameTiming> timings) {\n      for (final FrameTiming timing in timings) {\n        debugPrint('[RouteSnapshotProbe SDK] FRAME_TIMING buildStart=' + timing.timestampInMicroseconds(FramePhase.buildStart).toString() + ' buildFinish=' + timing.timestampInMicroseconds(FramePhase.buildFinish).toString() + ' rasterStart=' + timing.timestampInMicroseconds(FramePhase.rasterStart).toString() + ' rasterFinish=' + timing.timestampInMicroseconds(FramePhase.rasterFinish).toString() + ' totalSpan=' + timing.totalSpan.inMicroseconds.toString());\n        _profileFramePostEvent(timing);\n      }\n    });"
           if source.count(old) != 1:
               raise SystemExit("SchedulerBinding timing callback anchor changed")
           scheduler.write_text(source.replace(old, new, 1))
