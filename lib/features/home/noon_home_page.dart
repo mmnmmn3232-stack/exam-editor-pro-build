@@ -236,6 +236,8 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          // Diagnostic C: retain the last rendered frame while a replacement frame loads.
+                          gaplessPlayback: true,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
@@ -361,6 +363,8 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          // Diagnostic C: retain the last rendered frame while a replacement frame loads.
+                          gaplessPlayback: true,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
