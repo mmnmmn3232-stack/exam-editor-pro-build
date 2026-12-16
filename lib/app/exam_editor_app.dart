@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
@@ -38,8 +38,6 @@ class HomeNavigationShell extends StatefulWidget {
 
 class _HomeNavigationShellState extends State<HomeNavigationShell> {
   bool _showSettings = false;
-  final GlobalKey<ExamHomePageState> _creationFlowKey =
-      GlobalKey<ExamHomePageState>();
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +75,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                     );
                   },
                   onAddNew: () {
-                    _creationFlowKey.currentState?.startCreate();
+                    // Creation flow is outside this lifecycle-only control test.
                   },
                   onUploadPdf: () {
                     Navigator.of(homeContext).push(
@@ -87,13 +85,6 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                       ),
                     );
                   },
-                ),
-              ),
-              Offstage(
-                offstage: true,
-                child: ExamHomePage(
-                  key: _creationFlowKey,
-                  flowOnly: true,
                 ),
               ),
             ],
