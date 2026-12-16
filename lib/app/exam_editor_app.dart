@@ -103,7 +103,16 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> with WidgetsB
                     );
                   },
                   onAddNew: () {
-                    _creationFlowKey.currentState?.startCreate();
+                    final flow = _creationFlowKey.currentState;
+                    if (flow != null) {
+                      flow.startCreate();
+                    } else {
+                      Navigator.of(homeContext).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ExamHomePage(autoStartCreate: true),
+                        ),
+                      );
+                    }
                   },
                   onUploadPdf: () {
                     Navigator.of(homeContext).push(
