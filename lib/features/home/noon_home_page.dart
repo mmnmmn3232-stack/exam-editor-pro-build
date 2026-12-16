@@ -380,7 +380,7 @@ class NoonHomePage extends StatelessWidget {
                             if (frame != null) {
                               NoonDiagnosticConfig.log('IMAGE_FRAME', 'frame=$frame sync=$wasSynchronouslyLoaded', enabled: NoonDiagnosticConfig.logImageFrames);
                             }
-                            return child ?? const SizedBox.shrink();
+                            return child;
                           },
                         ),
                         // Blend the final image edge into the page surface so
