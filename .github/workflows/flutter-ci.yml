@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2, diagnostic/three-images-removed, feature/purple-template-programmatic, investigation/route-snapshotting-flutter-3.50.3]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2, diagnostic/three-images-removed, feature/purple-template-programmatic, investigation/route-snapshotting-flutter-3.50.3, investigation/image-stream-lifecycle-predictive-back]
   pull_request:
     branches: [main, fix/question-reflow-grade-grid-drag-drop]
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: ${{ github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3' && '3.50.3' || '' }}
+          flutter-version: ${{ ((github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3' || github.ref_name == 'investigation/image-stream-lifecycle-predictive-back') || github.ref_name == 'investigation/image-stream-lifecycle-predictive-back') && '3.50.3' || '' }}
           cache: true
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
@@ -115,7 +115,7 @@ jobs:
 
       # Keep the normal single-APK behavior for every non-investigation branch.
       - name: Build APK
-        if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3'
+        if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3' && github.ref_name != 'investigation/image-stream-lifecycle-predictive-back'
         run: flutter build apk --release
       - name: Upload release APK
         if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3'
