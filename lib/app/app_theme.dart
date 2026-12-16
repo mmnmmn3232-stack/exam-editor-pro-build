@@ -4,6 +4,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppTheme {
   AppTheme._();
 
+  // Keep Android route transitions live instead of rendering snapshot widgets.
+  // Other platforms retain the material_ui package's default transition builders.
+  static const PageTransitionsTheme _pageTransitionsTheme =
+      PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+        allowSnapshotting: false,
+      ),
+    },
+  );
+
   static final ValueNotifier<ThemeMode> mode =
       ValueNotifier<ThemeMode>(ThemeMode.system);
 
@@ -13,6 +24,7 @@ class AppTheme {
     fontFamily: 'Arial',
     scaffoldBackgroundColor: const Color(0xFFFFF7EC),
     appBarTheme: const AppBarTheme(centerTitle: false),
+    pageTransitionsTheme: _pageTransitionsTheme,
   );
 
   static final ThemeData darkTheme = ThemeData(
@@ -22,6 +34,7 @@ class AppTheme {
       brightness: Brightness.dark,
     ),
     fontFamily: 'Arial',
+    pageTransitionsTheme: _pageTransitionsTheme,
   );
 
   static ThemeMode get systemMode => ThemeMode.system;
