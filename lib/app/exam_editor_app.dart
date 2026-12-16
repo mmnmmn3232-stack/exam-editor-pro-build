@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
@@ -49,47 +50,47 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
         }
       },
       child: Builder(
-          builder: (homeContext) => Stack(
-            children: [
-              Positioned.fill(
-                child: NoonHomePage(
-                  showSettings: _showSettings,
-                  onHome: () => setState(() => _showSettings = false),
-                  onSettings: () => setState(() => _showSettings = true),
-                  onExams: () {
-                    Navigator.of(homeContext).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ExamHomePage(
-                          documentTypeFilter: 'exam',
-                        ),
+        builder: (homeContext) => Stack(
+          children: [
+            Positioned.fill(
+              child: NoonHomePage(
+                showSettings: _showSettings,
+                onHome: () => setState(() => _showSettings = false),
+                onSettings: () => setState(() => _showSettings = true),
+                onExams: () {
+                  Navigator.of(homeContext).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ExamHomePage(
+                        documentTypeFilter: 'exam',
                       ),
-                    );
-                  },
-                  onTests: () {
-                    Navigator.of(homeContext).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ExamHomePage(
-                          documentTypeFilter: 'test',
-                        ),
+                    ),
+                  );
+                },
+                onTests: () {
+                  Navigator.of(homeContext).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ExamHomePage(
+                        documentTypeFilter: 'test',
                       ),
-                    );
-                  },
-                  onAddNew: () {
-                    // Creation flow is outside this lifecycle-only control test.
-                  },
-                  onUploadPdf: () {
-                    Navigator.of(homeContext).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            const ExamHomePage(autoStartUpload: true),
-                      ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
+                onAddNew: () {
+                  // Creation flow is outside this lifecycle-only control test.
+                },
+                onUploadPdf: () {
+                  Navigator.of(homeContext).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const ExamHomePage(autoStartUpload: true),
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
     );
   }
 }
