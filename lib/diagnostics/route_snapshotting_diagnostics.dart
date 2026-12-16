@@ -95,7 +95,7 @@ class RouteSnapshottingDiagnostics {
   }) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     final signature = '$branch|${maxWidth.toStringAsFixed(2)}|'
-        '${maxHeight.toStringAsFixed(2)}';
+        '${maxHeight.toStringAsFixed(2)}|cycle=$_homeReturnSequence';
     if (_lastHomeLayoutSignature == signature) return;
     final previous = _lastHomeLayoutSignature ?? 'none';
     _lastHomeLayoutSignature = signature;
