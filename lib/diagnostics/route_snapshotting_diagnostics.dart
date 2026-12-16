@@ -2,6 +2,7 @@ import 'dart:ui' show FramePhase;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/scheduler.dart';
 
 /// Opt-in diagnostics for the Route Snapshotting investigation.
