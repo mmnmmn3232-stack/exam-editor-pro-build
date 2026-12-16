@@ -102,7 +102,89 @@ jobs:
           source = source.replace(source_update, source_update_new, 1)
 
           image.write_text(source)
-          print("Instrumented Flutter ImageState dependencies/source updates and ImageStreamCompleterHandle disposal stack.")
+
+          # Add causal logging for memory pressure and cache eviction.
+          cache = flutter_root / "packages/flutter/lib/src/painting/image_cache.dart"
+          source = cache.read_text()
+          old = "  void clear() {"
+          new = """  void clear() {
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
+          if source.count(old) != 1: raise SystemExit("ImageCache.clear anchor changed")
+          source = source.replace(old, new, 1)
+          old = "  void clearLiveImages() {"
+          new = """  void clearLiveImages() {
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_LIVE_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
+          if source.count(old) != 1: raise SystemExit("ImageCache.clearLiveImages anchor changed")
+          source = source.replace(old, new, 1)
+          old = "  bool evict(Object key, {bool includeLive = true}) {"
+          new = """  bool evict(Object key, {bool includeLive = true}) {
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_EVICT_BEGIN ts=' + DateTime.now().toIso8601String() + ' keyType=' + key.runtimeType.toString() + ' key=' + key.toString() + ' keyId=' + identityHashCode(key).toString() + ' includeLive=$includeLive pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
+          if source.count(old) != 1: raise SystemExit("ImageCache.evict anchor changed")
+          source = source.replace(old, new, 1)
+          old = "      final Object key = _cache.keys.first;"
+          new = """      final Object key = _cache.keys.first;
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_LRU_EVICT ts=' + DateTime.now().toIso8601String() + ' keyType=' + key.runtimeType.toString() + ' key=' + key.toString() + ' keyId=' + identityHashCode(key).toString() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes');"""
+          if source.count(old) != 1: raise SystemExit("ImageCache LRU anchor changed")
+          source = source.replace(old, new, 1)
+          cache.write_text(source)
+
+          services = flutter_root / "packages/flutter/lib/src/services/binding.dart"
+          source = services.read_text()
+          old = "      case 'memoryPressure':\n        handleMemoryPressure();"
+          new = """      case 'memoryPressure':
+                debugPrint('[RouteSnapshotProbe SDK] SYSTEM_MEMORY_PRESSURE ts=' + DateTime.now().toIso8601String() + ' message=' + message.toString());
+                handleMemoryPressure();"""
+          if source.count(old) != 1: raise SystemExit("ServicesBinding memoryPressure anchor changed")
+          services.write_text(source.replace(old, new, 1))
+
+          painting = flutter_root / "packages/flutter/lib/src/painting/binding.dart"
+          source = painting.read_text()
+          old = """  void handleMemoryPressure() {
+            super.handleMemoryPressure();
+            imageCache.clear();
+          }"""
+          new = """  void handleMemoryPressure() {
+            debugPrint('[RouteSnapshotProbe SDK] PAINTING_MEMORY_PRESSURE_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=' + imageCache.pendingImageCount.toString() + ' keepAlive=' + imageCache.currentSize.toString() + ' live=' + imageCache.liveImageCount.toString() + ' bytes=' + imageCache.currentSizeBytes.toString() + ' stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));
+            super.handleMemoryPressure();
+            imageCache.clear();
+            debugPrint('[RouteSnapshotProbe SDK] PAINTING_MEMORY_PRESSURE_END ts=' + DateTime.now().toIso8601String() + ' pending=' + imageCache.pendingImageCount.toString() + ' keepAlive=' + imageCache.currentSize.toString() + ' live=' + imageCache.liveImageCount.toString() + ' bytes=' + imageCache.currentSizeBytes.toString());
+          }"""
+          if source.count(old) != 1: raise SystemExit("PaintingBinding memory-pressure anchor changed")
+          painting.write_text(source.replace(old, new, 1))
+
+          provider = flutter_root / "packages/flutter/lib/src/painting/image_provider.dart"
+          source = provider.read_text()
+          old = """  void resolveStreamForKey(
+            ImageConfiguration configuration,
+            ImageStream stream,
+            T key,
+            ImageErrorListener handleError,
+          ) {"""
+          new = old + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_PROVIDER_KEY ts=' + DateTime.now().toIso8601String() + ' providerType=' + runtimeType.toString() + ' provider=' + toString() + ' keyType=' + key.runtimeType.toString() + ' key=' + key.toString() + ' keyId=' + identityHashCode(key).toString() + ' configuration=' + configuration.toString() + ' streamId=' + identityHashCode(stream).toString() + ' completer=' + (stream.completer == null ? 'null' : identityHashCode(stream.completer!).toString()));"""
+          if source.count(old) != 1: raise SystemExit("ImageProvider.resolveStreamForKey anchor changed")
+          provider.write_text(source.replace(old, new, 1))
+
+          source = image.read_text()
+          old = "  void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {"
+          new = old + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_FRAME_RECEIVED ts=' + DateTime.now().toIso8601String() + ' state=' + identityHashCode(this).toString() + ' frameBefore=' + (_frameNumber?.toString() ?? 'null') + ' sync=$synchronousCall image=' + imageInfo.image.width.toString() + 'x' + imageInfo.image.height.toString() + ' imageId=' + identityHashCode(imageInfo.image).toString() + ' providerType=' + widget.image.runtimeType.toString() + ' provider=' + widget.image.toString());"""
+          if source.count(old) != 1: raise SystemExit("ImageState frame anchor changed")
+          image.write_text(source.replace(old, new, 1))
+
+          render = flutter_root / "packages/flutter/lib/src/rendering/image.dart"
+          source = render.read_text()
+          old = """  void paint(PaintingContext context, Offset offset) {
+            if (_image == null) {
+              return;
+            }"""
+          new = old + """
+              debugPrint('[RouteSnapshotProbe SDK] RENDER_IMAGE_PAINT ts=' + DateTime.now().toIso8601String() + ' label=' + (debugImageLabel ?? 'null') + ' image=' + _image!.width.toString() + 'x' + _image!.height.toString() + ' imageId=' + identityHashCode(_image!).toString() + ' rect=' + (offset & size).toString());"""
+          if source.count(old) != 1: raise SystemExit("RenderImage.paint anchor changed")
+          render.write_text(source.replace(old, new, 1))
+
+          print("Added memory-pressure, ImageCache clear/evict/LRU, Provider-key, frame-receipt and RenderImage.paint diagnostics.")
+          print("Application code, navigation, snapshotting flags and ImageCache policy remain unchanged.")
           PY
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
