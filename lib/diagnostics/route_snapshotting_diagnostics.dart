@@ -99,7 +99,8 @@ class RouteSnapshottingDiagnostics {
     if (_lastHomeLayoutSignature == signature) return;
     final previous = _lastHomeLayoutSignature ?? 'none';
     _lastHomeLayoutSignature = signature;
-    mark(
+    debugPrintSynchronously(
+      '[RouteSnapshotProbe +${_clock.elapsedMicroseconds / 1000.0}ms] '
       'HOME_LAYOUT branch=$branch previous=$previous '
       'max_width=${maxWidth.toStringAsFixed(2)} '
       'max_height=${maxHeight.toStringAsFixed(2)} '
@@ -118,7 +119,8 @@ class RouteSnapshottingDiagnostics {
     required double height,
   }) {
     if (!routeSnapshotDiagnosticsEnabled) return;
-    mark(
+    debugPrintSynchronously(
+      '[RouteSnapshotProbe +${_clock.elapsedMicroseconds / 1000.0}ms] '
       'HOME_IMAGE_WIDGET_$event state=$stateId asset=$asset '
       'width=${width.toStringAsFixed(2)} height=${height.toStringAsFixed(2)} '
       'cycle=$_homeReturnSequence',
