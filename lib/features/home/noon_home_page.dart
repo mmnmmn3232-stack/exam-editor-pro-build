@@ -92,6 +92,10 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
 
 Widget _buildHomeArtwork(String assetPath, double width, double height) {
   if (routeSnapshotDiagnosticsEnabled) {
+    RouteSnapshottingDiagnostics.mark(
+      'HOME_ARTWORK_BUILD asset=$assetPath width=$width height=$height '
+      'diagnosticStateful=true',
+    );
     return _DiagnosedHomeArtwork(
       assetPath: assetPath,
       width: width,
