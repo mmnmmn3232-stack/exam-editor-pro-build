@@ -194,7 +194,7 @@ jobs:
           scheduler = flutter_root / "packages/flutter/lib/src/scheduler/binding.dart"
           source = scheduler.read_text()
           old = """    if (!kReleaseMode) {
-        addTimingsCallback((List<FrameTiming> timings) {
+      addTimingsCallback((List<FrameTiming> timings) {
           timings.forEach(_profileFramePostEvent);
         });
       }"""
