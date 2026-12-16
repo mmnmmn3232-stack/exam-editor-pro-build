@@ -4,7 +4,6 @@ import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
 import '../features/diagnostics/noon_diagnostics_page.dart';
-import '../features/diagnostics/noon_diagnostics_page.dart' show NoonDiagnosticConfig;
 
 class ExamEditorApp extends StatelessWidget {
   const ExamEditorApp({super.key});
