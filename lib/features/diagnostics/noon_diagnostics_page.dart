@@ -13,7 +13,7 @@ class NoonDiagnosticConfig {
   static bool logHomeRebuilds = false;
 
   static void log(String category, String message, {bool enabled = true}) {
-    if (kDebugMode && enabled) {
+    if (enabled) {
       debugPrint('[NOON-DIAG][$category] $message');
     }
   }
