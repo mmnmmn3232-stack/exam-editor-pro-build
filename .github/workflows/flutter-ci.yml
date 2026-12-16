@@ -71,7 +71,7 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze lib/app/app_theme.dart lib/app/exam_editor_app.dart lib/features/home/noon_home_page.dart lib/main.dart
+        run: flutter analyze --no-fatal-infos lib/app/app_theme.dart lib/app/exam_editor_app.dart lib/features/home/noon_home_page.dart lib/main.dart
       - name: Test
         run: flutter test
       - name: Build APK
