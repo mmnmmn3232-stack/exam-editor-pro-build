@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Runtime-only diagnostic switches. Defaults preserve diagnostic C behavior.
