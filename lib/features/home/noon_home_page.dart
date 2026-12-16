@@ -172,11 +172,6 @@ class _DiagnosedHomeArtworkState extends State<_DiagnosedHomeArtwork> {
       width: widget.width,
       height: widget.height,
     );
-  }
-
-  @override
-  void didUpdateWidget(covariant _DiagnosedHomeArtwork oldWidget) {
-    super.didUpdateWidget(oldWidget);
     if (oldWidget.assetPath != widget.assetPath) {
       // Never carry a light-theme frame into the dark theme (or vice versa).
       _lastDecodedFrame = null;
