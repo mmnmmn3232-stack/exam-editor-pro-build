@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../settings/settings_page.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
