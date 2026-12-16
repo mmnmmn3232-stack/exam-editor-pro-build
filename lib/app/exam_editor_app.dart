@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
+import '../features/diagnostics/noon_diagnostics_page.dart';
+import '../features/diagnostics/noon_diagnostics_page.dart' show NoonDiagnosticConfig;
 
 class ExamEditorApp extends StatelessWidget {
   const ExamEditorApp({super.key});
@@ -36,8 +38,30 @@ class HomeNavigationShell extends StatefulWidget {
   State<HomeNavigationShell> createState() => _HomeNavigationShellState();
 }
 
-class _HomeNavigationShellState extends State<HomeNavigationShell> {
+class _HomeNavigationShellState extends State<HomeNavigationShell> with WidgetsBindingObserver {
   bool _showSettings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    NoonDiagnosticConfig.log('LIFECYCLE', state.name, enabled: NoonDiagnosticConfig.logLifecycle);
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    NoonDiagnosticConfig.log('MEMORY_PRESSURE', 'Flutter received memory-pressure notification', enabled: NoonDiagnosticConfig.logMemoryPressure);
+  }
   final GlobalKey<ExamHomePageState> _creationFlowKey =
       GlobalKey<ExamHomePageState>();
 
@@ -58,6 +82,9 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   showSettings: _showSettings,
                   onHome: () => setState(() => _showSettings = false),
                   onSettings: () => setState(() => _showSettings = true),
+                onDiagnostics: () {
+                  Navigator.of(homeContext).push(MaterialPageRoute(builder: (_) => const NoonDiagnosticsPage())).then((_) { if (mounted) setState(() {}); });
+                },
                   onExams: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
@@ -91,10 +118,9 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
               ),
               Offstage(
                 offstage: true,
-                child: ExamHomePage(
-                  key: _creationFlowKey,
-                  flowOnly: true,
-                ),
+                child: NoonDiagnosticConfig.keepHiddenCreationFlow
+                    ? ExamHomePage(key: _creationFlowKey, flowOnly: true)
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
