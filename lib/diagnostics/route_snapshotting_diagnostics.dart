@@ -21,6 +21,7 @@ class RouteSnapshottingDiagnostics {
   static int _homeReturnSequence = 0;
   static int _homeReturnTimingUntilMicroseconds = 0;
   static int _frameTimingSequence = 0;
+  static String? _lastHomeLayoutSignature;
   static final Set<VoidCallback> _homeReturnListeners = <VoidCallback>{};
 
   static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
@@ -85,11 +86,56 @@ class RouteSnapshottingDiagnostics {
     }
   }
 
-  static void imageStreamFirstFrame(String asset, bool synchronousCall) {
+  static void homeLayout({
+    required String branch,
+    required double maxWidth,
+    required double maxHeight,
+    required double artworkHeight,
+    required double gridHeight,
+  }) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    final signature = '$branch|${maxWidth.toStringAsFixed(2)}|'
+        '${maxHeight.toStringAsFixed(2)}';
+    if (_lastHomeLayoutSignature == signature) return;
+    final previous = _lastHomeLayoutSignature ?? 'none';
+    _lastHomeLayoutSignature = signature;
+    mark(
+      'HOME_LAYOUT branch=$branch previous=$previous '
+      'max_width=${maxWidth.toStringAsFixed(2)} '
+      'max_height=${maxHeight.toStringAsFixed(2)} '
+      'artwork_height=${artworkHeight.toStringAsFixed(2)} '
+      'grid_height=${gridHeight.toStringAsFixed(2)} '
+      'required_height=${(artworkHeight + gridHeight).toStringAsFixed(2)} '
+      'cycle=$_homeReturnSequence',
+    );
+  }
+
+  static void homeImageStateLifecycle({
+    required String event,
+    required int stateId,
+    required String asset,
+    required double width,
+    required double height,
+  }) {
     if (!routeSnapshotDiagnosticsEnabled) return;
     mark(
-      'HOME_IMAGE_STREAM_FIRST_FRAME cycle=$_homeReturnSequence '
-      'asset=$asset sync=$synchronousCall',
+      'HOME_IMAGE_WIDGET_$event state=$stateId asset=$asset '
+      'width=${width.toStringAsFixed(2)} height=${height.toStringAsFixed(2)} '
+      'cycle=$_homeReturnSequence',
+    );
+  }
+
+  static void imageStreamResolved({
+    required String asset,
+    required int streamId,
+    required int bundleId,
+    required String keyName,
+    required double scale,
+  }) {
+    if (!routeSnapshotDiagnosticsEnabled) return;
+    mark(
+      'HOME_IMAGE_STREAM_RESOLVE asset=$asset stream=$streamId '
+      'bundle=$bundleId key=$keyName scale=$scale cycle=$_homeReturnSequence',
     );
   }
 
@@ -118,6 +164,8 @@ class RouteSnapshottingObserver extends NavigatorObserver
   final Set<Route<dynamic>> _routesPopping = <Route<dynamic>>{};
   final Map<Route<dynamic>, AnimationStatusListener> _listeners =
       <Route<dynamic>, AnimationStatusListener>{};
+  Route<dynamic>? _gestureRoute;
+  VoidCallback? _gestureAnimationListener;
 
   static void mark(String event) => RouteSnapshottingDiagnostics.mark(event);
 
@@ -183,6 +231,45 @@ class RouteSnapshottingObserver extends NavigatorObserver
     _watch(route);
     if (previousRoute != null) _watch(previousRoute);
     super.didPop(route, previousRoute);
+  }
+
+  @override
+  void didStartUserGesture(
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) {
+    _gestureRoute = route;
+    mark(
+      'PREDICTIVE_BACK_START route=${_routeLabel(route)} '
+      'to=${_routeLabel(previousRoute)}',
+    );
+    if (route is TransitionRoute<dynamic> && route.animation != null) {
+      final animation = route.animation!;
+      void listener() {
+        mark(
+          'PREDICTIVE_BACK_PROGRESS route=${_routeLabel(route)} '
+          'value=${animation.value.toStringAsFixed(4)} '
+          'status=${animation.status}',
+        );
+      }
+      _gestureAnimationListener = listener;
+      animation.addListener(listener);
+      listener();
+    }
+    super.didStartUserGesture(route, previousRoute);
+  }
+
+  @override
+  void didStopUserGesture() {
+    final route = _gestureRoute;
+    final listener = _gestureAnimationListener;
+    if (route is TransitionRoute<dynamic> && listener != null) {
+      route.animation?.removeListener(listener);
+    }
+    mark('PREDICTIVE_BACK_STOP route=${_routeLabel(route)}');
+    _gestureRoute = null;
+    _gestureAnimationListener = null;
+    super.didStopUserGesture();
   }
 
   @override
