@@ -222,13 +222,13 @@ jobs:
               """,
               "Snapshot paint",
           )
-          inject_once(
-              "      painter.paintSnapshot(",
-              """
+          reuse_anchor = "      painter.paintSnapshot("
+          reuse_log = """
                     debugPrint('[NOON_SNAPSHOT] SNAPSHOT_REUSE render=${identityHashCode(this)} raster=${identityHashCode(_childRaster!)} rasterSize=$_childRasterSize logicalSize=$size time=${DateTime.now().toIso8601String()}');
-              """,
-              "Snapshot reuse",
-          )
+          """
+          if section.count(reuse_anchor) != 1:
+              raise SystemExit(f"Snapshot reuse anchor expected once, found {section.count(reuse_anchor)}")
+          section = section.replace(reuse_anchor, reuse_log + reuse_anchor, 1)
 
           source = source[:start] + section + source[end:]
           path.write_text(source)
