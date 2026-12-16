@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../settings/settings_page.dart';
+import '../diagnostics/noon_diagnostics_page.dart' show NoonDiagnosticConfig;
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
@@ -60,7 +61,7 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
 }
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onHome, this.onExams, this.onTests, this.showSettings = false});
+  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onHome, this.onExams, this.onTests, this.onDiagnostics, this.showSettings = false});
 
   final VoidCallback? onAddNew;
   final VoidCallback? onUploadPdf;
@@ -69,6 +70,7 @@ class NoonHomePage extends StatelessWidget {
   final bool showSettings;
   final VoidCallback? onExams;
   final VoidCallback? onTests;
+  final VoidCallback? onDiagnostics;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -100,7 +102,9 @@ class NoonHomePage extends StatelessWidget {
         : 'assets/images/noon_home_light.png';
 
     return FutureBuilder<Color>(
-      future: _readArtworkBottomColor(artworkAsset),
+      future: NoonDiagnosticConfig.sampleArtworkEdgeColor
+          ? _readArtworkBottomColor(artworkAsset)
+          : Future<Color>.value(pageBackground),
       builder: (context, artworkColorSnapshot) {
         final resolvedPageBackground = artworkColorSnapshot.data ?? pageBackground;
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -237,7 +241,13 @@ class NoonHomePage extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
                           // Diagnostic C: retain the last rendered frame while a replacement frame loads.
-                          gaplessPlayback: true,
+                          gaplessPlayback: NoonDiagnosticConfig.gaplessPlayback,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            if (frame != null) {
+                              NoonDiagnosticConfig.log('IMAGE_FRAME', 'frame=$frame sync=$wasSynchronouslyLoaded', enabled: NoonDiagnosticConfig.logImageFrames);
+                            }
+                            return child ?? const SizedBox.shrink();
+                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
@@ -364,7 +374,13 @@ class NoonHomePage extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
                           // Diagnostic C: retain the last rendered frame while a replacement frame loads.
-                          gaplessPlayback: true,
+                          gaplessPlayback: NoonDiagnosticConfig.gaplessPlayback,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            if (frame != null) {
+                              NoonDiagnosticConfig.log('IMAGE_FRAME', 'frame=$frame sync=$wasSynchronouslyLoaded', enabled: NoonDiagnosticConfig.logImageFrames);
+                            }
+                            return child ?? const SizedBox.shrink();
+                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
@@ -513,7 +529,7 @@ class NoonHomePage extends StatelessWidget {
             if (showSettings)
               const SizedBox.expand(
                 key: ValueKey('settings-empty-page'),
-                child: SettingsPage(),
+                child: SettingsPage(onDiagnostics: onDiagnostics),
               ),
           ],
         ),
