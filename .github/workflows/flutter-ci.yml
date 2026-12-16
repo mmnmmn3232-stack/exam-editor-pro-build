@@ -24,6 +24,86 @@ jobs:
           channel: stable
           flutter-version: ${{ (github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3' || github.ref_name == 'investigation/image-stream-lifecycle-predictive-back') && '3.50.3' || '' }}
           cache: true
+      - name: Instrument Flutter image stream keep-alive lifecycle (diagnostic branch only)
+        if: github.ref_name == 'investigation/image-stream-lifecycle-predictive-back'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          flutter_root = Path.home() / "flutter"
+          candidates = [
+              flutter_root / "packages/flutter/lib/src/painting/image_stream.dart",
+              flutter_root / "packages/flutter/lib/src/widgets/image.dart",
+          ]
+          for path in candidates:
+              if not path.exists():
+                  raise SystemExit(f"Expected Flutter source file not found: {path}")
+
+          stream = candidates[0]
+          source = stream.read_text()
+          constructor = """  ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
+              _completer!._keepAliveHandles += 1;"""
+          constructor_new = """  ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
+              debugPrint('[RouteSnapshotProbe SDK] HANDLE_CREATE handle=\u001b${identityHashCode(this)} completer=\u001b${identityHashCode(_completer)} keepAliveCount_before=\u001b${_completer!._keepAliveHandles}');
+              _completer!._keepAliveHandles += 1;"""
+          if constructor not in source:
+              raise SystemExit("ImageStreamCompleterHandle constructor anchor changed")
+          source = source.replace(constructor, constructor_new, 1)
+          dispose = """    _completer!._keepAliveHandles -= 1;
+              _completer!._maybeDispose();"""
+          dispose_new = """    debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE handle=\u001b${identityHashCode(this)} completer=\u001b${identityHashCode(_completer)} keepAliveCount_before=\u001b${_completer!._keepAliveHandles}');
+              _completer!._keepAliveHandles -= 1;
+              _completer!._maybeDispose();"""
+          if dispose not in source:
+              raise SystemExit("ImageStreamCompleterHandle dispose anchor changed")
+          source = source.replace(dispose, dispose_new, 1)
+          stream.write_text(source)
+
+          image = candidates[1]
+          source = image.read_text()
+          listen = """    _isListeningToStream = true;
+              _imageStream!.addListener(_getListener());
+              _completerHandle?.dispose();"""
+          listen_new = """    _isListeningToStream = true;
+              if (widget.image.toString().contains('noon_home_')) {
+                debugPrint('[RouteSnapshotProbe SDK] IMAGE_LISTEN state=\u001b${identityHashCode(this)} image=\u001b${widget.image} stream=\u001b${identityHashCode(_imageStream)} completer=\u001b${identityHashCode(_imageStream?.completer)} handle=\u001b${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
+              }
+              _imageStream!.addListener(_getListener());
+              _completerHandle?.dispose();"""
+          if listen not in source:
+              raise SystemExit("ImageState listen anchor changed")
+          source = source.replace(listen, listen_new, 1)
+
+          stop = """    if (keepStreamAlive && _completerHandle == null && _imageStream?.completer != null) {
+                _completerHandle = _imageStream!.completer!.keepAlive();
+              }"""
+          stop_new = """    if (widget.image.toString().contains('noon_home_')) {
+                debugPrint('[RouteSnapshotProbe SDK] IMAGE_STOP_LISTEN state=\u001b${identityHashCode(this)} keepStreamAlive=\u001b${keepStreamAlive} stream=\u001b${identityHashCode(_imageStream)} completer=\u001b${identityHashCode(_imageStream?.completer)} handle_before=\u001b${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
+              }
+              if (keepStreamAlive && _completerHandle == null && _imageStream?.completer != null) {
+                _completerHandle = _imageStream!.completer!.keepAlive();
+              }"""
+          if stop not in source:
+              raise SystemExit("ImageState stop-listening anchor changed")
+          source = source.replace(stop, stop_new, 1)
+
+          dispose_state = """    assert(_imageStream != null);
+              WidgetsBinding.instance.removeObserver(this);
+              _stopListeningToStream();
+              _completerHandle?.dispose();"""
+          dispose_state_new = """    assert(_imageStream != null);
+              if (widget.image.toString().contains('noon_home_')) {
+                debugPrint('[RouteSnapshotProbe SDK] IMAGE_STATE_DISPOSE state=\u001b${identityHashCode(this)} image=\u001b${widget.image} stream=\u001b${identityHashCode(_imageStream)} completer=\u001b${identityHashCode(_imageStream?.completer)} handle=\u001b${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
+              }
+              WidgetsBinding.instance.removeObserver(this);
+              _stopListeningToStream();
+              _completerHandle?.dispose();"""
+          if dispose_state not in source:
+              raise SystemExit("ImageState dispose anchor changed")
+          source = source.replace(dispose_state, dispose_state_new, 1)
+          image.write_text(source)
+          print("Instrumented Flutter ImageState and ImageStreamCompleterHandle for noon_home assets only.")
+          PY
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
       - name: Configure Maven Central mirror for Android build plugins
