@@ -1,0 +1,1 @@
+The A control runs only home and route lifecycle tests. Unrelated tests instantiate material_ui ThemeData/ThemeMode and are incompatible with the deliberately Flutter Material root used for this isolated control.
