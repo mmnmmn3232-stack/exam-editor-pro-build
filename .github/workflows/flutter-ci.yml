@@ -106,12 +106,14 @@ jobs:
           # Add causal logging for memory pressure and cache eviction.
           cache = flutter_root / "packages/flutter/lib/src/painting/image_cache.dart"
           source = cache.read_text()
-          old = "  void clear() {\n    if (!kReleaseMode) {"
+          old = "  void clear() {"
+          position = source.rfind(old)
+          expected = old + "\\n    if (!kReleaseMode) {"
+          if position < 0 or not source.startswith(expected, position):
+              raise SystemExit("ImageCache.clear implementation anchor changed")
           new = """  void clear() {
-    debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));
-    if (!kReleaseMode) {"""
-          if source.count(old) != 1: raise SystemExit("ImageCache.clear anchor changed")
-          source = source.replace(old, new, 1)
+    debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
+          source = source[:position] + source[position:].replace(old, new, 1)
           old = "  void clearLiveImages() {"
           new = """  void clearLiveImages() {
               debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_LIVE_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
