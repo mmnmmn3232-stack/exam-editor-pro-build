@@ -80,17 +80,11 @@ jobs:
               raise SystemExit("ImageState stop-listening anchor changed")
           source = source.replace(stop, stop_new, 1)
 
-          dispose_state = """    assert(_imageStream != null);
-              WidgetsBinding.instance.removeObserver(this);
-              _stopListeningToStream();
-              _completerHandle?.dispose();"""
-          dispose_state_new = """    assert(_imageStream != null);
-              debugPrint('[RouteSnapshotProbe SDK] IMAGE_STATE_DISPOSE state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');
-              WidgetsBinding.instance.removeObserver(this);
-              _stopListeningToStream();
-              _completerHandle?.dispose();"""
-          if dispose_state not in source:
-              raise SystemExit("ImageState dispose anchor changed")
+          dispose_state = "    assert(_imageStream != null);"
+          dispose_state_new = dispose_state + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_STATE_DISPOSE state=${identityHashCode(this)} providerType=${widget.image.runtimeType} image=${widget.image} stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');"""
+          if source.count(dispose_state) != 1:
+              raise SystemExit(f"Expected exactly one ImageState dispose anchor, found {source.count(dispose_state)}")
           source = source.replace(dispose_state, dispose_state_new, 1)
           image.write_text(source)
           print("Instrumented Flutter ImageState and ImageStreamCompleterHandle for noon_home assets only.")
