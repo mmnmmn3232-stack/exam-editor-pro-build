@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_theme.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.onDiagnostics});
+
+  final VoidCallback? onDiagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +22,14 @@ class SettingsPage extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.science_outlined),
+                      title: const Text('مختبر عزل NOON'),
+                      subtitle: const Text('أدوات التشخيص واختبار عوامل خلفية الرئيسية'),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: onDiagnostics,
+                    ),
+                    const SizedBox(height: 8),
                     Text(
                       'خصص تجربة التطبيق',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
