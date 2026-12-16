@@ -169,6 +169,71 @@ jobs:
 
           print("Installed release-visible cache eviction, RenderImage.paint, app lifecycle, and memory-pressure probes.")
           PY
+      - name: Instrument Flutter SnapshotWidget raster identity and reuse (diagnostic branch only)
+        if: github.ref_name == 'investigation/image-stream-lifecycle-predictive-back'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          path = Path(os.environ["FLUTTER_ROOT"]) / "packages/flutter/lib/src/widgets/snapshot_widget.dart"
+          source = path.read_text()
+          class_anchor = "class _RenderSnapshotWidget extends RenderProxyBox"
+          start = source.find(class_anchor)
+          if start < 0:
+              raise SystemExit("SnapshotWidget render class anchor changed")
+          end = source.find("\n}\n\n/// A painter used", start)
+          if end < 0:
+              raise SystemExit("SnapshotWidget render class end anchor changed")
+          section = source[start:end]
+
+          def inject_once(anchor, addition, label):
+              global section
+              count = section.count(anchor)
+              if count != 1:
+                  raise SystemExit(f"{label} anchor expected once, found {count}")
+              section = section.replace(anchor, anchor + addition, 1)
+
+          inject_once(
+              "  ui.Image? _paintAndDetachToImage() {",
+              """
+                  debugPrint('[NOON_SNAPSHOT] SNAPSHOT_CAPTURE_START render=${identityHashCode(this)} allow=${controller.allowSnapshotting} oldRaster=${_childRaster == null ? "none" : identityHashCode(_childRaster!)} size=$size dpr=$devicePixelRatio time=${DateTime.now().toIso8601String()}');
+              """,
+              "Snapshot capture start",
+          )
+          inject_once(
+              "    _lastCachedSize = size;",
+              """
+                  debugPrint('[NOON_SNAPSHOT] SNAPSHOT_CAPTURE_COMPLETE render=${identityHashCode(this)} raster=${identityHashCode(image)} dimensions=${image.width}x${image.height} logicalSize=$size dpr=$devicePixelRatio time=${DateTime.now().toIso8601String()}');
+              """,
+              "Snapshot capture complete",
+          )
+          inject_once(
+              "  void _onRasterValueChanged() {",
+              """
+                  debugPrint('[NOON_SNAPSHOT] SNAPSHOT_INVALIDATE render=${identityHashCode(this)} allow=${controller.allowSnapshotting} rasterBefore=${_childRaster == null ? "none" : identityHashCode(_childRaster!)} sizeBefore=$_childRasterSize time=${DateTime.now().toIso8601String()} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+              """,
+              "Snapshot invalidation",
+          )
+          inject_once(
+              "  void paint(PaintingContext context, Offset offset) {",
+              """
+                  debugPrint('[NOON_SNAPSHOT] SNAPSHOT_PAINT render=${identityHashCode(this)} allow=${controller.allowSnapshotting} raster=${_childRaster == null ? "none" : identityHashCode(_childRaster!)} rasterSize=$_childRasterSize logicalSize=$size offset=$offset disabled=$_disableSnapshotAttempt time=${DateTime.now().toIso8601String()}');
+              """,
+              "Snapshot paint",
+          )
+          inject_once(
+              "      painter.paintSnapshot(",
+              """
+                    debugPrint('[NOON_SNAPSHOT] SNAPSHOT_REUSE render=${identityHashCode(this)} raster=${identityHashCode(_childRaster!)} rasterSize=$_childRasterSize logicalSize=$size time=${DateTime.now().toIso8601String()}');
+              """,
+              "Snapshot reuse",
+          )
+
+          source = source[:start] + section + source[end:]
+          path.write_text(source)
+          print("Instrumented SnapshotWidget capture, invalidation, paint, and raster reuse identities.")
+          PY
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
       - name: Configure Maven Central mirror for Android build plugins
