@@ -104,6 +104,71 @@ jobs:
           image.write_text(source)
           print("Instrumented Flutter ImageState dependencies/source updates and ImageStreamCompleterHandle disposal stack.")
           PY
+      - name: Instrument cache eviction, actual image painting, and app lifecycle (diagnostic branch only)
+        if: github.ref_name == 'investigation/image-stream-lifecycle-predictive-back'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          root = Path(os.environ["FLUTTER_ROOT"]) / "packages/flutter/lib/src"
+          cache_path = root / "painting/image_cache.dart"
+          render_path = root / "rendering/image.dart"
+          binding_path = root / "widgets/binding.dart"
+
+          def inject_method(path, class_anchor, signature, addition, label):
+              source = path.read_text()
+              class_pos = source.find(class_anchor)
+              if class_pos < 0:
+                  raise SystemExit(f"{label}: class anchor not found")
+              method_pos = source.find(signature, class_pos)
+              if method_pos < 0:
+                  raise SystemExit(f"{label}: method signature not found")
+              if source.find(signature, method_pos + len(signature)) >= 0:
+                  raise SystemExit(f"{label}: method signature is not unique in class scope")
+              body_pos = method_pos + len(signature)
+              source = source[:body_pos] + addition + source[body_pos:]
+              path.write_text(source)
+
+          cache_class = "class ImageCache {"
+          inject_method(cache_path, cache_class, "  void clear() {", """
+              debugPrint('[NOON_CAUSAL] CACHE_CLEAR pending=${_pendingImages.keys.map((k) => k.toString()).join("|")} keepAlive=${_cache.keys.map((k) => k.toString()).join("|")} live=${_liveImages.keys.map((k) => k.toString()).join("|")} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+          """, "ImageCache.clear")
+          inject_method(cache_path, cache_class, "  bool evict(Object key, {bool includeLive = true}) {", """
+              debugPrint('[NOON_CAUSAL] CACHE_EVICT key=$key includeLive=$includeLive pending=${_pendingImages.containsKey(key)} keepAlive=${_cache.containsKey(key)} live=${_liveImages.containsKey(key)} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+          """, "ImageCache.evict")
+          inject_method(cache_path, cache_class, "  void clearLiveImages() {", """
+              debugPrint('[NOON_CAUSAL] CACHE_CLEAR_LIVE keys=${_liveImages.keys.map((k) => k.toString()).join("|")} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+          """, "ImageCache.clearLiveImages")
+          inject_method(cache_path, cache_class, "  void _checkCacheSize(TimelineTask? timelineTask) {", """
+              debugPrint('[NOON_CAUSAL] CACHE_SIZE_CHECK size=$currentSize bytes=$currentSizeBytes maxSize=$maximumSize maxBytes=$maximumSizeBytes');
+          """, "ImageCache._checkCacheSize")
+
+          # Record each automatic LRU eviction with the exact key and image identity.
+          source = cache_path.read_text()
+          lru_anchor = """      final _CachedImage image = _cache[key]!;
+          """
+          lru_log = """      debugPrint('[NOON_CAUSAL] CACHE_LRU_EVICT key=$key completer=${identityHashCode(image.completer)} bytes=${image.sizeBytes} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+          """
+          if source.count(lru_anchor) != 1:
+              raise SystemExit(f"ImageCache LRU anchor expected once, found {source.count(lru_anchor)}")
+          cache_path.write_text(source.replace(lru_anchor, lru_anchor + lru_log, 1))
+
+          render_class = "class RenderImage extends RenderBox"
+          inject_method(render_path, render_class, "  void paint(PaintingContext context, Offset offset) {", """
+              debugPrint('[NOON_CAUSAL] RENDER_IMAGE_PAINT render=${identityHashCode(this)} image=${_image == null ? "null" : identityHashCode(_image!)} dimensions=${_image == null ? "null" : "${_image!.width}x${_image!.height}"} size=$size offset=$offset');
+          """, "RenderImage.paint")
+
+          binding_class = "mixin WidgetsBinding"
+          inject_method(binding_path, binding_class, "  void handleAppLifecycleStateChanged(AppLifecycleState state) {", """
+              debugPrint('[NOON_CAUSAL] APP_LIFECYCLE state=$state time=${DateTime.now().toIso8601String()}');
+          """, "WidgetsBinding.handleAppLifecycleStateChanged")
+          inject_method(binding_path, binding_class, "  void handleMemoryPressure() {", """
+              debugPrint('[NOON_CAUSAL] APP_MEMORY_PRESSURE time=${DateTime.now().toIso8601String()} stack=${StackTrace.current.toString().replaceAll(String.fromCharCode(10), " <- ")}');
+          """, "WidgetsBinding.handleMemoryPressure")
+
+          print("Installed release-visible cache eviction, RenderImage.paint, app lifecycle, and memory-pressure probes.")
+          PY
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
       - name: Configure Maven Central mirror for Android build plugins
