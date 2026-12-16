@@ -53,6 +53,7 @@ jobs:
           dispose = """    _completer!._keepAliveHandles -= 1;
               _completer!._maybeDispose();"""
           dispose_new = """    debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE handle=${identityHashCode(this)} completer=${identityHashCode(_completer)} keepAliveCount_before=${_completer!._keepAliveHandles}');
+              debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE_STACK ${StackTrace.current.toString().replaceAll('\n', ' <- ')}');
               _completer!._keepAliveHandles -= 1;
               _completer!._maybeDispose();"""
           if dispose not in source:
@@ -86,8 +87,22 @@ jobs:
           if source.count(dispose_state) != 1:
               raise SystemExit(f"Expected exactly one ImageState dispose anchor, found {source.count(dispose_state)}")
           source = source.replace(dispose_state, dispose_state_new, 1)
+          dependencies = "    _isPaused = !TickerMode.of(context) || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);"
+          dependencies_new = dependencies + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_DEPENDENCIES state=${identityHashCode(this)} tickerEnabled=${TickerMode.of(context)} disableAnimations=${MediaQuery.maybeDisableAnimationsOf(context) ?? false} paused=$_isPaused frame=$_frameNumber listening=$_isListeningToStream stream=${identityHashCode(_imageStream)} completer=${identityHashCode(_imageStream?.completer)} handle=${_completerHandle == null ? "none" : identityHashCode(_completerHandle!)}');"""
+          if source.count(dependencies) != 1:
+              raise SystemExit(f"Expected exactly one ImageState dependencies anchor, found {source.count(dependencies)}")
+          source = source.replace(dependencies, dependencies_new, 1)
+
+          source_update = "  void _updateSourceStream(ImageStream newStream) {"
+          source_update_new = source_update + """
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_SOURCE_UPDATE state=${identityHashCode(this)} oldStream=${identityHashCode(_imageStream)} oldCompleter=${identityHashCode(_imageStream?.completer)} newStream=${identityHashCode(newStream)} newCompleter=${identityHashCode(newStream.completer)} oldKey=${_imageStream?.key} newKey=${newStream.key}');"""
+          if source.count(source_update) != 1:
+              raise SystemExit(f"Expected exactly one ImageState source-update anchor, found {source.count(source_update)}")
+          source = source.replace(source_update, source_update_new, 1)
+
           image.write_text(source)
-          print("Instrumented Flutter ImageState and ImageStreamCompleterHandle for noon_home assets only.")
+          print("Instrumented Flutter ImageState dependencies/source updates and ImageStreamCompleterHandle disposal stack.")
           PY
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
