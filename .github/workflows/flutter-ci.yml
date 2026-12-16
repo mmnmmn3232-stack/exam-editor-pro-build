@@ -42,14 +42,14 @@ jobs:
 
           stream = candidates[0]
           source = stream.read_text()
-          constructor = """  ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
-              _completer!._keepAliveHandles += 1;"""
-          constructor_new = """  ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
-              debugPrint('[RouteSnapshotProbe SDK] HANDLE_CREATE handle=${identityHashCode(this)} completer=${identityHashCode(_completer)} keepAliveCount_before=${_completer!._keepAliveHandles}');
-              _completer!._keepAliveHandles += 1;"""
+          constructor = "  ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {"
           if constructor not in source:
               raise SystemExit("ImageStreamCompleterHandle constructor anchor changed")
-          source = source.replace(constructor, constructor_new, 1)
+          source = source.replace(
+              constructor,
+              constructor + "\n    debugPrint('[RouteSnapshotProbe SDK] HANDLE_CREATE handle=${identityHashCode(this)} completer=${identityHashCode(_completer)} keepAliveCount_before=${_completer!._keepAliveHandles}');",
+              1,
+          )
           dispose = """    _completer!._keepAliveHandles -= 1;
               _completer!._maybeDispose();"""
           dispose_new = """    debugPrint('[RouteSnapshotProbe SDK] HANDLE_DISPOSE handle=${identityHashCode(this)} completer=${identityHashCode(_completer)} keepAliveCount_before=${_completer!._keepAliveHandles}');
