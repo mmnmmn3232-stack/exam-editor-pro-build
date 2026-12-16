@@ -106,9 +106,10 @@ jobs:
           # Add causal logging for memory pressure and cache eviction.
           cache = flutter_root / "packages/flutter/lib/src/painting/image_cache.dart"
           source = cache.read_text()
-          old = "  void clear() {"
+          old = "  void clear() {\n    if (!kReleaseMode) {"
           new = """  void clear() {
-              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));"""
+    debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_BEGIN ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes stack=' + StackTrace.current.toString().replaceAll(String.fromCharCode(10), ' <- '));
+    if (!kReleaseMode) {"""
           if source.count(old) != 1: raise SystemExit("ImageCache.clear anchor changed")
           source = source.replace(old, new, 1)
           old = "  void clearLiveImages() {"
