@@ -191,6 +191,37 @@ jobs:
           source = source.replace(line, replacement, 1)
           image.write_text(source)
 
+          # Install timings callback in release diagnostic APK too; stock SDK gates it to debug/profile.
+          old = """    if (!kReleaseMode) {
+        addTimingsCallback((List<FrameTiming> timings) {
+          timings.forEach(_profileFramePostEvent);
+        });
+      }"""
+          new = """    addTimingsCallback((List<FrameTiming> timings) {
+        for (final FrameTiming timing in timings) {
+          debugPrint('[RouteSnapshotProbe SDK] FRAME_TIMING buildStart=' + timing.timestampInMicroseconds(FramePhase.buildStart).toString() + ' buildFinish=' + timing.timestampInMicroseconds(FramePhase.buildFinish).toString() + ' rasterStart=' + timing.timestampInMicroseconds(FramePhase.rasterStart).toString() + ' rasterFinish=' + timing.timestampInMicroseconds(FramePhase.rasterFinish).toString() + ' totalSpan=' + timing.totalSpan.inMicroseconds.toString());
+        }
+      });"""
+          if source.count(old) != 1:
+              raise SystemExit("SchedulerBinding initInstances release guard anchor changed")
+          scheduler.write_text(source.replace(old, new, 1))
+
+          # Emit the post-clear cache counters as well as the pre-clear counters.
+          source = cache.read_text()
+          old = """    _currentSizeBytes = 0;
+          }
+
+          /// Evicts a single entry"""
+          new = """    _currentSizeBytes = 0;
+              debugPrint('[RouteSnapshotProbe SDK] IMAGE_CACHE_CLEAR_END ts=' + DateTime.now().toIso8601String() + ' pending=$pendingImageCount keepAlive=$currentSize live=$liveImageCount bytes=$currentSizeBytes');
+          }
+
+          /// Evicts a single entry"""
+          if source.count(old) != 1:
+              raise SystemExit("ImageCache.clear completion anchor changed")
+          cache.write_text(source.replace(old, new, 1))
+
+          print("FrameTiming collection enabled in release diagnostic APK and ImageCache.clear now records before/after counters.")
           scheduler = flutter_root / "packages/flutter/lib/src/scheduler/binding.dart"
           source = scheduler.read_text()
           old = """      addTimingsCallback((List<FrameTiming> timings) {
