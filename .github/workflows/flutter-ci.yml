@@ -108,7 +108,7 @@ jobs:
           source = cache.read_text()
           old = "  void clear() {"
           position = source.rfind(old)
-          expected = old + "\\n    if (!kReleaseMode) {"
+          expected = old + chr(10) + "    if (!kReleaseMode) {"
           if position < 0 or not source.startswith(expected, position):
               raise SystemExit("ImageCache.clear implementation anchor changed")
           new = """  void clear() {
