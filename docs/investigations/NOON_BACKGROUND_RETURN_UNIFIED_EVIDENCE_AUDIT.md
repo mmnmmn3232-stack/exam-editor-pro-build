@@ -11,15 +11,19 @@ The original NOON defect is the home-background image disappearing or appearing 
 
 The scope has two independent dimensions:
 
-**App location when backgrounded:** Home (`/`), Exams (`/exams`), Tests (`/tests`), or the Home PDF-upload flow (`/upload-pdf`). The problem is not limited to the Home route; any of these locations may be the state from which the app is backgrounded.
+**App location / flow:** Home (`/`), Exams (`/exams`), Tests (`/tests`), or the Home PDF-upload flow (`/upload-pdf`).
 
-**Lifecycle trigger:** Android Home/app switch → app remains in background → return to NOON (for example, through Recents) → inspect the Home background image.
+**Trigger subtype must also be recorded:**
+- **PDF upload — automatic external-activity handoff:** From Home, NOON launches Android's system file picker. The picker takes foreground and NOON is temporarily backgrounded without the user manually switching apps. On file selection (or return/cancel), NOON resumes. The user reports the image problem on every such return. This is a distinct, repeatable lifecycle path and must not be described as a user-initiated app switch.
+- **Home / Exams / Tests — other background/resume action:** Record the exact user action that moved NOON out of foreground and how it resumed. Do not assume these paths automatically launch an external activity.
+
+In each case, inspect the Home background image after NOON regains foreground. The location and the mechanism that caused the lifecycle transition are separate evidence fields.
 
 Normal in-app navigation between pages does not reproduce the original defect. Route push/pop, system Back between pages, and Predictive Back between pages are ancillary regression checks only. They cannot substitute for an Android background/resume test.
 
 ## 2. Classification rules
 
-- **Primary — background/resume:** The record explicitly establishes Android app background → resume. Record the app location at backgrounding separately (Home, Exams, Tests, or PDF upload).
+- **Primary — background/resume:** The record explicitly establishes loss of foreground followed by resume. Record both the app location and trigger subtype. The PDF system-file-picker handoff is a primary lifecycle path in its own right; it is automatic and app-initiated, unlike a manual app switch.
 - **Ancillary — in-app navigation:** The record explicitly establishes route navigation/page return/system Back/Predictive Back while the app remained foregrounded.
 - **Ambiguous:** The record mentions a route, page return, or a device observation but does not establish whether Android background/resume occurred.
 - **Build-only / source-only:** CI, artifact, or code facts without a relevant user phone test.
@@ -70,11 +74,13 @@ The older route-investigation document records #2023 as a return from `/exams`. 
 ## 5. What the evidence supports now
 
 1. There is user-confirmed field evidence that the original background/resume symptom disappeared with #2023.
+2. The PDF-upload flow is now clarified as a distinct, automatic lifecycle trigger: NOON opens Android's system file picker, temporarily loses foreground, and the user reports the problem on every return. This is not equivalent to manually switching away from NOON.
 2. #2061 and #2079 are separate field-tested mechanisms associated with improvement in the same background/resume scenario.
 3. #2089 narrows an interaction involving background preparation and edge-color sampling in its tested configuration; it does not isolate a single universal root cause.
 4. The route-focused evidence (#1971, #1993, #2003, #2013 and related source analysis) remains valid only for the in-app navigation scenarios it actually tested.
-5. These distinct results must not be collapsed into a claim that one mechanism explains every observed case. They are separate interventions and observations, not proof of one universal root cause.
-6. The latest ordinary Back and Predictive Back checks on #2023 passed, but they are ancillary regression checks and do not redefine the primary defect.
+5. The PDF picker handoff must be investigated and recorded separately from manual backgrounding in Home, Exams, or Tests; do not treat all background/resume events as having the same initiating action.
+6. These distinct results must not be collapsed into a claim that one mechanism explains every observed case. They are separate interventions and observations, not proof of one universal root cause.
+7. The latest ordinary Back and Predictive Back checks on #2023 passed, but they are ancillary regression checks and do not redefine the primary defect.
 
 ## 6. Corrected evidence hierarchy
 
@@ -86,7 +92,7 @@ When future notes or handovers refer to this investigation, use this order:
 4. **Diagnostic logs:** #2013 and related traces; useful only for the sequence actually captured.
 5. **CI/build results and source hypotheses:** keep separate from user-visible behavior and field evidence.
 
-If a historical record does not state which lifecycle action was tested, mark it ambiguous. For every new result record both (1) the app location at the moment it was backgrounded and (2) the actual lifecycle trigger/action. Do not infer either dimension from route names, flags, or workflow titles.
+If a historical record does not state which lifecycle action was tested, mark it ambiguous. For every new result record (1) the app location, (2) the trigger subtype (system file picker vs user-initiated app switch/other external activity), and (3) the return action. Do not infer either dimension from route names, flags, or workflow titles.
 
 ## 7. Current decision and next step
 
