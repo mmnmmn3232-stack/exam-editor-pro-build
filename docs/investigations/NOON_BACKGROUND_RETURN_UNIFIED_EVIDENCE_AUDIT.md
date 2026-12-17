@@ -73,20 +73,21 @@ The older route-investigation document records #2023 as a return from `/exams`. 
 
 ## 5. What the evidence supports now
 
-1. There is user-confirmed field evidence that the original background/resume symptom disappeared with #2023.
-2. The PDF-upload flow is now clarified as a distinct, automatic lifecycle trigger: NOON opens Android's system file picker, temporarily loses foreground, and the user reports the problem on every return. This is not equivalent to manually switching away from NOON.
-2. #2061 and #2079 are separate field-tested mechanisms associated with improvement in the same background/resume scenario.
-3. #2089 narrows an interaction involving background preparation and edge-color sampling in its tested configuration; it does not isolate a single universal root cause.
-4. The route-focused evidence (#1971, #1993, #2003, #2013 and related source analysis) remains valid only for the in-app navigation scenarios it actually tested.
-5. The PDF picker handoff must be investigated and recorded separately from manual backgrounding in Home, Exams, or Tests; do not treat all background/resume events as having the same initiating action.
-6. These distinct results must not be collapsed into a claim that one mechanism explains every observed case. They are separate interventions and observations, not proof of one universal root cause.
-7. The latest ordinary Back and Predictive Back checks on #2023 passed, but they are ancillary regression checks and do not redefine the primary defect.
+1. There is user-confirmed field evidence that the manually initiated Android background/resume symptom disappeared with #2023.
+2. The PDF-upload flow is a distinct, automatic lifecycle trigger: NOON opens Android's system file picker, temporarily loses foreground, and the user reports the image problem on every return. This is not equivalent to manually switching away from NOON.
+3. The #2023 result does **not** establish that the PDF-picker handoff is fixed; no such conclusion should be drawn without a field test of that exact flow.
+4. #2061 and #2079 are separate field-tested mechanisms associated with improvement in the background/resume scenario actually tested; do not assume they prove the picker handoff is fixed unless it was part of those tests.
+5. #2089 narrows an interaction involving background preparation and edge-color sampling in its tested configuration; it does not isolate a single universal root cause.
+6. Route-focused evidence (#1971, #1993, #2003, #2013 and related source analysis) must be interpreted only according to the trigger actually documented. #1993 documents in-app navigation; #1971 and #2002–#2004 remain ambiguous.
+7. Exams and Tests do not automatically launch the Android file picker; record the actual lifecycle interruption used for those flows. Do not treat all background/resume events as having the same initiating action.
+8. These distinct results must not be collapsed into a claim that one mechanism explains every observed case. They are separate interventions and observations, not proof of one universal root cause.
+9. The latest ordinary Back and Predictive Back checks on #2023 passed, but they are ancillary regression checks and do not redefine the primary defect.
 
 ## 6. Corrected evidence hierarchy
 
 When future notes or handovers refer to this investigation, use this order:
 
-1. **User-confirmed background/resume phone tests:** #2023, #2024, #2061, #2079, #2089, each with its own tested intervention and limits.
+1. **User-confirmed background/resume phone tests:** #2023, #2024, #2061, #2079, #2089, each with its own tested intervention and limits. Keep the PDF system-picker handoff as a separate, user-confirmed reproduction path; do not assign the #2023 fix result to it.
 2. **Confirmed navigation-only phone tests:** #1993 and any other record that explicitly states the app remained foregrounded.
 3. **Ambiguous historical phone tests:** #1971 and #2002–#2004 until their exact lifecycle action is established; do not force them into either category.
 4. **Diagnostic logs:** #2013 and related traces; useful only for the sequence actually captured.
@@ -97,7 +98,7 @@ If a historical record does not state which lifecycle action was tested, mark it
 ## 7. Current decision and next step
 
 - The primary problem scope is fixed: Android app background → resume, from any of the four app locations (Home, Exams, Tests, PDF upload).
-- The #2023 field result is accepted as a successful test of that original scenario, based on the user's explicit clarification; its diagnostic route flags do not mean the phone test was limited to the Home location.
+- The #2023 field result is accepted as a successful test of the manually initiated Android background/resume scenario, based on the user's explicit clarification; its diagnostic route flags do not mean the phone test was limited to the Home location. It is not evidence that the PDF system-picker handoff is fixed.
 - #2061, #2079, and #2089 remain separate relevant background/resume evidence.
 - Route navigation and Predictive Back results remain ancillary.
 - No new APK, random experiment, application-code change, CI change, key change, merge, or production-branch modification is required for this documentation audit.
