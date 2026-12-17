@@ -281,6 +281,7 @@ class NoonHomePage extends StatelessWidget {
                       children: [
                         ImageLifecycleProbe(
                           label: 'home-artwork:$artworkAsset',
+                          imageProvider: AssetImage(artworkAsset),
                           child: Image.asset(
                             artworkAsset,
                             width: constraints.maxWidth,
@@ -412,6 +413,7 @@ class NoonHomePage extends StatelessWidget {
                       children: [
                         ImageLifecycleProbe(
                           label: 'home-artwork:$artworkAsset',
+                          imageProvider: AssetImage(artworkAsset),
                           child: Image.asset(
                             artworkAsset,
                             width: constraints.maxWidth,
