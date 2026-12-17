@@ -67,10 +67,10 @@ Do not collapse these separate mechanisms into one proven universal root cause.
 2. Record the app location at the moment it was backgrounded: Home, Exams, Tests, or PDF upload.
 3. Record how NOON was backgrounded and how it was resumed (for example, Android Home/app switch and Android Recents).
 4. Keep in-app navigation and Predictive Back in a separate section labelled ancillary/regression checks.
-4. Never report a normal navigation transition as a reproduction of the original defect unless the user reports a new, separate defect there.
-5. Separate user-observed phone results from CI/build success and from source-code hypotheses.
-6. Do not request repeated navigation tests when the unresolved question concerns Android background/resume.
-7. Do not change diagnostic keys or application code merely to reconcile contradictory descriptions. First correct the scope and evidence labels.
+5. Never report a normal navigation transition as a reproduction of the original defect unless the user reports a new, separate defect there.
+6. Separate user-observed phone results from CI/build success and from source-code hypotheses.
+7. Do not request repeated navigation tests when the unresolved question concerns Android background/resume.
+8. Do not change diagnostic keys or application code merely to reconcile contradictory descriptions. First correct the scope and evidence labels.
 
 ## 5. Correction policy for historical records
 
