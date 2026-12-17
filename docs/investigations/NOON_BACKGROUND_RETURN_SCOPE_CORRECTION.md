@@ -17,13 +17,12 @@ Two independent dimensions must be recorded for every reproduction:
 - Tests (`/tests`).
 - Home PDF-upload flow (`/upload-pdf`).
 
-**B. Lifecycle trigger:**
-- Temporarily leave NOON using Android Home or switch to another app.
-- NOON remains in Android's background.
-- Return to NOON, for example from Android Recents.
-- Observe whether the Home background image is immediately visible, disappears, or appears late.
+**B. Lifecycle trigger — distinguish the way NOON loses foreground:**
+- **PDF upload:** From the Home screen, tapping upload launches Android's external system file picker. NOON is automatically moved out of the foreground while the picker is open; after the user selects a file or returns from the picker, NOON resumes. The user reports that the image problem occurs on every such return. This is an app-initiated external-activity handoff, not the user manually switching away.
+- **Home / Exams / Tests:** Record the exact action used to put NOON temporarily in the background and the way the user returns. Do not assume these pages launch the file picker or automatically background the app.
+- In all cases, observe whether the Home background image is immediately visible, disappears, or appears late after NOON regains the foreground.
 
-The defect may be reproduced from any of the four listed app locations when the Android background → resume event occurs. The location is not itself the trigger. Normal in-app navigation between these locations does not reproduce the reported defect.
+The defect is associated with losing foreground and resuming, but the trigger path differs by location. The PDF picker path is automatic and repeatable on each picker handoff; it must be tracked separately from a user-initiated app switch/background action. Normal in-app navigation alone does not reproduce the reported defect.
 
 ## 2. Explicitly out of scope
 
@@ -64,8 +63,8 @@ Do not collapse these separate mechanisms into one proven universal root cause.
 ## 4. Rules for all future investigation notes and handovers
 
 1. State the lifecycle trigger explicitly as **Android app background → resume**.
-2. Record the app location at the moment it was backgrounded: Home, Exams, Tests, or PDF upload.
-3. Record how NOON was backgrounded and how it was resumed (for example, Android Home/app switch and Android Recents).
+2. Record the app location and the trigger subtype separately.
+3. For PDF upload, record the system document-picker handoff (opened by NOON), whether a file was selected or the picker was cancelled, and the return to NOON. For other locations, record the user's exact backgrounding and resume action.
 4. Keep in-app navigation and Predictive Back in a separate section labelled ancillary/regression checks.
 5. Never report a normal navigation transition as a reproduction of the original defect unless the user reports a new, separate defect there.
 6. Separate user-observed phone results from CI/build success and from source-code hypotheses.
@@ -84,7 +83,7 @@ When reusing an older result:
 
 ## 6. Current conclusion
 
-The investigation concerns restoration of the NOON home background image after Android backgrounds the app and the user resumes it. This can be tested while the app is on Home, Exams, Tests, or the PDF-upload flow; ordinary in-app navigation alone is not the defect.
+The investigation concerns restoration of the NOON home background image when NOON loses foreground and resumes. The PDF-upload route has a distinct automatic trigger: NOON launches Android's system file picker, which takes foreground, and the issue is reported on every return. Exams and Tests must be recorded with their own actual backgrounding action; do not conflate them with the picker handoff. Ordinary in-app navigation alone is not the defect.
 
 APK #2023 has a prior user-confirmed successful field result for the original background/resume scenario. The latest ordinary-back and Predictive-Back checks also passed, but they are secondary checks. No application setting or code change was made during those latest checks.
 
