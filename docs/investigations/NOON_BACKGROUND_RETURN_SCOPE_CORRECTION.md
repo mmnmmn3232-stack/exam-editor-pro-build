@@ -22,7 +22,7 @@ Two independent dimensions must be recorded for every reproduction:
 - **Home / Exams / Tests:** Record the exact action used to put NOON temporarily in the background and the way the user returns. Do not assume these pages launch the file picker or automatically background the app.
 - In all cases, observe whether the Home background image is immediately visible, disappears, or appears late after NOON regains the foreground.
 
-The defect is associated with losing foreground and resuming, but the trigger path differs by location. The PDF picker path is automatic and repeatable on each picker handoff; it must be tracked separately from a user-initiated app switch/background action. Normal in-app navigation alone does not reproduce the reported defect.
+The defect is associated with losing foreground and resuming, but the trigger path differs by flow. PDF upload automatically launches the external picker on every attempt, so the foreground handoff and return happen each time. Exams and Tests do not inherently launch that picker; do not assume they automatically background NOON. Record the actual external interruption/background action used in those tests. Normal in-app navigation alone does not reproduce the reported defect.
 
 ## 2. Explicitly out of scope
 
@@ -43,7 +43,7 @@ Navigation tests may be recorded as ancillary regression checks only. They must 
 
 Workflow: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49622645134
 
-The user previously reported that the original background-return problem disappeared after installing APK #2023, specifically in the scenario of leaving NOON temporarily in Android's background and returning to it.
+The user previously reported that the original manually initiated Android background → resume problem disappeared after installing APK #2023. **This result must not be treated as proof that the separate system-file-picker handoff in the PDF-upload flow is fixed**; that flow needs its own field result.
 
 In the latest follow-up, the user additionally confirmed that:
 - ordinary in-app back navigation showed no issue;
@@ -83,7 +83,7 @@ When reusing an older result:
 
 ## 6. Current conclusion
 
-The investigation concerns restoration of the NOON home background image when NOON loses foreground and resumes. The PDF-upload route has a distinct automatic trigger: NOON launches Android's system file picker, which takes foreground, and the issue is reported on every return. Exams and Tests must be recorded with their own actual backgrounding action; do not conflate them with the picker handoff. Ordinary in-app navigation alone is not the defect.
+The investigation concerns restoration of the NOON home background image when NOON loses foreground and resumes. PDF upload has a distinct automatic trigger: NOON launches Android's system file picker, which takes foreground, and the issue is reported on every return. Exams and Tests do not automatically invoke that picker; record their actual lifecycle interruption separately. The #2023 result supports the manually initiated background/resume case, but does not establish acceptance of the PDF-picker handoff. Ordinary in-app navigation alone is not the defect.
 
 APK #2023 has a prior user-confirmed successful field result for the original background/resume scenario. The latest ordinary-back and Predictive-Back checks also passed, but they are secondary checks. No application setting or code change was made during those latest checks.
 
