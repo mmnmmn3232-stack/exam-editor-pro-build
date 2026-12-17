@@ -3,7 +3,7 @@ name: Image Lifecycle Diagnostic
 on:
   push:
     branches:
-      - diagnostic/image-lifecycle-trace
+      - diagnostic/image-stream-resume-trace
   workflow_dispatch:
 
 concurrency:
