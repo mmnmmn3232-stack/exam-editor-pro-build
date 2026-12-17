@@ -104,6 +104,7 @@ class ImageLifecycleProbe extends StatefulWidget {
 
   final String label;
   final Widget child;
+  final ImageProvider<Object>? imageProvider;
 
   @override
   State<ImageLifecycleProbe> createState() => _ImageLifecycleProbeState();
@@ -119,6 +120,57 @@ class _ImageLifecycleProbeState extends State<ImageLifecycleProbe>
     ImageLifecycleDiagnostics.probeMounted(widget.label);
   }
 
+  ImageStream? _imageStream;
+  ImageStreamListener? _imageStreamListener;
+
+  void _detachImageStream() {
+    final stream = _imageStream;
+    final listener = _imageStreamListener;
+    if (stream != null && listener != null) {
+      stream.removeListener(listener);
+      ImageLifecycleDiagnostics.event(
+        widget.label,
+        'image-stream-listener-detached stream=${identityHashCode(stream)}',
+      );
+    }
+    _imageStream = null;
+    _imageStreamListener = null;
+  }
+
+  void _attachImageStream() {
+    _detachImageStream();
+    final provider = widget.imageProvider;
+    if (!ImageLifecycleDiagnostics.enabled || provider == null) return;
+
+    final configuration = createLocalImageConfiguration(context);
+    final stream = provider.resolve(configuration);
+    final listener = ImageStreamListener(
+      (ImageInfo info, bool synchronousCall) {
+        ImageLifecycleDiagnostics.event(
+          widget.label,
+          'image-stream-frame width=${info.image.width} '
+          'height=${info.image.height} scale=${info.scale} '
+          'synchronous=$synchronousCall '
+          'stream=${identityHashCode(stream)}',
+        );
+      },
+      onError: (Object error, StackTrace? stackTrace) {
+        ImageLifecycleDiagnostics.event(
+          widget.label,
+          'image-stream-error error=$error stack=$stackTrace',
+        );
+      },
+    );
+    _imageStream = stream;
+    _imageStreamListener = listener;
+    stream.addListener(listener);
+    ImageLifecycleDiagnostics.event(
+      widget.label,
+      'image-stream-listener-attached stream=${identityHashCode(stream)} '
+      'provider=${provider.runtimeType}',
+    );
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -127,15 +179,31 @@ class _ImageLifecycleProbeState extends State<ImageLifecycleProbe>
       widget.label,
       ModalRoute.of(context)?.isCurrent,
     );
+    _attachImageStream();
+  }
+
+  @override
+  void didUpdateWidget(covariant ImageLifecycleProbe oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageProvider != widget.imageProvider) {
+      _attachImageStream();
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ImageLifecycleDiagnostics.lifecycleChanged(widget.label, state);
+    if (state == AppLifecycleState.resumed) {
+      ImageLifecycleDiagnostics.event(
+        widget.label,
+        'resume-observed streamAttached=${_imageStream != null}',
+      );
+    }
   }
 
   @override
   void dispose() {
+    _detachImageStream();
     if (ImageLifecycleDiagnostics.enabled) {
       WidgetsBinding.instance.removeObserver(this);
       ImageLifecycleDiagnostics.probeDisposed(widget.label);
