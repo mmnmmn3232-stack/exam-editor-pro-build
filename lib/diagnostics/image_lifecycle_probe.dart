@@ -24,6 +24,8 @@ class ImageLifecycleDiagnostics {
     );
   }
 
+  static void event(String label, String event) => _log(label, event);
+
   static void probeMounted(String label) {
     if (!enabled) return;
     _firstFrameReported.remove(label);
@@ -100,6 +102,7 @@ class ImageLifecycleProbe extends StatefulWidget {
     super.key,
     required this.label,
     required this.child,
+    this.imageProvider,
   });
 
   final String label;
