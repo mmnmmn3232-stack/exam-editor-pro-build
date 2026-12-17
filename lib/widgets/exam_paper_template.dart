@@ -45,6 +45,7 @@ class ExamPaperTemplate extends StatelessWidget {
         Positioned.fill(
           child: ImageLifecycleProbe(
             label: 'exam-template:official_exam_template_v2.png:page=$pageNumber',
+            imageProvider: const AssetImage('assets/images/official_exam_template_v2.png'),
             child: flutter.Image.asset(
               'assets/images/official_exam_template_v2.png',
               fit: BoxFit.fill,
