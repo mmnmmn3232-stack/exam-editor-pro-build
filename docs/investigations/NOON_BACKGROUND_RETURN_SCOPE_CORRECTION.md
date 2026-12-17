@@ -9,17 +9,25 @@
 
 The defect under investigation is **image-background disappearance or delayed restoration when the NOON app is temporarily sent to Android's background and then resumed**.
 
-Examples of the relevant lifecycle path:
-- Leave NOON temporarily using Android Home or by switching to another app.
-- NOON remains in the Android task/app background.
-- Return to NOON from Android Recents.
-- Observe whether the home background image is immediately visible, disappears, or appears after a delay.
+Two independent dimensions must be recorded for every reproduction:
 
-This is the sole primary reproduction scenario for this investigation.
+**A. App location immediately before Android backgrounds it:**
+- Home (`/`).
+- Exams (`/exams`).
+- Tests (`/tests`).
+- Home PDF-upload flow (`/upload-pdf`).
+
+**B. Lifecycle trigger:**
+- Temporarily leave NOON using Android Home or switch to another app.
+- NOON remains in Android's background.
+- Return to NOON, for example from Android Recents.
+- Observe whether the Home background image is immediately visible, disappears, or appears late.
+
+The defect may be reproduced from any of the four listed app locations when the Android background → resume event occurs. The location is not itself the trigger. Normal in-app navigation between these locations does not reproduce the reported defect.
 
 ## 2. Explicitly out of scope
 
-**Normal in-app page navigation is not the reported defect and must not be described as its reproduction scenario.**
+**Normal in-app page navigation is not the reported defect and must not be described as its reproduction scenario.** The app location at the moment Android backgrounds it may be Home, Exams, Tests, or the PDF-upload flow; do not narrow the scope to Home alone.
 
 The following are separate navigation behaviors, not the original bug:
 - Moving between the NOON home page and in-app lists/pages.
@@ -55,9 +63,10 @@ Do not collapse these separate mechanisms into one proven universal root cause.
 
 ## 4. Rules for all future investigation notes and handovers
 
-1. State the reproduction scenario explicitly as **Android app background → resume**.
-2. Record whether the user left NOON via Home/app switch and how they returned (for example, Android Recents).
-3. Keep in-app navigation and Predictive Back in a separate section labelled ancillary/regression checks.
+1. State the lifecycle trigger explicitly as **Android app background → resume**.
+2. Record the app location at the moment it was backgrounded: Home, Exams, Tests, or PDF upload.
+3. Record how NOON was backgrounded and how it was resumed (for example, Android Home/app switch and Android Recents).
+4. Keep in-app navigation and Predictive Back in a separate section labelled ancillary/regression checks.
 4. Never report a normal navigation transition as a reproduction of the original defect unless the user reports a new, separate defect there.
 5. Separate user-observed phone results from CI/build success and from source-code hypotheses.
 6. Do not request repeated navigation tests when the unresolved question concerns Android background/resume.
@@ -75,7 +84,7 @@ When reusing an older result:
 
 ## 6. Current conclusion
 
-The investigation concerns the Android background/resume lifecycle of the NOON home background image—not ordinary in-app navigation.
+The investigation concerns restoration of the NOON home background image after Android backgrounds the app and the user resumes it. This can be tested while the app is on Home, Exams, Tests, or the PDF-upload flow; ordinary in-app navigation alone is not the defect.
 
 APK #2023 has a prior user-confirmed successful field result for the original background/resume scenario. The latest ordinary-back and Predictive-Back checks also passed, but they are secondary checks. No application setting or code change was made during those latest checks.
 
