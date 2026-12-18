@@ -88,7 +88,19 @@ jobs:
           .ci/flutter-sdk/bin/flutter --version
           .ci/flutter-sdk/bin/flutter --version --machine > flutter-sdk-version.json
           cat flutter-sdk-version.json
-          grep -q '"frameworkVersion":"3.50.3"' flutter-sdk-version.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("flutter-sdk-version.json").read_text())
+          expected = "493b58a7f990b9f69491a0116208c713946ece77"
+          if info.get("frameworkRevision") != expected:
+              raise SystemExit(
+                  "Flutter framework revision mismatch: "
+                  f"{info.get('frameworkRevision')} != {expected}"
+              )
+          print("Verified exact Flutter framework revision:", expected)
+          print("Reported framework version:", info.get("frameworkVersion"))
+          PY
 
       - name: Resolve application dependencies
         run: .ci/flutter-sdk/bin/flutter pub get
