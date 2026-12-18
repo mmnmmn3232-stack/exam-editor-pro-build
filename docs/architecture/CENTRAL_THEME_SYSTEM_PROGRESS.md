@@ -533,7 +533,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Remaining Phase 0 item:** The exact Dart runtime version was not printed in the retrieved #2095 logs. Do not substitute an expected bundled Dart version for direct runtime evidence. No workflow change is authorized by this entry.
 - **Outcome:** **#2095 CI and user-reported phone test passed. Phase 0 remains in progress** until its remaining baseline evidence is reconciled and a formal Phase 0 closure report is presented and reviewed.
 - **Next permitted step:** Prepare the Phase 0 closure review from the verified baseline record, clearly separating verified evidence from any remaining limitation. Do not begin Phase 1 or modify application code without the user's explicit approval.
-- **Register update commit:** To be filled after commit and read-back verification.
+- **Register update commit:** `27f699f54c144521e702be0775cea4e80e25509f` (Round 006 content commit; verified by subsequent read-back).
 
 ### Phase 0 status correction after Round 006
 
