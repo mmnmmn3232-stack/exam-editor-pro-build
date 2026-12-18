@@ -3446,3 +3446,31 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 - **الحالة العامة:** الدائرة الأولى لا تزال مفتوحة؛ المراحل 2–14 غير محسومة تشغيليًا. إعداد المصفوفة لا يغلق أي مرحلة ولا يثبت سبب المشكلة.
 
 **الخطوة التالية:** مراجعة مواضع Probes على مستوى ملفات NOON وFlutter 3.50.3، وتحديد ما يمكن رصده من التطبيق وما يتطلب تعديلًا في Flutter framework، ثم طلب اعتماد مستقل قبل التنفيذ.
+
+---
+
+## سجل تدقيق مواضع الرصد على ملفات NOON وFlutter — بعد إعداد المصفوفة
+
+- **نوع العمل:** مطابقة قراءة فقط لمواضع Probes الفعلية؛ ليست جولة جديدة من مراحل التحقيق.
+- **الفرع:** `investigation/image-lifecycle-circle-1-from-1965`.
+- **الوثيقة المحدثة:** `docs/diagnostics/NOON_IMAGE_LIFECYCLE_CIRCLE_1_UNIFIED_PROBE_MATRIX.md`.
+- **Commit هذا التدقيق:** `52a8e0fcab2eec6e3bb9d8d23aaef6898c27d692`.
+- **Blob SHA للمصفوفة:** `bac4f98ce937a90a3a76468d2542e415a6352df4`.
+- **ملفات NOON التي أعيد جلبها وتطابقت بصماتها مع الجرد:** 
+  - `lib/features/home/noon_home_page.dart` — `9f4f2a2b5d5b29c0deb385cd119cf67e3cdd648d`.
+  - `lib/widgets/exam_paper_template.dart` — `eb5af2c2c85ef9e1044b8dbc1ce9ab31c5639df9`.
+  - `lib/features/editor/exam_editor_page.dart` — `11f1024b34ece9275b46ce5e03ee33458b8b3712`.
+  - `lib/app/exam_editor_app.dart` — `c825e66fbe5c809e8bd06f4fd1aac31cef54bc02`.
+  - `lib/features/exams/exam_home_page.dart` — `041d46a6a1e1756b23f528eed352da50942a90cc`.
+- **ملفات Flutter 3.50.3 التي طوبقت:**
+  - `widgets/image.dart` — `1d6e40dd79e8c4cffaa824a9e5160a2e6daf62a7`.
+  - `painting/image_provider.dart` — `ca893bc53355e043b12a28ef26b0cbf73ac758dd`.
+  - `painting/image_cache.dart` — `7d55670d8d283a3971f869863f4a468ea69442bc`.
+  - `painting/image_stream.dart` — `0d23830448b7b3212d7c834e4ab7906e0ac608db`.
+- **النتيجة:** وسم A/B/C وعودة المسارات وإلغاء المنتقي يمكن تحديد نقاطه في التطبيق؛ نقطة إثبات إلغاء B هي نتيجة `picked == null` بعد FilePicker، لا مجرد resumed أو route pop. أما الهوية الداخلية لـImageState وKey/Stream/Completer وفروع Cache والملكية والتحرير فتتطلب رصدًا داخل Flutter framework.
+- **تصحيح مهم:** فرع live في ImageCache يمر عبر مسار داخلي قد يظهر في Timeline باسم keepAlive؛ يجب تسجيل فرع map الحقيقي عند نقطة القرار، لا الاعتماد على Timeline label.
+- **قرار الحزمة:** APK واحد ما زال ممكنًا تصميميًا، لكنه يحتاج Flutter 3.50.3 معدلًا تشخيصيًا مع markers في NOON. لم يثبت بعد أسلوب توفير SDK المعدل نفسه داخل CI.
+- **القيود المنفذة:** لم يعدل كود التطبيق أو Flutter SDK أو workflow، ولم تضف Instrumentation، ولم يشغل التطبيق/ADB، ولم ينفذ build أو APK.
+- **الحالة:** المراحل 2–14 غير محسومة تشغيليًا، والدائرة الأولى مفتوحة.
+
+**الخطوة التالية:** فحص ملفات GitHub Actions التي تثبت Flutter SDK وتبني APK، لمعرفة هل يمكن تمرير نسخة Flutter 3.50.3 المعدلة نفسها إلى CI بصورة مضبوطة دون المساس بالفرع المرجعي أو تنفيذ بناء فعلي. بعد ذلك تُراجع كلفة وأثر كل نقطة رصد قبل طلب موافقة مستقلة على التنفيذ.
