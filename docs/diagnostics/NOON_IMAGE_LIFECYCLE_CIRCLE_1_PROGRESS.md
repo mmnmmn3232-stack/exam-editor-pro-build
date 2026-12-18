@@ -92,7 +92,7 @@
 | 7 | ImageStream وImageStreamCompleter | تجاوز مؤقت | الجولة 17–18 | اكتملت المطابقة الساكنة في الجولة 17، لكن هويات Stream/Completer وتسلسل المستمعين والإطارات والأخطاء والتحرير لم تُلتقط ميدانيًا في A/B/C. قرر المستخدم في الجولة 18 تجاوز المرحلة مؤقتًا للسماح ببدء المرحلة 8؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوة الأدلة التشغيلية مفتوحة. |
 | 8 | تحميل بيانات الصورة المشفرة | تجاوز مؤقت | الجولة 19–20 | اكتمل رسم المسارات الساكنة في الجولة 19، لكن طلبات التحميل الفعلية ونتائجها ومددها وأخطاءها وارتباطها بهويات Stream/Completer لم تُرصد، كما لم تكتمل مطابقة المصدر الداخلي لـFlutter 3.50.3. قرر المستخدم في الجولة 20 تجاوز المرحلة مؤقتًا للسماح ببدء المرحلة 9؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات الأدلة التشغيلية ومطابقة الإصدار مفتوحة للعودة إليها لاحقًا. |
 | 9 | فك الترميز وإنتاج الصورة | تجاوز مؤقت | الجولة 21–22 | طوبق تدفق التحكم الساكن في Flutter 3.50.3 من Future الخاص بالـCodec حتى `setImage` وتسليم `ImageInfo` إلى `ImageStream`، لكن لا توجد أدلة تشغيلية من A/B/C تثبت أي فرع وقع أو توقيت طلب الإطار وتسليمه. وبقرار المستخدم في الجولة 22، جرى تجاوز المرحلة مؤقتًا للسماح بالانتقال إلى المرحلة 10؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات التشغيل مفتوحة. تفاصيل Decoder/Codec وإنتاج `ui.Image` داخليًا محفوظة للدائرة الثالثة. |
-| 10 | تسليم ImageInfo إلى Widget | لم يبدأ | — | الفصل بين التسليم واستخدام RawImage |
+| 10 | تسليم ImageInfo إلى Widget | غير محسوم | الجولة 23 | طوبق `_ImageState` في Flutter 3.50.3: يستقبل `ImageInfo` عبر `ImageStreamListener`، يخزنه في `_imageInfo` ضمن `setState`، يحدّث رقم الإطار ويمسح حالة التحميل/الخطأ، ثم يبني `RawImage` من الصورة المخزنة. تغيير Stream key يمسح الإطار السابق افتراضيًا لأن `gaplessPlayback=false` ما لم يُفعّل صراحة. لا توجد أدلة تشغيلية تثبت استلام Widget للإطار في A/B/C أو توقيت `setState`/بناء RawImage؛ ولا يثبت بناء RawImage دخول الصورة في Paint أو ظهورها. |
 | 11 | الإطار السابق والإطار الجديد | لم يبدأ | — | فحص gaplessPlayback وآليات الاحتفاظ |
 | 12 | المستمعون والملكية وتحرير الموارد | لم يبدأ | — | تتبع الملكية والإضافة والإزالة والتحرير |
 | 13 | إعادة البناء وتغير الظروف ودورات العودة | لم يبدأ | — | مقارنة الحالات قبل الحدث وبعده |
@@ -1767,3 +1767,123 @@
 - لم تُفتح مشكلة PDF lifecycle المؤجلة، ولم يُستخدم المرور على القالب دليلًا في تحقيق الصور.
 
 **القرار التالي:** بدء المرحلة 10 — تسليم `ImageInfo` إلى Widget — عند صدور أمر مستقل. لا يبدأ الفحص تلقائيًا بمجرد تسجيل التجاوز.
+
+
+---
+
+### الجولة 23 — المرحلة 10: تسليم ImageInfo إلى Widget
+
+**التاريخ:** 18 ديسمبر 2026  
+**الفرع:** `investigation/image-lifecycle-circle-1-from-1965`  
+**المرحلة:** 10 — تسليم ImageInfo إلى Widget.  
+**نوع الجولة:** مطابقة قراءة فقط لمصدر Flutter 3.50.3 وربطه بمواضع صور NOON؛ دون تشغيل أو قياس ميداني.
+
+#### 1. مصادر Flutter المطابقة
+
+تمت مراجعة المصدر عند المرجع `3.50.3`:
+
+- `packages/flutter/lib/src/widgets/image.dart` — SHA `1d6e40dd79e8c4cffaa824a9e5160a2e6daf62a7`.
+  - `_ImageState` وحقوله تبدأ قرابة السطر 1150.
+  - `_getListener` ينشئ `ImageStreamListener`، و`_handleImageFrame` عند السطر 1281.
+  - `_replaceImage` عند السطر 1304.
+  - `_updateSourceStream` عند السطر 1318.
+  - `build` عند السطر 1417.
+  - المصدر: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/image.dart
+- `packages/flutter/lib/src/painting/image_stream.dart` — SHA `0d23830448b7b3212d7c834e4ab7906e0ac608db`.
+  - `ImageStreamCompleter.addListener` عند السطر 552، و`setImage` عند السطر 748.
+  - المصدر: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/painting/image_stream.dart
+- `packages/flutter/lib/src/widgets/basic.dart` — SHA `10efe43d119427ea3478e436344da7ec47093da7`.
+  - `RawImage` هو `LeafRenderObjectWidget`، ويستقبل مرجع `ui.Image?`؛ لا يتولى بنفسه تحرير المرجع الذي يستلمه.
+  - المصدر: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/basic.dart
+
+#### 2. مسار الاستلام داخل _ImageState
+
+1. ينشئ `_ImageState._getListener` مستمعًا، ويضع `_handleImageFrame` كمعالج `onImage`.
+2. إذا كان `ImageStreamCompleter` يحتفظ بإطار حالي عند إضافة المستمع، فقد يستدعي `onImage` مباشرة وبشكل متزامن، مع تمرير قيمة `synchronousCall` وفق حالة إضافة المستمع. لذلك لا تعني كل عملية استلام بالضرورة أن إطارًا جديدًا فُكّ في تلك اللحظة؛ قد يكون الإطار الحالي أعيد تسليمه للمستمع.
+3. عند ورود `ImageInfo`، يستدعي `_handleImageFrame` الدالة `setState`، وداخلها:
+   - يستبدل `_imageInfo` بالمعلومة الجديدة عبر `_replaceImage`.
+   - يمسح `_loadingProgress`.
+   - يمسح `_lastException` و`_lastStack`.
+   - يضبط `_frameNumber` إلى صفر عند أول إطار، ثم يزيده مع كل إطار لاحق.
+   - يراكم قيمة `_wasSynchronouslyLoaded` باستخدام قيمة `synchronousCall`.
+4. إذا كانت الحركة متوقفة في `_ImageState`، يوقف الاستماع بعد الاستلام مع الاحتفاظ بالـCompleter حيًا عبر Handle عند الحاجة.
+
+#### 3. ملكية ImageInfo والإطار السابق داخل Widget
+
+- `ImageStreamCompleter` يرسل نسخة `ImageInfo` مستقلة للمستمع عبر `clone()`؛ نسخة المستمع تصبح تحت إدارة `_ImageState`.
+- `_replaceImage` لا يتخلص فورًا من `ImageInfo` السابق؛ بل يجدول `oldImageInfo.dispose()` في `addPostFrameCallback`، ثم يخزن المرجع الجديد في `_imageInfo`.
+- عند التخلص من `_ImageState`، يوقف الاستماع ثم يستدعي `_replaceImage(info: null)`؛ وبذلك يُجدول تحرير مرجع الصورة الذي كانت الحالة تملكه.
+- لا ينسخ `build` كائن `ui.Image` إلى `RawImage`؛ يمرر `_imageInfo?.image` كما هو، لأن `RawImage` غلاف stateless، وتظل إدارة المرجع لدى `_ImageState` وفق تعليق Flutter. لا يعني ذلك مشاركة ملكية `ImageInfo` نفسها مع RawImage.
+
+#### 4. متى يُمسح الإطار السابق عند تغير المصدر؟
+
+- في `_updateSourceStream`، إذا تساوى `_imageStream?.key` مع `newStream.key`، يعود التنفيذ دون نقل المستمع أو مسح الإطار الحالي.
+- إذا اختلف المفتاح، يزيل الحالة مستمعها من Stream السابق، ثم:
+  - إذا كانت `gaplessPlayback` غير مفعلة، يستدعي `setState` ويستبدل `_imageInfo` بـ`null`؛ وهذا يزيل الإطار السابق من حالة Widget قبل وصول إطار المصدر الجديد.
+  - يعيد ضبط `_loadingProgress` و`_frameNumber` و`_wasSynchronouslyLoaded`.
+  - يربط Stream الجديد، ويعيد إضافة المستمع إذا كانت الحالة تستمع بالفعل.
+- في Flutter 3.50.3 القيمة الافتراضية لـ`gaplessPlayback` هي `false`.
+- مواضع صور Home والشعار الافتراضي والمخصص التي فُحصت لا تمرر `gaplessPlayback: true`؛ لذلك تستخدم القيمة الافتراضية. لكن لم يثبت أن Stream key تغير في أي حالة ميدانية عند العودة إلى التطبيق.
+
+#### 5. بناء RawImage
+
+- عندما لا يوجد خطأ معالج ولا يوجد `WebImageInfo`، يبني `_ImageState.build` عنصر `RawImage`.
+- يمرر إلى `RawImage`:
+  - `image: _imageInfo?.image`؛ وقد تكون null قبل وصول إطار أو بعد مسح الإطار السابق عند تغير المفتاح.
+  - `scale` من `ImageInfo`، أو 1.0 عند غيابها.
+  - أبعاد Widget وخصائص العرض مثل `fit` و`alignment` و`filterQuality` وبقية إعدادات الصورة.
+- إذا لم يوجد `_imageInfo`، فإن بناء `RawImage(image: null)` لا يعني أن صورة فعلية قد وصلت؛ بل يعني أن غلاف العرض بُني دون مرجع صورة حالي.
+- بعد ذلك يمكن أن يمر الناتج عبر `frameBuilder` ثم `loadingBuilder` إن كانا محددين. مواضع NOON المستهدفة لا تمرر أيًا منهما، لذلك لا توجد طبقة placeholder أو مؤشر تحميل مخصص من هذين الخيارين في تلك المواضع.
+- بناء `RawImage` يثبت وصول حالة Widget إلى مرحلة تكوين هذا العنصر فقط؛ لا يثبت إنشاء RenderImage أو دخوله Paint أو Rasterization أو ظهوره على شاشة Android. هذه مراحل خارج مخرج هذه الجولة.
+
+#### 6. ربط المسار بمواضع NOON
+
+**Home:**
+- يستخدم Home `Image.asset(artworkAsset)` في فرعين بنيويين بديلين بحسب قيود ارتفاع الصفحة؛ الفرعان لا يعنيان وجود نسختين متزامنتين من صورة الخلفية في الحالة نفسها.
+- يمرر Home `width` و`height` و`fit: BoxFit.fill` و`alignment: Alignment.topCenter` و`filterQuality: FilterQuality.high`.
+- لا يمرر `gaplessPlayback` أو `frameBuilder` أو `loadingBuilder` أو `errorBuilder`. في وضع Debug، ينشئ Flutter مستمع خطأ داخليًا حتى دون errorBuilder؛ أما في وضع غير Debug فلا يضيف `_ImageState` معالج onError من هذا الموضع، ويترك الإبلاغ لمسار أخطاء Completer/FlutterError. لا يُستنتج من ذلك أن خطأ وقع ميدانيًا.
+
+**الشعار والعلامة المائية في القالب:**
+- الرأس يستدعي `_buildLogo()`، والعلامة المائية تستدعي `_buildLogoImage()` في موضع مستقل.
+- كل استدعاء ينشئ Widget صورة منفصلًا عندما يكون الشعار ظاهرًا؛ وبالتالي توجد حالتا `_ImageState` ومستمعان منفصلان، حتى لو كان Provider/key متكافئًا ويمكنهما مشاركة Completer واحد عبر Cache.
+- الشعار الافتراضي يستخدم `Image.asset` مع `errorBuilder` يعيد `SizedBox.shrink()`.
+- الشعار المخصص يستخدم `Image.file` مع `errorBuilder` يعيد `SizedBox.shrink()`.
+- عند خطأ صورة الشعار، قد يعرض كل Widget ناتج errorBuilder الفارغ بدل RawImage؛ هذا سلوك بديل صريح في التطبيق، وليس دليلًا على حدوث خطأ في الحالات A/B/C.
+- لا يمرر أي من موضعي الشعار `gaplessPlayback` أو `frameBuilder` أو `loadingBuilder`.
+
+#### 7. ما ثبت وما لم يثبت
+
+**ثبت من المصدر المطابق ومن كود التطبيق:**
+- المسار من ImageStreamListener إلى `_handleImageFrame` ثم تخزين `ImageInfo` في `_imageInfo` عبر `setState`.
+- عداد الإطار وحالة الاستلام المتزامن وتصفير مؤشرات التحميل والخطأ عند وصول إطار.
+- تأجيل تحرير `ImageInfo` السابق إلى Post-frame callback.
+- بناء `RawImage` باستخدام `_imageInfo?.image`، مع احتمال أن تكون الصورة null.
+- مسح الإطار السابق عند تغير Stream key إذا كانت `gaplessPlayback=false`؛ وهي القيمة المستخدمة في صور NOON المفحوصة.
+- وجود مستهلكي صورة منفصلين للشعار في الرأس والعلامة المائية، لا Widget واحد مشتركًا بين الموضعين.
+- Home لا يقدم error/loading/frame builder مخصصًا، بينما موضعا الشعار يقدمان errorBuilder فارغًا.
+
+**لم يثبت وقت التشغيل في الحالات A/B/C:**
+- هل استلم `_ImageState` إطارًا بعد العودة، ومتى حدث ذلك، وهل كان الاستلام متزامنًا بإعادة إطار حالي أو بإشعار جديد.
+- قيمة `_frameNumber` و`_wasSynchronouslyLoaded` الفعلية قبل الحدث وبعده.
+- هل تغير Stream key عند العودة، وهل جرى مسح `_imageInfo` وإلى متى بقي null.
+- هل استُدعيت إعادة بناء Widget بعد `setState`، وهل أنتجت `RawImage` بصورة فعلية أثناء الحالة الميدانية.
+- هل كان `RawImage.image` null أو غير null في لحظة التأخر.
+- هل وقع خطأ في الشعار أدى إلى تشغيل `errorBuilder` وإرجاع `SizedBox.shrink()`.
+- أي علاقة سببية بين هذه الآليات ومشكلة اختفاء الصور أو تأخرها.
+
+#### 8. حالة المرحلة بعد الجولة
+
+المرحلة 10: **غير محسومة**. اكتملت مطابقة تدفق التحكم الساكن من استدعاء مستمع الصورة حتى تحديث `_ImageState` وبناء `RawImage` في Flutter 3.50.3، وربطها بمواضع NOON. لكن لا توجد أدلة تشغيلية من الحالات A/B/C تثبت استلام الإطار أو تغير المفتاح أو قيمة `_imageInfo` أو بناء RawImage في وقت المشكلة. لا تبرئة ولا اشتباه سببي. ولا يُستخدم بناء RawImage دليلًا على Paint أو الظهور على الشاشة.
+
+#### 9. الخطوة التالية وفق الخريطة
+
+المرحلة التالية هي المرحلة 11: الإطار السابق والإطار الجديد. لكن المرحلة 10 بقيت غير محسومة لغياب الأدلة التشغيلية. لا يبدأ تحليل المرحلة 11 تلقائيًا؛ يلزم إما توفير أدلة تشغيلية مناسبة لاحقًا، أو قرار مستقل بتجاوز المرحلة 10 مؤقتًا. لا يتضمن هذا التحديث بناء APK أو إضافة Instrumentation أو تشغيل التطبيق أو ADB.
+
+#### 10. القيود
+
+- قراءة فقط؛ لم يُعدّل كود التطبيق أو Flutter SDK أو الاختبارات.
+- لم تُضف Instrumentation أو أدوات رصد.
+- لم يُشغّل التطبيق أو ADB، ولم يُبنَ APK.
+- لم يُحلل RenderImage أو Paint أو Rasterization أو العرض النهائي.
+- لم تُستخدم مرحلة بناء RawImage دليلًا على ظهور الصورة على الشاشة.
+- لم تُفتح مشكلة PDF lifecycle المؤجلة، ولم يُستخدم المرور على القالب دليلًا في تحقيق الصور.
