@@ -311,3 +311,66 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 | Pixel-perfect measurement suitability | Limited | Scanned/resampled pages |
 
 **Correction to Round 001:** The statement that fresh visual baseline captures were still missing is superseded by this Round 002 receipt. The visual evidence is now received; the provenance and resolution caveats above remain.
+
+
+---
+
+## 13. Round 003 — Toolchain pinning review, CI execution-path review, and PDF route classification
+
+- **Date:** 2026-12-19
+- **Phase / batch:** Phase 0 — Baseline
+- **Objective:** Identify the current stable Flutter/Dart toolchain, inspect the exact branch CI trigger configuration, classify the PDF-upload navigation route, and record the user's reference-APK retention procedure.
+- **Scope authorized for this round:** Read-only repository inspection and official/current release research; update this progress register only. No workflow or application-source edits.
+- **Actions actually performed:**
+  1. Re-read this progress register from `feature/central-theme-system`; current branch HEAD at round start was `4b92fba5185489fbcf6cfc8d214e120eabf060a0`, and the register blob SHA was `729e6d21261101fa38b55ed536a3ae20f1a035dc`.
+  2. Re-read `.github/workflows/flutter-ci.yml`. It uses `subosito/flutter-action@v2` with `channel: stable`, not a pinned SDK version. It runs `flutter create --platforms=android .`, configures generated Android build files, then `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build apk --release`.
+  3. Confirmed the `push.branches` list does not include `feature/central-theme-system`. The workflow declares `workflow_dispatch`, but the available connected GitHub actions in this session expose read operations and no workflow-dispatch operation. No run was triggered. No workflow file was edited and no alternate trigger was introduced.
+  4. Checked current Flutter release information. Flutter 3.50 is the current stable major release line documented by Flutter. Flutter's official changelog records patch 3.50.3 and explicitly updates Dart to 3.14.3. Flutter's release announcement states Flutter 3.50 ships with Dart 3.14 and that standalone `material_ui` / `cupertino_ui` packages are now the default for new projects. The 3.50.3 release is therefore the current stable toolchain candidate for the next reproducible build, not yet a toolchain actually executed against this branch.
+  5. Re-read `lib/app/exam_editor_app.dart` and the PDF import flow in `lib/features/exams/exam_home_page.dart`. The home callback pushes an intermediate `ExamHomePage(autoStartUpload: true)` route without an explicit `allowSnapshotting: false`; that page then pushes the actual `ExamEditorPage(startWithPdfImport: true)` route with `allowSnapshotting: false`. The intermediate route is a distinct transient PDF-import launcher route, not one of the six previously counted protected declarations. This resolves the code-path description, but whether the six-route safeguard is intended to include this transient launcher remains a governance/classification decision; do not change source until confirmed.
+  6. Recorded the user's instruction that the reference APK from run #1967 will remain in the user's files and be installed on the phone when a comparison is needed. This is a user-managed reference installation procedure; it does not constitute a fresh build or new verification.
+- **Current stable toolchain candidate:**
+  - Flutter: `3.50.3` stable.
+  - Bundled Dart: `3.14.3`.
+  - Flutter framework revision: `493b58a7f990b9f69491a0116208c713946ece77`.
+  - Official Flutter source: https://github.com/flutter/flutter/blob/master/CHANGELOG.md (3.50.3 entry explicitly updates Dart to 3.14.3); https://flutter.dev/blog/whats-new-in-flutter-3-50 (Flutter 3.50 and Dart 3.14 release announcement); https://docs.flutter.dev/install/archive (official archive explains stable channel and release metadata).
+  - The CI workflow still resolves the floating `stable` channel. A reproducible build requires changing/pinning the workflow or using another controlled runner. Neither has been done or authorized in this round.
+- **Files added / modified / deleted:** This progress register only. No application source, dependency manifests, lockfiles, or workflow files changed.
+- **Commits (full SHA):** Register update commit: pending.
+- **Build commands and results:** No new build was run. No branch APK was produced.
+- **Tests and results:** No new tests were run.
+- **Device / visual verification:** No new phone test. User will retain the #1967 APK in their files and install it when comparison is required. The submitted 20-page visual reference remains available with the provenance/resolution limitations recorded in Round 002.
+- **Evidence links / identifiers:**
+  - Branch CI workflow: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/feature/central-theme-system/.github/workflows/flutter-ci.yml
+  - PDF route source: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/feature/central-theme-system/lib/app/exam_editor_app.dart
+  - Flutter changelog: https://github.com/flutter/flutter/blob/master/CHANGELOG.md
+  - Flutter 3.50 announcement: https://flutter.dev/blog/whats-new-in-flutter-3-50
+  - Flutter SDK archive: https://docs.flutter.dev/install/archive
+- **Failures, deviations, and unresolved issues:**
+  1. A fresh build on this branch remains unavailable through the currently exposed GitHub connector actions: the branch is excluded from push triggers, and this session has no workflow-dispatch action. The existing workflow supports manual dispatch in GitHub's UI, but no manual dispatch was performed.
+  2. The workflow must be pinned to Flutter 3.50.3 (or another explicitly approved stable version) before it can be called reproducible. No workflow edit was made.
+  3. The exact bundled Dart version is now established for Flutter 3.50.3 (3.14.3), but no branch build has printed or independently verified the runtime toolchain.
+  4. The transient PDF-upload launcher route's membership in the six protected navigation paths needs explicit user confirmation if the safeguard is intended to cover every intermediate Navigator route, not only the six named user-facing navigation paths.
+- **Protected-scope checks:** No source or workflow file was modified. The original bottom navigation, exam template/printing, logo/watermark, storage, seven engines, and five systems remain untouched. Six existing explicit `allowSnapshotting: false` declarations remain as previously recorded; no claim is made that the transient PDF launcher itself has this flag.
+- **Decisions made:** Flutter 3.50.3 / Dart 3.14.3 is recorded as the current stable toolchain candidate for a controlled baseline. The #1967 APK will remain in the user's files and be installed when needed for comparison. Neither decision authorizes a workflow or application-source change.
+- **User approval received:** User directed continuation to the next step on 2026-12-19 and clarified that the #1967 APK remains in their files for installation when needed. No approval to modify CI workflow or application source was given.
+- **Outcome:** **Partial** — current stable SDK candidate and the PDF intermediate route are identified; fresh reproducible branch build remains blocked by the existing workflow trigger/tooling constraints.
+- **Next permitted step:** Obtain explicit authorization to make the minimal CI workflow change needed to pin Flutter 3.50.3 and include `feature/central-theme-system` (or have the user manually dispatch the existing workflow from GitHub without modifying it). Then run the branch build, record the exact Flutter/Dart versions, analyze/tests/APK results, and update this register. Phase 1 remains blocked.
+- **Register update commit:** To be filled after this update is committed and verified.
+
+### Phase 0 status after Round 003
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Reference SHA and ancestry | Verified | #1967 SHA; branch merge base matches |
+| Branch source isolation | Verified | Only plan/register docs differ from #1967 |
+| Dependency lock snapshot | Verified | Manifest and lockfile SHAs recorded in Round 001 |
+| Historical CI baseline | Verified | #1967 passed analyze, 73 tests, release APK |
+| Current stable SDK candidate | Identified | Flutter 3.50.3 / Dart 3.14.3 |
+| Exact runtime SDK on this branch | Not verified | No branch workflow run |
+| Fresh branch build / APK | Blocked | Branch omitted from push triggers; no dispatch action exposed in this session |
+| Visual baseline captures | Received with limitations | User PDF, 20 pages, Round 002 |
+| Six-route snapshotting reconciliation | Partial | Six route declarations confirmed; transient PDF launcher route classified separately, scope membership pending |
+| #1967 APK comparison procedure | Confirmed | User retains APK and installs it when needed |
+| Phase 0 overall | **In progress / blocked on CI execution path** | Do not start Phase 1 |
+
+**Current gate:** Phase 0 is not closed. Do not begin Phase 1, audit batches, application-code changes, or dependency upgrades until the branch build and route-scope decision are resolved, the register is updated, and the user reviews the Phase 0 closure report.
