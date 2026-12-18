@@ -1,0 +1,305 @@
+diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flutter/lib/src/painting/image_stream.dart
+--- a/packages/flutter/lib/src/painting/image_stream.dart
++++ b/packages/flutter/lib/src/painting/image_stream.dart
+@@ -9,9 +9,46 @@
+-library;
+-
+-import 'dart:async';
+-import 'dart:ui' as ui show Codec, FrameInfo, Image;
+-
+-import 'package:flutter/foundation.dart';
+-import 'package:flutter/scheduler.dart';
+-
+-/// A [dart:ui.Image] object with its corresponding scale.
++library;
++
++import 'dart:async';
++import 'dart:convert';
++import 'dart:ui' as ui show Codec, FrameInfo, Image;
++
++import 'package:flutter/foundation.dart';
++import 'package:flutter/scheduler.dart';
++/// Internal, opt-in lifecycle diagnostics for the NOON investigation.
++/// Enable only in a dedicated diagnostic SDK with
++/// --dart-define=FLUTTER_IMAGE_LIFECYCLE_PROBE=true.
++class ImageLifecycleProbe {
++  ImageLifecycleProbe._();
++  static const bool enabled = bool.fromEnvironment('FLUTTER_IMAGE_LIFECYCLE_PROBE', defaultValue: false);
++  static final Stopwatch _clock = Stopwatch()..start();
++  static final Expando<int> _objectIds = Expando<int>('NOON image lifecycle IDs');
++  static int _nextObjectId = 0;
++  static int? objectId(Object? value) {
++    if (value == null || value is String || value is num || value is bool || value is Enum) return null;
++    final int? existing = _objectIds[value];
++    if (existing != null) return existing;
++    final int assigned = ++_nextObjectId;
++    _objectIds[value] = assigned;
++    return assigned;
++  }
++  static Object? _safe(Object? value) => value is String || value is num || value is bool ? value : null;
++  static void event(String name, {Object? object, Map<String, Object?> fields = const <String, Object?>{}}) {
++    if (!enabled) return;
++    try {
++      final Zone zone = Zone.current;
++      final Map<String, Object?> record = <String, Object?>{
++        'schema': 1, 'event': name, 'mono_us': _clock.elapsedMicroseconds,
++        'pid': _safe(zone['noon.pid']), 'run_id': _safe(zone['noon.run_id']),
++        'session_id': _safe(zone['noon.session_id']), 'scenario': _safe(zone['noon.scenario']),
++        'cycle_index': _safe(zone['noon.cycle_index']), 'consumer_id': _safe(zone['noon.consumer_id']),
++        'object_id': objectId(object), ...fields,
++      };
++      // ignore: avoid_print
++      print('NOON_IMAGE_PROBE ${jsonEncode(record)}');
++    } catch (_) {
++      // Diagnostics must never affect image loading or disposal behavior.
++    }
++  }
++}
++
++/// A [dart:ui.Image] object with its corresponding scale.
+@@ -44,5 +44,8 @@
+-  /// See details for disposing contract in the class description.
+-  ImageInfo({required this.image, this.scale = 1.0, this.debugLabel}) {
+-    assert(debugMaybeDispatchCreated('painting', 'ImageInfo', this));
+-  }
+-
++  /// See details for disposing contract in the class description.
++  ImageInfo({required this.image, this.scale = 1.0, this.debugLabel}) {
++    assert(debugMaybeDispatchCreated('painting', 'ImageInfo', this));
++ImageLifecycleProbe.event('image-info-created', object: this, fields: <String, Object?>{
++      'image_ref_id': ImageLifecycleProbe.objectId(image), 'scale': scale,
++    });
++  }
++
+@@ -134,5 +134,8 @@
+-  /// and no clones of it or the image it contains can be made.
+-  void dispose() {
+-    assert((image.debugGetOpenHandleStackTraces()?.length ?? 1) > 0);
+-    assert(debugMaybeDispatchDisposed(this));
+-    image.dispose();
++  /// and no clones of it or the image it contains can be made.
++  void dispose() {
++    assert((image.debugGetOpenHandleStackTraces()?.length ?? 1) > 0);
++ImageLifecycleProbe.event('image-info-dispose', object: this, fields: <String, Object?>{
++      'image_ref_id': ImageLifecycleProbe.objectId(image),
++    });
++    assert(debugMaybeDispatchDisposed(this));
++    image.dispose();
+@@ -337,5 +337,8 @@
+-  ///
+-  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
+-  ImageStream();
+-
+-  /// The completer that has been assigned to this image stream.
++  ///
++  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
++  ImageStream();
++ImageStream() {
++    ImageLifecycleProbe.event('image-stream-created', object: this);
++  }
++
++  /// The completer that has been assigned to this image stream.
+@@ -702,5 +702,8 @@
+-    if (_disposed || _listeners.isNotEmpty || _keepAliveHandles != 0) {
+-      return;
+-    }
+-
+-    _ephemeralErrorListeners.clear();
++    if (_disposed || _listeners.isNotEmpty || _keepAliveHandles != 0) {
++      return;
++    }
++ImageLifecycleProbe.event('completer-disposed', object: this, fields: <String, Object?>{
++      'listener_count': _listeners.length, 'keepalive_count': _keepAliveHandles,
++    });
++
++    _ephemeralErrorListeners.clear();
+@@ -747,5 +747,8 @@
+-  @pragma('vm:notify-debugger-on-exception')
+-  void setImage(ImageInfo image) {
+-    _checkDisposed();
+-    _currentImage?.dispose();
+-    _currentImage = image;
++  @pragma('vm:notify-debugger-on-exception')
++  void setImage(ImageInfo image) {
++    _checkDisposed();
++ImageLifecycleProbe.event('completer-set-image', object: this, fields: <String, Object?>{
++      'image_info_id': ImageLifecycleProbe.objectId(image), 'listener_count': _listeners.length,
++    });
++    _currentImage?.dispose();
++    _currentImage = image;
+diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/flutter/lib/src/painting/image_provider.dart
+--- a/packages/flutter/lib/src/painting/image_provider.dart
++++ b/packages/flutter/lib/src/painting/image_provider.dart
+@@ -376,5 +376,13 @@
+-  @nonVirtual
+-  ImageStream resolve(ImageConfiguration configuration) {
+-    final ImageStream stream = createStream(configuration);
+-    // Load the key (potentially asynchronously), set up an error handling zone,
+-    // and call resolveStreamForKey.
++  @nonVirtual
++  ImageStream resolve(ImageConfiguration configuration) {
++    final ImageStream stream = createStream(configuration);
++ImageLifecycleProbe.event('provider-resolve-start', object: this, fields: <String, Object?>{
++      'provider_type': runtimeType.toString(), 'device_pixel_ratio': configuration.devicePixelRatio,
++      'locale_language': configuration.locale?.languageCode, 'text_direction': configuration.textDirection?.name,
++      'size_width': configuration.size?.width, 'size_height': configuration.size?.height,
++    });
++    ImageLifecycleProbe.event('provider-stream-created', object: stream, fields: <String, Object?>{
++      'provider_id': ImageLifecycleProbe.objectId(this),
++    });
++    // Load the key (potentially asynchronously), set up an error handling zone,
++    // and call resolveStreamForKey.
+@@ -533,5 +533,9 @@
+-    T key,
+-    ImageErrorListener handleError,
+-  ) {
+-    // This is an unusual edge case where someone has told us that they found
+-    // the image we want before getting to this method. We should avoid calling
++    T key,
++    ImageErrorListener handleError,
++  ) {
++ImageLifecycleProbe.event('provider-resolve-stream-for-key', object: stream, fields: <String, Object?>{
++      'provider_id': ImageLifecycleProbe.objectId(this), 'key_type': key.runtimeType.toString(),
++      'key_hash': key.hashCode, 'key_id': ImageLifecycleProbe.objectId(key),
++    });
++    // This is an unusual edge case where someone has told us that they found
++    // the image we want before getting to this method. We should avoid calling
+diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutter/lib/src/painting/image_cache.dart
+--- a/packages/flutter/lib/src/painting/image_cache.dart
++++ b/packages/flutter/lib/src/painting/image_cache.dart
+@@ -328,9 +328,14 @@
+-        ..start('ImageCache.putIfAbsent', arguments: <String, dynamic>{'key': key.toString()});
+-    }
+-    ImageStreamCompleter? result = _pendingImages[key]?.completer;
+-    // Nothing needs to be done because the image hasn't loaded yet.
+-    if (result != null) {
+-      if (!kReleaseMode) {
+-        debugTimelineTask!.finish(arguments: <String, dynamic>{'result': 'pending'});
+-      }
+-      return result;
++        ..start('ImageCache.putIfAbsent', arguments: <String, dynamic>{'key': key.toString()});
++    }
++    ImageStreamCompleter? result = _pendingImages[key]?.completer;
++ImageLifecycleProbe.event('cache-lookup', object: this, fields: <String, Object?>{
++      'key_type': key.runtimeType.toString(), 'key_hash': key.hashCode,
++      'pending_count': _pendingImages.length, 'keep_alive_count': _cache.length, 'live_count': _liveImages.length,
++    });
++    // Nothing needs to be done because the image hasn't loaded yet.
++    if (result != null) {
++      if (!kReleaseMode) {
++        debugTimelineTask!.finish(arguments: <String, dynamic>{'result': 'pending'});
++ImageLifecycleProbe.event('cache-branch-pending', object: result, fields: <String, Object?>{'key_hash': key.hashCode});
++      }
++      return result;
+@@ -343,5 +343,6 @@
+-    if (image != null) {
+-      if (!kReleaseMode) {
+-        debugTimelineTask!.finish(arguments: <String, dynamic>{'result': 'keepAlive'});
+-      }
+-      // The image might have been keptAlive but had no listeners (so not live).
++    if (image != null) {
++      if (!kReleaseMode) {
++        debugTimelineTask!.finish(arguments: <String, dynamic>{'result': 'keepAlive'});
++ImageLifecycleProbe.event('cache-branch-keep-alive', object: image.completer, fields: <String, Object?>{'key_hash': key.hashCode});
++      }
++      // The image might have been keptAlive but had no listeners (so not live).
+@@ -353,5 +353,6 @@
+-
+-    final _LiveImage? liveImage = _liveImages[key];
+-    if (liveImage != null) {
+-      _touch(
+-        key,
++
++    final _LiveImage? liveImage = _liveImages[key];
++    if (liveImage != null) {
++ImageLifecycleProbe.event('cache-branch-live', object: liveImage.completer, fields: <String, Object?>{'key_hash': key.hashCode});
++      _touch(
++        key,
+@@ -366,6 +366,8 @@
+-
+-    try {
+-      result = loader();
+-      _trackLiveImage(key, result, null);
+-    } catch (error, stackTrace) {
+-      if (!kReleaseMode) {
++
++    try {
++      result = loader();
++ImageLifecycleProbe.event('cache-loader-start', object: this, fields: <String, Object?>{'key_hash': key.hashCode});
++      _trackLiveImage(key, result, null);
++ImageLifecycleProbe.event('cache-loader-return', object: result, fields: <String, Object?>{'key_hash': key.hashCode});
++    } catch (error, stackTrace) {
++      if (!kReleaseMode) {
+diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/src/widgets/image.dart
+--- a/packages/flutter/lib/src/widgets/image.dart
++++ b/packages/flutter/lib/src/widgets/image.dart
+@@ -16,5 +16,6 @@
+-import 'package:flutter/foundation.dart';
+-import 'package:flutter/scheduler.dart';
+-import 'package:flutter/semantics.dart';
+-
+-import '../painting/_web_image_info_io.dart'
++import 'package:flutter/foundation.dart';
++import 'package:flutter/scheduler.dart';
++import 'package:flutter/semantics.dart';
++import '../painting/image_stream.dart' show ImageLifecycleProbe;
++
++import '../painting/_web_image_info_io.dart'
+@@ -1173,5 +1173,8 @@
+-  @override
+-  void dispose() {
+-    assert(_imageStream != null);
+-    WidgetsBinding.instance.removeObserver(this);
+-    _stopListeningToStream();
++  @override
++  void dispose() {
++    assert(_imageStream != null);
++ImageLifecycleProbe.event('image-state-dispose', object: this, fields: <String, Object?>{
++      'stream_id': ImageLifecycleProbe.objectId(_imageStream), 'image_info_id': ImageLifecycleProbe.objectId(_imageInfo),
++    });
++    WidgetsBinding.instance.removeObserver(this);
++    _stopListeningToStream();
+@@ -1280,5 +1280,9 @@
+-
+-  void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {
+-    setState(() {
+-      _replaceImage(info: imageInfo);
+-      _loadingProgress = null;
++
++  void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {
++    setState(() {
++ImageLifecycleProbe.event('image-state-frame-callback', object: this, fields: <String, Object?>{
++      'image_info_id': ImageLifecycleProbe.objectId(imageInfo), 'synchronous_call': synchronousCall,
++      'frame_number_before': _frameNumber,
++    });
++      _replaceImage(info: imageInfo);
++      _loadingProgress = null;
+@@ -1303,5 +1303,8 @@
+-
+-  void _replaceImage({required ImageInfo? info}) {
+-    final ImageInfo? oldImageInfo = _imageInfo;
+-    if (oldImageInfo != null) {
+-      SchedulerBinding.instance.addPostFrameCallback(
++
++  void _replaceImage({required ImageInfo? info}) {
++    final ImageInfo? oldImageInfo = _imageInfo;
++ImageLifecycleProbe.event('image-state-image-replaced', object: this, fields: <String, Object?>{
++      'old_image_info_id': ImageLifecycleProbe.objectId(oldImageInfo), 'new_image_info_id': ImageLifecycleProbe.objectId(info),
++    });
++    if (oldImageInfo != null) {
++      SchedulerBinding.instance.addPostFrameCallback(
+@@ -1316,5 +1316,9 @@
+-  // registration from the old stream to the new stream (if a listener was
+-  // registered).
+-  void _updateSourceStream(ImageStream newStream) {
+-    if (_imageStream?.key == newStream.key) {
+-      return;
++  // registration from the old stream to the new stream (if a listener was
++  // registered).
++  void _updateSourceStream(ImageStream newStream) {
++ImageLifecycleProbe.event('image-state-source-stream-update', object: this, fields: <String, Object?>{
++      'old_stream_id': ImageLifecycleProbe.objectId(_imageStream), 'new_stream_id': ImageLifecycleProbe.objectId(newStream),
++      'old_key_hash': _imageStream?.key.hashCode, 'new_key_hash': newStream.key.hashCode,
++    });
++    if (_imageStream?.key == newStream.key) {
++      return;
