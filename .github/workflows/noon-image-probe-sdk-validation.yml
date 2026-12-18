@@ -1,6 +1,6 @@
 name: NOON Image Probe SDK Validation
 
-# Isolated validation only. Never builds or uploads an APK.
+# Isolated validation only. Never builds or uploads an APK. Patch hunks retain source context so standard git apply can validate them.
 on:
   push:
     branches:
