@@ -1,6 +1,3 @@
-diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flutter/lib/src/painting/image_stream.dart
---- a/packages/flutter/lib/src/painting/image_stream.dart
-+++ b/packages/flutter/lib/src/painting/image_stream.dart
 @@ -8,11 +8,48 @@
  /// @docImport 'image_provider.dart';
 -library;
@@ -75,7 +72,20 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +  }
 +
    /// Creates an [ImageInfo] with a cloned [image].
-@@ -133,7 +173,10 @@
+@@ -64,6 +104,11 @@
+   /// need to share the image info object with another client and will still
+   /// need to access the underlying image data at some later point, e.g. to
+   /// share it again with another client.
+   ImageInfo clone() {
+-    return ImageInfo(image: image.clone(), scale: scale, debugLabel: debugLabel);
++    final ImageInfo cloned = ImageInfo(image: image.clone(), scale: scale, debugLabel: debugLabel);
++    ImageLifecycleProbe.event('image-info-cloned', object: cloned, fields: <String, Object?>{
++      'source_image_info_id': ImageLifecycleProbe.objectId(this),
++      'image_ref_id': ImageLifecycleProbe.objectId(cloned.image),
++    });
++    return cloned;
+   }
+@@ -133,7 +178,10 @@
    /// Once this method has been called, the object should not be used anymore,
 -  /// and no clones of it or the image it contains can be made.
 -  void dispose() {
@@ -91,7 +101,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    assert(debugMaybeDispatchDisposed(this));
 +    image.dispose();
    }
-@@ -336,7 +379,9 @@
+@@ -336,7 +384,9 @@
    /// Create an initially unbound image stream.
 -  ///
 -  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
@@ -106,7 +116,43 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +
 +  /// The completer that has been assigned to this image stream.
    ///
-@@ -701,7 +747,10 @@
+@@ -354,5 +404,6 @@
+   void setCompleter(ImageStreamCompleter value) {
+     assert(_completer == null);
++    ImageLifecycleProbe.event('image-stream-completer-bound', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(value)});
+     _completer = value;
+     if (_listeners != null) {
+       final List<ImageStreamListener> initialListeners = _listeners!;
+@@ -454,4 +505,5 @@
+   ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
+     _completer!._keepAliveHandles += 1;
++    ImageLifecycleProbe.event('completer-handle-created', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(_completer), 'keepalive_count': _completer!._keepAliveHandles});
+     assert(debugMaybeDispatchCreated('painting', 'ImageStreamCompleterHandle', this));
+   }
+@@ -474,7 +526,8 @@
+     assert(_completer != null);
+     assert(_completer!._keepAliveHandles > 0);
+     assert(!_completer!._disposed);
+ 
++    ImageLifecycleProbe.event('completer-handle-disposed', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(_completer), 'keepalive_count_before': _completer!._keepAliveHandles});
+     _completer!._keepAliveHandles -= 1;
+     _completer!._maybeDispose();
+     _completer = null;
+@@ -566,5 +619,6 @@
+     }
+     _listeners.add(listener);
++    ImageLifecycleProbe.event('completer-listener-added', object: this, fields: <String, Object?>{'listener_id': ImageLifecycleProbe.objectId(listener), 'listener_count': _listeners.length});
+     if (_currentImage != null) {
+       try {
+         listener.onImage(_currentImage!.clone(), !_addingInitialListeners);
+@@ -650,5 +704,6 @@
+       }
+     }
++    ImageLifecycleProbe.event('completer-listener-remove-request', object: this, fields: <String, Object?>{'listener_id': ImageLifecycleProbe.objectId(listener), 'listener_count': _listeners.length});
+     if (_listeners.isEmpty) {
+       final List<VoidCallback> callbacks = _onLastListenerRemovedCallbacks.toList();
+       for (final callback in callbacks) {
+@@ -701,7 +756,10 @@
    void _maybeDispose() {
 -    if (_disposed || _listeners.isNotEmpty || _keepAliveHandles != 0) {
 -      return;
@@ -122,7 +168,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +
 +    _ephemeralErrorListeners.clear();
      _currentImage?.dispose();
-@@ -746,7 +795,10 @@
+@@ -746,7 +804,10 @@
    @protected
 -  @pragma('vm:notify-debugger-on-exception')
 -  void setImage(ImageInfo image) {
@@ -138,56 +184,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    _currentImage?.dispose();
 +    _currentImage = image;
  
-@@ -64,7 +64,11 @@
-   /// need to share the image info object with another client and will still
-   /// need to access the underlying image data at some later point, e.g. to
-   /// share it again with another client.
-   ImageInfo clone() {
--    return ImageInfo(image: image.clone(), scale: scale, debugLabel: debugLabel);
-+    final ImageInfo cloned = ImageInfo(image: image.clone(), scale: scale, debugLabel: debugLabel);
-+    ImageLifecycleProbe.event('image-info-cloned', object: cloned, fields: <String, Object?>{
-+      'source_image_info_id': ImageLifecycleProbe.objectId(this),
-+      'image_ref_id': ImageLifecycleProbe.objectId(cloned.image),
-+    });
-+    return cloned;
-   }
-@@ -354,6 +358,7 @@
-   void setCompleter(ImageStreamCompleter value) {
-     assert(_completer == null);
-+    ImageLifecycleProbe.event('image-stream-completer-bound', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(value)});
-     _completer = value;
-     if (_listeners != null) {
-       final List<ImageStreamListener> initialListeners = _listeners!;
-@@ -566,6 +571,7 @@
-     }
-     _listeners.add(listener);
-+    ImageLifecycleProbe.event('completer-listener-added', object: this, fields: <String, Object?>{'listener_id': ImageLifecycleProbe.objectId(listener), 'listener_count': _listeners.length});
-     if (_currentImage != null) {
-       try {
-         listener.onImage(_currentImage!.clone(), !_addingInitialListeners);
-@@ -650,6 +656,7 @@
-       }
-     }
-+    ImageLifecycleProbe.event('completer-listener-remove-request', object: this, fields: <String, Object?>{'listener_id': ImageLifecycleProbe.objectId(listener), 'listener_count': _listeners.length});
-     if (_listeners.isEmpty) {
-       final List<VoidCallback> callbacks = _onLastListenerRemovedCallbacks.toList();
-       for (final callback in callbacks) {
-@@ -454,6 +461,7 @@
-   ImageStreamCompleterHandle._(ImageStreamCompleter this._completer) {
-     _completer!._keepAliveHandles += 1;
-+    ImageLifecycleProbe.event('completer-handle-created', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(_completer), 'keepalive_count': _completer!._keepAliveHandles});
-     assert(debugMaybeDispatchCreated('painting', 'ImageStreamCompleterHandle', this));
-   }
-@@ -474,6 +482,7 @@
-     assert(_completer != null);
-     assert(_completer!._keepAliveHandles > 0);
-     assert(!_completer!._disposed);
- 
-+    ImageLifecycleProbe.event('completer-handle-disposed', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(_completer), 'keepalive_count_before': _completer!._keepAliveHandles});
-     _completer!._keepAliveHandles -= 1;
-     _completer!._maybeDispose();
-     _completer = null;
-@@ -1132,7 +1141,11 @@
+@@ -1132,7 +1193,12 @@
      _nextFrame = null;
      try {
 +      ImageLifecycleProbe.event('codec-next-frame-start', object: _codec);
@@ -201,9 +198,6 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
          context: ErrorDescription('resolving an image frame'),
          exception: exception,
 
-diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/flutter/lib/src/painting/image_provider.dart
---- a/packages/flutter/lib/src/painting/image_provider.dart
-+++ b/packages/flutter/lib/src/painting/image_provider.dart
 @@ -375,7 +375,15 @@
    /// See the Lifecycle documentation on [ImageProvider] for more information.
 -  @nonVirtual
@@ -242,10 +236,25 @@ diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/fl
 +    // This is an unusual edge case where someone has told us that they found
 +    // the image we want before getting to this method. We should avoid calling
      // load again, but still update the image cache with LRU information.
-diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutter/lib/src/painting/image_cache.dart
---- a/packages/flutter/lib/src/painting/image_cache.dart
-+++ b/packages/flutter/lib/src/painting/image_cache.dart
-@@ -327,11 +327,16 @@
+@@ -183,5 +183,8 @@
+   /// To clear live references, use [clearLiveImages].
+   void clear() {
++    ImageLifecycleProbe.event('cache-clear', object: this, fields: <String, Object?>{
++      'pending_count': _pendingImages.length, 'keep_alive_count': _cache.length, 'live_count': _liveImages.length,
++    });
+     if (!kReleaseMode) {
+       Timeline.instantSync(
+         'ImageCache.clear',
+@@ -248,5 +251,8 @@
+   ///  * [ImageProvider], for providing images to the [Image] widget.
+   bool evict(Object key, {bool includeLive = true}) {
++    ImageLifecycleProbe.event('cache-evict', object: this, fields: <String, Object?>{
++      'key_type': key.runtimeType.toString(), 'key_hash': key.hashCode, 'include_live': includeLive,
++    });
+     if (includeLive) {
+       // Remove from live images - the cache will not be able to mark
+       // it as complete, and it might be getting evicted because it
+@@ -327,11 +333,16 @@
        debugTimelineTask = TimelineTask()
 -        ..start('ImageCache.putIfAbsent', arguments: <String, dynamic>{'key': key.toString()});
 -    }
@@ -271,7 +280,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +      }
 +      return result;
      }
-@@ -342,7 +347,8 @@
+@@ -342,7 +353,8 @@
      final _CachedImage? image = _cache.remove(key);
 -    if (image != null) {
 -      if (!kReleaseMode) {
@@ -285,7 +294,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +      }
 +      // The image might have been keptAlive but had no listeners (so not live).
        // Make sure the cache starts tracking it as live again.
-@@ -352,7 +358,8 @@
+@@ -352,7 +364,8 @@
      }
 -
 -    final _LiveImage? liveImage = _liveImages[key];
@@ -299,7 +308,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +      _touch(
 +        key,
          _CachedImage(liveImage.completer, sizeBytes: liveImage.sizeBytes),
-@@ -365,8 +372,10 @@
+@@ -365,8 +378,13 @@
      }
 -
 -    try {
@@ -319,25 +328,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +      });
 +      if (!kReleaseMode) {
          debugTimelineTask!.finish(
-@@ -183,6 +183,9 @@
-   /// To clear live references, use [clearLiveImages].
-   void clear() {
-+    ImageLifecycleProbe.event('cache-clear', object: this, fields: <String, Object?>{
-+      'pending_count': _pendingImages.length, 'keep_alive_count': _cache.length, 'live_count': _liveImages.length,
-+    });
-     if (!kReleaseMode) {
-       Timeline.instantSync(
-         'ImageCache.clear',
-@@ -248,6 +251,9 @@
-   ///  * [ImageProvider], for providing images to the [Image] widget.
-   bool evict(Object key, {bool includeLive = true}) {
-+    ImageLifecycleProbe.event('cache-evict', object: this, fields: <String, Object?>{
-+      'key_type': key.runtimeType.toString(), 'key_hash': key.hashCode, 'include_live': includeLive,
-+    });
-     if (includeLive) {
-       // Remove from live images - the cache will not be able to mark
-       // it as complete, and it might be getting evicted because it
-@@ -477,6 +483,9 @@
+@@ -477,5 +495,8 @@
    /// To clear live image references, use [clearLiveImages].
    void clearLiveImages() {
 +    ImageLifecycleProbe.event('cache-clear-live-images', object: this, fields: <String, Object?>{
@@ -346,7 +337,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
      for (final _LiveImage image in _liveImages.values) {
        image.dispose();
      }
-@@ -590,6 +599,7 @@
+@@ -590,6 +611,7 @@
    @mustCallSuper
    void dispose() {
      assert(handle != null);
@@ -354,16 +345,13 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
      assert(debugMaybeDispatchDisposed(this));
      // Give any interested parties a chance to listen to the stream before we
      // potentially dispose it.
-@@ -594,6 +604,7 @@
+@@ -594,4 +616,5 @@
      SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
        assert(handle != null);
 +      ImageLifecycleProbe.event('cache-handle-dispose-executed', object: this, fields: <String, Object?>{'completer_id': ImageLifecycleProbe.objectId(completer)});
        handle?.dispose();
        handle = null;
 
-diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/src/widgets/image.dart
---- a/packages/flutter/lib/src/widgets/image.dart
-+++ b/packages/flutter/lib/src/widgets/image.dart
 @@ -15,7 +15,8 @@
  
 -import 'package:flutter/foundation.dart';
