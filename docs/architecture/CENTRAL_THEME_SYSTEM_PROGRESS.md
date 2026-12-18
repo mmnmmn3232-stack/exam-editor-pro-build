@@ -374,3 +374,41 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 | Phase 0 overall | **In progress / blocked on CI execution path** | Do not start Phase 1 |
 
 **Current gate:** Phase 0 is not closed. Do not begin Phase 1, audit batches, application-code changes, or dependency upgrades until the branch build and route-scope decision are resolved, the register is updated, and the user reviews the Phase 0 closure report.
+
+
+---
+
+## 14. Round 004 — Pin CI toolchain and enable the central-theme branch
+
+- **Date:** 2026-12-19
+- **Phase / batch:** Phase 0 — Baseline
+- **Objective:** Make the existing Flutter CI workflow run on the active central-theme branch and pin the Flutter SDK to the approved stable candidate identified in Round 003.
+- **User authorization:** Explicitly granted on 2026-12-19 after confirming the target is `feature/central-theme-system`. Authorization is limited to the CI workflow changes described here; it does not authorize application-source changes, dependency upgrades, or edits to `main`.
+- **Actions actually performed:**
+  1. Re-read the existing workflow before editing. Original workflow blob SHA: `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386`.
+  2. Added `feature/central-theme-system` to the existing `push.branches` allowlist.
+  3. Replaced the floating `channel: stable` selection in `subosito/flutter-action@v2` with the exact `flutter-version: '3.50.3'` pin. The action continues to use its existing cache setting.
+  4. No other workflow steps, build commands, Android scaffold settings, dependency resolution behavior, or artifact retention settings were changed.
+  5. Committed the workflow change directly to `feature/central-theme-system`.
+  6. Re-fetched the workflow and verified its blob SHA and both intended changes. Verified the floating `channel: stable` setting is absent.
+  7. GitHub Actions registered a push-triggered workflow run for the workflow commit.
+- **Files added / modified / deleted:** Modified only `.github/workflows/flutter-ci.yml` in this round. No application source, `pubspec.yaml`, `pubspec.lock`, or other workflow was modified.
+- **Commit (full SHA):** `05197cb5c962ef1ba8e4975b23ba21bf3d989aa3`.
+- **Workflow blob SHA after update:** `5a4488129db2fa9dfc68eff0f2e93105a80138b1`.
+- **Build commands and results:** GitHub Actions run #2092, run ID `50403125133`, was created for the workflow commit and observed in `queued` state at the time of this register update. No build result is claimed yet.
+- **Tests and results:** Pending CI execution; no test result is claimed yet.
+- **Device / visual verification:** Not performed in this round.
+- **Evidence links / identifiers:**
+  - Workflow file: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/feature/central-theme-system/.github/workflows/flutter-ci.yml
+  - Workflow commit: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/05197cb5c962ef1ba8e4975b23ba21bf3d989aa3
+  - CI run #2092: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/50403125133
+- **Failures, deviations, and unresolved issues:**
+  1. CI run #2092 was still queued when this round was recorded. Its eventual result must be inspected before Phase 0 can close.
+  2. A successful CI run will establish the workflow build under Flutter 3.50.3 and the bundled Dart version printed by setup/build logs; it will not by itself prove phone behavior or visual parity.
+  3. The PDF intermediate launcher route classification remains a user decision if the six-route Snapshotting safeguard is intended to include transient intermediate routes.
+- **Protected-scope checks:** Only the CI workflow and this progress register were changed in the authorized branch. `main`, reference commit #1967, application files, dependency manifests/lockfile, bottom navigation, exam template/printing, logo/watermark, storage, seven engines, and five systems remain untouched.
+- **Decisions made:** The active central-theme branch now participates in push CI, and the workflow pins Flutter 3.50.3. No dependency versions were changed.
+- **User approval received:** Explicit approval to make these two CI-only changes on `feature/central-theme-system`.
+- **Outcome:** **CI configuration updated and verified; build execution pending.**
+- **Next permitted step:** Inspect run #2092 to completion, record exact Flutter/Dart versions, analyze/tests/build and artifact details, then update this register. Do not begin Phase 1 until CI passes, the PDF route-scope question is resolved, and the Phase 0 closure report is reviewed and approved by the user.
+- **Register update commit:** To be filled after this update is committed and verified.
