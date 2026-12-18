@@ -248,3 +248,10 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 | Phase 0 overall | **In progress** | Do not start Phase 1 yet |
 
 **Current gate:** Phase 0 is partially verified. Phase 1 remains blocked until the outstanding baseline evidence is completed, this register is updated, and the user reviews the Phase 0 report.
+
+
+#### Phase 0 addendum — official Flutter release reference
+
+- Official Flutter documentation lists Flutter 3.50 as the stable release announced on 2026-11-11. The reference CI run used Flutter 3.50.3, within the 3.50 stable release line.
+- Source: https://docs.flutter.dev/release/whats-new (Flutter 3.50 announcement dated 2026-11-11); https://docs.flutter.dev/release/release-notes.
+- This confirms the release line, not that 3.50.3 is the newest patch available on 2026-12-19. The exact current stable patch and its bundled Dart version still need to be checked in the reproducible build environment before Phase 0 can close.
