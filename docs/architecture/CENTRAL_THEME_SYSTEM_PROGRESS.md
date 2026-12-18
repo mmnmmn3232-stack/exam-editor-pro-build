@@ -412,3 +412,15 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 - **Outcome:** **CI configuration updated and verified; build execution pending.**
 - **Next permitted step:** Inspect run #2092 to completion, record exact Flutter/Dart versions, analyze/tests/build and artifact details, then update this register. Do not begin Phase 1 until CI passes, the PDF route-scope question is resolved, and the Phase 0 closure report is reviewed and approved by the user.
 - **Register update commit:** To be filled after this update is committed and verified.
+
+## User Confirmation — Run #1967 Image-Delay Resolution (2026-12-19)
+
+The user explicitly confirms that Run #1967 resolved the delayed-image problem across **all currently existing navigation routes**. This is recorded as the user's acceptance and project baseline, not as a new independent reproduction performed during the central-theme work.
+
+**Mandatory protection during the Central Theme System project:**
+- Treat the Run #1967 resolution as an accepted baseline.
+- Do not open, inspect, modify, or otherwise access the protected underlying image-delay investigation file during this project unless the user explicitly authorizes it.
+- If work on the central theme reaches a point where opening that file is necessary, stop and ask the user for permission first. Do not infer permission from general project approval.
+- Preserve the currently accepted navigation behavior and the six-route `allowSnapshotting: false` protection. Any proposed change that could affect it requires explicit review and authorization.
+
+This confirmation does not reopen the image-delay investigation and does not authorize changes to Run #1967, its source, or the protected investigation materials.
