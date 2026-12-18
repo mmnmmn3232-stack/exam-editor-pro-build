@@ -424,3 +424,16 @@ The user explicitly confirms that Run #1967 resolved the delayed-image problem a
 - Preserve the currently accepted navigation behavior and the six-route `allowSnapshotting: false` protection. Any proposed change that could affect it requires explicit review and authorization.
 
 This confirmation does not reopen the image-delay investigation and does not authorize changes to Run #1967, its source, or the protected investigation materials.
+
+## Phase 0 — Round 004: CI Retry After Cancellation (2026-12-19)
+
+- **Scope:** Continue the approved baseline CI verification on `feature/central-theme-system`. No application code or dependency files were changed.
+- **Existing CI configuration verified:** `.github/workflows/flutter-ci.yml` already pins Flutter to `3.50.3` via `flutter-version: '3.50.3'`, and the push branch list includes `feature/central-theme-system`. The workflow's Flutter action supplies its bundled Dart SDK; the exact Dart version still must be captured from the run logs rather than assumed.
+- **Workflow commit under test:** `05197cb5c962ef1ba8e4975b23ba21bf3d989aa3`.
+- **Initial run:** #2092, ID `50403125133`, attempt 1 was cancelled during **Generate Android platform scaffold**; dependency resolution, analyze, tests, and APK build were skipped. This is not a code/test failure and is not a successful baseline.
+- **Retry action:** The cancelled run's eligible jobs were requested for rerun. GitHub accepted the request; run #2092 is now attempt 3 and was observed in `queued` state. No job result is available yet.
+- **No results claimed:** SDK versions from logs, `flutter pub get`, `flutter analyze`, `flutter test`, Release APK build, artifact checksum, and artifact upload remain pending.
+- **Protected scope:** No application files, `pubspec.yaml`, `pubspec.lock`, theme implementation, navigation, six-route Snapshotting settings, PDF route, exam template/printing, logo/watermark, storage, seven engines, five systems, `main`, or Run #1967 investigation materials were opened or changed in this round.
+- **Image-delay baseline protection:** The user's confirmation that Run #1967 resolves delayed images across all currently existing navigation routes remains in force. The protected image-delay investigation file was not opened; ask the user before opening it if it becomes necessary.
+- **Outcome:** **Pending CI retry**. Phase 0 remains open. Do not begin Phase 1 until the run completes successfully, the PDF intermediate-route scope is resolved, and the Phase 0 closure report is reviewed and approved by the user.
+- **Next step:** Inspect run #2092 attempt 3 to completion, capture exact Flutter/Dart versions and all CI results, then update this register again.
