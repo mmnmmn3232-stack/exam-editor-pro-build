@@ -94,7 +94,7 @@
 | 9 | فك الترميز وإنتاج الصورة | غير محسوم | الجولة 43 | أُعيد فحص تدفق MultiFrameImageStreamCompleter في Flutter 3.50.3: اكتمال Future<Codec> يسجل الجاهزية؛ يبدأ getNextFrame عند وجود مستمع، وتُسلم صورة الإطار عبر _emitFrame ثم setImage. الإطار الثابت يُرسل بعد اكتمال getNextFrame إذا بقي مستمع، ثم يُتخلص من Codec؛ المتحرك يمر بجدولة إطار التطبيق. توجد فروع خطأ عند Future Codec وعند getNextFrame، وفرع توقف إذا تخلص Codec أثناء الانتظار. لا توجد قياسات تشغيلية مترابطة من A/B/C لتوقيت هذه الحدود أو نتائجها؛ لا حسم سببي. الرصد المطلوب ضمن الحزمة الموحدة؛ لا APK مستقل الآن، ويؤجل العدد حتى نهاية الجولات 2–14. تفاصيل Decoder/Codec وإنتاج ui.Image داخليًا للدائرة الثالثة. |
 | 10 | تسليم ImageInfo إلى Widget | غير محسوم | الجولة 44 | أُعيد فتح المرحلة بعد التجاوز المؤقت. طوبق Flutter 3.50.3: ImageStreamListener يستدعي _handleImageFrame؛ تُحفظ ImageInfo داخل _ImageState مع setState وتحديث frameNumber؛ ImageInfo السابقة تُحرر بعد الإطار التالي؛ ثم يبني build عنصر RawImage من _imageInfo. في NOON مواضع الصور المستهدفة لا تمرر frameBuilder/loadingBuilder/gaplessPlayback صراحةً (القيم الافتراضية)، وبعضها يمرر errorBuilder. السجلات السابقة تثبت وصول Frame في بعض المقاطع، لكنها لا تربطه بصورة ImageState محددة ولا تثبت setState أو RawImage/دخول الرسم في A/B/C. لا حسم تشغيلي أو بصري؛ لا APK مستقل الآن، متطلبات الرصد تُدمج بالحزمة الموحدة. |
 | 11 | الإطار السابق والإطار الجديد | غير محسوم | الجولة 45 | أُعيد فتح المرحلة بعد التجاوز المؤقت. أعيدت مطابقة Flutter 3.50.3: إذا تساوى old/new Stream key لا يتغير Stream ولا تُمسح _imageInfo؛ وإذا اختلفا ومع gaplessPlayback=false (قيمة NOON الافتراضية) تزال _imageInfo داخل setState وتُجدول ImageInfo القديمة للتحرير بعد الإطار التالي. عند gaplessPlayback=true تبقى القديمة حتى استبدالها بإطار جديد. ImageStreamCompleter يحتفظ بإطاره الحالي على نحو مستقل عن احتفاظ Widget به. لا توجد قياسات A/B/C لهويات المفاتيح/Streams وحالة _imageInfo أو توقيت مسحها ووصول الإطار الجديد؛ الحالة الميدانية غير محسومة. لا APK مستقل الآن، تُدمج متطلبات الرصد بالحزمة الموحدة. |
-| 12 | المستمعون والملكية وتحرير الموارد | تجاوز مؤقت | الجولة 27–28 | طوبقت ملكية `ImageInfo` ونسخه وتحريره، ومستمعي `ImageStreamCompleter` و`keepAlive` handles والتحرير عند إزالة آخر مستمع، ومقابض `ImageCache` المؤجلة. Widgets الصور في NOON تدير المستمعين عبر Flutter؛ الشعار في الرأس والعلامة المائية Widgets منفصلة، وقد تشترك في المفتاح/Completer إذا تطابقت هوية المصدر، لكن ذلك لم يثبت وقت التشغيل. يوجد أيضًا عنصر `Image.file` مشروط في Stack المحرر خلف القالب بصريًا، وقد يبقى Widget ومستمعًا رغم حجبه. لا توجد أدلة تشغيلية على توازن add/remove أو الملكية أو التحرير في A/B/C؛ لا حكم سببي. |
+| 12 | المستمعون والملكية وتحرير الموارد | غير محسوم | الجولة 46 | أُعيد فتح المرحلة بعد التجاوز المؤقت. طوبق Flutter 3.50.3: ImageInfo يملك مرجع ui.Image ويجب أن يكون له مالك واحد؛ clone ينشئ مرجعًا مستقلًا؛ المستمع مسؤول عن تحرير ImageInfo الذي يتسلمه. ImageStreamCompleter يرسل clone لكل مستمع، يحتفظ بـ_currentImage، ولا يتخلص منه حتى تزول كل المستمعين وkeepAlive handles؛ آخر مستمع يشغل callbacks ثم maybeDispose. Image Widget يفصل مستمعه عند التوقف/التخلص، وقد ينشئ keepAlive handle عند pause؛ ImageCache يحتفظ Handles مستقلة ويؤجل تحريرها لما بعد الإطار. NOON يعتمد Image Widgets القياسية ولا يظهر في المواضع المستهدفة إدارة يدوية لهذه الموارد. لا قياسات تشغيلية لتوازن add/remove أو clone/dispose أو handles في A/B/C؛ لا حكم بوجود تحرير مبكر أو تسرب. لا APK مستقل الآن؛ تدمج متطلبات الرصد بالحزمة الموحدة. |
 | 13 | إعادة البناء وتغير الظروف ودورات العودة | تجاوز مؤقت | الجولة 29–30 | طوبق ساكنًا مسار didChangeDependencies/ didUpdateWidget/ reassemble وقرار ImageState بمقارنة Stream key؛ Home StatelessWidget داخل HomeNavigationShell ثابتة في Stack، وفتح الصفحات يدفع MaterialPageRoute فوقها بدل استبدال Home مباشرة. تغيير Theme يبدل أصل Home من light إلى dark والعكس، بينما ثبات الأصل/المفتاح لا يفرض Stream جديدًا. لا يوجد في ملفات التطبيق المستهدفة رصد صريح لـAppLifecycleState. لم تُلتقط هويات Provider/Key/Stream/Completer قبل وبعد A/B/C، ولا هل حدثت إعادة بناء أو إزالة/إنشاء Widgets عند العودة من Android أو منتقي الملفات؛ لا حسم سببي. |
 | 14 | إغلاق دورة الحياة | تجاوز مؤقت | الجولة 31–32 | اكتملت مطابقة مسارات التخلص الساكنة في Flutter 3.50.3: ImageState يزيل observer والمستمع وkeepAlive handle ويجدول تحرير ImageInfo؛ Completer لا يتخلص من currentImage إلا بعد زوال المستمعين والـhandles، ثم MultiFrameCompleter يلغي اشتراك chunks ويتخلص من Codec؛ مقابض Cache تُحرر بعد Post-frame callback. NOON لا يدير يدويًا مستمعي صور Home/القالب. ظهر مسار إضافي مستقل في Home لاستخراج لون حافة الخلفية عبر rootBundle وinstantiateImageCodec، ويحرر ui.Image وCodec في مسار النجاح وحالة pixelData=null، لكن لا يوجد try/finally ظاهر يضمن التنظيف عند أي استثناء وسيط؛ احتمال مسار تنظيف ناقص فقط، لا دليل على تسرب أو صلة بالمشكلة. لا تتوفر أدلة تشغيلية على الإغلاق الفعلي في A/B/C؛ لا حسم سببي ولا إغلاق نهائي للدائرة. |
 
@@ -3242,3 +3242,75 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 **الحالة:** المرحلة 11 **غير محسومة**. أعيد التحقق من القواعد الساكنة وسلوك NOON الفعلي، لكن لم تثبت حالة الإطار السابق/الجديد تشغيلًا في A/B/C. التجاوز المؤقت السابق لم يكن إغلاقًا، وتظل فجوة الرصد مفتوحة.
 
 **الخطوة التالية:** الجولة 46 — المرحلة 12 وفق خريطة الدائرة الأولى، ولا تبدأ إلا بأمر المستخدم. تبقى المراحل غير المحسومة والتجاوزات وفجوات الرصد محفوظة؛ لا انتقال إلى دائرة أخرى قبل إغلاق الدائرة الأولى.
+
+
+### الجولة 46 — المرحلة 12: المستمعون والملكية وتحرير الموارد
+
+**المراجع قبل الجولة:**
+- خريطة الدائرة الأولى: `docs/diagnostics/NOON_IMAGE_LIFECYCLE_CIRCLE_1_INVESTIGATION_MAP.md`، Blob SHA `c276ffbec15081f16ef4ce094ed72e256884f2ff`.
+- سجل التقدم قبل التحديث: Blob SHA `5b69b4f0f06fd64904bf93819e614edc9687fd05`.
+- Flutter 3.50.3:
+  - `packages/flutter/lib/src/painting/image_stream.dart` SHA `0d23830448b7b3212d7c834e4ab7906e0ac608db`.
+  - `packages/flutter/lib/src/painting/image_cache.dart` SHA `7d55670d8d283a3971f869863f4a468ea69442bc`.
+  - `packages/flutter/lib/src/widgets/image.dart` SHA `1d6e40dd79e8c4cffaa824a9e5160a2e6daf62a7`.
+
+**ما ثبت في Flutter 3.50.3:**
+
+1. **ملكية ImageInfo وui.Image**
+   - عقد الملكية في `ImageInfo`: الكائن يتولى تحرير `ui.Image` الذي يحتويه، والمالك هو من يحتفظ بمرجع ImageInfo؛ الأصل أن يكون لكل ImageInfo مالك مرجع واحد.
+   - `ImageInfo.clone()` ينشئ ImageInfo جديدًا مع `image.clone()`، أي مرجع صورة مستقل، وليس نسخة كاملة من بيانات البكسلات.
+   - المستمع الذي يتلقى ImageInfo من ImageStream مسؤول عن تحرير مرجع الصورة الذي تسلمه. لا يجوز أن يتشارك مستهلكان المرجع نفسه ثم يحرره أحدهما بينما الآخر لا يزال يستخدمه.
+   - `ImageInfo.dispose()` يستدعي `image.dispose()`؛ لا ينبغي تحرير المرجع الداخلي مرة ثانية بشكل منفصل.
+
+2. **ImageStream وImageStreamCompleter**
+   - قبل ربط Completer يحتفظ ImageStream بالمستمعين محليًا، وبعد الربط يفوض add/remove إلى Completer.
+   - `ImageStreamCompleter.addListener` يضيف المستمع. إذا كان `_currentImage` موجودًا، يرسل له clone فورًا؛ لذلك قد يكون callback فوريًا ولا يعني تحميل إطار جديد.
+   - `setImage` يتخلص من ImageInfo الحالي الذي يملكه Completer، ويضع الإطار الجديد في `_currentImage`، ثم يرسل clone مستقلًا لكل مستمع. إذا لم يوجد مستمع، يحتفظ بالإطار الحالي دون إشعار.
+   - `removeListener` يزيل أول تسجيل مطابق. عندما تصبح قائمة المستمعين فارغة، يشغل callbacks المسجلة لآخر مستمع ثم يستدعي `_maybeDispose`.
+   - `_maybeDispose` لا يتخلص من Completer إذا بقي مستمع واحد أو أكثر أو keepAlive handles. عند زوالهما معًا، يمسح مستمعي الأخطاء المؤقتين، يحرر `_currentImage`، يحدد disposed، ثم يستدعي `onDisposed`.
+   - Handle الذي ينتج من `keepAlive()` يزيد عداد الاحتفاظ، و`dispose()` ينقصه ثم يعيد تقييم التخلص. التخلص من handle وحده لا يعني أن الصورة تحررت إذا بقي مستمع أو handle آخر.
+
+3. **Image Widget**
+   - `_ImageState` يضيف مستمعًا إلى Stream عند بدء الاستماع، ويزيله عند إيقاف الاستماع أو dispose.
+   - عند التوقف مع `keepStreamAlive=true` ينشئ `ImageStreamCompleterHandle` إذا كان Completer موجودًا ولا يوجد handle سابق؛ ثم يزيل مستمع Widget. هذا يدعم حالة إيقاف التحديثات مع بقاء Completer حيًا.
+   - عند العودة للاستماع يضيف المستمع ثم يتخلص من handle الذي كان يحتفظ به؛ أي أن handle لا يبقى بديلًا دائمًا عن مستمع Widget.
+   - عند dispose يوقف الاستماع، يتخلص من handle إن وجد، ثم يستبدل `_imageInfo` بـnull (مع تحرير ImageInfo السابق بعد Post-frame callback).
+
+4. **ImageCache**
+   - عناصر keepAlive وlive تحتفظ بـCompleter عبر Handles خاصة بها.
+   - التخلص من كائن Cache handle يؤجل `handle.dispose()` إلى Post-frame callback؛ لا يثبت بمجرد الإخلاء أن Completer/الصورة تحررت لحظيًا.
+   - `clear()` و`clearLiveImages()` وإزالة عناصر cache مسارات مختلفة؛ يجب تسجيل كل منها وعدم مساواة حذف Cache handle بإزالة كل المراجع.
+
+5. **precacheImage**
+   - مسار Flutter القياسي يضيف مستمعًا مؤقتًا، وعند اكتمال الصورة يحرر ImageInfo الذي تسلمه ثم يزيل المستمع بعد Post-frame callback. هذا مسار مستقل يجب تمييزه إن كان التطبيق يستعمله.
+
+**ما ثبت في NOON:**
+- مواضع الصور المستهدفة تستخدم `Image.asset` و`Image.file` القياسية؛ لا تنفذ بنفسها addListener/removeListener أو ImageInfo.clone/dispose أو ui.Image.dispose أو ImageStreamCompleter.keepAlive.
+- لا تظهر في ملفات Home وExamPaperTemplate وExamEditorPage التي أعيد جلبها إدارة يدوية لهذه الملكيات؛ المسؤولية الفعلية في هذه المواضع تقع على Flutter `_ImageState` وImageStream/ImageCache.
+- شعار الرأس والعلامة المائية داخل ExamPaperTemplate مستهلكان كـImage Widgets منفصلين؛ لا نفترض أن لهما listener أو ImageInfo مشتركًا لمجرد احتمال تساوي المفتاح/Completer.
+- توجد صور ملف مستقلة في Stack المحرر، بما فيها العلامة المائية وعناصر المستند وخلفية PDF. وجود Widget في الشجرة لا يثبت وحده أنها ظاهرة بصريًا؛ ولا نستخدم مسار PDF كدليل في مشكلة الصور.
+- البحث في المستودع عن `precacheImage` وواجهات الملكية/المستمعين لم يعطِ نتائج؛ لا يوجد ضمن المواد المفحوصة ما يثبت استعمالًا مباشرًا لها في NOON. هذا لا يستبعد سلوك Flutter الداخلي.
+
+**الأدلة التشغيلية وحدودها:**
+- سجلات سابقة توثق بعض listener detach/attach وkeepAlive handle create/dispose، لكنها لا تقدم تسلسلًا كاملاً ومترابطًا لكل صورة مع listener count قبل/بعد، وImageInfo/clone IDs، وui.Image reference IDs، وCache handles.
+- لا تتوفر أدلة A/B/C تثبت أن عدد addListener يساوي removeListener لكل مستهلك، أو أن كل ImageInfo/clone حرر مرة واحدة، أو أن آخر مستمع أزيل، أو أن handle أبقى Completer حيًا أو أُتلف مبكرًا.
+- لا توجد أدلة تشغيلية على double-dispose أو use-after-dispose أو تسرب موارد مرتبط بزمن اختفاء الصورة.
+- سجلات listener/handle المتاحة من PIDs وجلسات مختلفة لا تُدمج ولا تعمم على سيناريو لم يوسم صراحةً.
+- لا نستنتج أن غياب رسائل الخطأ يثبت سلامة الملكية؛ ولا أن التخلص من Cache handle يثبت تحرير الصورة المفكوكة.
+
+**أقل حزمة رصد لازمة:**
+1. معرف لكل Image consumer وImageStream وCompleter وlistener registration، مع PID/session/run ووسم A/B/C وmonotonic time.
+2. كل addListener/removeListener مع هوية التسجيل وعدد المستمعين قبل/بعد، وسبب الإضافة/الإزالة.
+3. كل ImageInfo إنشاء/clone/تسليم/استبدال/dispose مع هوية مستقلة، وهوية مرجع ui.Image، ومن هو المالك الحالي.
+4. كل setImage وتوزيع clones على المستمعين، مع تمييز callback فوري من `_currentImage` عن frame جديد.
+5. كل keepAlive handle create/dispose، والمالك (Widget أو Cache أو غيره)، والعداد قبل/بعد.
+6. كل last-listener callback و`_maybeDispose` و`onDisposed`، مع أسباب منع التخلص (listeners/handles).
+7. عمليات ImageCache clear/clearLiveImages/evict/LRU منفصلة عن تحرير المرجع النهائي.
+8. تسجيل أي `precacheImage` إن وجد: provider/key/stream، تسليم ImageInfo، dispose، وموعد removeListener.
+9. فصل `ImageInfo.dispose` عن `ui.Image.dispose` الداخلي؛ لا تسجيل مزدوج ولا افتراض أن لكل واحد مالكين منفصلين.
+
+**قرار APK:** الرصد التشغيلي مطلوب لإغلاق المرحلة. لا APK مستقل الآن؛ تضاف المتطلبات إلى مصفوفة الرصد الموحد، ويُحسم عدد APKs بعد الجولات 2–14. لم يعدل كود التطبيق أو Flutter SDK أو الاختبارات، ولم تضف Instrumentation أو تشغيل/ADB أو بناء APK.
+
+**الحالة:** المرحلة 12 **غير محسومة**. اكتملت مطابقة قواعد الملكية والتخلص في Flutter 3.50.3 وربطها ببنية NOON الساكنة؛ لكن لا يوجد رصد ميداني كافٍ لتأكيد توازن المستمعين والملكية والتحرير في A/B/C، ولا دليل يثبت تسربًا أو تحريرًا مبكرًا.
+
+**الخطوة التالية:** الجولة 47 — المرحلة 13: إعادة البناء وتغير الظروف ودورات العودة، ولا تبدأ إلا بأمر المستخدم. لا انتقال إلى دائرة أخرى قبل إغلاق الدائرة الأولى ميدانيًا، مع بقاء المراحل المتجاوزة سابقًا غير محسومة حتى تُحسم بأدلة.
