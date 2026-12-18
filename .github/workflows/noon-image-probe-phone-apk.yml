@@ -1,0 +1,191 @@
+name: NOON Image Lifecycle Phone Test APK
+
+on:
+  push:
+    branches:
+      - investigation/image-lifecycle-circle-1-from-1965
+    paths:
+      - ".github/workflows/noon-image-probe-phone-apk.yml"
+      - "lib/main.dart"
+      - "tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noon-image-probe-phone-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  phone-test-apk:
+    name: Build isolated NOON lifecycle diagnostic APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout diagnostic application commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Checkout exact Flutter 3.50.3 source
+        uses: actions/checkout@v4
+        with:
+          repository: flutter/flutter
+          ref: 493b58a7f990b9f69491a0116208c713946ece77
+          path: .ci/flutter-sdk
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify and apply reconstructed framework patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="493b58a7f990b9f69491a0116208c713946ece77"
+          actual="$(git -C .ci/flutter-sdk rev-parse HEAD)"
+          test "$actual" = "$expected"
+          git -C .ci/flutter-sdk describe --tags --exact-match "$expected"
+          patch="$GITHUB_WORKSPACE/tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch"
+          sha256sum "$patch"
+          git -C .ci/flutter-sdk apply --check "$patch"
+          git -C .ci/flutter-sdk apply "$patch"
+          git -C .ci/flutter-sdk diff --check
+          python3 - <<'PY'
+          import subprocess
+          expected = {
+              "packages/flutter/lib/src/painting/image_stream.dart",
+              "packages/flutter/lib/src/painting/image_provider.dart",
+              "packages/flutter/lib/src/painting/image_cache.dart",
+              "packages/flutter/lib/src/widgets/image.dart",
+          }
+          actual = set(subprocess.check_output(
+              ["git", "-C", ".ci/flutter-sdk", "diff", "--name-only"],
+              text=True,
+          ).splitlines())
+          if actual != expected:
+              raise SystemExit(f"Unexpected patched paths: {sorted(actual)}")
+          print("Flutter diagnostic patch applied to exactly four framework files.")
+          PY
+
+      - name: Bootstrap patched Flutter SDK
+        run: |
+          .ci/flutter-sdk/bin/flutter --version
+          .ci/flutter-sdk/bin/flutter --version --machine > flutter-sdk-version.json
+
+      - name: Generate Android platform scaffold
+        run: .ci/flutter-sdk/bin/flutter create --platforms=android .
+
+      - name: Configure Maven Central mirror
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          settings = Path("android/settings.gradle.kts")
+          content = settings.read_text()
+          plugin_start = content.find("pluginManagement")
+          if plugin_start < 0:
+              raise SystemExit("pluginManagement block not found")
+          repositories_start = content.find("repositories {", plugin_start)
+          if repositories_start < 0:
+              raise SystemExit("pluginManagement repositories block not found")
+          insertion = repositories_start + len("repositories {")
+          mirror = '''
+                  maven {
+                      url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/")
+                  }
+          '''
+          if "maven-central-eu.storage-download.googleapis.com" not in content:
+              content = content[:insertion] + mirror + content[insertion:]
+              settings.write_text(content)
+          PY
+
+      - name: Set Android compile SDK to 36
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+
+      - name: Set Android app display name
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          updated, count = re.subn(
+              r'android:label="[^"]*"',
+              'android:label="محرر الامتحانات"',
+              content,
+              count=1,
+          )
+          if count == 0:
+              raise SystemExit("Could not find android:label")
+          manifest.write_text(updated)
+          PY
+
+      - name: Resolve dependencies
+        run: .ci/flutter-sdk/bin/flutter pub get
+
+      - name: Analyze application
+        run: .ci/flutter-sdk/bin/flutter analyze
+
+      - name: Run tests
+        run: .ci/flutter-sdk/bin/flutter test
+
+      - name: Build diagnostic release APK
+        env:
+          NOON_RUN_ID: ${{ github.run_id }}
+        run: |
+          .ci/flutter-sdk/bin/flutter build apk --release \
+            --dart-define=FLUTTER_IMAGE_LIFECYCLE_PROBE=true \
+            --dart-define=NOON_DIAGNOSTIC_RUN_ID="$NOON_RUN_ID" \
+            --dart-define=NOON_DIAGNOSTIC_SCENARIO=BACKGROUND_RESUME \
+            --dart-define=NOON_DIAGNOSTIC_CONSUMER=NOON_HOME
+
+      - name: Write diagnostic build manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$apk"
+          mkdir -p build/diagnostic
+          {
+            echo "app_commit=$GITHUB_SHA"
+            echo "flutter_commit=493b58a7f990b9f69491a0116208c713946ece77"
+            echo "actions_run_id=$GITHUB_RUN_ID"
+            echo "scenario=BACKGROUND_RESUME"
+            echo "consumer=NOON_HOME"
+            echo "patch_sha256=$(sha256sum tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch | cut -d' ' -f1)"
+            echo "apk_sha256=$(sha256sum "$apk" | cut -d' ' -f1)"
+          } > build/diagnostic/manifest.txt
+          cat build/diagnostic/manifest.txt
+
+      - name: Upload phone-test APK and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: noon-image-lifecycle-phone-test
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/diagnostic/manifest.txt
+          if-no-files-found: error
+          retention-days: 14
