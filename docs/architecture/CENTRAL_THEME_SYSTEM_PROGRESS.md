@@ -567,7 +567,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Current recommendation:** Phase 0 has sufficient baseline evidence to recommend closure, with the limitations explicitly documented in the report.
 - **Approval gate:** Phase 0 is **ready for user closure review**, not formally closed. The user must review and explicitly approve the report before Phase 1 starts. No audit or implementation work is authorized by this round.
 - **Protected-scope checks:** `main`, #1967, app source, dependency manifests/lockfile, six-route Snapshotting protection, PDF intermediate route decision, bottom navigation, exam template/printing, logo/watermark, storage, seven engines, five systems, and the protected image-delay investigation remain untouched.
-- **Register update commit:** Pending this update and read-back verification.
+- **Register update commit:** `633126d1cf429df49d16fe5bc67f6b127ebcf9fe` (Round 007 entry; verified by subsequent read-back).
 
 ### Phase 0 current status after Round 007
 
