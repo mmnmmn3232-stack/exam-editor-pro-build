@@ -3550,3 +3550,22 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 - **حالة المراحل:** المراحل 2–14 باقية غير محسومة تشغيليًا. لا تتغير حالة الدائرة الأولى ولا تُغلق.
 - **القرار التالي:** توليد unified diff صحيح من المصدر المطابق، ثم التحقق من صياغته ومراجعة كل hunk قبل طلب اختبار compile. لا CI ولا APK ضمن هذه الجولة.
 
+
+
+---
+
+## الجولة 50 — إنشاء Patch مرشح والتحقق البنيوي من مقاطعه
+
+- **التاريخ:** 18 ديسمبر 2026.
+- **مرجع Flutter المستهدف:** 3.50.3، Commit `493b58a7f990b9f69491a0116208c713946ece77`.
+- **ملف Patch المرشح:** `tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch`.
+- **Commit إنشاء الملف:** `886419ac36128f000a2a42f5e53a07f2cbec2f55`.
+- **Commit تصحيح إزاحات unified diff:** `d52367f430da3edf4c04bd73982efdc6d11ed311`.
+- **مراجعة مطابقة المصدر:** أُعيد جلب الملفات الأربعة من Flutter عند Commit المستهدف، ثم طوبقت كل مقاطع الحذف في الـ17 hunk مع الأسطر الأصلية حرفيًا. جميع المقاطع الـ17 تطابقت، وترتيبها غير متداخل، وأرقام الأسطر الجديدة تراعي مجموع الإضافات السابقة داخل كل ملف.
+- **توزيع المقاطع:** image_stream.dart (6 hunks)، image_provider.dart (2)، image_cache.dart (4)، widgets/image.dart (5).
+- **التغطية المضافة:** ImageInfo create/dispose، Stream identity، Completer setImage/dispose، provider resolve/key، cache pending/keepAlive/live/loader، وImage widget dispose/frame/image replacement/source stream.
+- **ما تعنيه نتيجة التحقق:** التحقق بنيوي/نصي من أن كل hunk يستهدف النص الصحيح عند Commit Flutter المحدد. لم يُشغّل `git apply --check` على شجرة Flutter كاملة، ولم ينفذ compile/analyze/test؛ لذلك لا نسميه Patch مجتازًا للتطبيق أو البناء بعد.
+- **ملاحظة بيئية:** تعذر تنزيل ملفات المصدر عبر بيئة الحاوية بسبب عدم توفر DNS؛ لم نستخدم ذلك لتخمين نتيجة التطبيق.
+- **ما لم يحدث:** لا تعديل لأي Flutter source أو app source أو CI؛ لا SDK checkout معدل؛ لا تشغيل تطبيق أو ADB؛ لا APK.
+- **حالة التحقيق:** المراحل 2–14 لا تزال مفتوحة وغير محسومة تشغيليًا. إنشاء Patch مرشح لا يغلق أي مرحلة.
+- **الخطوة التالية:** مراجعة Dart semantics ونقاط الرصد يدويًا ثم إجراء تطبيق تجريبي على نسخة SDK مؤقتة، يليه compile/analyze. هذه اختبارات Patch فقط؛ بناء APK التشخيصي يبقى منفصلًا ويتطلب موافقة صريحة.
