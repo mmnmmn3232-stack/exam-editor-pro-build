@@ -169,3 +169,82 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 ---
 
 **Current gate:** Project setup documentation is recorded. The next permitted work is Phase 0 baseline verification only, subject to the approved execution plan. After that round, this register must be updated and committed before any further round begins.
+
+
+---
+
+## 11. Round 001 — Phase 0 baseline verification (partial)
+
+- **Date:** 2026-12-19
+- **Phase / batch:** Phase 0 — Baseline
+- **Objective:** Verify the reference commit, working branch ancestry, source/dependency snapshot, existing CI baseline, and protected-route snapshotting declarations without changing application code.
+- **Scope authorized for this round:** Read-only repository and CI inspection; update this progress register only.
+- **Actions actually performed:**
+  1. Read the current branch ref and verified its HEAD is `d887e2d28f26ff49c3c584497c7b5c7cd7ea2cea`.
+  2. Compared the branch HEAD against approved reference SHA `217a9cb4169d6d64522e8ecfdbcd16417408a039`. GitHub reports the branch is ahead by two commits, behind by zero; the only changed paths are the execution plan and this progress register. No application source files differ from the reference.
+  3. Verified the reference commit's parent lineage through the branch's plan/register commits. The approved reference remains the merge base.
+  4. Inspected the reference tree, package manifests, app entry/theme files, and CI workflow.
+  5. Retrieved the successful GitHub Actions run associated with the reference commit (#1967) and its job logs/artifact metadata.
+  6. Counted six explicit `allowSnapshotting: false` declarations in the inspected route code. Also found a separate PDF-upload navigation route in `lib/app/exam_editor_app.dart` (around lines 94–98) without an explicit `allowSnapshotting: false`; whether that route is part of the protected six-path set remains to be reconciled. No source change was made.
+- **Files added / modified / deleted:** Only this progress register is updated by this round. No application files changed.
+- **Commits (full SHA):** Baseline inspection was read-only. Register update commit: pending at time of entry.
+- **Reference commit:** `217a9cb4169d6d64522e8ecfdbcd16417408a039` (#1967).
+- **Working branch HEAD before this register update:** `d887e2d28f26ff49c3c584497c7b5c7cd7ea2cea`.
+- **Git comparison:** `ahead_by=2`, `behind_by=0`; changed paths are:
+  - `docs/architecture/CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md`
+  - `docs/architecture/CENTRAL_THEME_SYSTEM_PROGRESS.md`
+- **Manifest snapshot at the reference SHA:**
+  - `pubspec.yaml` blob SHA: `2772b2d8fa2477fc210d3de1f637dfd93c0a60a1`
+  - `pubspec.lock` blob SHA: `43af45f422e572ec601671943a60b988bc193e2b`
+  - Declared Dart constraint: `>=3.14.0 <4.0.0`
+  - Declared Flutter constraint in lockfile: `>=3.47.0`
+  - Selected locked packages: `material_ui 1.13.0`, `phosphor_icons 3.0.1`, `shared_preferences 2.5.6`, `image_picker 1.2.4`, `file_picker 10.3.10`, `pdf 3.13.1`, `printing 5.15.1`, `syncfusion_flutter_pdf 35.2.17`, `flutter_lints 5.0.0`.
+  - These are the versions resolved in the reference lockfile, not a declaration that they are the latest available versions.
+- **Existing reference CI evidence:**
+  - Workflow run: [#1967](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49396762311)
+  - Run ID: `49396762311`; commit SHA matches the approved reference.
+  - Result: success; job `verify` completed successfully.
+  - Flutter SDK: `3.50.3`; framework revision `493b58a7f990b9f69491a0116208c713946ece77`.
+  - `flutter analyze`: no issues found.
+  - Tests: 73 passed.
+  - Release APK: build succeeded; reported size 74.4 MB.
+  - Artifact: `noon-release-apk`, ID `16812807089`, SHA-256 `4936d1d4b674d0c66aea0791304af5c087e24a7b9f8c3efcb495bc6b3121f6b8`; artifact was not downloaded or re-tested in this round.
+  - CI workflow uses the floating `stable` channel rather than a fixed Flutter version. The exact version used by run #1967 is recorded above.
+- **CI reproducibility note:** The current workflow's `push.branches` list does not include `feature/central-theme-system`; it does expose `workflow_dispatch`. No new workflow run was triggered from this branch in this round. Do not modify workflow triggers as part of baseline inspection.
+- **Android project note:** The reference tree has no checked-in `android/` directory. The CI job generates the Android scaffold using `flutter create --platforms=android .`, then applies its CI-only Maven mirror and compile SDK 36 configuration. Those generated files are not committed baseline files.
+- **Theme/source snapshot:** `lib/app/app_theme.dart` blob SHA `6d95a11c3f1e114e4af587ca9cc1b725d4521566`; current implementation uses `material_ui`, a `ValueNotifier<ThemeMode>`, `ThemeData` light/dark schemes, Arial, and SharedPreferences key `theme_mode`. This is a factual baseline observation only, not an audit conclusion.
+- **Build commands and results:** No new build command was run in this round. The existing #1967 CI build passed as recorded above.
+- **Tests and results:** No new tests were run in this round. Existing #1967 CI reports 73 passed.
+- **Device / visual verification:** No new device session or screenshot capture was performed. A prior user-reported phone smoke test for the reference APK exists in project handoff context, but no fresh, named visual baseline captures have been added to this register.
+- **Evidence links / identifiers:**
+  - Reference commit: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/217a9cb4169d6d64522e8ecfdbcd16417408a039
+  - Reference CI: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49396762311
+  - Current branch: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/tree/feature/central-theme-system
+- **Failures, deviations, and unresolved issues:**
+  1. No fresh CI run has been produced on the working branch.
+  2. Fresh visual reference captures are still missing.
+  3. The PDF-upload route's snapshotting setting needs explicit classification against the six protected paths.
+  4. The reference workflow tracks floating Flutter stable; a reproducible pinned baseline for future runs has not yet been established.
+  5. Exact Dart SDK version was not printed in the retrieved #1967 logs; only the Flutter version and lockfile Dart constraint are confirmed.
+- **Protected-scope checks:** The reference and branch comparison show no application source modifications. The six explicit snapshotting-false declarations were located; the separate PDF-upload route exception is recorded above for review. The seven engines and five systems remain paused. No storage, document, navigation, template, printing, logo, or watermark source was modified.
+- **Decisions made:** None beyond recording observed facts and open verification items. No new implementation or migration approval is inferred.
+- **User approval received:** User initiated the project and authorized starting Phase 0 on 2026-12-19. This is not approval to begin Phase 1 or modify application code.
+- **Outcome:** **Partial** — repository ancestry, manifests, source snapshot, and historical CI baseline are verified; fresh visual baseline and reproducible branch build remain outstanding.
+- **Next permitted step:** Complete Phase 0 only: establish a reproducible build path for this branch without changing application source, record the exact Dart SDK version, obtain/record the reference screen captures, and reconcile the PDF-upload route against the protected route list. Then update this register and request review before Phase 1.
+- **Register update commit:** To be filled after this update is committed and verified.
+
+### Phase 0 status update
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Reference SHA and ancestry | Verified | #1967 SHA; branch merge base matches |
+| Branch source isolation | Verified | Only two documentation paths differ |
+| Dependency lock snapshot | Verified | Manifest and lockfile SHAs recorded |
+| Historical CI baseline | Verified | #1967 passed: analyze, 73 tests, release APK |
+| Exact Dart SDK version | Not verified | Not present in retrieved logs |
+| Fresh build on working branch | Pending | Current push trigger list excludes this branch |
+| Visual baseline captures | Pending | Need named screenshots/captures |
+| Six-route snapshotting reconciliation | Partial | Six explicit false flags found; PDF-upload route needs classification |
+| Phase 0 overall | **In progress** | Do not start Phase 1 yet |
+
+**Current gate:** Phase 0 is partially verified. Phase 1 remains blocked until the outstanding baseline evidence is completed, this register is updated, and the user reviews the Phase 0 report.
