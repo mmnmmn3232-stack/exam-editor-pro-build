@@ -199,3 +199,92 @@
 - المراحل 2–14 غير محسومة تشغيليًا.
 - الدائرة الأولى لا تزال مفتوحة.
 - لا انتقال إلى دائرة أخرى قبل تنفيذ الرصد الموحد وتحليل نتائجه وإغلاق الفجوات.
+
+---
+
+## 13. تدقيق مواضع Probes على الملفات الفعلية — 18 ديسمبر 2026
+
+**نوع المراجعة:** قراءة فقط لملفات الفرع ومصدر Flutter 3.50.3. أرقام الأسطر أدناه تخص النسخ التي أعيد جلبها في هذه المراجعة؛ يجب إعادة التحقق منها قبل أي patch.
+
+### 13.1 مواضع NOON الفعلية
+
+| الملف / الموضع | ما ثبت في المصدر | Probe مناسب لاحقًا | مستوى الرصد |
+|---|---|---|---|
+| `lib/app/exam_editor_app.dart:39–97` | `HomeNavigationShell` يبقي `NoonHomePage` في Stack، ويفتح `ExamHomePage(autoStartUpload: true)` عبر Navigator عند رفع PDF | route-push/route-return markers، route ID، lifecycle observer مركزي في جذر التطبيق التشخيصي | التطبيق |
+| `lib/features/home/noon_home_page.dart:86–104` | يحدد Theme واختيار أصل Home ثم يقرأ Future اللون عبر `_readArtworkBottomColor` | Home build ID، Theme/asset selection، constraints/layout branch، consumer ID | التطبيق |
+| `lib/features/home/noon_home_page.dart:174–239` | فرع LayoutBuilder الأول، وصورة `Image.asset` في موضع 232 | branch ID وقيود Layout وImage consumer ID | التطبيق + Flutter |
+| `lib/features/home/noon_home_page.dart:347–361` وما يليها | فرع SingleChildScrollView البديل، وصورة ثانية في المصدر عند 357 | branch ID وتسجيل تبدل الفرع؛ لا يعني وجود موضعي المصدر وجود مستهلكين متزامنين | التطبيق + Flutter |
+| `lib/features/home/noon_home_page.dart:19–57` | مسار منفصل: rootBundle.load ثم instantiateImageCodec/getNextFrame/toByteData، وتحرير image/codec في النجاح أو pixelData=null | edge-color request ID، start/end/error، image/codec dispose، تمييزه عن ImageProvider الخاص بعرض Home | التطبيق؛ codec boundary فقط |
+| `lib/features/exams/exam_home_page.dart:29–50` | autoStartUpload يستدعي _uploadFile بعد أول إطار ثم يغلق المسار بعد العودة | upload-route session marker وربط بدء/نهاية رحلة الرفع | التطبيق |
+| `lib/features/exams/exam_home_page.dart:466–476` | _uploadFile يفتح ExamEditorPage بوضع startWithPdfImport ثم يعيد تحميل القائمة | ربط route upload بطلب منتقي Android؛ لا يثبت الإلغاء بنفسه | التطبيق |
+| `lib/features/editor/exam_editor_page.dart:96–103` | بدء استيراد PDF بعد أول إطار عند startWithPdfImport | import-start marker | التطبيق |
+| `lib/features/editor/exam_editor_page.dart:503–510` | FilePicker.platform.pickFiles؛ النتيجة null تعني إلغاء الاختيار، بينما نتيجة غير null مع path null حالة مختلفة | picker-open، picker-result-cancel عند picked==null، picker-result-no-path منفصل، picker-result-selected | التطبيق |
+| `lib/widgets/exam_paper_template.dart:53–65` | مستهلك العلامة المائية ينشئ _buildLogoImage عند تفعيلها | consumer ID خاص بالعلامة المائية وحالة التفعيل/الإعدادات | التطبيق + Flutter |
+| `lib/widgets/exam_paper_template.dart:119–148` | مستهلك شعار الرأس منفصل؛ _buildLogoImage يختار FileImage أو AssetImage | consumer ID للرأس، provider source، path fingerprint، showDefaultLogo | التطبيق + Flutter |
+| `lib/features/editor/exam_editor_page.dart:727–730, 1615–1623, 1655–1658` | صور PDF background والعلامة المائية الخارجية وعناصر الصور لها مواضع مستقلة | رصد ثانوي عند انطباق السيناريو؛ لا تخلطها مع شعار ExamPaperTemplate أو Home | التطبيق + Flutter |
+
+**ملاحظة B الحاسمة:** حدث الإلغاء الصحيح يصدر من نتيجة `FilePicker.platform.pickFiles` عند `picked == null` في `exam_editor_page.dart:510`. لا يكفي تسجيل resumed أو route pop أو اسم ملف سجل. وإذا كانت النتيجة غير null لكن مسار الملف null، تسجل كحالة مختلفة لا كإلغاء مؤكد.
+
+### 13.2 مواضع Flutter 3.50.3 التي تحتاج رصدًا داخليًا
+
+المصدر المرجعي هو مستودع `flutter/flutter` عند tag `3.50.3`. بصمات الملفات التي أعيد جلبها:
+
+| ملف Flutter | Blob SHA | نقاط الرصد |
+|---|---|---|
+| `packages/flutter/lib/src/widgets/image.dart` | `1d6e40dd79e8c4cffaa824a9e5160a2e6daf62a7` | _ImageState: dispose 1174–1181؛ didChangeDependencies 1185–1197؛ didUpdateWidget 1201–1210؛ _resolveImage 1235–1248؛ listener 1251–1278؛ _handleImageFrame 1281–1292؛ _replaceImage 1304–1313؛ _updateSourceStream 1318–1342؛ listen/stop 1345–1393 |
+| `packages/flutter/lib/src/painting/image_provider.dart` | `ca893bc53355e043b12a28ef26b0cbf73ac758dd` | resolve/createStream 377–385؛ obtainKey 493–502؛ resolveStreamForKey وCache call 530–569؛ AssetBundle loadBuffer 758–793؛ FileImage loadBuffer/obtainKey قرب 1643–1650 |
+| `packages/flutter/lib/src/painting/image_cache.dart` | `7d55670d8d283a3971f869863f4a468ea69442bc` | putIfAbsent وفروع pending/keepAlive/live/loader 320–443؛ statusForKey/containsKey 447–456؛ clear 185 وما حوله؛ clearLiveImages 481–486؛ Cache handle release 597–611 |
+| `packages/flutter/lib/src/painting/image_stream.dart` | `0d23830448b7b3212d7c834e4ab7906e0ac608db` | ImageStream.setCompleter 357–366؛ add/remove listener 390–406؛ ImageInfo disposal/clone قرب 120–140؛ CompleterHandle create/dispose 461–482؛ Completer currentImage/listeners 490–710؛ setImage 748–756؛ MultiFrame frame handoff 1159–1162؛ Codec dispose 1182–1191 |
+
+### 13.3 تصنيف إمكانية الرصد
+
+| مجال الإثبات | من التطبيق فقط؟ | موضع الرصد الموصى به | الحكم |
+|---|---|---|---|
+| وسم A/B/C وcycle/session | نعم، مع إضافة diagnostic lifecycle/route markers | جذر التطبيق + route callback + picker result | ممكن دون لمس Flutter internals |
+| Theme/Asset/Size/constraints وفرع Home | نعم | NoonHomePage وLayoutBuilder | ممكن؛ يجب تسجيل Size null صراحة عند إنشاء ImageConfiguration إذا أمكن من framework |
+| هوية المستهلك وWidget parent build/dispose | جزئيًا | NOON consumers، مع هوية داخلية في _ImageState | Parent lifecycle ممكن؛ هوية Image State الدقيقة تتطلب Flutter |
+| ImageConfiguration وProvider Key الفعلي ومساواته | ليس كاملًا | image.dart + image_provider.dart | يتطلب رصد framework لضمان key/config الفعليين |
+| Stream وCompleter IDs وربطهما | لا بصورة موثوقة دون إضافة listener خارجي | image_provider.dart + image_stream.dart | يتطلب framework؛ لا تضف listener تشخيصيًا خارجيًا لأنه قد يغير عمر المورد |
+| Cache hit branch الدقيق | لا | image_cache.dart:320–443 | يتطلب framework؛ snapshots وحدها لا تكشف الفرع الذي أعاد Completer |
+| bytes-load boundary والنتيجة | جزئيًا بحسب Provider | image_provider.dart، ومع AssetBundle إن لزم | رصد بداية/نهاية load في framework؛ تحليل القراءة وImmutableBuffer التفصيلي للدائرة الثالثة |
+| codec future/frame handoff | جزئيًا | image_stream.dart عند MultiFrame completer | تسجيل الحدود الزمنية فقط؛ تفاصيل Decoder/Codec/instantiateImageCodec وإنتاج ui.Image للدائرة الثالثة |
+| ImageInfo إلى _ImageState/RawImage | لا | widgets/image.dart:1281–1313 | يتطلب framework لأن _ImageState وImageInfo الحالية خاصة داخليًا |
+| listeners/keepAlive/currentImage/onDisposed | لا | image_stream.dart:461–710 وimage_cache.dart:597–611 | يتطلب framework؛ لا تخلق handles أو listeners إضافية |
+| ui.Image/ImageInfo/Codec disposal | لا بصورة كاملة | image_stream.dart + widgets/image.dart | يتطلب framework؛ يجب فصل ImageInfo.dispose عن تحرير currentImage وعن Codec.dispose |
+| Home edge-color decode | نعم | noon_home_page.dart:19–57 | ممكن على مستوى التطبيق؛ لا يخلط مع ImageProvider display path |
+
+### 13.4 فروق دقيقة يجب تصحيحها في تنفيذ Probe
+
+1. `ImageCache.putIfAbsent` يعيد نتائج منفصلة لـpending وkeepAlive وlive، لكن مسار live يمر عبر `_touch` ويظهر في Timeline الحالي باسم `keepAlive`. لذلك يجب أن يسجل Probe التشخيصي الفرع الداخلي الحقيقي (`pending` أو `cache-map` أو `live-map` أو `loader`) بدل الاعتماد على اسم Timeline وحده.
+2. `ImageStream.key` يتصل بهوية Completer عند اكتمال الربط؛ لذلك يجب تسجيل stream object ID وcompleter object ID منفصلين، لا تسمية كليهما stream key.
+3. `ImageState.dispose` وlistener removal لا يثبتان `ImageStreamCompleter.onDisposed`. كما أن `ImageInfo.dispose` و`_currentImage.dispose` و`Codec.dispose` حدود تحرير مختلفة ويجب أن تبقى أحداثًا منفصلة.
+4. إضافة listener أو keepAlive handle تشخيصي من كود التطبيق قد تغير عمر Completer وتؤثر في النتيجة؛ يمنع ذلك. الرصد يكون داخل مواضع Flutter القائمة دون إنشاء مالك إضافي.
+5. قراءة cache status من التطبيق بعد Resolve لا تكفي لإثبات الفرع الذي نفذ داخل putIfAbsent؛ يجب تسجيل الفرع عند نقطة القرار نفسها.
+6. وجود خطأBuilder في Image Widgets المستهدفة يعني أن بعض أخطاء الصور قد لا تظهر كاستثناء غير معالج؛ يجب ربط error callback الذي ينشئه _ImageState بالـconsumer والـstream.
+
+### 13.5 المخاطر والأسئلة المفتوحة قبل التنفيذ
+
+- **تثبيت Flutter في CI:** سجل الأساس حدد Flutter 3.50.3، لكن إعداد workflow يستخدم قناة stable لا رقمًا مثبتًا في ملفه وفق المراجعة السابقة. يلزم قبل البناء التأكد من أن CI يبني باستخدام نسخة SDK المعدلة نفسها، لا أحدث stable.
+- **توزيع الرصد:** أقل مسار يفي بالأدلة هو patch محدود في Dart framework files المذكورة، مع markers تطبيقية لـA/B/C وpicker cancellation. لا دليل حاليًا أن تعديل Engine أو بناء Engine مطلوب؛ لكن هذا لا يحسم إلا بعد تجربة compile-only/CI مصرح بها.
+- **معرفات الكائنات:** يلزم تصميم معرفات runtime ضعيفة المرجع/محدودة العمر، وتجنب الاعتماد على hashCode وحده أو الاحتفاظ القوي بالكائنات بغرض التشخيص.
+- **حجم السجل:** Cache وlistener/frame events قد تكون كثيرة؛ يلزم sampling مضبوط أو حصر الأحداث بالمستهلكين المستهدفين، دون إسقاط أحداث lifecycle/dispose الأساسية.
+- **إثبات عدم تأثير الرصد:** لا يمكن اعتباره مضمونًا بالتصميم وحده؛ يجب مراجعة patch والتأكد أنه لا يضيف listeners/handles/loads ولا يغير ترتيب callbacks، ثم مقارنة أثره في جلسة ضبط.
+- **تطابق المصدر:** بصمات ملفات Flutter أعلاه تخص tag 3.50.3. يجب مطابقتها مع Flutter SDK الذي ستستخدمه CI فعليًا قبل تطبيق أي patch.
+
+## 14. قرار التوزيع بعد تدقيق المواضع
+
+1. **طبقة التطبيق:** وسم السيناريو والدورات، lifecycle، route/picker markers، Theme/layout branch، consumer labels، ومسار edge-color المستقل.
+2. **طبقة Flutter framework:** Provider/Configuration/Key/Resolve، Cache branch، Stream/Completer/listener/handle، ImageState/ImageInfo، resource disposal، وframe handoff boundary.
+3. **طبقة الدائرة الثالثة:** تفاصيل bytes source/ImmutableBuffer وDecoder/Codec/instantiateImageCodec وإنتاج ui.Image داخليًا؛ لا توسع هذه الدائرة الأولى صلاحياتها إلى هذه التفاصيل.
+4. **طبقة الرسم والعرض:** Paint/Raster/presentation تبقى خارج إغلاق الدائرة الأولى.
+
+**الخلاصة الفنية:** APK واحد ما زال ممكنًا من حيث التصميم، لكنه سيكون APK مبنيًا على Flutter 3.50.3 معدلًا مع تغييرات تشخيصية محدودة، إضافة إلى علامات NOON. لا يمكن اعتماد ذلك نهائيًا قبل فحص آلية تثبيت SDK في CI ومراجعة أثر كل Probe. ولا يعني هذا الإذن بالتعديل أو البناء.
+
+## 15. حالة المراجعة
+
+- أعيد جلب ملفات NOON الأربعة: `noon_home_page.dart`, `exam_paper_template.dart`, `exam_editor_page.dart`, `exam_editor_app.dart`، وتطابقت بصماتها مع بصمات الجرد المسجلة.
+- أعيد جلب `exam_home_page.dart` لتحديد نقطة بدء رفع PDF وعودة المسار.
+- أعيد جلب ملفات Flutter الأربعة من tag 3.50.3 وتحديد نقاط الرصد أعلاه.
+- لم يعدل أي ملف مصدر أو Flutter SDK أو workflow.
+- لم تضف Instrumentation، ولم يشغل التطبيق/ADB، ولم ينفذ build أو APK.
+- لا تزال المراحل 2–14 غير محسومة تشغيليًا، والدائرة الأولى مفتوحة.
