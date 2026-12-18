@@ -32,12 +32,13 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Checkout exact Flutter 3.50.3 source
+      - name: Checkout exact Flutter 3.50.3 source with tags
         uses: actions/checkout@v4
         with:
           repository: flutter/flutter
           ref: 493b58a7f990b9f69491a0116208c713946ece77
           path: .ci/flutter-sdk
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Verify Flutter source commit and patch presence
@@ -49,6 +50,8 @@ jobs:
           test "$actual" = "$expected"
           test -s tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
           echo "Flutter source commit: $actual"
+          echo "Nearest Flutter release tag:"
+          git -C .ci/flutter-sdk describe --tags --exact-match "$expected"
           sha256sum tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
 
       - name: Check and apply diagnostic patch
@@ -98,8 +101,12 @@ jobs:
                   "Flutter framework revision mismatch: "
                   f"{info.get('frameworkRevision')} != {expected}"
               )
-          print("Verified exact Flutter framework revision:", expected)
-          print("Reported framework version:", info.get("frameworkVersion"))
+          if info.get("frameworkVersion") != "3.50.3":
+              raise SystemExit(
+                  "Flutter release version mismatch: "
+                  f"{info.get('frameworkVersion')} != 3.50.3"
+              )
+          print("Verified Flutter 3.50.3 at exact revision:", expected)
           PY
 
       - name: Resolve application dependencies
