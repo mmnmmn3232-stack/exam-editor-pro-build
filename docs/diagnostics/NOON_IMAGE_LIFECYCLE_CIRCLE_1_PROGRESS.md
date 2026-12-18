@@ -1659,7 +1659,7 @@
 تم جلب المصدر مباشرة من مرجع Flutter `3.50.3`، وتطابقت بصمات الملفات مع البصمات المثبتة في الجولات السابقة:
 
 - `packages/flutter/lib/src/painting/image_stream.dart` — SHA `0d23830448b7b3212d7c834e4ab7906e0ac608db`.
-  - `MultiFrameImageStreamCompleter` و`_handleCodecReady`: الأسطر 1010–1060 تقريبًا، وبداية `_decodeNextFrameAndSchedule` عند السطر 1107، و`_emitFrame` عند السطر 1159.
+  - يبدأ `MultiFrameImageStreamCompleter` عند السطر 979، و`_handleCodecReady` عند السطر 1050، و`_decodeNextFrameAndSchedule` عند السطر 1107، و`_emitFrame` عند السطر 1159.
   - `ImageStreamCompleter.setImage` عند السطر 748، و`_maybeDispose` عند السطر 701.
   - المصدر: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/painting/image_stream.dart
 - `packages/flutter/lib/src/painting/image_provider.dart` — SHA `ca893bc53355e043b12a28ef26b0cbf73ac758dd`.
