@@ -203,7 +203,7 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
      if (!kReleaseMode) {
        Timeline.instantSync(
          'ImageCache.clear',
-@@ -205,3 +206,4 @@
+@@ -204,3 +205,4 @@
      _pendingImages.clear();
      _currentSizeInBytes = 0;
 +    ImageLifecycleProbe.event('cache-clear-complete', object: this, fields: <String, Object?>{'pending_count': _pendingImages.length, 'keep_alive_count': _cache.length, 'live_count': _liveImages.length, 'current_size_bytes': _currentSizeInBytes});
