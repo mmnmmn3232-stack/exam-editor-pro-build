@@ -506,3 +506,48 @@ This confirmation does not reopen the image-delay investigation and does not aut
 | Visual baseline captures | Received with limitations | User PDF, 20 pages, Round 002 |
 | PDF intermediate-route scope | Pending user decision | Transient launcher route lacks explicit false flag |
 | Phase 0 overall | **In progress** | Do not start Phase 1 yet |
+
+
+---
+
+## Phase 0 — Round 006: User device validation of Run #2095 and correction of stale status notes
+
+- **Date:** 2026-12-19
+- **Phase / batch:** Phase 0 — Baseline
+- **Objective:** Record the user's on-device test result for the release APK produced by CI run #2095, and correct earlier open-item statements that conflict with already-established project decisions.
+- **Scope authorized:** Update this progress register on `feature/central-theme-system` only. No application source, dependencies, workflow, execution plan, protected investigation material, or other project files are changed.
+- **Run and artifact under test:**
+  - GitHub Actions run: #2095; ID `50407795441`.
+  - Tested commit: `fe4be644cb2baa3437e32b0cb88542de015c8a8b`.
+  - Artifact: `noon-release-apk`; artifact ID `17276106548`.
+  - Artifact SHA-256: `df1a468f9d881f8d468cc07bd5953c9e703fa7474b9bd9bd11f0a3c4f95e1b3d`.
+- **Device / runtime verification:** The user confirms that they installed and tested the #2095 APK on their phone and did not encounter a problem during their test. This is recorded as user-reported device validation. The exact test duration, individual screens/actions, and exhaustive visual comparison were not specified; no broader coverage is claimed.
+- **CI evidence retained from Round 005:** Run #2095 completed successfully; Flutter action configured 3.50.3; dependency resolution passed; analyze reported no issues; 73 tests passed; release APK build and artifact upload succeeded.
+- **Corrections to earlier register wording:**
+  1. The earlier statement that phone installation/testing had not been performed is superseded by this user-reported successful device test.
+  2. The PDF intermediate launcher route is **not an unresolved user decision**. The project decision is already established: preserve `allowSnapshotting: false` on the six currently protected navigation routes; do not extend that safeguard automatically to the intermediate PDF route. This entry corrects the stale “pending user decision” wording in Round 005 without changing the historical record.
+  3. The earlier Round 001 description of PDF-route classification as needing reconciliation is historical and must not be treated as the current project decision.
+- **Files changed:** This progress register only.
+- **Application / dependency changes:** None.
+- **Protected-scope checks:** `main`, #1967, application source, manifests/lockfile, the six-route safeguard, PDF intermediate route, bottom navigation, exam template/printing, logo/watermark, storage, seven engines, five systems, and the protected image-delay investigation remain untouched.
+- **Remaining Phase 0 item:** The exact Dart runtime version was not printed in the retrieved #2095 logs. Do not substitute an expected bundled Dart version for direct runtime evidence. No workflow change is authorized by this entry.
+- **Outcome:** **#2095 CI and user-reported phone test passed. Phase 0 remains in progress** until its remaining baseline evidence is reconciled and a formal Phase 0 closure report is presented and reviewed.
+- **Next permitted step:** Prepare the Phase 0 closure review from the verified baseline record, clearly separating verified evidence from any remaining limitation. Do not begin Phase 1 or modify application code without the user's explicit approval.
+- **Register update commit:** To be filled after commit and read-back verification.
+
+### Phase 0 status correction after Round 006
+
+| Item | Current status | Evidence / notes |
+|---|---|---|
+| Reference SHA and ancestry | Verified | Approved #1967 baseline and dedicated branch ancestry |
+| Branch source isolation | Verified at last comparison | No application-source or dependency changes recorded |
+| Flutter SDK pin | Verified | Run #2095 configured Flutter 3.50.3 |
+| Exact Dart runtime version | Not verified | No direct `dart --version` output in retrieved logs |
+| Dependency resolution | Passed | Run #2095 |
+| Analyze | Passed | Run #2095: no issues found |
+| Tests | Passed | Run #2095: 73 tests |
+| Release APK build and upload | Passed | Run #2095; artifact ID 17276106548 |
+| Phone installation / user test | **Passed (user-reported)** | User installed/tested #2095 and reported no issue; detailed test coverage not specified |
+| Visual reference captures | Received with limitations | User-submitted 20-page PDF recorded in Round 002 |
+| Six-route Snapshotting scope | **Decision established** | Preserve the six protected routes; do not automatically extend to the intermediate PDF route |
+| Phase 0 overall | **In progress** | Formal closure review remains; Phase 1 has not started |
