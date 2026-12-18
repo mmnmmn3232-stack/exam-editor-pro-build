@@ -1,13 +1,13 @@
 name: NOON Image Probe SDK Validation
 
-# Isolated validation only. Never builds or uploads an APK. Patch hunks retain source context so standard git apply can validate them.
+# Isolated validation only. Never builds or uploads an APK. Uses the reconstructed patch pinned to Flutter 3.50.3.
 on:
   push:
     branches:
       - investigation/image-lifecycle-circle-1-from-1965
     paths:
       - ".github/workflows/noon-image-probe-sdk-validation.yml"
-      - "tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch"
+      - "tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch"
       - "pubspec.yaml"
       - "pubspec.lock"
       - "lib/**"
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   validate-patched-flutter:
-    name: Apply probe patch, analyze, compile bundle (no APK)
+    name: Apply reconstructed probe patch, analyze, compile bundle (no APK)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -48,17 +48,17 @@ jobs:
           expected="493b58a7f990b9f69491a0116208c713946ece77"
           actual="$(git -C .ci/flutter-sdk rev-parse HEAD)"
           test "$actual" = "$expected"
-          test -s tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
+          test -s tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch
           echo "Flutter source commit: $actual"
           echo "Nearest Flutter release tag:"
           git -C .ci/flutter-sdk describe --tags --exact-match "$expected"
-          sha256sum tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
+          sha256sum tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch
 
       - name: Check and apply diagnostic patch
         shell: bash
         run: |
           set -euo pipefail
-          patch="$GITHUB_WORKSPACE/tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch"
+          patch="$GITHUB_WORKSPACE/tool/flutter_patches/image_lifecycle_3.50.3.reconstructed.patch"
           git -C .ci/flutter-sdk apply --check "$patch"
           git -C .ci/flutter-sdk apply "$patch"
           git -C .ci/flutter-sdk diff --check
