@@ -437,3 +437,72 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Image-delay baseline protection:** The user's confirmation that Run #1967 resolves delayed images across all currently existing navigation routes remains in force. The protected image-delay investigation file was not opened; ask the user before opening it if it becomes necessary.
 - **Outcome:** **Pending CI retry**. Phase 0 remains open. Do not begin Phase 1 until the run completes successfully, the PDF intermediate-route scope is resolved, and the Phase 0 closure report is reviewed and approved by the user.
 - **Next step:** Inspect run #2092 attempt 3 to completion, capture exact Flutter/Dart versions and all CI results, then update this register again.
+
+
+---
+
+## Phase 0 — Round 005: Verify pinned branch CI run #2095
+
+- **Date:** 2026-12-19
+- **Phase / batch:** Phase 0 — Baseline
+- **Objective:** Complete verification of the first successful CI run on `feature/central-theme-system` after pinning Flutter and enabling the branch trigger.
+- **Scope:** Read-only inspection of run #2095, its job steps, logs, and artifact metadata; update this progress register only.
+- **Run identity:**
+  - Run: #2095; ID `50407795441`; attempt 1.
+  - Branch: `feature/central-theme-system`.
+  - Tested HEAD: `fe4be644cb2baa3437e32b0cb88542de015c8a8b`.
+  - Event: push.
+  - Final status: `completed`; conclusion: `success`.
+  - Job `verify`, ID `155526444387`: completed successfully.
+- **Toolchain evidence:**
+  - Workflow action inputs explicitly show `flutter-version: 3.50.3`, `channel: stable`, architecture `X64`.
+  - The setup cache key includes Flutter framework revision `493b58a7f990b9f69491a0116208c713946ece77`.
+  - The retrieved logs do not print the output of `flutter --version` or `dart --version`; therefore the exact runtime Dart version is **not independently verified by this run**. Dart 3.14.3 remains the documented bundled-version expectation for Flutter 3.50.3, not a direct log observation.
+- **Completed CI steps (all success):**
+  1. Checkout.
+  2. Flutter action setup.
+  3. Generate Android platform scaffold.
+  4. Configure Maven Central mirror.
+  5. Set Android compile SDK to 36.
+  6. Set Android app display name.
+  7. Resolve dependencies.
+  8. Analyze — log reports `No issues found!`.
+  9. Test — log reports **73 tests passed**.
+  10. Build APK — log reports `Built build/app/outputs/flutter-apk/app-release.apk (74.9MB)`.
+  11. Upload release APK — successful.
+- **Artifact evidence:**
+  - Name: `noon-release-apk`.
+  - Artifact ID: `17276106548`.
+  - Size: `38,027,631` bytes (ZIP artifact).
+  - SHA-256: `df1a468f9d881f8d468cc07bd5953c9e703fa7474b9bd9bd11f0a3c4f95e1b3d`.
+  - Artifact URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/50407795441/artifacts/17276106548
+  - Expires: 2027-01-01T23:16:37Z.
+- **Warnings observed:** Android build emitted Kotlin Gradle Plugin notices for `file_picker` and `share_plus`, plus Java source/target 8 obsolete-option warnings. The artifact upload emitted Node.js 20 deprecation notices for GitHub Actions. These did not fail the run; they are recorded for later technical audit and are not grounds for changing dependencies now.
+- **Files changed by the CI run:** None in the repository. This round's only repository write is this progress-register update.
+- **Device / visual verification:** Not performed. Successful CI and APK generation do not establish installation or runtime behavior on the user's phone.
+- **Protected-scope checks:** No application source, dependency manifest/lockfile, image-delay investigation file, navigation, exam template/printing, logo/watermark, storage, seven engines, or five systems were opened or modified in this round. `main` and #1967 remain untouched. The six-route `allowSnapshotting: false` safeguard remains a project constraint; this round did not inspect the protected image-delay investigation.
+- **Unresolved Phase 0 items:**
+  1. Exact Dart runtime version still needs direct evidence (add a dedicated version-print step only with authorization, or obtain it from an independently captured environment output).
+  2. User decision is still needed on whether the transient PDF-upload launcher route is included in the six-route Snapshotting safeguard.
+  3. The user must install/test the generated APK if phone-level baseline confirmation is required.
+- **Outcome:** **CI baseline passed** — pinned Flutter setup, dependency resolution, analyze, 73 tests, release APK build, and artifact upload all succeeded. Phase 0 as a whole remains **in progress**, not closed, because the listed baseline decisions/evidence remain open.
+- **Next permitted step:** Present this result and request the PDF intermediate-route scope decision. Do not start Phase 1 or modify application code until all Phase 0 closure criteria are resolved and the user explicitly approves the Phase 0 closure report.
+- **Register update commit:** To be recorded after commit and read-back verification.
+
+### Phase 0 status after Round 005
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Reference SHA and ancestry | Verified | Approved #1967 baseline |
+| Branch source isolation | Verified at prior comparison | Only plan/register docs plus the explicitly authorized CI workflow change; no application source changes |
+| Flutter SDK pin | Verified | Run #2095 logs show Flutter 3.50.3 and framework revision |
+| Exact Dart runtime version | Not verified | No `dart --version` output in logs |
+| Dependency resolution | Passed | Run #2095 step 8 |
+| Analyze | Passed | `No issues found!` |
+| Tests | Passed | 73 tests |
+| Release APK build | Passed | 74.9 MB APK |
+| Artifact upload | Passed | Artifact ID 17276106548; SHA-256 recorded above |
+| Phone installation / visual comparison | Not performed | CI success is not device verification |
+| Visual baseline captures | Received with limitations | User PDF, 20 pages, Round 002 |
+| PDF intermediate-route scope | Pending user decision | Transient launcher route lacks explicit false flag |
+| Phase 0 overall | **In progress** | Do not start Phase 1 yet |
