@@ -1,0 +1,100 @@
+name: NOON Image Probe SDK Validation
+
+# Isolated validation only. Never builds or uploads an APK.
+on:
+  push:
+    branches:
+      - investigation/image-lifecycle-circle-1-from-1965
+    paths:
+      - ".github/workflows/noon-image-probe-sdk-validation.yml"
+      - "tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "lib/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noon-image-probe-sdk-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-patched-flutter:
+    name: Apply probe patch, analyze, compile bundle (no APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout application branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Checkout exact Flutter 3.50.3 source
+        uses: actions/checkout@v4
+        with:
+          repository: flutter/flutter
+          ref: 493b58a7f990b9f69491a0116208c713946ece77
+          path: .ci/flutter-sdk
+          persist-credentials: false
+
+      - name: Verify Flutter source commit and patch presence
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="493b58a7f990b9f69491a0116208c713946ece77"
+          actual="$(git -C .ci/flutter-sdk rev-parse HEAD)"
+          test "$actual" = "$expected"
+          test -s tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
+          echo "Flutter source commit: $actual"
+          sha256sum tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch
+
+      - name: Check and apply diagnostic patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/tool/flutter_patches/image_lifecycle_3.50.3.candidate.patch"
+          git -C .ci/flutter-sdk apply --check "$patch"
+          git -C .ci/flutter-sdk apply "$patch"
+          git -C .ci/flutter-sdk diff --check
+          python3 - <<'PY'
+          import subprocess
+          expected = {
+              "packages/flutter/lib/src/painting/image_stream.dart",
+              "packages/flutter/lib/src/painting/image_provider.dart",
+              "packages/flutter/lib/src/painting/image_cache.dart",
+              "packages/flutter/lib/src/widgets/image.dart",
+          }
+          actual = set(subprocess.check_output(
+              ["git", "-C", ".ci/flutter-sdk", "diff", "--name-only"],
+              text=True,
+          ).splitlines())
+          if actual != expected:
+              raise SystemExit(
+                  "Unexpected patched paths. "
+                  f"Expected={sorted(expected)} Actual={sorted(actual)}"
+              )
+          print("Patched paths verified:")
+          for path in sorted(actual):
+              print(f" - {path}")
+          PY
+
+      - name: Bootstrap and verify patched Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          .ci/flutter-sdk/bin/flutter --version
+          .ci/flutter-sdk/bin/flutter --version --machine > flutter-sdk-version.json
+          cat flutter-sdk-version.json
+          grep -q '"frameworkVersion":"3.50.3"' flutter-sdk-version.json
+
+      - name: Resolve application dependencies
+        run: .ci/flutter-sdk/bin/flutter pub get
+
+      - name: Analyze application with patched SDK
+        run: .ci/flutter-sdk/bin/flutter analyze
+
+      - name: Compile Flutter bundle only (no APK)
+        run: .ci/flutter-sdk/bin/flutter build bundle --debug --target-platform android-arm64 --no-pub
