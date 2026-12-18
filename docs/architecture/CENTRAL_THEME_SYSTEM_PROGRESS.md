@@ -255,3 +255,59 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 - Official Flutter documentation lists Flutter 3.50 as the stable release announced on 2026-11-11. The reference CI run used Flutter 3.50.3, within the 3.50 stable release line.
 - Source: https://docs.flutter.dev/release/whats-new (Flutter 3.50 announcement dated 2026-11-11); https://docs.flutter.dev/release/release-notes.
 - This confirms the release line, not that 3.50.3 is the newest patch available on 2026-12-19. The exact current stable patch and its bundled Dart version still need to be checked in the reproducible build environment before Phase 0 can close.
+
+
+---
+
+## 12. Round 002 — User-submitted visual baseline evidence
+
+- **Date received:** 2026-12-19
+- **Phase:** Phase 0 — Baseline
+- **Submitted file:** `Scan 2026-12-19 01-08-59.pdf`
+- **File type / size:** PDF, 20 pages, 5,897,143 bytes.
+- **Inspection:** All 20 rendered pages were visually inspected.
+- **User intent/context:** Submitted in response to the request for reference-build baseline screenshots. The pages are therefore accepted as user-provided baseline reference material for visual comparison. The exact originating APK/commit is not embedded in the PDF and was not independently verified from the file; do not represent its provenance as cryptographically verified.
+- **Page inventory:**
+  - Pages 1–10: light appearance.
+    1. Home screen.
+    2–3. Settings, including appearance selection, backup/restore disabled state, support/help and about-app sections.
+    4. My Exams list.
+    5. My Tests empty state.
+    6. Exam question management.
+    7. Question editor.
+    8–9. Exam sheet formatting/settings, including institution details, exam schedule, question/grade labels, logo and watermark controls, and signatures.
+    10. Exam preview showing the purple exam template.
+  - Pages 11–20: dark appearance, corresponding to the same app areas and flows:
+    11. Home screen.
+    12–13. Settings.
+    14. My Exams list.
+    15. My Tests empty state.
+    16. Exam question management.
+    17. Question editor.
+    18–19. Exam sheet formatting/settings.
+    20. Exam preview.
+- **Visual observations recorded without treating them as defects:** The screenshots document the existing NOON visual identity, including cream/purple exam-sheet presentation, dark navy surfaces, gold accents, blue interactive accents, Arabic RTL layouts, bottom navigation, and editor/preview surfaces. They show both light and dark appearances. These are baseline observations only; no visual redesign decision is made here.
+- **Evidence limitation:** The PDF pages are scanned/resampled images (rendered page images are 512×1024 in the inspected representation). They are suitable for qualitative layout/color comparison, but not reliable pixel-perfect or device-density measurements. Original full-resolution screenshots and device capture metadata were not supplied.
+- **File citation:** Conversation attachment `file_00000000b9488208a7033478ac9aec53`; pages 1–20 inspected.
+- **Files changed in repository:** This progress register only. The PDF remains a conversation attachment and was not copied into the repository.
+- **Tests/builds:** None performed as part of this evidence review.
+- **Outcome:** Visual baseline evidence received and inspected; provenance and pixel-level fidelity limitations remain explicit.
+- **Next permitted work:** Continue Phase 0 only. Resolve exact SDK versions, reproducible branch build, and the PDF-upload route classification. Do not start Phase 1 yet.
+- **Register update commit:** To be recorded after the update is committed and verified.
+
+### Visual baseline evidence status
+
+| Item | Status | Evidence |
+|---|---|---|
+| Home screen — light/dark | Received | PDF pp. 1, 11 |
+| Settings — light/dark | Received | PDF pp. 2–3, 12–13 |
+| My Exams — light/dark | Received | PDF pp. 4, 14 |
+| My Tests — light/dark | Received | PDF pp. 5, 15 |
+| Question management — light/dark | Received | PDF pp. 6, 16 |
+| Question editor — light/dark | Received | PDF pp. 7, 17 |
+| Exam sheet settings — light/dark | Received | PDF pp. 8–9, 18–19 |
+| Exam preview — light/dark | Received | PDF pp. 10, 20 |
+| Original APK/commit provenance | Not independently verified | No build metadata embedded in PDF |
+| Pixel-perfect measurement suitability | Limited | Scanned/resampled pages |
+
+**Correction to Round 001:** The statement that fresh visual baseline captures were still missing is superseded by this Round 002 receipt. The visual evidence is now received; the provenance and resolution caveats above remain.
