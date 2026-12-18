@@ -2556,3 +2556,54 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 - اختلاف مصدر صورة القالب في `noon-picker-trace.txt` عن كود خط الأساس يمنع دمج هذا السجل دون مطابقة البناء.
 - لذلك تبقى المرحلة 1 **غير محسومة** إلى حين مطابقة سجلات Home والقالب مع البناء/الفرع الصحيح، وتحديد مصدر الشعار المستخدم في C. هذا لا يبرر بناءً جديدًا الآن؛ تُجمع هذه الفجوات ضمن قائمة الرصد الموحدة بعد استكمال مراجعة المراحل.
 - لا استنتاج سببي، ولا انتقال إلى المرحلة 2 في هذه الجولة.
+
+
+### الجولة 34 — فرز السجلات المدمجة واستخراج أدلة الدائرة الأولى فقط
+
+**التاريخ:** 18 ديسمبر 2026  
+**النطاق:** مراجعة السجلات التشغيلية الـ16 المرفوعة، مع حصر الاستنتاجات في مراحل الدائرة الأولى.  
+**الفرع:** `investigation/image-lifecycle-circle-1-from-1965`  
+**رأس الفرع قبل هذا التحديث:** `ee8275bdad144c17d806595b6cd0a15eb9254b44`  
+**مصدر السجلات:** `noon-combined-logs.txt`، 16 قسمًا، نحو 406,971 سطرًا، SHA-256:
+`b91bb0341d295aec85fba8d014e6118e0fb13cafb0d5a0e3197c3829718d323f`.  
+**المنهج:** قراءة وتحليل فقط؛ لا تعديل كود أو Flutter SDK أو اختبارات، لا ADB أو تشغيل تطبيق أو بناء APK.
+
+#### قاعدة فصل الجلسات
+
+- لم تُعامل الأقسام الـ16 كسجل زمني واحد. حُفظت حدود كل قسم وPID والتاريخ.
+- 2042 (PID 4865) و2044 (PID 23914) تشغيلان منفصلان.
+- RouteSnapshot sections تضم PIDs متعددة؛ لا تُدمج سلاسل الأحداث عبر PID.
+- قسما background/picker (PID 16877) متصلان في عداد monotonic بحسب السجل، لكن ظلا مصدرين منفصلين لعدم وجود إثبات مستقل لظروف الاختبار.
+- اسم الملف مثل `route-snapshot-C` أو `noon-picker-trace` لا يثبت وحده أن المقطع يطابق السيناريو الميداني A/B/C. لم يظهر في المقطع picker حدث صريح يثبت اختيار Android أو إلغاءه.
+
+#### نتائج تشغيلية تخص الدائرة الأولى
+
+1. **مصادر الصور المرصودة:** سجل 14 ديسمبر (PID 26107) يسمي أصل Home الفاتح/الداكن، ويسجل `image-frame-pending` ثم `first-image-frame-delivered frame=0` لأصل Home الفاتح. كما يسجل صورة القالب `official_exam_template_v2.png` مع pending ثم تسليم frame=0. سجلا 18 ديسمبر يسجلان Home `noon_home_light.png` والقالب `official_exam_template_v2.png` مع `provider=AssetImage`. هذه أدلة مصدر تشغيلية جزئية؛ لا يوجد في السجلات التي فُحصت تطابق runtime واضح لـ`school_logo_noon.png` أو `logoPath` أو `FileImage` يحدد الشعار الافتراضي/المخصص في C. لذلك لا تُغلق المرحلة 1 ولا يُحسم مصدر الشعار. (المواضع: 4–29، 406708–406747، 406753–406835)
+
+2. **Resolve / Stream / Key:** في 2044 (PID 23914) تظهر هويات old/new Stream وCompleter في `IMAGE_SOURCE_UPDATE`، كما يظهر `HOME_IMAGE_STREAM_RESOLVE` مع asset path وBundle identity وkey path وscale=1.0. في 2042 (PID 4865) تظهر Stream/Bundle/key/scale أيضًا. هذه قرائن تشغيلية على Resolve وتبديل المصدر، لكنها تخص Home asset في تجارب RouteSnapshot ولا تثبت جميع حقول ImageConfiguration أو كل صور التطبيق. (المواضع: 95998–96012، 96028–96055، 96060–96080)
+
+3. **ImageCache / ضغط الذاكرة — دليل جديد مباشر:** في PID 14778 تظهر `APP_MEMORY_PRESSURE` يتبعها `CACHE_CLEAR` مع stack صريح إلى `ImageCache.clear` من `PaintingBinding.handleMemoryPressure`. في بعض الحالات يسجل المفتاح ضمن keepAlive بينما live فارغ، وفي حالات أخرى يظهر مفتاح ضمن live أيضًا. هذا يثبت أن clear استُدعي وأنه تعامل مع مدخلات keepAlive؛ ولا يثبت أن clear أزال live entries. وفي PID 24613 يظهر النمط نفسه، بما فيه حالة `keepAlive=AssetBundleImageKey` و`live=AssetBundleImageKey`. (المواضع: 356843–356852، 360219–360228، 363509–363510، 369008–369017، 372280–372295، 374577–374587، 217252–217261، 240649–240673)
+
+4. **الربط بين clear وإعادة الطلب:** في PID 14778، بعد memory pressure/clear عند 15:49:27.718، يعود التطبيق resumed عند 15:49:30.285، ثم يحدث ROUTE_POP من `/exams` إلى Home عند 15:49:32.135. عندئذ تكون Cache status فارغة، ويبدأ Resolve جديد عند 15:49:32.147، ثم Builder waiting، وبعدها frame=0 عند 15:49:32.179. وتتكرر بنية مشابهة بعد clear عند 15:49:47.735 ثم resumed عند 15:49:50.917 وROUTE_POP إلى Home عند 15:49:54.158. وفي PID 24613، clear عند 16:21:38.931، resumed عند 16:21:43.944، ثم ROUTE_POP من `/exams` إلى Home عند 16:21:50.495، وResolve عند 16:21:50.501، ثم frame=0 عند 16:21:50.533. هذه سلاسل تثبت آلية cache-cold ثم طلب جديد في تلك التجارب، لكنها تتضمن تنقلًا طبيعيًا بين `/exams` وHome؛ وبحسب قيد التحقيق لا تُستخدم دليلًا على أن التنقل الطبيعي هو المشكلة أو على أنها تمثل A/B/C. (المواضع: 356843–356852، 358592–359133، 369008–369017، 370727–371310، 230762–233889)
+
+5. **ImageState / listeners / handles:** تظهر `IMAGE_DEPENDENCIES` بقيم tickerEnabled/paused/frame/listening، وأحداث `IMAGE_STOP_LISTEN` و`IMAGE_LISTEN`، مع إنشاء/تحرير handles. كما تظهر حالات `image-widget-disposed` للقالب. هذا يثبت وقوع عمليات ربط/فصل وتغيّر handles في جلسات التشخيص، لكنه لا يثبت التوازن الكامل لكل مستمع أو التخلص النهائي من Completer في A/B/C. (المواضع: 96030–96058، 96066–96077، 406813–406834، 406887–406905)
+
+6. **تسليم الإطار إلى Widget:** توجد أدلة `HOME_IMAGE_BUILDER frame=waiting` ثم `frame=0`، وأحداث `first-image-frame-delivered` في trace 14 ديسمبر وpicker trace. هذا يثبت تسليم إطار إلى مسار Widget في تلك اللحظات فقط؛ لا يثبت Paint أو Raster أو الظهور النهائي، وهي خارج حدود الدائرة الأولى.
+
+#### الفصل عن الأدلة غير التابعة للدائرة الأولى
+
+- أحداث `render-paint` و`RENDER_IMAGE_PAINT` و`SNAPSHOT_PAINT` و`SNAPSHOT_CAPTURE` و`TRANSITION_FRAME` و`raster-timing-after-image-frame` محفوظة للدوائر المختصة بالرسم/العرض، ولم تُستخدم في أحكام الدائرة الأولى.
+- تفاصيل AssetBundle bytes والـDecoder/Codec الداخلي و`instantiateImageCodec` على مسار ImageProvider غير مثبتة في هذه السجلات؛ حدث `ARTWORK_EDGE_DECODE_COMPLETE` يخص مسار استخراج لون حافة Home المستقل، ولا يثبت Decoder الخاص بـImageProvider.
+- لا توجد في المقاطع التي تمت مراجعتها أخطاء صريحة مثل Unable to load asset أو Failed to decode مرتبطة بطلبات الصور المستهدفة؛ الضوضاء والأخطاء العامة في Logcat لا تُنسب إلى NOON دون PID/tag وسياق مباشر.
+
+#### حالة المراحل بعد الجولة
+
+- المرحلة 1: ما زالت **غير محسومة**؛ صار لدينا إثبات runtime جزئي لأصول Home والقالب، لكن لا يوجد ربط موثوق لمصدر الشعار الافتراضي/المخصص في C ولا مطابقة كاملة لكل إنشاءات الصور مع جلسات A/B/C.
+- المرحلة 2: أدلة جزئية على Bundle/platform/scale، لا تغطية كاملة لـImageConfiguration.
+- المرحلة 3: أدلة جزئية على asset key path وscale وBundle identity، لا كل المفاتيح ولا الشعار المخصص.
+- المراحل 4–7: أدلة تشغيلية إضافية على Resolve/Stream/Completer/Cache/listeners/handles؛ لم تُغلق أي منها.
+- المرحلة 8–9: لا دليل كافٍ على قراءة bytes/Decoder/Codec الخاص بمسار ImageProvider.
+- المرحلة 10–11: دليل على frame delivery وsource/stream changes؛ لا يثبت العرض النهائي أو بقاء الإطار على الشاشة.
+- المرحلة 12–14: أدلة جزئية على handles وWidget disposal وLifecycle؛ لا دليل شامل على final Completer disposal أو onDisposed في A/B/C.
+
+**الحكم:** الجولة 34 أضافت أدلة تشغيلية مهمة، خصوصًا الاستدعاء الفعلي لـ`ImageCache.clear` عند ضغط الذاكرة، لكنها لم تحسم سبب المشكلة ولم تغلق أي مرحلة. بعض السلاسل التي يظهر فيها Cache cold تتبع ROUTE_POP طبيعيًا من `/exams` إلى Home، ولذلك تُستخدم لفهم الآلية فقط لا لإثبات الحالة الميدانية. الدائرة الأولى تبقى مفتوحة، ولا انتقال إلى دائرة أخرى ولا بناء APK في هذه الجولة.
