@@ -95,7 +95,7 @@ Update this table only when supported by recorded evidence.
 
 | Phase | Required outcome | Status | Evidence / completion commit | User approval |
 |---|---|---|---|---|
-| 0 — Baseline | Reproducible source/toolchain/build baseline and reference captures | Not started | — | Pending |
+| 0 — Baseline | Reproducible source/toolchain/build baseline and reference captures | Ready for user closure review | `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md` | Pending explicit user approval |
 | 1 — Technical audit | Complete file/dependency/theme/localization audit and findings | Not started | — | Pending |
 | 2 — UX and accessibility audit | Device, layout, RTL, text scaling, system UI and accessibility findings | Not started | — | Pending |
 | 3 — Design specification | Approved NOON tokens, typography, shapes, component states and modes | Not started | — | Pending |
@@ -551,3 +551,37 @@ This confirmation does not reopen the image-delay investigation and does not aut
 | Visual reference captures | Received with limitations | User-submitted 20-page PDF recorded in Round 002 |
 | Six-route Snapshotting scope | **Decision established** | Preserve the six protected routes; do not automatically extend to the intermediate PDF route |
 | Phase 0 overall | **In progress** | Formal closure review remains; Phase 1 has not started |
+
+
+---
+
+## Phase 0 — Round 007: Prepare baseline closure report and verify SDK provenance (2026-12-19)
+
+- **Objective:** Complete the Phase 0 evidence reconciliation and prepare a closure report for the user's review.
+- **Scope:** Read-only inspection of the approved plan, progress register, branch comparison, CI run #2095, and official Flutter release metadata; create the Phase 0 report and update this register. No application-code, dependency, workflow, or protected-file changes.
+- **Branch integrity recheck:** The working branch HEAD before this round was `bd77b2ba57403379a6b4bfadb7f03aa92d7fd8ec`. Compared with #1967 (`217a9cb4169d6d64522e8ecfdbcd16417408a039`), GitHub reports ahead by 13, behind by 0, with #1967 as merge base. Changed paths are limited to `.github/workflows/flutter-ci.yml` and the two Central Theme System documents (execution plan and progress register). No application source or dependency manifests/lockfile differ.
+- **Dart SDK provenance:** The CI log did not print `dart --version`. The official Flutter release manifest at https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json identifies Flutter 3.50.3, framework revision `493b58a7f990b9f69491a0116208c713946ece77`, and bundled Dart SDK `3.14.3`. The workflow pins Flutter 3.50.3 and run #2095 confirms that setup. This records Dart 3.14.3 from authoritative release metadata, while preserving the distinction that no direct runtime command output was captured.
+- **CI / device / visual evidence:** Run #2095 passed dependency resolution, analyze, 73 tests, APK build and upload; the user reports installing/testing its APK without encountering a problem. The 20-page visual-reference PDF remains suitable for qualitative comparison with 512×1024 rendered captures, not pixel-perfect verification.
+- **Report created:** `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md`.
+- **Report commit:** `3d3820a21d8d76ececcfa774ea6ba4238685d0be`; file was re-read and exact content verified.
+- **Current recommendation:** Phase 0 has sufficient baseline evidence to recommend closure, with the limitations explicitly documented in the report.
+- **Approval gate:** Phase 0 is **ready for user closure review**, not formally closed. The user must review and explicitly approve the report before Phase 1 starts. No audit or implementation work is authorized by this round.
+- **Protected-scope checks:** `main`, #1967, app source, dependency manifests/lockfile, six-route Snapshotting protection, PDF intermediate route decision, bottom navigation, exam template/printing, logo/watermark, storage, seven engines, five systems, and the protected image-delay investigation remain untouched.
+- **Register update commit:** Pending this update and read-back verification.
+
+### Phase 0 current status after Round 007
+
+| Item | Current status | Evidence / notes |
+|---|---|---|
+| Reference SHA and ancestry | Verified | #1967 is merge base; branch ahead 13 / behind 0 |
+| Source isolation | Verified | Only CI workflow and two project documents differ from #1967 |
+| Flutter SDK | Verified | 3.50.3 pinned; framework revision matches official release metadata |
+| Dart SDK | Verified with provenance qualification | 3.14.3 from official Flutter release manifest; no direct `dart --version` log line |
+| Dependency resolution | Passed | Run #2095 |
+| Analyze | Passed | No issues found |
+| Tests | Passed | 73 passed |
+| Release APK build / artifact | Passed | Run #2095; artifact ID 17276106548 |
+| Device validation | Passed (user-reported) | User tested #2095 APK without encountering a problem |
+| Visual references | Received with limitations | 20-page PDF; qualitative use, not pixel-perfect |
+| Protected-scope decisions | Established | Six protected routes remain protected; no automatic extension to PDF intermediate route |
+| Phase 0 overall | **Ready for user closure review** | Await explicit approval; Phase 1 not started |
