@@ -90,7 +90,7 @@
 | 5 | إدارة ImageCache | غير محسوم | الجولة 39 | أُعيد فتح المرحلة. طوبقت خرائط pending/keepAlive/live، وputIfAbsent وcontainsKey وstatusForKey وobtainCacheStatus وevict وclear وclearLiveImages وحدود LRU في Flutter 3.50.3. توجد سجلات تشغيلية تثبت استدعاء clear عند ضغط الذاكرة ثم Cache فارغة وResolve جديد، كما توجد لقطات Cache فارغة عند عودة Home؛ لكنها لا تقدم قياسات مكتملة لكل A/B/C ولا تثبت أن clear أو الإخلاء سبب المشكلة. لا حسم تشغيلي؛ متطلبات الرصد مدرجة في الجولة 39. |
 | 6 | Cache Hit وCache Miss | غير محسوم | الجولة 40 | أُعيد فتح المرحلة بعد التجاوز المؤقت. طوبقت فروع `ImageCache.putIfAbsent` في Flutter 3.50.3: إعادة استخدام Completer من pending أو keepAlive أو live، مقابل استدعاء loader عند غياب المفتاح من الحالات الثلاث. السجلات السابقة لا تسجل نتيجة الفرع أو استدعاء loader وهوية Completer لكل صورة في A/B/C؛ لا يمكن تصنيفها Cache Hit/Miss ميدانيًا ولا إثبات إعادة فك الترميز. متطلبات الرصد موثقة في الجولة 40. |
 | 7 | ImageStream وImageStreamCompleter | غير محسوم | الجولة 41 | أُعيد فتح المرحلة بعد التجاوز المؤقت. طوبقت آلية Stream/Completer في Flutter 3.50.3: نقل المستمعين عند setCompleter، وإعادة إشعار المستمع المتأخر بالإطار/الخطأ الحالي، وتسليم نسخ ImageInfo، وإدارة آخر مستمع وkeepAlive والتخلص. السجلات السابقة تثبت فصل/إعادة ربط Listener ووصول إطار، لكنها لا تقدم هويات Stream/Completer أو تعداد المستمعين أو توقيت آخر مستمع/التخلص لكل A/B/C. لا حسم تشغيلي؛ متطلبات الرصد موثقة في الجولة 41. |
-| 8 | تحميل بيانات الصورة المشفرة | تجاوز مؤقت | الجولة 19–20 | اكتمل رسم المسارات الساكنة في الجولة 19، لكن طلبات التحميل الفعلية ونتائجها ومددها وأخطاءها وارتباطها بهويات Stream/Completer لم تُرصد، كما لم تكتمل مطابقة المصدر الداخلي لـFlutter 3.50.3. قرر المستخدم في الجولة 20 تجاوز المرحلة مؤقتًا للسماح ببدء المرحلة 9؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات الأدلة التشغيلية ومطابقة الإصدار مفتوحة للعودة إليها لاحقًا. |
+| 8 | تحميل بيانات الصورة المشفرة | غير محسوم | الجولة 42 | أُعيد فتح المرحلة بعد التجاوز المؤقت. طوبق Flutter 3.50.3: AssetBundleImageProvider ينشئ MultiFrameImageStreamCompleter ويطلب key.bundle.loadBuffer؛ PlatformAssetBundle على Android يستخدم ImmutableBuffer.fromAsset، بينما FileImage يفحص file.length ثم يستخدم ImmutableBuffer.fromFilePath للملف العادي أو readAsBytes للمسار غير العادي. Home لديه أيضًا rootBundle.load منفصلًا لاستخراج لون حافة الخلفية، خارج ImageStream/ImageCache الخاص بعرضها. لا تتوفر قياسات تشغيلية لبدء القراءة/اكتمالها/فشلها/حجمها وربطها بـStream/Completer في A/B/C؛ لذلك لا حسم سببي. الرصد مطلوب ضمن الحزمة الموحدة؛ لا APK مستقل الآن، ويؤجل عدد APKs حتى انتهاء الجولات 2–14. تفاصيل قراءة الأصل وImmutableBuffer الداخلية وفك الترميز محفوظة للدائرة الثالثة. |
 | 9 | فك الترميز وإنتاج الصورة | تجاوز مؤقت | الجولة 21–22 | طوبق تدفق التحكم الساكن في Flutter 3.50.3 من Future الخاص بالـCodec حتى `setImage` وتسليم `ImageInfo` إلى `ImageStream`، لكن لا توجد أدلة تشغيلية من A/B/C تثبت أي فرع وقع أو توقيت طلب الإطار وتسليمه. وبقرار المستخدم في الجولة 22، جرى تجاوز المرحلة مؤقتًا للسماح بالانتقال إلى المرحلة 10؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات التشغيل مفتوحة. تفاصيل Decoder/Codec وإنتاج `ui.Image` داخليًا محفوظة للدائرة الثالثة. |
 | 10 | تسليم ImageInfo إلى Widget | تجاوز مؤقت | الجولة 23–24 | طوبق مسار `_ImageState` ساكنًا في الجولة 23، لكن استلام الإطار وتغير المفتاح وحالة `_imageInfo` في A/B/C لم تثبت تشغيلًا. قرر المستخدم في الجولة 24 تجاوز المرحلة مؤقتًا للسماح ببدء المرحلة 11؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات الأدلة التشغيلية مفتوحة. بناء `RawImage` لا يثبت Paint أو الظهور على الشاشة. |
 | 11 | الإطار السابق والإطار الجديد | تجاوز مؤقت | الجولة 25–26 | اكتملت المطابقة الساكنة لسلوك `gaplessPlayback` واستبدال الإطار في الجولة 25، لكن حالة Stream key و`_imageInfo` ووصول الإطار الجديد في A/B/C لم تثبت تشغيلًا. قرر المستخدم في الجولة 26 تجاوز المرحلة مؤقتًا للسماح ببدء المرحلة 12؛ لا تُعد مكتملة أو مبرأة، وتبقى فجوات الأدلة التشغيلية مفتوحة. |
@@ -3057,3 +3057,49 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 هذا القرار لا يثبت سبب مشكلة الصور، ولا يبرئ ImageCache أو Stream أو Lifecycle، ولا يثبت Paint أو ظهور الصورة على الشاشة. تبقى الدائرة الأولى مفتوحة، وتظل المراحل 2–14 على حالاتها السابقة، بما فيها التجاوزات المؤقتة.
 
 **القرار التالي:** بدء المرحلة 2 — ImageConfiguration. لا بناء APK في هذه الجولة.
+
+### الجولة 42 — إعادة فتح المرحلة 8 ومطابقة تحميل بيانات الصورة
+
+**المراجع التي أعيد جلبها قبل الجولة:**
+- خريطة الدائرة الأولى: `docs/diagnostics/NOON_IMAGE_LIFECYCLE_CIRCLE_1_INVESTIGATION_MAP.md`، Blob SHA `c276ffbec15081f16ef4ce094ed72e256884f2ff`.
+- سجل التقدم قبل التحديث: Blob SHA `e176f373b5b2a61d0f84d86e8152ba32ae268d3b`.
+- ملفات NOON:
+  - `lib/features/home/noon_home_page.dart` — SHA `9f4f2a2b5d5b29c0deb385cd119cf67e3cdd648d`.
+  - `lib/widgets/exam_paper_template.dart` — SHA `eb5af2c2c85ef9e1044b8dbc1ce9ab31c5639df9`.
+  - `lib/features/editor/exam_editor_page.dart` — SHA `11f1024b34ece9275b46ce5e03ee33458b8b3712`.
+- Flutter 3.50.3:
+  - `packages/flutter/lib/src/painting/image_provider.dart` — SHA `ca893bc53355e043b12a28ef26b0cbf73ac758dd`.
+  - `packages/flutter/lib/src/services/asset_bundle.dart` — تمت مطابقة التنفيذ من الوسم `3.50.3`.
+
+**ما ثبت في Flutter 3.50.3:**
+1. المسار القياسي في `ImageProvider.resolveStreamForKey` يدخل `ImageCache.putIfAbsent`. عند الحاجة إلى loader يستدعي `loadImage` أولًا، ثم يستخدم `loadBuffer` كمسار توافق إذا أعاد التنفيذ sentinel من نوع `_AbstractImageStreamCompleter`. لذلك لا يصح افتراض أن كل Provider ينفذ المسارين معًا.
+2. `AssetBundleImageProvider.loadImage/loadBuffer` ينشئ `MultiFrameImageStreamCompleter`، ويبدأ `_loadAsync` الذي ينتظر `key.bundle.loadBuffer(key.name)` ثم يمرر الـbuffer إلى callback فك الترميز. إذا رمى تحميل الـBundle خطأ FlutterError، ينفذ `imageCache.evict(key)` ثم يعيد رمي الخطأ.
+3. `PlatformAssetBundle.loadBuffer` في Android يستخدم `ImmutableBuffer.fromAsset(key)` مباشرة في المسار الأصلي؛ أما التنفيذ العام لـ`AssetBundle.loadBuffer` فيقرأ `ByteData` عبر `load(key)` ثم ينشئ ImmutableBuffer من البايتات. يختلف المسار بحسب نوع AssetBundle الفعلي.
+4. `FileImage.loadImage/loadBuffer` ينشئ `MultiFrameImageStreamCompleter` ويستدعي `_loadAsync`. يفحص `file.length()`؛ إذا كان صفرًا يُخرج المفتاح من ImageCache ويرمي StateError. مع كائن `File` العادي يستخدم `ImmutableBuffer.fromFilePath`؛ والمسار البديل يقرأ `file.readAsBytes()` ثم ينشئ ImmutableBuffer من Uint8List.
+5. وصول التنفيذ إلى callback `decode` هو حد انتقال إلى مسار فك الترميز؛ لا تتناول هذه الجولة تفاصيل Decoder/Codec أو `instantiateImageCodec` أو إنتاج `ui.Image`، فهي مسؤولية الدائرة الثالثة.
+
+**ما ثبت في NOON:**
+- صور Home المعروضة تستخدم `Image.asset(artworkAsset)` في موضعي تخطيط بديلين.
+- قراءة إضافية مستقلة في `_readArtworkBottomColor`: `rootBundle.load(assetPath)` ثم معالجة اللون. هذه قراءة أصل منفصلة عن ImageProvider الخاص بعرض الصورة، ولا تمر عبر ImageStream/ImageCache لذلك المستهلك.
+- الشعار الافتراضي في ExamPaperTemplate يستخدم `Image.asset`، والشعار المخصص يستخدم `Image.file`. وتوجد مستهلكات Image.file منفصلة لعلامة مائية المحرر وعناصر الصور/خلفيات PDF؛ لا تُدمج مع صور Home أو الشعار.
+- ملفات NOON لا تسجل بنفسها توقيتات اكتمال قراءة بيانات ImageProvider أو حجمها أو هوية عملية القراءة.
+
+**الأدلة التشغيلية وحدودها:**
+- السجلات السابقة تثبت أحداثًا في مراحل Cache/Resolve/Stream وتسليم الإطار، لكنها لا تحتوي قياسات مترابطة لبداية تحميل bytes واكتماله أو فشله وحجم البيانات لكل صورة في A/B/C.
+- لا تُدمج جلسات أو PIDs مختلفة، ولا يُستنتج من اسم سجل picker أن إلغاء المنتقي وقع دون حدث صريح.
+- لا يمكن إثبات أن قراءة البيانات كانت بطيئة أو أنها اكتملت سريعًا؛ ولا يمكن نسبة التأخير إلى AssetBundle أو File I/O من الأدلة المتاحة.
+
+**أقل حزمة رصد لازمة عند التنفيذ الميداني:**
+1. لكل طلب: معرف الصورة/المستهلك، نوع Provider، المفتاح، AssetBundle identity أو مسار File الفعلي.
+2. ربط الطلب بـStream identity وCompleter identity ونتيجة Cache/loader من المراحل 4–7.
+3. تسجيل بدء وانتهاء `loadImage/loadBuffer` و`AssetBundle.loadBuffer/load` أو `FileImage._loadAsync`، مع monotonic timestamps والمدة.
+4. تسجيل نجاح/فشل كل حد، نوع الخطأ، وحجم البيانات بالبايت عندما يكون متاحًا دون فرض قراءة إضافية.
+5. تمييز مسار Home الإضافي `rootBundle.load` بمعرف مستقل، وتسجيل اكتماله وحجمه؛ لا تخلطه بتحميل Image.asset.
+6. وسم كل حدث بـA/B/C وPID/session/run، وعدم جمع سجلات عمليات مختلفة.
+7. تسجيل لحظة تسليم buffer إلى callback decode كحد فاصل فقط؛ تفاصيل Decoder/Codec/ImmutableBuffer الداخلية تبقى للدائرة الثالثة.
+
+**قرار APK:** الرصد الميداني مطلوب. لا APK مستقل لهذه المرحلة الآن؛ تُضاف الحقول إلى مصفوفة الرصد الموحد، ويُحسم عدد APKs بعد انتهاء الجولات 2–14. لا تعديل كود أو Flutter SDK أو اختبارات، ولا Instrumentation أو تشغيل/ADB أو بناء APK في هذه الجولة.
+
+**الحالة:** المرحلة 8 **غير محسومة**؛ أُنجزت المطابقة الساكنة، وبقيت فجوة القياس التشغيلي. لا تبرئة ولا اشتباه سببي.
+
+**الخطوة التالية:** الجولة 43 — المرحلة 9 وفق خريطة الدائرة الأولى، ولا تبدأ إلا بأمر المستخدم. تظل المرحلة 7 والمرحلة 8 وسائر فجوات الرصد محفوظة، ولا انتقال إلى دائرة أخرى قبل إغلاق جميع المراحل والتجاوزات والرصد التشغيلي.
