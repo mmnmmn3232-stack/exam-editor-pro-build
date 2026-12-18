@@ -1,7 +1,8 @@
 diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flutter/lib/src/painting/image_stream.dart
 --- a/packages/flutter/lib/src/painting/image_stream.dart
 +++ b/packages/flutter/lib/src/painting/image_stream.dart
-@@ -9,9 +9,46 @@
+@@ -8,11 +8,48 @@
+ /// @docImport 'image_provider.dart';
 -library;
 -
 -import 'dart:async';
@@ -57,7 +58,9 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +}
 +
 +/// A [dart:ui.Image] object with its corresponding scale.
-@@ -44,5 +81,8 @@
+ ///
+@@ -43,7 +80,10 @@
+   ///
 -  /// See details for disposing contract in the class description.
 -  ImageInfo({required this.image, this.scale = 1.0, this.debugLabel}) {
 -    assert(debugMaybeDispatchCreated('painting', 'ImageInfo', this));
@@ -71,7 +74,9 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    });
 +  }
 +
-@@ -134,5 +174,8 @@
+   /// Creates an [ImageInfo] with a cloned [image].
+@@ -133,7 +173,10 @@
+   /// Once this method has been called, the object should not be used anymore,
 -  /// and no clones of it or the image it contains can be made.
 -  void dispose() {
 -    assert((image.debugGetOpenHandleStackTraces()?.length ?? 1) > 0);
@@ -85,7 +90,9 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    });
 +    assert(debugMaybeDispatchDisposed(this));
 +    image.dispose();
-@@ -337,5 +380,8 @@
+   }
+@@ -336,7 +379,10 @@
+   /// Create an initially unbound image stream.
 -  ///
 -  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
 -  ImageStream();
@@ -99,7 +106,9 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +  }
 +
 +  /// The completer that has been assigned to this image stream.
-@@ -702,5 +748,8 @@
+   ///
+@@ -701,7 +747,10 @@
+   void _maybeDispose() {
 -    if (_disposed || _listeners.isNotEmpty || _keepAliveHandles != 0) {
 -      return;
 -    }
@@ -113,7 +122,9 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    });
 +
 +    _ephemeralErrorListeners.clear();
-@@ -747,5 +796,8 @@
+     _currentImage?.dispose();
+@@ -746,7 +795,10 @@
+   @protected
 -  @pragma('vm:notify-debugger-on-exception')
 -  void setImage(ImageInfo image) {
 -    _checkDisposed();
@@ -127,10 +138,12 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    });
 +    _currentImage?.dispose();
 +    _currentImage = image;
+ 
 diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/flutter/lib/src/painting/image_provider.dart
 --- a/packages/flutter/lib/src/painting/image_provider.dart
 +++ b/packages/flutter/lib/src/painting/image_provider.dart
-@@ -376,5 +376,13 @@
+@@ -375,7 +375,15 @@
+   /// See the Lifecycle documentation on [ImageProvider] for more information.
 -  @nonVirtual
 -  ImageStream resolve(ImageConfiguration configuration) {
 -    final ImageStream stream = createStream(configuration);
@@ -149,7 +162,9 @@ diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/fl
 +    });
 +    // Load the key (potentially asynchronously), set up an error handling zone,
 +    // and call resolveStreamForKey.
-@@ -533,5 +541,9 @@
+     _createErrorHandlerAndKey(
+@@ -532,7 +540,11 @@
+     ImageStream stream,
 -    T key,
 -    ImageErrorListener handleError,
 -  ) {
@@ -164,10 +179,12 @@ diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/fl
 +    });
 +    // This is an unusual edge case where someone has told us that they found
 +    // the image we want before getting to this method. We should avoid calling
+     // load again, but still update the image cache with LRU information.
 diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutter/lib/src/painting/image_cache.dart
 --- a/packages/flutter/lib/src/painting/image_cache.dart
 +++ b/packages/flutter/lib/src/painting/image_cache.dart
-@@ -328,9 +328,14 @@
+@@ -327,11 +327,16 @@
+       debugTimelineTask = TimelineTask()
 -        ..start('ImageCache.putIfAbsent', arguments: <String, dynamic>{'key': key.toString()});
 -    }
 -    ImageStreamCompleter? result = _pendingImages[key]?.completer;
@@ -191,7 +208,9 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +ImageLifecycleProbe.event('cache-branch-pending', object: result, fields: <String, Object?>{'key_hash': key.hashCode});
 +      }
 +      return result;
-@@ -343,5 +348,6 @@
+     }
+@@ -342,7 +347,8 @@
+     final _CachedImage? image = _cache.remove(key);
 -    if (image != null) {
 -      if (!kReleaseMode) {
 -        debugTimelineTask!.finish(arguments: <String, dynamic>{'result': 'keepAlive'});
@@ -203,7 +222,9 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +ImageLifecycleProbe.event('cache-branch-keep-alive', object: image.completer, fields: <String, Object?>{'key_hash': key.hashCode});
 +      }
 +      // The image might have been keptAlive but had no listeners (so not live).
-@@ -353,5 +359,6 @@
+       // Make sure the cache starts tracking it as live again.
+@@ -352,7 +358,8 @@
+     }
 -
 -    final _LiveImage? liveImage = _liveImages[key];
 -    if (liveImage != null) {
@@ -215,7 +236,9 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +ImageLifecycleProbe.event('cache-branch-live', object: liveImage.completer, fields: <String, Object?>{'key_hash': key.hashCode});
 +      _touch(
 +        key,
-@@ -366,6 +373,8 @@
+         _CachedImage(liveImage.completer, sizeBytes: liveImage.sizeBytes),
+@@ -365,8 +372,10 @@
+     }
 -
 -    try {
 -      result = loader();
@@ -230,10 +253,12 @@ diff --git a/packages/flutter/lib/src/painting/image_cache.dart b/packages/flutt
 +ImageLifecycleProbe.event('cache-loader-return', object: result, fields: <String, Object?>{'key_hash': key.hashCode});
 +    } catch (error, stackTrace) {
 +      if (!kReleaseMode) {
+         debugTimelineTask!.finish(
 diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/src/widgets/image.dart
 --- a/packages/flutter/lib/src/widgets/image.dart
 +++ b/packages/flutter/lib/src/widgets/image.dart
-@@ -16,5 +16,6 @@
+@@ -15,7 +15,8 @@
+ 
 -import 'package:flutter/foundation.dart';
 -import 'package:flutter/scheduler.dart';
 -import 'package:flutter/semantics.dart';
@@ -245,7 +270,9 @@ diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/
 +import '../painting/image_stream.dart' show ImageLifecycleProbe;
 +
 +import '../painting/_web_image_info_io.dart'
-@@ -1173,5 +1174,8 @@
+     if (dart.library.js_interop) '../painting/_web_image_info_web.dart';
+@@ -1172,7 +1173,10 @@
+ 
 -  @override
 -  void dispose() {
 -    assert(_imageStream != null);
@@ -259,7 +286,9 @@ diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/
 +    });
 +    WidgetsBinding.instance.removeObserver(this);
 +    _stopListeningToStream();
-@@ -1280,5 +1284,9 @@
+     _completerHandle?.dispose();
+@@ -1279,7 +1283,11 @@
+   }
 -
 -  void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall) {
 -    setState(() {
@@ -274,7 +303,9 @@ diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/
 +    });
 +      _replaceImage(info: imageInfo);
 +      _loadingProgress = null;
-@@ -1303,5 +1311,8 @@
+       _lastException = null;
+@@ -1302,7 +1310,10 @@
+   }
 -
 -  void _replaceImage({required ImageInfo? info}) {
 -    final ImageInfo? oldImageInfo = _imageInfo;
@@ -288,7 +319,9 @@ diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/
 +    });
 +    if (oldImageInfo != null) {
 +      SchedulerBinding.instance.addPostFrameCallback(
-@@ -1316,5 +1327,9 @@
+         (Duration duration) => oldImageInfo.dispose(),
+@@ -1315,7 +1326,11 @@
+   // Updates _imageStream to newStream, and moves the stream listener
 -  // registration from the old stream to the new stream (if a listener was
 -  // registered).
 -  void _updateSourceStream(ImageStream newStream) {
@@ -303,3 +336,4 @@ diff --git a/packages/flutter/lib/src/widgets/image.dart b/packages/flutter/lib/
 +    });
 +    if (_imageStream?.key == newStream.key) {
 +      return;
+     }
