@@ -10,7 +10,7 @@
 
 هذا التصميم أفضل من الاكتفاء بـ`flutter-version: 3.50.3`: تثبيت الإصدار وحده لا يضيف تعديلات الرصد إلى Dart framework.
 
-**لم يُحسم بعد:** SHA الكامل لوسم 3.50.3، SHA256 لملف Patch النهائي، وملف workflow الفعلي الذي سيستقبل التغيير. لا توضع قيم تخمينية لهذه الحقول.
+**تم حسم مرجع Flutter الأساسي:** وسم `3.50.3` يشير إلى Commit كامل `493b58a7f990b9f69491a0116208c713946ece77` في `flutter/flutter`، وتؤكد GitHub API أن الـtag يشير مباشرة إلى هذا الـcommit وأن توقيع commit موثّق (`verified: true`). يبقى SHA256 لملف Patch النهائي غير متاح حتى إنشاء Patch ومراجعته.
 
 ## 2. البنية المقترحة
 
@@ -111,6 +111,29 @@
 - التأكد من قدرة CI على تنزيل Engine artifacts المتوافقة مع SDK المعدل.
 - حسم هل نحتاج SDK كاملًا في كل job أم يمكن مشاركة artifact داخليًا بين jobs دون فقد traceability.
 - وضع manifest وPatch SHA بعد اكتمال Patch ومراجعته، لا قبل ذلك.
+
+## 10. تدقيق ملف GitHub Actions الفعلي — 18 ديسمبر 2026
+
+**الملف:** `.github/workflows/flutter-ci.yml`  
+**Blob SHA:** `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386`
+
+القراءة المباشرة للملف على فرع التحقيق أظهرت:
+
+1. إعداد Flutter الحالي هو `subosito/flutter-action@v2` مع `channel: stable` و`cache: true`، ولا يوجد `flutter-version` صريح. لذلك لا يثبت YAML نفسه 3.50.3.
+2. ترتيب الخطوات الحالية: checkout للتطبيق، إعداد Flutter، إنشاء Android scaffold، إعداد Maven mirror وcompile SDK واسم التطبيق، ثم `flutter pub get` و`flutter analyze` و`flutter test` و`flutter build apk --release`، ثم رفع APK عبر `actions/upload-artifact@v4`.
+3. قائمة فروع `push` لا تتضمن `investigation/image-lifecycle-circle-1-from-1965`. الحدث `workflow_dispatch` متاح، لذا يمكن تشغيله يدويًا، لكن لا ينبغي افتراض تشغيل تلقائي عند push على هذا الفرع.
+4. يوجد تعارض نصي داخل الملف: التعليق أعلى الملف يقول إن رفع APK معطل افتراضيًا، بينما خطوة `Upload release APK` موجودة وفعالة دون شرط. لا نغير هذا التعارض ضمن هذا التدقيق، لكنه يجب أن يُحسم قبل استخدام Workflow التشخيصي.
+5. لا توجد في الملف خطوات أخرى تعتمد صراحةً على مخرجات `flutter-action` أو مساراته الخاصة؛ أوامر Flutter كلها تستدعي `flutter` من PATH. لذلك يمكن تصميم استبدال إعداد Flutter بمجلد SDK مستقل وإضافة `bin` إلى PATH دون تغيير بقية الأوامر من حيث المبدأ. يبقى التحقق الفعلي بعد التنفيذ مطلوبًا.
+
+### مرجع Flutter المثبت
+
+- Tag: `3.50.3`
+- Commit: `493b58a7f990b9f69491a0116208c713946ece77`
+- Tree: `6c4b2a47c8fe607eb6e481ac2ecde9f824f84af4`
+- GitHub API ref يؤكد `refs/tags/3.50.3` → commit أعلاه.
+- GitHub commit verification: `verified: true`.
+
+**النتيجة التنفيذية للتصميم:** مصدر SDK أصبح معلومًا وثابتًا. التعديل المستقبلي المحصور سيكون استبدال خطوة `subosito/flutter-action` بعملية checkout لFlutter عند SHA أعلاه، تطبيق Patch المراجع، ثم إضافة `.ci/flutter-sdk/bin` إلى PATH والتحقق من الإصدار والبصمة قبل أوامر Flutter. لا نحتاج إلى تغيير أوامر التحليل والاختبار والبناء نفسها مبدئيًا.
 
 ## 10. ما لم يحدث
 
