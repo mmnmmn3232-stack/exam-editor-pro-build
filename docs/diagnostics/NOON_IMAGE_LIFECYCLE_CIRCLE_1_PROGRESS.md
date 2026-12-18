@@ -3507,3 +3507,22 @@ https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/
 - **الحالة العامة:** المراحل 2–14 غير محسومة تشغيليًا؛ الدائرة الأولى مفتوحة؛ APK واحد ما زال خيارًا تصميميًا لا تنفيذًا معتمدًا.
 
 **الخطوة التالية:** مراجعة YAML الفعلي لملفات GitHub Actions على الفرع التشخيصي وتحديد نقاط الاستبدال المطلوبة دون تغييرها، ثم استخراج SHA الكامل لوسم Flutter 3.50.3 والتحقق منه. يبقى كل ذلك قراءة/تصميمًا فقط ما لم تصدر موافقة مستقلة على التنفيذ.
+
+
+## سجل تدقيق YAML الفعلي وتثبيت مرجع Flutter 3.50.3
+
+- **نوع العمل:** قراءة مباشرة للـworkflow والتحقق من Git tag؛ لا تنفيذ.
+- **الفرع:** `investigation/image-lifecycle-circle-1-from-1965`.
+- **Workflow:** `.github/workflows/flutter-ci.yml`.
+- **Blob SHA للـworkflow:** `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386`.
+- **ما ثبت في YAML:** يستخدم `subosito/flutter-action@v2` مع `channel: stable` و`cache: true` دون `flutter-version` صريح. أوامر Flutter اللاحقة تعتمد على PATH فقط. خطوات العمل هي checkout، إعداد Flutter، إنشاء Android scaffold، إعداد Gradle، pub get، analyze، test، build APK، ثم upload artifact.
+- **قيد الفرع:** فرع التحقيق غير مدرج في قائمة فروع push داخل workflow؛ `workflow_dispatch` متاح للتشغيل اليدوي. لا نفترض أن push سيطلق CI تلقائيًا.
+- **تعارض يستلزم حسمًا لاحقًا:** التعليق يقول إن APK uploads معطلة افتراضيًا، لكن خطوة `Upload release APK` فعالة بلا شرط. لم نغيرها.
+- **Flutter tag:** `3.50.3` → commit `493b58a7f990b9f69491a0116208c713946ece77`، tree `6c4b2a47c8fe607eb6e481ac2ecde9f824f84af4`. GitHub API أكد أن مرجع tag يشير مباشرةً إلى commit، وأن توقيع commit موثّق.
+- **قرار التصميم المحدّث:** checkout لمستودع Flutter عند SHA أعلاه، ثم تطبيق Patch تشخيصي محفوظ ومراجع، ثم إضافة `.ci/flutter-sdk/bin` إلى PATH. لا توجد حاجة مبدئية لتغيير أوامر `pub get/analyze/test/build`؛ لكن هذا يظل تصميمًا يحتاج اختبارًا بعد موافقة التنفيذ.
+- **Commit تحديث وثيقة التصميم:** `c80cb9bbf4dd6240229b01d312f180490245274a`.
+- **Blob SHA الجديد لوثيقة التصميم:** `631bc0343774368e62165c3340e3767b2414df1a`.
+- **لم ينفذ:** لم يتغير YAML أو SDK أو كود التطبيق، لم ينشأ Patch، لم يشغل CI أو ADB، ولم يبن APK.
+- **الحالة العامة:** المراحل 2–14 غير محسومة تشغيليًا؛ الدائرة الأولى مفتوحة.
+
+**الخطوة التالية:** مراجعة تعارض رفع APK ومبدأ تشغيل workflow على فرع التحقيق، ثم تجهيز Patch تشخيصي منفصل بعد الموافقة؛ لا يُنفذ أي تعديل في workflow أو SDK قبل إذن مستقل.
