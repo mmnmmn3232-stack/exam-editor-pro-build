@@ -91,7 +91,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 +    assert(debugMaybeDispatchDisposed(this));
 +    image.dispose();
    }
-@@ -336,7 +379,10 @@
+@@ -336,7 +379,9 @@
    /// Create an initially unbound image stream.
 -  ///
 -  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
@@ -100,8 +100,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
 -  /// The completer that has been assigned to this image stream.
 +  ///
 +  /// Once an [ImageStreamCompleter] is available, call [setCompleter].
-+  ImageStream();
-+ImageStream() {
++  ImageStream() {
 +    ImageLifecycleProbe.event('image-stream-created', object: this);
 +  }
 +
