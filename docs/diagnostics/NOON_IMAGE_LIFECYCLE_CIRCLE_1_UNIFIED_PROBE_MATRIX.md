@@ -288,3 +288,27 @@
 - لم يعدل أي ملف مصدر أو Flutter SDK أو workflow.
 - لم تضف Instrumentation، ولم يشغل التطبيق/ADB، ولم ينفذ build أو APK.
 - لا تزال المراحل 2–14 غير محسومة تشغيليًا، والدائرة الأولى مفتوحة.
+
+---
+
+## 16. تدقيق GitHub Actions وFlutter SDK — قراءة سجل الأساس
+
+**مرجع التشغيل:** GitHub Actions run `49394369436`، job `verify`، job ID `152026853566`.
+
+ما يثبته سجل الوظيفة:
+- استخدم workflow خطوة `subosito/flutter-action@v2`.
+- مدخلات الخطوة الظاهرة تضمنت `channel: stable` و`git-source: https://github.com/flutter/flutter.git`، ولم يظهر مدخل `flutter-version` صريح.
+- النسخة التي تم إعدادها فعليًا في هذا التشغيل كانت `stable-3.50.3-x64`، ومسارها `/opt/hostedtoolcache/flutter/stable-3.50.3-x64`.
+- استخدم Cache key يتضمن `stable-3.50.3-x64` وبصمة SDK، ثم نفذ `flutter create`, `flutter pub get`, `flutter analyze`, `flutter test`, و`flutter build apk --release`.
+- هذا سجل تشغيل سابق مكتمل؛ لا يعني أن أي بناء جديد نُفذ في جولة التدقيق الحالية.
+
+**الاستنتاج الدقيق:** تشغيل الأساس استخدم Flutter 3.50.3 فعليًا، لكن تعريف الخطوة الظاهر يعتمد قناة stable بدل تثبيت رقم الإصدار صراحةً. لذلك لا نضمن أن إعادة تشغيل workflow مستقبلًا ستحصل على 3.50.3 نفسها إذا تغيرت stable.
+
+**أثر ذلك على APK التشخيصي الموحد:**
+1. يجب أن يكون مصدر SDK المعدل محددًا بمصدر وCommit/Tag ثابتين، لا بقناة stable المتحركة.
+2. يجب أن يثبت CI بصمة Flutter SDK المعدل قبل analyze/test/build، وأن يطابقها مع مصدر patch الذي راجعناه.
+3. يلزم تحديد طريقة إدخال SDK المعدل إلى CI: fork مثبت إلى Commit معلوم، أو checkout SDK محدد ثم تطبيق patch ثابت؛ لم تُختبر أي طريقة بعد.
+4. لا يكفي تعديل `flutter-version` إلى `3.50.3` وحده؛ فهذا يثبت النسخة الأصلية ولا يحمل patch الرصد.
+5. لا توجد أدلة حالية تستلزم تعديل Flutter Engine؛ نقاط الرصد التي حددناها تقع في Dart framework. لكن طريقة توفير SDK المعدل واختباره في CI ما تزال بحاجة إلى تصميم واعتماد.
+
+**الحالة:** إمكانية APK واحد باقية تصميميًا، لكن مسار CI الحالي لا يضمن نسخة Framework معدلة. لا تعديل workflow أو SDK، ولا build جديد في هذه المراجعة.
