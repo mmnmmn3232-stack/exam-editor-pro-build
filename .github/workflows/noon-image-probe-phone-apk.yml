@@ -112,13 +112,13 @@ jobs:
               raise SystemExit("Android app Gradle file was not generated")
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\\.compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
-              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+              updated, count = re.subn(r"compileSdk\s*=\s*\\d+", "compileSdk = 36", content, count=1)
           if count == 0:
               raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
           app_gradle.write_text(updated)
