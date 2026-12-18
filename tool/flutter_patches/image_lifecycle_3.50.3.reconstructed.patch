@@ -135,7 +135,7 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
      if (_disposed || _listeners.isNotEmpty || _keepAliveHandles != 0) {
        return;
      }
-+ImageLifecycleProbe.event('completer-disposed', object: this, fields: <String, Object?>{
++ImageLifecycleProbe.event('completer-dispose-start', object: this, fields: <String, Object?>{
 +      'listener_count': _listeners.length, 'keepalive_count': _keepAliveHandles,
 +    });
  
@@ -163,6 +163,11 @@ diff --git a/packages/flutter/lib/src/painting/image_stream.dart b/packages/flut
        reportError(
          context: ErrorDescription('resolving an image frame'),
          exception: exception,
+@@ -711,3 +764,4 @@
+     _currentImage = null;
+     _disposed = true;
++    ImageLifecycleProbe.event('completer-disposed', object: this, fields: <String, Object?>{'listener_count': _listeners.length, 'keepalive_count': _keepAliveHandles});
+     onDisposed();
 diff --git a/packages/flutter/lib/src/painting/image_provider.dart b/packages/flutter/lib/src/painting/image_provider.dart
 --- a/packages/flutter/lib/src/painting/image_provider.dart
 +++ b/packages/flutter/lib/src/painting/image_provider.dart
