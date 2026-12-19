@@ -876,3 +876,14 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Plan discrepancy:** approved plan section 15 still says baseline/audit “not started,” contrary to the Phase 0 closure report and current audit evidence. The approved plan was not modified; correction requires explicit approval.
 - **Technical report update commit:** `843f060c58cb62b3bba6f8e5ca5e647fbaae42e5`.
 - No source, test, asset, dependency, lockfile, workflow, or protected subsystem was changed. No Phase 2 or implementation started.
+
+
+### Round 016 — registered completion of the Phase 1 occurrence map and duplicate review (2026-12-19)
+
+- **Objective:** Resolve the first two Phase 1 closure blockers from Round 015 by completing a file-by-file, occurrence/role-level inventory of remaining production UI Dart files and conducting a systematic duplicate reusable-component/value review.
+- **Authorized scope:** Read-only inspection of production Dart source, relevant tests, and existing Phase 1 report; update only the Phase 1 technical report and this progress register with evidence-based findings.
+- **Method:** Enumerate the branch's production Dart files; classify each file's theme-owned UI, document/content-owned rendering, mixed ownership, or no theme-owned appearance; trace repeated UI structures and literal values to distinguish genuine reusable duplicates from coincidental value equality; record paths and evidence.
+- **Explicit exclusions:** No application source, tests, assets, fonts, dependencies, lockfile, workflow, execution plan, or protected subsystem changes. No code implementation, refactor, bulk replacement, package update, Phase 2 work, or phase closure.
+- **Protected constraints:** Keep #1967 and main frozen; preserve all six route `allowSnapshotting: false` safeguards; do not modify the intermediate PDF route, original bottom navigation, exam/document/template/print/PDF/logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation.
+- **Expected evidence:** Complete production-Dart inventory and role map; duplicate-component/value review with concrete file/role references and explicit limitations; updated Phase 1 closure checklist.
+- **Approval boundary:** This round cannot close Phase 1 or authorize implementation/Phase 2. Present findings and wait for explicit user approval before any subsequent batch.
