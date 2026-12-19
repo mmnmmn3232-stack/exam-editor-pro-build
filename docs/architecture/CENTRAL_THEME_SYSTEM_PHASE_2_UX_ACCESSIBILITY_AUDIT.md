@@ -154,3 +154,23 @@ The inventory is a source-path inventory, not a claim that every branch, route, 
 ## 7. Explicit non-actions
 
 No application source, test, asset, font, dependency, lockfile, workflow, navigation structure, document/template/A4/PDF/print output, logo, watermark, storage/database contract, seven-engine or five-system component, protected route, #1967 or `main` was changed. No build, APK, test or CI run was initiated. Phase 3 and implementation are not authorized by opening Phase 2.
+
+
+## 6. User-approved visual-reference and central-theme rule (2026-12-19)
+
+The user clarified and approved the following architectural distinction for this workstream:
+
+1. **Home is the visual reference, not the theme manager.** The current home screen is the reference from which NOON's existing visual identity is studied and documented. Inspect actual visible UI only; do not assume the home screen contains a watermark or other elements that are not present.
+2. **The central theme remains the technical source of truth in its planned architectural location.** Do not move theme ownership or theme-management logic into the home screen.
+3. **Preserve home during initial identity alignment.** The home screen's current theme and visual design are not to be modified merely to make it resemble other screens. The direction of alignment is to bring the rest of the app toward the identity evidenced by home.
+4. **Home is still a central-theme consumer.** It must ultimately obtain shared tokens and component styling from the central theme; it is not exempt and must not retain a conflicting parallel theme source.
+5. **Future central changes propagate app-wide.** Once the central system is implemented, an intentional theme change must update all connected screens, including home. Any necessary screen-specific variations must be explicit, semantic and centrally governed.
+6. **Protected output ownership remains unchanged.** This rule does not authorize changes to exam-document output, A4 geometry, template artwork, printing/PDF/export, logo or watermark assets, or any other protected region.
+
+### Effect on this audit
+
+- Treat the current home screen as the visual reference baseline when evaluating consistency across the app.
+- Record its actual visual characteristics without proposing changes to its current theme.
+- Evaluate other in-scope screens for alignment with that reference, while distinguishing app chrome from document-owned content.
+- Do not infer that screenshots prove the future central-theme architecture; architecture is validated later through source review and implementation tests.
+- This is a documentation and audit rule only. It does not authorize Phase 3, implementation, tests, builds, APKs or changes to application files.
