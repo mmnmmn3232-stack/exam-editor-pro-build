@@ -1,0 +1,112 @@
+# Phase 2 — UX and Accessibility Audit (Initial Source Pass)
+
+**Date:** 2026-12-19  
+**Project:** NOON / Exam Editor Pro  
+**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
+**Branch:** `feature/central-theme-system`  
+**Branch head at audit opening:** `8875e01db26237b3557f725a8ace9fca87c8ab21`  
+**Reference baseline:** #1967 — `217a9cb4169d6d64522e8ecfdbcd16417408a039`  
+**Status:** In progress — initial source-level pass only; not a completed device UX/accessibility audit.
+
+## 1. Authority and scope
+
+The user explicitly authorized Phase 2 on 2026-12-19 after Phase 1 was formally closed in Round 020. The approved execution plan remains authoritative.
+
+This pass covers the application's presentation layer and its interactive states, not just the initially enumerated screens. It includes home/navigation, exam and test lists, creation and metadata dialogs, settings, editor tools and pickers, and shared controls. Mixed UI/document screens are assessed by semantic ownership.
+
+**Protected output-owned regions:** exam document content and rendered canvas; A4 geometry; template artwork; logo and watermark source assets; grade grid and side panels as document output; PDF/export/print. Their containing screens may be in UX scope, but their output appearance is not authorized to change.
+
+## 2. Method and evidence limits
+
+- Read the current source files on `feature/central-theme-system`; no source, test, asset, dependency, lockfile or workflow was changed.
+- Reviewed the app root/theme, home, exam home, settings, exam management, editor shell/tools and Samsung-style date picker.
+- Counted selected source patterns (SafeArea, MediaQuery, LayoutBuilder, scrolling, text scaling APIs, Semantics, Tooltip, focus and touch-size declarations) as triage signals only.
+- No APK was built, no tests/CI were run, and no physical-device screenshots or accessibility-service observations were supplied in this pass.
+- Absence of an explicit API in one file does not prove the inherited framework behavior is inaccessible or incorrect. Every candidate below requires contextual validation.
+
+## 3. Initial source-level findings
+
+### UX-02-001 — Fixed-size confirmation dialog may not adapt to content growth
+
+**Evidence:** `lib/features/editor/exam_management_pages.dart`, `buildExamConfirmationDialog` calculates width as 73% of screen width and height as a fixed 357/518 ratio of that width, then places title, message and actions in a fixed-height `Column` with a `Spacer`.
+
+**Risk to validate:** On narrow screens, landscape, larger system font settings, long localized text, or translated English copy, the message/actions may have insufficient vertical room or overflow. This is a source-derived risk, not a reproduced defect.
+
+**Required validation:** Smallest supported viewport; portrait/landscape; Arabic and English; 100%, 150%, 200% text scaling; long title/message/action labels; keyboard/system inset conditions.
+
+### UX-02-002 — Home hero copy uses fixed font sizes and positional placement
+
+**Evidence:** `lib/features/home/noon_home_page.dart` places hero text at artwork-relative positions; the brand phrase is fixed at 17sp with `maxLines: 1`, and the primary title is fixed at 22sp. The page uses `LayoutBuilder` and a scroll view in one layout branch, but the card/grid branch has a separate constrained layout.
+
+**Risk to validate:** Large text scaling, narrow widths, short heights, and landscape may cause clipping, overlap, or insufficient space. The source scan found no explicit `TextScaler` handling in this file; Flutter's inherited text scaling remains in effect unless locally overridden elsewhere.
+
+**Required validation:** Real device at default and maximum text settings; narrow and wide viewport; landscape; long localized copy; verify all home actions and the original bottom navigation remain visible and operable.
+
+### UX-02-003 — Small editor page-management controls may fall below the Android touch target goal
+
+**Evidence:** `lib/features/editor/exam_editor_page.dart` contains a page-management `InkWell` inside a 36×40 logical-pixel box. Other compact controls use `tapTargetSize: MaterialTapTargetSize.shrinkWrap`; one formatting/control button declares a 32-pixel minimum height. A separate zoom-exit control is 56×48.
+
+**Risk to validate:** Some compact editor actions may be difficult to activate and fall short of the plan's 48×48dp Android target. Visual icon size is not a reliable measure of the effective hit region, so actual gesture bounds must be inspected before classifying a failure.
+
+**Required validation:** Inspect effective hit regions and adjacent-control spacing on the device; test repeated taps and TalkBack focus/navigation. Do not enlarge or alter anything in this audit pass.
+
+### UX-02-004 — Explicit accessibility annotations are not evident in the sampled presentation files
+
+**Evidence:** The source-pattern scan found no explicit `Semantics` declarations in the sampled home, exam list, settings, management, editor, tools and date-picker files. Some icon actions do provide `Tooltip` labels; other controls rely on widget/framework defaults.
+
+**Risk to validate:** Important icon-only actions, selected states, custom-painted/gesture-driven controls, and editor tool states may not expose sufficiently descriptive labels, roles or state to assistive technology. This is not proof of missing semantics; built-in widgets may already supply them.
+
+**Required validation:** TalkBack traversal, spoken labels/roles/selected/disabled states, custom painter and gesture controls, reorderable question list, editor formatting/alignment tools, date picker wheel/calendar modes, and navigation items.
+
+### UX-02-005 — Touch-target declarations are inconsistent and require a complete effective-size audit
+
+**Evidence:** `exam_management_pages.dart` includes a 48-pixel minimum-height button; editor controls include 48-pixel controls but also compact shrink-wrapped targets; the home navigation is a 60-pixel-high bar containing three equally distributed items.
+
+**Risk to validate:** Declared dimensions and framework hit-test expansion may differ. The complete set of action targets has not yet been measured.
+
+**Required validation:** Record actual width/height of every interactive target and spacing between adjacent targets across home, settings, exam list, dialogs, editor, tools and pickers. Compare Android targets to 48×48dp goal; keep WCAG 24×24 CSS-pixel reference separate.
+
+### UX-02-006 — Safe-area and system-bar handling is screen-specific
+
+**Evidence:** Home wraps its bottom navigation in `SafeArea(top: false)`; settings uses `SafeArea`; the date picker uses modal `useSafeArea: true` and nested `SafeArea`; exam home manually adds `MediaQuery.paddingOf(context).top` to its custom app bar; editor has multiple SafeArea regions and custom system UI styling.
+
+**Risk to validate:** Different strategies may create inconsistent edge-to-edge behavior or duplicated/missing insets on devices with gesture navigation, cutouts, keyboard, and changing system-bar modes.
+
+**Required validation:** Device screenshots and interaction checks with gesture navigation and three-button navigation, portrait/landscape, keyboard visible, display cutout/status bar, and bottom gesture area. Do not alter the six `allowSnapshotting: false` safeguards.
+
+### UX-02-007 — Responsive behavior is implemented locally, not yet demonstrated across the full screen inventory
+
+**Evidence:** LayoutBuilder/ConstrainedBox/scrolling patterns are present in several files (home, settings, management, editor and date picker), while other screens rely on fixed dimensions, aspect ratios or ordinary columns/lists.
+
+**Risk to validate:** Source-level presence of responsive widgets does not prove that all screens and states adapt correctly. Small-screen, large-screen and landscape behavior remains unverified.
+
+**Required validation:** Capture and inspect every app screen at representative compact, standard and expanded widths, portrait and landscape, with Arabic and English content and text scaling.
+
+## 4. Preliminary coverage matrix
+
+| Dimension | Source evidence in this pass | Status |
+|---|---|---|
+| Small / large screens | Local LayoutBuilder, ConstrainedBox and scrolling found in selected screens | Partial source evidence; device validation pending |
+| Arabic / RTL | Explicit Directionality wrappers found across major screen flows | Source presence confirmed; visual and interaction correctness pending |
+| English | Some document-management flows accept English mode; app-wide English behavior not proven | Pending |
+| Text scaling | No explicit TextScaler/textScaleFactor usage in sampled files | Inherited scaling not yet validated; pending |
+| SafeArea / MediaQuery / Insets | Multiple screen-specific approaches found | Candidate inconsistency; device validation pending |
+| System bars / gestures | AnnotatedRegion and custom system UI styles present | Device validation pending |
+| Touch targets | Mixed 48dp and compact/small declared dimensions | Full effective-hitbox audit pending |
+| Loading / error / disabled / focus | Loading and disabled states exist; focus nodes exist in editor; complete state inventory not done | Partial source evidence |
+| Contrast | Theme roles and local colors exist; no full rendered contrast measurement performed | Pending |
+| Semantics / TalkBack | Built-in controls and some tooltips; explicit Semantics not found in sampled files | Assistive-technology audit pending |
+| Responsive / adaptive | Local responsive primitives exist | Whole-app proof pending |
+
+## 5. Mandatory next audit work
+
+1. Complete the source inventory across all presentation-bearing files, including every dialog, menu, form, field, list, custom control and state.
+2. Inspect the full effective hit target geometry and semantic labels, not only declared sizes.
+3. Build a device capture checklist covering compact/standard/expanded layouts, portrait/landscape, RTL/LTR, 100–200% text scaling, keyboard, system bars and gesture navigation.
+4. Perform the physical-device pass with screenshots and TalkBack observations; distinguish reproducible defects from source-level risks.
+5. Measure rendered contrast for normal/large text, icons, disabled/selected/focused states in Light and Dark modes.
+6. Consolidate evidence and findings, then request review before Phase 3. No automatic transition.
+
+## 6. Explicit non-actions
+
+No application source, test, asset, font, dependency, lockfile, workflow, navigation structure, document/template/A4/PDF/print output, logo, watermark, storage/database contract, seven-engine or five-system component, protected route, #1967 or `main` was changed. No build, APK, test or CI run was initiated. Phase 3 and implementation are not authorized by opening Phase 2.
