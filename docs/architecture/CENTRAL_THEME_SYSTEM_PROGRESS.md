@@ -998,3 +998,15 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Coverage:** Initial source pass only. Device screenshots, effective hitbox measurements, TalkBack, rendered contrast, all-screen RTL/LTR and 100–200% text-scale validation remain pending.
 - **No implementation:** No application source, tests, assets, fonts, dependencies, lockfile, workflows or protected systems changed. No build, APK, tests or CI were run.
 - **Next:** Continue the full presentation-file and state inventory, then prepare the physical-device validation checklist. Phase 2 remains open; Phase 3 and implementation remain unauthorized.
+
+
+### Round 021 — expanded presentation inventory and picker audit (2026-12-19)
+
+- **Expanded audit report commit:** `5efd93f5ed15a8cbee92f1b6c70103bba6cde228`.
+- **Coverage:** Enumerated all 23 Dart files under `lib/`; expanded source review to math-symbol picker, question-template picker, question layout, side panels, grade grid, app composition and theme, plus previously sampled presentation files.
+- **Additional candidate findings:** Fixed seven-column symbol grids may yield cells below 48dp on compact widths; proportional-height modal pickers require keyboard, inset, orientation and text-scale validation.
+- **Locale boundary:** The app root pins Arabic UI locale while English exam/document direction is controlled separately. This is recorded as an intentional scope boundary to verify, not as a defect or authorization to add global language settings.
+- **Protected output ownership:** Document layout, side panels, grade grid, paper template, painter and emblem files were inventoried but remain protected from theme changes.
+- **Device validation:** Still pending. No direct device screenshots, effective hitbox measurements, TalkBack observations or rendered contrast measurements have been produced.
+- **No implementation:** No application source or protected output file changed. No test, build, APK or CI was run.
+- **Next:** Prepare and execute the device evidence checklist; request user-provided captures/observations only where physical-device interaction is required. Phase 2 remains open.
