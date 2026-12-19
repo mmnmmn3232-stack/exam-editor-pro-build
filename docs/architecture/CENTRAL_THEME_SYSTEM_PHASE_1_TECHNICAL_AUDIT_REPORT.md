@@ -208,8 +208,8 @@
 
 ## 13. ما يلزم لإغلاق المرحلة الأولى
 
-1. ~~تشغيل `dart pub outdated` باستخدام Dart 3.14.3 / Flutter 3.50.3 في بيئة معتمدة للقراءة فقط~~ **منفذ في Round 013**؛ exit code 0 والنتائج محفوظة في artifact التدقيق، لكن يلزم استخراج تفاصيلها ودمجها في مصفوفة الإصدارات قبل الإغلاق.
-2. ~~استخراج dependency graph الفعلي~~ **منفذ في Round 013** عبر `dart pub deps --style=compact`؛ exit code 0 والنتائج محفوظة في artifact. ما زال تفسير العلاقات المباشرة/العابرة وربطها بمرشحات الحذف بحاجة إلى مراجعة.
+1. تشغيل `dart pub outdated`: **مكتمل في Round 013، واستُخرجت النتائج التفصيلية وجرى تفسيرها في Round 019**؛ مصفوفة Current / Upgradable / Resolvable / Latest وسياق القيود موثقان في القسمين 15.4 و18.
+2. استخراج وتفسير dependency graph: **مكتمل في Round 013 / Round 019**؛ تمت مراجعة العلاقات المباشرة والعابرة وربطها بالاستيرادات الفعلية في ملفات الإنتاج والاختبارات، وتوثيق مرشحات المراجعة دون حذف أو ترقية أي اعتماد.
 3. إكمال خريطة كل قيم الألوان والخطوط والأنماط المحلية في ملفات UI، مع تمييز ما يخص المستند.
 4. مراجعة التقرير مع المستخدم واعتماد حدود الترحيل.
 5. تحديث سجل التقدم وتوثيق قرار إغلاق المرحلة الأولى بعد استكمال الأدلة.
@@ -348,7 +348,9 @@ Pub's summary also reports 23 resolved dependencies locked behind newer upgradab
 
 ### 15.5 Direct import candidates — no deletion conclusion
 
-A production-source import scan across the 23 `lib/` Dart files found no direct imports for `cross_file`, `cupertino_icons`, `share_plus`, `image`, or `flutter_localizations`. This is narrower than a repository-wide unused-dependency proof. Some may be required by tests, generated/platform integration, or declared API expectations; `cross_file` is also part of the file-picker/share plugin ecosystem. They remain **review candidates only**. No dependency may be removed as part of the theme project without a separate impact review and explicit approval.
+A source-import scan across all 23 production `lib/` Dart files and all 15 test files found no direct package imports for `cross_file`, `cupertino_icons`, `share_plus`, or `image`. The earlier scan also found no explicit `package:flutter_localizations` import; however, `ExamEditorApp` uses `GlobalMaterialLocalizations.delegates` through the `material_ui` import, and the dependency graph confirms `material_ui` itself depends on `flutter_localizations`. Therefore `flutter_localizations` is **not** classified as unused and remains declared directly because the app uses its localization API.
+
+The four remaining packages are review candidates, not proven-safe deletion targets: `cross_file` is also transitive through `file_picker` and `share_plus_platform_interface`; `image` is transitive through `pdf` and `printing`; `share_plus` is declared directly but has no app/test import in the audited source set; and `cupertino_icons` has no observed direct source/test import or parent dependency in the captured graph. These observations justify a focused dependency cleanup review only. No dependency may be removed as part of the theme project without a separate impact review and explicit approval.
 
 ### 15.6 Correction to the Round 013 read-only claim
 
@@ -723,3 +725,65 @@ The existing 23-file inventory in section 17.1 already identifies the principal 
 - Phase 1: **Review-ready, NOT closed**.
 - Phase 2 and implementation: not started and not authorized.
 - Execution plan: unchanged.
+
+
+## 18. Round 019 — completed dependency evidence interpretation (2026-12-19)
+
+### 18.1 Artifact identity and applicability
+
+- Source artifact: `central-theme-read-only-audit`, artifact ID `17301504477`, from workflow run `50468179922`.
+- Audited branch and commit: `feature/central-theme-system` at `3447ad8ada064a3340142ba29140f4f81256e041`.
+- Toolchain: Flutter 3.50.3 stable / Dart 3.14.3.
+- All recorded command exit codes are 0: `flutter pub get --enforce-lockfile`, `dart pub outdated`, `dart pub deps --style=compact`, `flutter analyze`, `flutter test`, and manifest-integrity check.
+- The current branch's `pubspec.yaml` blob SHA is `2772b2d8fa2477fc210d3de1f637dfd93c0a60a1`, identical to the audited commit's blob. The current `pubspec.lock` blob SHA is `43af45f422e572ec601671943a60b988bc193e2b`, also identical to the audited commit's blob. Therefore the captured dependency-resolution evidence remains applicable to the current dependency manifests and lockfile; this does not imply that all source files at the later branch HEAD are identical to the audited source commit.
+
+### 18.2 Exact outdated interpretation
+
+The captured `dart pub outdated` output reports:
+- **23** resolved dependencies locked in `pubspec.lock` behind newer versions that Pub can select under the current constraints.
+- **11** dependencies whose current constraints prevent selection of a newer resolvable version without changing dependency constraints.
+- The `Current`, `Upgradable`, `Resolvable`, and `Latest` values in section 15.4 are copied from the original command output (asterisks omitted there only for readability).
+
+Interpretation:
+1. A newer `Latest` value does not mean it can be selected under the existing `pubspec.yaml` constraints. The gap between `Resolvable` and `Latest` identifies a constraint/compatibility boundary that would require a manifest change or upstream constraint change.
+2. A higher `Upgradable` value within the existing constraint is a possible update candidate, not a mandate to update. The audit did not test those upgrades individually.
+3. The larger version jumps for `file_picker`, `share_plus`, `syncfusion_flutter_pdf`, `cupertino_icons`, and `flutter_lints` cross major-version constraints in the current manifest and require separate compatibility review. `printing` has an in-constraint 5.x update candidate while 6.x is the resolvable/latest major line; these are distinct decisions.
+4. `xml` remains at 7.0.1 in the captured resolver result even though Pub reports 7.2.0 as latest. The compact graph alone does not identify which upstream constraint blocks 7.2.0, so no parent package is blamed without a full solver explanation.
+5. The outdated report is not a vulnerability report and does not establish that the current pinned versions are defective.
+
+### 18.3 Direct dependency versus transitive dependency map
+
+The compact graph confirms the declared direct dependencies in `pubspec.yaml` and their resolved children. The most relevant transitive relationships for interpreting apparent unused declarations are:
+
+| Package | Declared role / observed source use | Graph relationship and disposition |
+|---|---|---|
+| `material_ui` | Direct runtime dependency; imported across app UI and tests | Depends on `flutter_localizations`, `cupertino_ui`, `intl`, and Flutter support packages. |
+| `flutter_localizations` | Direct Flutter SDK dependency; `GlobalMaterialLocalizations.delegates` is used by `ExamEditorApp` through the `material_ui` import | Keep; lack of a literal package import is not evidence of unused API. |
+| `file_picker` | Direct runtime dependency; imported by editor, backup and legacy-import code | Pulls `cross_file` and platform/plugin dependencies transitively. |
+| `cross_file` | Direct declaration; no direct import found in the 23 production files or 15 tests | Also transitive through `file_picker` and `share_plus_platform_interface`; review whether the direct declaration is needed, but do not remove the transitive package. |
+| `pdf` / `printing` | Direct runtime dependencies; imported by editor PDF creation/printing paths | `pdf` and `printing` bring `image` and PDF support packages transitively. |
+| `image` | Direct declaration; no direct import found in production or test source | Also transitive through `pdf` and `printing`; direct declaration is a cleanup candidate only. |
+| `share_plus` | Direct declaration; no direct import found in production or test source | Adds `share_plus_platform_interface`, `cross_file`, and URL-launcher/platform packages. It is not called by the audited Dart source; retain pending explicit dependency cleanup approval. |
+| `cupertino_icons` | Direct declaration; no direct import found in production or test source | No parent dependency observed in the captured graph; direct-only cleanup candidate, not an authorized removal. |
+| `syncfusion_flutter_pdf` | Direct runtime dependency; imported in editor and document tests | Depends on `syncfusion_flutter_core` and supporting packages; preserve its PDF extraction/attachment role and treat major upgrade separately. |
+| `sqflite` | Direct runtime dependency; imported by database and legacy-import services | Platform implementations and common/interface packages are transitive; database scope remains protected. |
+| `path_provider` | Direct runtime dependency; imported by storage and legacy-import services | Platform implementations are transitive; no theme-driven reason to change it. |
+| `flutter_lints` | Direct dev dependency; referenced by `analysis_options.yaml` via `package:flutter_lints/flutter.yaml` | Keep as active analysis configuration; v6 is a major-version review, not a theme requirement. |
+
+Other direct packages were also matched to source imports: `phosphor_icons` (home), `sqflite` (database/import), `path` (storage/backup/import), `uuid` (exam creation/editor), `image_picker` (editor), `shared_preferences` (AppTheme), `pdfx` (editor PDF rendering), `flutter_math_fork` (editor/tools), and `xml` (legacy import). The `flutter` SDK dependency supplies Flutter framework imports. No package was added or removed.
+
+### 18.4 Final candidate classification
+
+- **Keep as active dependencies:** packages with confirmed source/API use, including `material_ui`, `flutter_localizations`, `phosphor_icons`, `sqflite`, `path`, `uuid`, `image_picker`, `path_provider`, `shared_preferences`, `file_picker`, `pdf`, `pdfx`, `syncfusion_flutter_pdf`, `printing`, `flutter_math_fork`, and `xml`.
+- **Direct-declaration cleanup candidates only:** `cross_file`, `cupertino_icons`, `share_plus`, and `image`. Their lack of direct source imports does not authorize removal; transitive use and plugin/platform integration must be considered.
+- **Keep active dev dependency:** `flutter_lints`, referenced by `analysis_options.yaml`.
+- **No version changes:** no upgrade, downgrade, dependency constraint edit, deletion, lockfile regeneration, or platform plugin change was made.
+
+### 18.5 Round 019 decision
+
+- Original `dart pub outdated` output extracted and integrated: **complete**.
+- Direct/transitive graph interpretation: **complete for the captured compact graph and current identical dependency manifests/lockfile**.
+- Direct source-use cross-check: **23 production Dart files and 15 test files**; four direct declaration candidates retained for separate review.
+- Remaining uncertainty: the compact graph does not explain every solver constraint or prove platform runtime irrelevance; no deletion or upgrade conclusion is inferred from absence of imports alone.
+- Phase 1: **remains open pending formal closure review**. This round completes the two dependency-evidence tasks only; it does not close Phase 1 or authorize Phase 2 or implementation.
+- No application source, tests, assets, fonts, dependencies, lockfile, workflow, protected route, #1967, or `main` was changed.
