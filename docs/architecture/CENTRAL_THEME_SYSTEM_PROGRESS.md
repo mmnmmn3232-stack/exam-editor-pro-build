@@ -948,6 +948,11 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Objective:** (1) extract and integrate the actual `dart pub outdated` evidence from Round 013; (2) interpret the captured `dart pub deps --style=compact` graph, distinguish direct from transitive dependencies, and reconcile it with removal/retention candidates.
 - **Scope:** Read-only technical evidence review and documentation updates to the Phase 1 report and this progress register only.
 - **Authorization boundary:** This does not close Phase 1, start Phase 2, authorize code/dependency changes, remove packages, change lockfiles, or alter implementation scope.
-- **Evidence retrieval:** Pending artifact and dependency-graph source retrieval.
-- **Outcome:** In progress.
+- **Evidence source:** GitHub Actions run `50468179922`, artifact `17301504477`, audited commit `3447ad8ada064a3340142ba29140f4f81256e041`; Flutter 3.50.3 / Dart 3.14.3. All captured command exit codes were 0.
+- **Manifest applicability:** Current and audited `pubspec.yaml` blob SHA match (`2772b2d8fa2477fc210d3de1f637dfd93c0a60a1`); current and audited `pubspec.lock` blob SHA match (`43af45f422e572ec601671943a60b988bc193e2b`).
+- **Outdated result:** Exact Current / Upgradable / Resolvable / Latest table integrated into report section 15.4; interpretation of 23 locked-upgradable and 11 constraint-limited dependencies recorded in section 18.2.
+- **Graph result:** Direct/transitive relationships interpreted from `pub-deps.txt`; production imports checked across 23 Dart files and test imports across 15 test files. `flutter_localizations` retained because `GlobalMaterialLocalizations.delegates` is used through `material_ui`; `cross_file`, `cupertino_icons`, `share_plus`, and `image` classified as direct-declaration review candidates only. No dependency changed.
+- **Report update:** `CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` updated with section 18 and corrections to sections 13 and 15.5. Commit: `fb7f676dfc83fcca33c717572ff7aae0789f6c65`; blob SHA: `0567335b6fab0b4d1a1e22ef4013571b6855c9c3`.
+- **Outcome:** Both dependency-evidence tasks completed; Phase 1 remains open pending formal closure review. Phase 2 and implementation remain unauthorized. No source, tests, assets, fonts, dependencies, lockfile, workflow, protected route, #1967, or `main` changed.
+- **Read-back:** Pending final fetch and content verification.
 - **Register update commit:** Pending.
