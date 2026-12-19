@@ -791,3 +791,11 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - Technical report commit: `3cedfe4aa552a7d8e4d387d99bf90aa76f40425b`.
 - Round 014B evidence commit in this register: `4937aa23ff83bef0d6be7829576054e9d2419124`.
 - Round 014 remains open. Next required work is occurrence-level mapping of the mixed editor file and final risk/migration matrix. Before starting that batch, register its scope here.
+
+
+### Round 014C — registered occurrence-level mapping batch (2026-12-19)
+
+- **Scope registered before execution:** Inspect color/font/style occurrences with surrounding widget context in `exam_editor_page.dart`, `noon_home_page.dart`, `exam_home_page.dart`, `exam_management_pages.dart`, and `samsung_style_date_picker.dart`; classify each group as app chrome, semantic control state, document surface, imported content, or preview canvas. Build a risk-ranked file/region migration map.
+- **Method:** Read-only source review at current branch; no source modifications.
+- **Constraints:** Preserve all protected document and navigation contracts; do not alter assets, fonts, app code, dependencies, lockfile, workflows, PDF route, six-route snapshotting safeguard, image-delay investigation, engines or systems.
+- **Gate:** Record the occurrence-level findings and report synchronization in this register before any further audit batch or phase transition.
