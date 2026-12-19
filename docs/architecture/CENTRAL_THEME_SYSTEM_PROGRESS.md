@@ -855,3 +855,12 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Round 014 status:** Source inventory, dependency output review, font metadata, widget ownership map, and test coverage cross-check have been documented. The report is review-ready; Phase 1 remains open pending user acceptance and any requested corrections.
 - **No next phase started:** No Phase 2 work, implementation, dependency changes, asset changes, or protected-subsystem edits occurred.
 - **Mandatory update gate:** Before any further work batch or phase transition, this progress register must first be updated with the authorized scope and constraints.
+
+
+### Round 015 — registered formal Phase 1 review and boundary decision (2026-12-19)
+
+- **Scope registered before review:** Re-read the approved execution plan and complete Phase 1 technical report; verify that the proposed app-chrome/document boundary is consistent with protected project constraints; check report claims against the actual current source and documented CI/test evidence; identify contradictions, missing evidence, and exact closure blockers.
+- **Review output:** A review decision only: either Phase 1 closure is technically supportable with explicitly listed conditions, or it remains open with a precise remediation list. This batch does not authorize Phase 2 or implementation.
+- **Method:** Read-only review on `feature/central-theme-system`; no application, asset, dependency, lockfile, workflow, or plan changes.
+- **Protected constraints:** Keep #1967 and main frozen; preserve all six route `allowSnapshotting: false` safeguards; do not alter intermediate PDF route, root bottom navigation, exam/document/template/print/PDF/logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation.
+- **Approval gate:** No Phase 2 or code changes without separate explicit approval. Update this progress register with the review result and verify both documents before presenting a closure recommendation.
