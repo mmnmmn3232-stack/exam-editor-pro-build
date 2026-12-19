@@ -525,7 +525,7 @@ These gaps are explicitly separated: items 1–3 are suitable for targeted root/
 | Current/missing/conflicting state report | Sections 1–15 and per-file migration map | Review-ready |
 | Risk and dependency list | Risk tables and package-specific API constraints | Review-ready; user acceptance required |
 
-**Phase 1 recommendation:** The technical mapping is sufficiently developed for a formal review, but the phase must remain open until the user accepts (a) the app-chrome vs document-rendering boundary, (b) the provisional migration order and protected exclusions, and (c) which root/persistence/visual verification gaps are mandatory before implementation versus mandatory during the corresponding implementation batch. No implementation or Phase 2 transition is authorized by this report.
+**Phase 1 final disposition (Round 020): CLOSED.** The user accepted the technical audit findings and architectural boundaries, including the comprehensive app-UI scope and protected document/output exclusions. The remaining root/persistence tests, UX/accessibility/contrast review, font-license verification, and golden-output regression are not missing source-audit deliverables; they are explicit validation gates assigned to the relevant later specification, migration, and verification batches. They remain mandatory before the affected work can be accepted, but do not prevent closure of the completed Phase 1 technical audit. This closure does not authorize Phase 2 or implementation; each next phase still requires separate explicit user approval.
 
 
 ## 16. Round 015 — formal technical review and boundary decision (2026-12-19)
@@ -689,7 +689,7 @@ The Phase 1 technical scope in section 4.1 of the approved plan was cross-checke
 
 **Explicitly deferred to later phases/batches:** device UX and accessibility inspection; responsive/small-screen/text-scaling/edge-to-edge validation; full Light/Dark/System contrast and interaction-state validation; approved design-token values and typography specification; root persistence/failure tests; golden tests proving protected document/PDF/print output is unchanged during any future app-chrome migration; implementation, migration, build and device verification. These are not represented as completed Phase 1 source-audit tasks.
 
-**Approved-plan status discrepancy:** the approved execution plan's historical status table in section 15 still labels baseline and comprehensive audit as “not started.” That table is stale relative to the accepted Phase 0 closure and this report. The plan remains immutable and was not edited. The current evidence-based status is: Phase 0 closed by user approval; Phase 1 technical audit deliverables are now review-ready, but Phase 1 remains open pending formal user review/acceptance. Any correction to the plan's status table requires separate explicit approval.
+**Approved-plan status reconciliation:** At the time of Round 016, the plan's status table had not yet been reconciled. It was subsequently corrected in Round 018 with the user's authorization. The final Phase 1 closure status is recorded in Round 020 and synchronized to section 15 of the execution plan. The approved scope, stage sequence, safeguards and acceptance requirements were not changed by those status-only corrections.
 
 ### 17.6 Round 016 decision
 
@@ -698,7 +698,7 @@ The Phase 1 technical scope in section 4.1 of the approved plan was cross-checke
 - **Duplicate component review:** Complete at source declaration/semantic-role level; one confirmed shared confirmation-dialog helper; no additional safe cross-file custom component duplication established.
 - **Repeated literal review:** Complete for exact hexadecimal literals across presentation/theme files; semantic distinctions and candidates recorded.
 - **Plan scope reconciliation:** Complete; deferred UX, accessibility, specification and implementation-stage validations are explicitly listed.
-- **Phase 1 status:** **Review-ready but NOT closed.** The report and progress register must be synchronized and read-back verified. No Phase 2 or implementation is authorized by this round.
+- **Phase 1 status at Round 016:** **Review-ready but NOT closed at that time.** This historical status was superseded by the user's later acceptance and the formal Round 020 closure. No Phase 2 or implementation was authorized by Round 016.
 - **No application, test, asset, font, dependency, lockfile, workflow or protected-subsystem changes were made.**
 
 
