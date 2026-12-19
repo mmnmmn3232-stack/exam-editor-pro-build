@@ -56,9 +56,9 @@ This gate applies to all future work on this project branch. It does not authori
 | Working branch | Created | `feature/central-theme-system`, created from the approved reference SHA |
 | Execution plan | Approved and documented | `docs/architecture/CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md`; added in commit `5e1b812d3a7c1d5e284db34ea7a67341450b2b83` |
 | Progress register | Created | This file; initial entry dated 2026-12-19 |
-| Baseline verification round (Phase 0) | **Not started** | No baseline report recorded yet |
-| Technical audit (Phase 1) | **Not started** | No audit findings recorded yet |
-| UX / accessibility audit (Phase 2) | **Not started** | No audit findings recorded yet |
+| Baseline verification round (Phase 0) | **Closed** | `CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md`; user-approved closure |
+| Technical audit (Phase 1) | **Closed** | Formal closure recorded in Round 020; final audit report verified |
+| UX / accessibility audit (Phase 2) | **In progress** | User authorized start on 2026-12-19; Round 021 opened |
 | Design specification (Phase 3) | **Not started** | No approved specification recorded yet |
 | Theme core implementation (Phase 4) | **Not started** | No application-code changes authorized or recorded |
 | Migration (Phase 5) | **Not started** | No migration authorized or recorded |
@@ -95,9 +95,9 @@ Update this table only when supported by recorded evidence.
 
 | Phase | Required outcome | Status | Evidence / completion commit | User approval |
 |---|---|---|---|---|
-| 0 — Baseline | Reproducible source/toolchain/build baseline and reference captures | Ready for user closure review | `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md` | Pending explicit user approval |
-| 1 — Technical audit | Complete file/dependency/theme/localization audit and findings | Not started | — | Pending |
-| 2 — UX and accessibility audit | Device, layout, RTL, text scaling, system UI and accessibility findings | Not started | — | Pending |
+| 0 — Baseline | Reproducible source/toolchain/build baseline and reference captures | Closed | `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md` | Approved |
+| 1 — Technical audit | Complete file/dependency/theme/localization audit and findings | Closed | `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md`; Round 020 | Approved 2026-12-19 |
+| 2 — UX and accessibility audit | Device, layout, RTL, text scaling, system UI and accessibility findings | In progress | Round 021 opened 2026-12-19 | Start approved 2026-12-19; closure pending review |
 | 3 — Design specification | Approved NOON tokens, typography, shapes, component states and modes | Not started | — | Pending |
 | 4 — Theme core | Central tokens, schemes, typography, component themes and mode management | Not started | — | Pending |
 | 5 — Gradual migration | Controlled, file-mapped migration with regression checks | Not started | — | Pending |
@@ -972,3 +972,17 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Status:** Closure recorded; final read-back completed and verified.
 - **Read-back:** Verified after fetching all three documents from `feature/central-theme-system`. The execution plan states Phase 1 closed; the report's opening status, evidence limitations, dependency interpretation, closure checklist, and historical round statuses are consistent; the progress register records the Round 020 closure. Final plan blob: `912cf0ea020e143d61d7da8ce9e8926f1a77a1ed`; final report blob: `eafb30c3aa095b3d10819cd1b1eeeac1376c5e1c`; progress blob before this final read-back note: `ecf66162151d378099389f6905dae84bfc0514c0`.
 - **Register update commit:** `10fb6dcf91eaf4e28fdae662d82ce7bd35b852fe` recorded the final read-back; this final status correction is saved in the subsequent commit on the same branch.
+
+
+### Round 021 — Phase 2 authorization and audit opening (2026-12-19)
+
+- **User authorization:** The user explicitly instructed: "ابدا في الثانية" (start Phase 2), following formal Phase 1 closure in Round 020.
+- **Phase:** 2 — UX and accessibility audit.
+- **Working branch:** `feature/central-theme-system`.
+- **Verified branch head before this round:** `8875e01db26237b3557f725a8ace9fca87c8ab21`.
+- **Authorized activity:** Read-only UX/accessibility audit and documentation against the approved execution plan. The initial pass will establish screen/component coverage and source-level risk mapping; device-only behavior will remain unverified until direct device evidence is available.
+- **Audit dimensions:** small/large layouts; Arabic/RTL/English; text scaling; SafeArea/MediaQuery/insets; system bars and gestures; touch-target dimensions; loading/error/disabled/focus states; contrast/accessibility; responsive/adaptive behavior.
+- **Protected boundaries:** No application code, tests, assets, fonts, dependencies, lockfile, workflows, navigation, document/PDF/print/template/A4, logo/watermark, storage/database, seven engines, five systems, six `allowSnapshotting: false` safeguards, #1967, `main`, or protected image-delay investigation may be changed.
+- **No implementation authority:** This authorization starts Phase 2 audit only. It does not authorize Phase 3, theme specification approval, implementation, tests, builds, APKs, or changes to the approved execution plan.
+- **Initial repository evidence:** Current branch head and recursive tree were read. The production UI surface includes the app root/theme, home, exam home, settings, exam management, editor shell/tools/pickers, and shared date picker. Document/template/painter regions remain output-owned and protected.
+- **Status:** Phase 2 opened; findings not yet completed. No application files were changed.
