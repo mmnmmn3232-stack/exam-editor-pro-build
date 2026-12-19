@@ -177,8 +177,7 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 
 - **Date:** 2026-12-19
 - **Phase / batch:** Phase 0 — Baseline
-- **Objective:** Verify the reference commit, working branch ancestry, source/dependency snapshot, existing CI baseline, and protected-route snapshotting declarations without changing application code.- **Scope authorized for this round:** Read-only repository and CI inspection; update this progress register only.- **Actions actually performed:**
-  1. Read the current branch ref and verified its HEAD is `d887e2d28f26ff49c3c584497c7b5c7cd7ea2cea`.
+- **Objective:** Verify the reference commit, working branch ancestry, source/dependency snapshot, existing CI baseline, and protected-route snapshotting declarations without changing application code.- **Scope authorized for this round:** Read-only repository and CI inspection; update this progress register only.- **Actions actually performed:**  1. Read the current branch ref and verified its HEAD is `d887e2d28f26ff49c3c584497c7b5c7cd7ea2cea`.
   2. Compared the branch HEAD against approved reference SHA `217a9cb4169d6d64522e8ecfdbcd16417408a039`. GitHub reports the branch is ahead by two commits, behind by zero; the only changed paths are the execution plan and this progress register. No application source files differ from the reference.
   3. Verified the reference commit's parent lineage through the branch's plan/register commits. The approved reference remains the merge base.
   4. Inspected the reference tree, package manifests, app entry/theme files, and CI workflow.
@@ -357,8 +356,7 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 
 ### Phase 0 status after Round 003
 | Item | Status | Evidence / notes ||---|---|---|
-| Reference SHA and ancestry | Verified | #1967 SHA; branch merge base matches |
-| Branch source isolation | Verified | Only plan/register docs differ from #1967 |
+| Reference SHA and ancestry | Verified | #1967 SHA; branch merge base matches || Branch source isolation | Verified | Only plan/register docs differ from #1967 |
 | Dependency lock snapshot | Verified | Manifest and lockfile SHAs recorded in Round 001 |
 | Historical CI baseline | Verified | #1967 passed analyze, 73 tests, release APK |
 | Current stable SDK candidate | Identified | Flutter 3.50.3 / Dart 3.14.3 |
@@ -537,8 +535,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 | Reference SHA and ancestry | Verified | Approved #1967 baseline and dedicated branch ancestry |
 | Branch source isolation | Verified at last comparison | No application-source or dependency changes recorded || Flutter SDK pin | Verified | Run #2095 configured Flutter 3.50.3 |
 | Exact Dart runtime version | Not verified | No direct `dart --version` output in retrieved logs |
-| Dependency resolution | Passed | Run #2095 |
-| Analyze | Passed | Run #2095: no issues found |
+| Dependency resolution | Passed | Run #2095 || Analyze | Passed | Run #2095: no issues found |
 | Tests | Passed | Run #2095: 73 tests |
 | Release APK build and upload | Passed | Run #2095; artifact ID 17276106548 |
 | Phone installation / user test | **Passed (user-reported)** | User installed/tested #2095 and reported no issue; detailed test coverage not specified |
@@ -681,7 +678,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Protected-scope checks:** `main`, #1967, six `allowSnapshotting: false` routes, the intermediate PDF route, original bottom navigation, exam template/printing, logo/watermark, storage/database contracts, seven engines, five systems, and the protected image-delay investigation remain untouched.
 - **Outcome:** **Partial / blocked.** Branch isolation and dependency declarations were revalidated. The required SDK-driven dependency commands and full resolved dependency graph remain unavailable in the current environment.
 - **Next permitted step:** Continue read-only source-level audit work that does not require Flutter/Dart execution, or obtain an approved Flutter 3.50.3 / Dart 3.14.3 runner for the outstanding commands. Do not edit CI, application source, tests, dependencies, or begin Phase 2 without the required authorization and evidence.
-- **Register update commit:** `cdbd28c375d626b364bdafcc3afc99781f65022e` (Round 012 content commit; read-back verified; final register-annotation commit follows).
+- **Register update commits:** `cdbd28c375d626b364bdafcc3afc99781f65022e` (Round 012 content) and `dc50f65c83b55e8a08e9773bc4e580386406eeb8` (commit reference annotation); final blob read-back verified.
 
 ### Phase 1 gate after Round 012
 
