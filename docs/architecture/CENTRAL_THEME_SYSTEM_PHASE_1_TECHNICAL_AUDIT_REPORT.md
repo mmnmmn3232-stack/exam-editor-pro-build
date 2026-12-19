@@ -586,7 +586,7 @@ These tests must be scheduled explicitly before the relevant implementation batc
 
 - The font metadata inventory is adequate to identify the files, but embedded metadata alone does not prove redistribution or usage rights. Until original license/source evidence is available, do not newly register, substitute, redistribute, or delete any of the 11 currently unregistered font assets. Keep the currently registered font behavior unchanged.
 - Dependency updates are not a prerequisite for the theme audit or core implementation unless a specific compatibility blocker is demonstrated. Keep the lockfile pinned during the audit; evaluate packages individually only if a later implementation need requires it.
-- The five packages without direct imports in production `lib/` remain review candidates, not approved removals.
+- Round 019 refined this earlier count: four direct declarations (`cross_file`, `cupertino_icons`, `share_plus`, `image`) remain review candidates only. `flutter_localizations` has no explicit package import but its `GlobalMaterialLocalizations.delegates` API is used through `material_ui`, so it remains an active dependency. See section 18.
 
 ### 16.5 Review inconsistencies and evidence limits
 
