@@ -1010,3 +1010,14 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Device validation:** Still pending. No direct device screenshots, effective hitbox measurements, TalkBack observations or rendered contrast measurements have been produced.
 - **No implementation:** No application source or protected output file changed. No test, build, APK or CI was run.
 - **Next:** Prepare and execute the device evidence checklist; request user-provided captures/observations only where physical-device interaction is required. Phase 2 remains open.
+
+
+### Round 021 — physical-device validation checklist prepared (2026-12-19)
+
+- **Checklist:** `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_2_DEVICE_VALIDATION_CHECKLIST.md`.
+- **Checklist commit:** `09b8835a59ed0501c260b68a27a94f325b5cc23d`.
+- **Purpose:** Reproducible capture and interaction plan for compact/large text, screen zoom, portrait/landscape, navigation modes, home, lists, dialogs, management, editor, tools, pickers, date picker and settings.
+- **Device-only evidence:** Requires user-operated phone interaction. The assistant has not claimed to capture the device, measure physical hitboxes, run TalkBack, or measure rendered contrast.
+- **Privacy:** Checklist requests blank/test exam content or redaction before screenshots are shared.
+- **Phase 2 gate:** Remains open until device evidence and the remaining contrast/accessibility review are complete and the user reviews the final report.
+- **No implementation:** Documentation-only changes; no source, test, asset, dependency, lockfile, workflow, build or CI changes.
