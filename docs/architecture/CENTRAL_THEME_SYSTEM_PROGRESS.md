@@ -1033,3 +1033,18 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Boundaries:** No app source, tests, assets, fonts, dependencies, lockfile, workflows, build, APK or CI changes. No change to #1967, `main`, the six `allowSnapshotting: false` safeguards, original bottom navigation, intermediate PDF route, exam/document/A4/template/print/PDF output, logo/watermark assets, storage/database/document contracts, seven engines, five systems, or protected image-delay investigation.
 - **Phase boundary:** Phase 2 remains open. This documentation clarification does not start Phase 3 or authorize implementation.
 - **Verification:** The three updated documents were fetched again from the target branch and checked for the new rule. The progress register is updated in this round; final read-back SHAs are recorded below.
+
+### Round 023 — user-reported field confirmation of the two B-Font findings (2026-12-19)
+
+- **User-provided device result:** The user explicitly reported: "لم يتغير شي عن ما ارسلته لك في ملفات ال pdf" (nothing has changed from what was sent in the PDF files). This is recorded as a direct field confirmation that the two previously identified B-Font visual findings remain present on the phone:
+  1. Home-screen card titles/descriptions remain clipped or truncated under the tested text/display scaling configuration.
+  2. In the cancel-confirmation dialog, the red cancel button remains outside the dialog bounds / visually overlaps the continue-editing button.
+- **Evidence classification:** User-reported direct physical-device confirmation, consistent with the previously inspected PDF captures. No new screenshots, video, device logs, exact font-scale percentage, display-zoom value, or independent assistant-side device inspection were supplied in this round. Do not represent those missing details as measured.
+- **Interpretation:** Both findings remain open and are now supported by a user-reported field confirmation; they are not closed or treated as fixed. Their precise technical causes have not yet been established.
+- **Scope / actions:** Recorded the user's field result only. No source-code inspection, code changes, test execution, build, APK, CI run, or independent device measurement was performed in this round.
+- **Files changed:** This progress register only.
+- **Protected-scope checks:** No changes to application code, tests, assets, fonts, dependencies, lockfile, workflows, #1967, `main`, the six `allowSnapshotting: false` safeguards, original bottom navigation, intermediate PDF route, exam/document/A4/template/printing/PDF, logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation.
+- **Phase status:** Phase 2 remains **In progress**. This confirmation does not close the audit, start Phase 3, or authorize implementation.
+- **Outcome:** Complete for recording the user-reported field confirmation; underlying findings remain unresolved.
+- **Next permitted step:** Continue Phase 2 by tracing each confirmed UI defect to its owning source/layout constraints and complete the remaining accessibility/contrast checks. Present the consolidated evidence and proposed file-specific remediation for review; do not implement before explicit approval.
+- **Register update commit:** Pending.
