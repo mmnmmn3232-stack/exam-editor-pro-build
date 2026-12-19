@@ -523,3 +523,76 @@ These gaps are explicitly separated: items 1–3 are suitable for targeted root/
 | Risk and dependency list | Risk tables and package-specific API constraints | Review-ready; user acceptance required |
 
 **Phase 1 recommendation:** The technical mapping is sufficiently developed for a formal review, but the phase must remain open until the user accepts (a) the app-chrome vs document-rendering boundary, (b) the provisional migration order and protected exclusions, and (c) which root/persistence/visual verification gaps are mandatory before implementation versus mandatory during the corresponding implementation batch. No implementation or Phase 2 transition is authorized by this report.
+
+
+## 16. Round 015 — formal technical review and boundary decision (2026-12-19)
+
+### 16.1 Accepted architectural boundary
+
+The technical review confirms the proposed separation is necessary and consistent with the existing code:
+
+**A. Application UI / theme-owned**
+- Home, exams, settings and management screen chrome.
+- App bars, toolbars, buttons, dialogs, input fields, popups and component surfaces.
+- Editor-shell background, page-management strip, page tabs, editor toolbar, selection/disabled/error/focus states, and question-editing controls.
+- Date picker palette and other reusable component UI.
+- System bars only where the relevant screen currently owns them and their behavior is explicitly tested.
+
+**B. Document-owned / excluded from general app theme**
+- A4 paper surface, page dimensions, borders, shadows and template linework.
+- Exam logo, watermark and Yemen emblem artwork.
+- Question text as rendered on the exam, question capsules/side panels, grade grid, layout geometry and persisted document styling.
+- Imported PDF/image pages, formula/image content and anything whose appearance is part of the saved/exported/printed document.
+- PDF generation and print output.
+
+**C. Preview/canvas boundary**
+- Preview canvases are not automatically app surfaces. Their white/black backgrounds and drawing strokes remain preview/content-owned when they represent the output.
+- Transient editor affordances (for example selection handles, active tool state, focus and hover) may use semantic UI tokens only when they are not baked into saved/exported document content.
+- The same literal color may have different ownership in different widgets. No file-wide or literal-wide replacement is acceptable.
+
+This is a technical boundary recommendation, not permission to change any protected rendering code. The original bottom navigation remains structurally protected; the bottom editor toolbar is a separate editor component. Preserve all six existing route snapshotting safeguards and do not alter the separate intermediate PDF route.
+
+### 16.2 Migration order review
+
+The provisional order in section 15.12 is technically sound with these refinements:
+1. Establish token semantics and production-root tests without changing current visual output or persistence key.
+2. Migrate low-risk existing Theme consumers (settings and simple controls).
+3. Migrate date picker using component-specific tokens, not by forcing its selected state to the global primary color.
+4. Migrate home/exam-home identity chrome while preserving existing artwork and system-bar behavior.
+5. Migrate editor shell and editor controls region-by-region.
+6. Keep document rendering, imported pages, PDF, printing, logo, watermark, emblem, grade grid, capsules and paper painters excluded from this theme migration.
+
+No bulk replacements, automatic color substitutions, font substitutions, or package upgrades are approved by this review.
+
+### 16.3 Closure blockers vs implementation-stage validation
+
+**Must be resolved before Phase 1 can close:**
+- Complete the occurrence/role map for every remaining production UI file and explicitly mark any file with no theme-owned values. The 23-file first-pass inventory is not yet a complete per-occurrence map.
+- Complete the duplicate component/value review required by the execution plan, or document evidence that no duplicate reusable UI components are present in the audited scope.
+- Reconcile the Phase 1 report's inventory and scope against the approved plan and clearly identify any intentionally deferred items.
+
+**May be carried as mandatory gates into the corresponding implementation batches (not reasons to pretend the current implementation already passes):**
+- Production-root fresh-start restoration test for the existing `theme_mode` preference.
+- Production-root System mode test, including live platform brightness change.
+- SharedPreferences read/write failure behavior and startup resilience.
+- Full Light/Dark contrast and accessibility-state verification (selected, disabled, destructive, error, focus and overlays).
+- Golden/visual regression evidence proving that protected paper/document/PDF/print output is unchanged when app chrome is migrated.
+
+These tests must be scheduled explicitly before the relevant implementation batch is considered complete and before final release/merge. Do not change the preference key or storage backend as part of this work.
+
+### 16.4 Font and dependency disposition
+
+- The font metadata inventory is adequate to identify the files, but embedded metadata alone does not prove redistribution or usage rights. Until original license/source evidence is available, do not newly register, substitute, redistribute, or delete any of the 11 currently unregistered font assets. Keep the currently registered font behavior unchanged.
+- Dependency updates are not a prerequisite for the theme audit or core implementation unless a specific compatibility blocker is demonstrated. Keep the lockfile pinned during the audit; evaluate packages individually only if a later implementation need requires it.
+- The five packages without direct imports in production `lib/` remain review candidates, not approved removals.
+
+### 16.5 Review inconsistencies and evidence limits
+
+- The approved execution plan's section 15 status table still says baseline and comprehensive audit “not started.” This is stale relative to the separately approved Phase 0 report and the work documented in the Phase 1 report. The execution plan is an approved immutable reference and was not edited; the status discrepancy is recorded here for an explicitly approved documentation correction if desired.
+- The current Phase 1 report documents a 23-production-file first-pass scan and 15 test files, but it does not yet establish a full occurrence-level role map for every UI file or a systematic duplicate-component audit. This is why Phase 1 remains open.
+- The 73-test CI result and APK build are evidence from the captured Round 013 commit, not a new test run performed during Round 015. No claim is made that a new build or device test occurred in this review.
+- The audit runner's incomplete workspace-integrity check remains a documented limitation; no app or dependency files were modified in the reviewed rounds.
+
+### 16.6 Round 015 decision
+
+**Decision: boundary and provisional migration order technically accepted as the recommended project baseline; Phase 1 is NOT closed.** The remaining blockers are the complete per-occurrence UI map, duplicate-component/value review, and scope/status reconciliation. No Phase 2, implementation, dependency update, or protected-subsystem change is authorized.
