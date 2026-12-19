@@ -269,3 +269,118 @@
 - مصفوفة المخاطر النهائية وخطة ترحيل ملفية قابلة للمراجعة: **غير مكتملتين**.
 - Phase 1: **In progress — لا تغلق**.
 - Phase 2 والتنفيذ البرمجي: **غير مصرح بهما**.
+
+
+## 15. Round 014 — production source inventory and dependency artifact analysis (2026-12-19)
+
+### 15.1 Coverage and method
+
+Enumerated all 23 production Dart files under `lib/` at the audited branch HEAD and scanned their source for:
+- explicit ARGB `Color(0x...)` literals;
+- `Colors.*` constants;
+- `Theme.of(...)` usage;
+- `TextStyle(...)` declarations;
+- explicit `fontFamily` declarations.
+
+Diagnostic/image-delay paths were excluded from this inventory. This is a source-level classification pass, not a rendered screenshot audit and not a final semantic-token specification.
+
+### 15.2 File-by-file classification
+
+| File | Observed source characteristics | Classification / handling |
+|---|---|---|
+| `lib/app/app_theme.dart` | Seed `0xFF102B46`, scaffold surface `0xFFFFF7EC`, Arial global font | Core app theme; candidate token foundation |
+| `lib/app/exam_editor_app.dart` | Root MaterialApp applies light/dark themes and mode | App root; retain single theme authority |
+| `lib/main.dart` | Loads AppTheme before runApp | Startup/persistence integration; no visual tokens |
+| `lib/features/home/noon_home_page.dart` | Local light/dark palette, gold/ink/surface colors, NotoKufiArabic, one Theme brightness read | Home UI identity; token mapping needed, preserve artwork/brand composition |
+| `lib/features/exams/exam_home_page.dart` | Repeated Theme colorScheme use plus fixed header/status/navigation palette | Mixed semantic UI and established screen identity; map by region |
+| `lib/features/settings/settings_page.dart` | Extensive Theme.of usage; limited local TextStyle | Mostly theme-consumer; verify dialogs, controls and contrast |
+| `lib/features/editor/exam_management_pages.dart` | Theme.of usage alongside fixed red/blueGrey/transparent states | UI; map error/disabled/semantic roles |
+| `lib/features/editor/exam_editor_page.dart` | 18 distinct explicit ARGB literals in source scan, named Colors constants, and Theme.of; app chrome and document/preview drawing coexist | High-risk mixed file; split inventory by widget/region before any migration |
+| `lib/features/editor/exam_tools_page.dart` | Fixed black/white/red/blue/blueGrey drawing and math-preview colors; no Theme.of | Primarily tool/preview canvas semantics; do not recolor as general app chrome without role decision |
+| `lib/features/editor/math_symbol_picker.dart` | Theme.of usage | UI component; candidate semantic theme consumer |
+| `lib/features/editor/question_template_picker.dart` | Theme.of usage plus local text styles | UI picker, but inspect whether preview swatches represent document templates |
+| `lib/widgets/samsung_style_date_picker.dart` | Local light/dark surface and ink colors, fixed blue selection, limited Theme brightness usage | Component-owned UI palette; candidate component tokens |
+| `lib/features/editor/question_layout.dart` | Layout/text measurement only; no explicit color literals | Document geometry/layout; protect |
+| `lib/features/editor/question_side_panels.dart` | Fixed capsule fill/outline/label colors and purple drawing color | Exam-document side labels/capsules; protect |
+| `lib/widgets/exam_grade_grid.dart` | No explicit ARGB or `Colors.*` constants found in this scan | Document grade-grid drawing; protect geometry and inspect painter defaults separately |
+| `lib/widgets/exam_paper_template.dart` | White page, dark/purple template colors, NotoKufiArabic | Document template/rendering; protect |
+| `lib/widgets/purple_exam_template_painter.dart` | Fixed purple `0xFFA93DCA` | Document painter; protect |
+| `lib/features/editor/yemen_emblem.dart` | Fixed gold/red/black/white emblem palette | Identity artwork; preserve source colors |
+| `lib/data/app_storage.dart` | No UI color/font/theme declarations | Storage; out of scope |
+| `lib/data/backup_service.dart` | No UI color/font/theme declarations | Backup/storage; out of scope |
+| `lib/data/exam_database.dart` | No UI color/font/theme declarations | Database; out of scope |
+| `lib/data/legacy_import_service.dart` | No UI color/font/theme declarations | Import/storage; out of scope |
+| `lib/models/exam_document.dart` | No UI color/font/theme declarations | Document model/contract; out of scope |
+
+**Important:** A literal's presence in `exam_editor_page.dart` does not identify its role by itself. White/black values used by paper, image, formula or drawing surfaces are not candidates for global surface/text replacement. The future migration map must identify exact widget/region and whether a value is app chrome, semantic state, preview-only, or persisted/exported document appearance.
+
+### 15.3 Typography and asset registration
+
+The repository contains 12 TTF files:
+`aldewantom.ttf`, `arial.ttf`, `font.ttf`, `font700.ttf`, `g4_5899792387474983077.ttf`, `nasa_n.ttf`, `nasa_soft154.ttf`, `nasa_soft160.ttf`, `nasa_soft44.ttf`, `nasa_soft55.ttf`, `s4_5904295987102353672.ttf`, and `u4_5899792387474983078.ttf`.
+
+Only `assets/fonts/nasa_soft160.ttf` is registered in `pubspec.yaml` as `NotoKufiArabic`. Explicit font-family declarations found in production code are:
+- `Arial` in `lib/app/app_theme.dart`;
+- `NotoKufiArabic` in `lib/features/home/noon_home_page.dart` and `lib/widgets/exam_paper_template.dart`.
+
+The remaining 11 font files have not been identified by metadata/visual specimen or usage provenance. Do not register, remove, rename, or substitute them until their identity and licensing/source are established. Document typography remains separate from app UI typography.
+
+### 15.4 Exact dependency update matrix from the captured artifact
+
+Source: downloaded and inspected `central-theme-read-only-audit` artifact ID `17301504477`, file `pub-outdated.txt`, generated by Dart 3.14.3 / Flutter 3.50.3. Values below are Pub's Current / Upgradable / Resolvable / Latest columns; an asterisk in the original output means the current selection is not latest.
+
+| Package | Current | Upgradable | Resolvable | Latest |
+|---|---:|---:|---:|---:|
+| `cross_file` | 0.3.5+5 | 0.3.5+5 | 0.3.5+5 | 0.4.1 |
+| `cupertino_icons` | 1.0.9 | 1.0.9 | 2.0.0 | 2.0.0 |
+| `file_picker` | 10.3.10 | 10.3.10 | 13.6.3 | 13.6.3 |
+| `material_ui` | 1.13.0 | 1.14.0 | 1.14.0 | 1.14.0 |
+| `path_provider` | 2.1.6 | 2.1.7 | 2.1.7 | 2.1.7 |
+| `pdf` | 3.13.1 | 3.14.0 | 3.14.0 | 3.14.0 |
+| `printing` | 5.15.1 | 5.16.0 | 6.0.0 | 6.0.0 |
+| `share_plus` | 10.1.4 | 10.1.4 | 13.3.1 | 13.3.1 |
+| `sqflite` | 2.4.6 | 2.4.8 | 2.4.8 | 2.4.8 |
+| `syncfusion_flutter_pdf` | 35.2.17 | 35.2.17 | 36.1.28 | 36.1.28 |
+| `xml` | 7.0.1 | 7.0.1 | 7.0.1 | 7.2.0 |
+| `flutter_lints` (dev) | 5.0.0 | 5.0.0 | 6.0.0 | 6.0.0 |
+
+Pub's summary also reports 23 resolved dependencies locked behind newer upgradable versions and 11 dependencies constrained below a resolvable version. These are informational results, not an instruction to upgrade. The graph confirms the direct dependency set and its transitive relationships; no update was performed.
+
+### 15.5 Direct import candidates — no deletion conclusion
+
+A production-source import scan across the 23 `lib/` Dart files found no direct imports for `cross_file`, `cupertino_icons`, `share_plus`, `image`, or `flutter_localizations`. This is narrower than a repository-wide unused-dependency proof. Some may be required by tests, generated/platform integration, or declared API expectations; `cross_file` is also part of the file-picker/share plugin ecosystem. They remain **review candidates only**. No dependency may be removed as part of the theme project without a separate impact review and explicit approval.
+
+### 15.6 Correction to the Round 013 read-only claim
+
+The downloaded `pub-get.txt` contains the SDK output:
+`Upgrading analysis_options.yaml to exclude build and platform directories.`
+
+The temporary workflow's final integrity command compared only `pubspec.yaml` and `pubspec.lock`; it did not compare the complete working tree. Therefore:
+- It is proven that both dependency manifests remained unchanged.
+- The committed feature branch did not receive an `analysis_options.yaml` change from Round 013.
+- It is **not proven** that the ephemeral Actions workspace had zero tracked-file mutations during `flutter pub get`.
+
+This limitation supersedes any broader interpretation of “read-only” as filesystem immutability. Future audit runners must capture `git status --short` and `git diff --exit-code` across the full tracked tree before/after dependency resolution, in addition to manifest-specific checks. Do not silently overwrite or accept any SDK-generated config change.
+
+### 15.7 Risk updates
+
+| Risk | Updated assessment | Required control before migration |
+|---|---|---|
+| Mixed editor file | High: UI chrome and document rendering share one source file | Widget/region-level classification; no global replacement |
+| Home identity palette | Medium/high: local light/dark brand palette and artwork relationship | Define semantic roles while preserving approved identity |
+| Date picker palette | Medium: independent component palette and selected-state blue | Component token mapping and light/dark contrast verification |
+| Paper/emblem/grade drawing | Critical if recolored globally | Keep document-owned values and geometry outside app theme tokens |
+| Unidentified font assets | Medium | Identify provenance, family, weight and license before use |
+| Dependency major upgrades | High for file_picker, share_plus, printing, Syncfusion PDF | Separate one-package migration plans and document/PDF regression tests |
+| Runner workspace mutation | Medium: SDK announced analysis_options upgrade; prior check was incomplete | Full tracked-tree diff in any future runner; no automatic config acceptance |
+
+### 15.8 Current Phase 1 status
+
+- Production Dart source enumeration and first-pass token classification: **completed for 23 files**.
+- Exact Pub outdated table and resolved graph captured: **completed**.
+- Direct import observation for flagged packages: **completed for production `lib/` only**.
+- Font identity/provenance of 11 unregistered files: **open**.
+- Full role-level mapping for mixed editor and component/document boundaries: **open**.
+- Complete risk matrix and file-by-file migration map: **open**.
+- Phase 1 closure: **not ready / not approved**.
+- Phase 2 and implementation: **not authorized**.
