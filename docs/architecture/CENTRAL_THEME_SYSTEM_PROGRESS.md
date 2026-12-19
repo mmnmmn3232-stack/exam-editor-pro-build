@@ -911,3 +911,19 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Constraints:** No application source, tests, assets, fonts, dependencies, lockfile, workflow or approved execution-plan changes. Do not alter the original bottom navigation, six `allowSnapshotting: false` safeguards, intermediate PDF route, document/template/A4/PDF/print, logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation. Do not start Phase 2 or implementation or close Phase 1.
 - **Approval boundary:** The user approved this comprehensive scope principle only. It is not authorization for implementation, phase transition, or modification of the approved execution plan.
 - **Read-back gate:** After recording findings, re-fetch both documents and verify the committed content and branch.
+
+
+### Round 017 findings and report synchronization
+
+- **User decision:** The user explicitly agreed that the central theme must cover all application tabs, screens and windows comprehensively, without requiring a separate exhaustive list of each card, field or dialog.
+- **Recorded scope:** All app UI surfaces and components are included: document-type/language selection, exam-data entry, cards, fields, lists, dialogs, menus, buttons, controls, reusable components and visual interaction states. No app interface is excluded merely because it was not individually named.
+- **Boundary preserved:** Actual document content/output remains document-owned: A4/paper geometry, exam template/artwork, logo/watermark, printed question content, grade grid/side panels, output-representative preview/canvas content, PDF/export/print. On mixed screens/files, each region remains classified by semantic ownership; no file-wide recoloring or literal-only replacement.
+- **Existing inventory cross-check:** The 23-file map in report section 17.1 already includes the exam-home document-type/language choices and exam-management metadata/settings controls. The new rule makes comprehensive inclusion explicit and applies to subsequently discovered UI components as well.
+- **Technical report commit:** `ff3e0cfe29d1aefd165fb913407dc3680d0e8214`; report blob SHA: `2cf56993d916ceba5ae39295c1942869b545fecc`.
+- **Round registration commit:** `cd4714ff437260a8d9a5dd4825891c5a5f668baf`.
+- **Files changed:** Only `CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` and this progress register. No source, tests, assets, fonts, dependencies, lockfile, workflow or execution-plan changes.
+- **Build/tests/device:** None run; documentation-only scope recording.
+- **Protected-scope checks:** No changes to #1967/main, six snapshotting safeguards, PDF route, bottom navigation, document/template/A4/PDF/print, logo/watermark, storage/database, engines/systems or protected image-delay investigation.
+- **Approval boundary:** User approved the comprehensive scope principle only. Phase 1 remains open; no Phase 2, implementation or execution-plan amendment is authorized.
+- **Outcome:** Complete for the documentation-only objective, subject to mandatory read-back verification.
+- **Register update commit:** pending read-back verification.
