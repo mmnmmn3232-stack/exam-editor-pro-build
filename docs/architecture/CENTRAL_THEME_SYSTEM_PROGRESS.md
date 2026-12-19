@@ -927,3 +927,14 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Approval boundary:** User approved the comprehensive scope principle only. Phase 1 remains open; no Phase 2, implementation or execution-plan amendment is authorized.
 - **Outcome:** Complete for the documentation-only objective, subject to mandatory read-back verification.
 - **Register update commit:** `9e9a944bbbb1092d7bddefd2de2096010648ee85` (this final read-back correction is committed in the subsequent register commit).
+
+
+### Round 018 — documentation consistency correction (2026-12-19)
+
+- **Objective:** Reconcile the execution plan's Phase 0 / Phase 1 status table with the approved Phase 0 closure and the completed, review-ready Phase 1 technical audit; correct inaccurate Round 017 commit references in this register.
+- **Authorization:** User explicitly authorized this documentation-only correction in response to the identified stale status and commit-reference discrepancies.
+- **Authorized files:** `CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md` (section 15 status table only) and this progress register (Round 017 commit references plus this Round 018 record).
+- **Boundaries:** Do not close Phase 1, begin Phase 2, alter audit findings or implementation scope, or modify application code, tests, assets, dependencies, lockfiles, workflows, protected routes, #1967, or `main`.
+- **Commit verification:** The correct Round 017 registration commit is `cd4714ff437260a8a9d5aa4825891c5a5f668baf`; the final Round 017 register verification commit is `effa9dcefef8c5e9d44e8ac013db27d47a79affc`. The prior recorded registration SHA and the final-update reference require correction.
+- **Outcome:** Documentation correction registered before execution; completion and read-back verification to be recorded after the authorized updates.
+- **Register update commit:** Pending.
