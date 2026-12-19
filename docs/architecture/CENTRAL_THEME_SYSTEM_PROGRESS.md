@@ -764,3 +764,11 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Findings checkpoint commit:** `b05dbd244e550e61efae1c9202f2fb4be95524b9`.
 - **Round 014 status:** Findings checkpoint documented; the round is **not closed** because role-level mapping, font provenance, and the final per-file migration/risk map remain incomplete.
 - **Next work boundary:** Before the next source-review batch, update this register with that batch's exact scope and constraints. Do not modify app code, assets, dependency manifests, lockfile, CI, or protected subsystems.
+
+
+### Round 014B — registered next read-only audit batch (2026-12-19)
+
+- **Scope registered before execution:** Inspect embedded metadata of the 12 repository TTF files where technically possible; inspect exact widget/region ownership of local color literals in the mixed editor, home, exam-home, date-picker and editor tools; distinguish app chrome, semantic states, previews, and document-owned appearance; record evidence and unresolved items.
+- **Method:** Read-only retrieval of exact branch assets/source; no font replacement, registration, rename, conversion, or source modification.
+- **Constraints:** No app/test/assets/pubspec/lockfile/CI edits; no opening protected image-delay investigation; preserve six-route snapshotting safeguard, intermediate PDF route, bottom navigation, document/template/print/logo/watermark, storage contracts, seven engines, and five systems.
+- **Gate:** Do not proceed beyond this batch until findings are recorded here and in the Phase 1 report.
