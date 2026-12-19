@@ -384,3 +384,38 @@ This limitation supersedes any broader interpretation of “read-only” as file
 - Complete risk matrix and file-by-file migration map: **open**.
 - Phase 1 closure: **not ready / not approved**.
 - Phase 2 and implementation: **not authorized**.
+
+
+### 15.9 Round 014B — TTF embedded metadata and provenance findings
+
+The 12 TTF assets were retrieved from the authorized branch and their OpenType name tables inspected. Embedded family/subfamily metadata:
+
+| File | Embedded family | Subfamily | Embedded provenance note |
+|---|---|---|---|
+| `aldewantom.ttf` | UKIJ Diwani Tom Arabic | Regular | UKIJ / Tursunjan Sultan metadata |
+| `arial.ttf` | Arial | Normal | Monotype metadata and embedding terms |
+| `font.ttf` | mohammad bold art 1 | Regular | Mohammad Al Shalfan copyright |
+| `font700.ttf` | JF Flat | Regular | Jozoor Fonts / Ahmed Abd El Halim |
+| `g4_5899792387474983077.ttf` | Sultan_bold/ghayaty2020 | bold | Sultan Almaktari / Ghayaty 2020 |
+| `nasa_n.ttf` | Mohammad Head | Regular | Mohammad Al Shalfan metadata |
+| `nasa_soft154.ttf` | Andalus | Regular | Glyph Systems / Monotype copyright metadata |
+| `nasa_soft160.ttf` | Noto Kufi Arabic | Regular | Google/Monotype metadata; Apache License 2.0 string |
+| `nasa_soft44.ttf` | mohammad bold art 1 | Regular | Same Git blob as `font.ttf` |
+| `nasa_soft55.ttf` | Ara Alharbi Syria-Alqusair | Regular | ZakDesigN / Abdullah Naser Alharbee metadata |
+| `s4_5904295987102353672.ttf` | Sultan_medium/ghayaty2020 | medium | Sultan Almaktari / Ghayaty 2020 |
+| `u4_5899792387474983078.ttf` | Sultan bold | Sultan bold | Sultan Almaktari metadata |
+
+`font.ttf` and `nasa_soft44.ttf` are byte-identical according to their shared Git blob SHA `9fa22c9bb7d5a3633724c64d05e57c9e196f6a21`.
+
+**License limitation:** Embedded metadata is useful for identification but is not a complete license audit. Noto Kufi Arabic exposes Apache 2.0 metadata; Arial exposes Monotype embedding/use terms; several other fonts have incomplete, vendor-specific, or no embedded license text. Do not register, redistribute, remove, or substitute these fonts based only on family-name metadata. Obtain and verify original license/source records before deciding their permitted use.
+
+### 15.10 More precise ownership boundaries
+
+- **Home page:** Local palette is part of the screen's visual identity and must be tokenized only after its relationship to the background artwork and light/dark compositions is specified.
+- **Exam-home page:** Fixed app-bar/status/navigation colors are screen chrome, while the rest of the page partly consumes ColorScheme. Preserve identity intentionally; do not assume all fixed colors are accidental.
+- **Date picker:** Its surface, ink, muted and selected-blue values form a component-owned UI palette and should be represented as component tokens or a dedicated component theme, not scattered global replacements.
+- **Editor page:** Separate each occurrence into (a) shell/app chrome, (b) editor controls and selected/disabled/error states, (c) document page and imported content, and (d) formula/image/paint preview canvases. The same `Colors.white` or `Colors.black` value can have different owners; color equality does not imply semantic equivalence.
+- **Exam tools page:** White/black formula or chemistry canvases and blue drawing handles belong to the preview/canvas domain unless a specific UI control is isolated.
+- **Protected document/identity:** Question capsules, grade grid, paper template, purple painter, Yemen emblem and watermark/logo remain outside general app-theme replacement.
+
+This refines the earlier classification but does not yet provide the complete occurrence-by-occurrence editor-page mapping required for Phase 1 closure.
