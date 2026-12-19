@@ -939,4 +939,4 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Plan correction:** Section 15 now records Phase 0 as closed by user approval; Phase 1 technical audit as complete and awaiting formal user acceptance (not closed); implementation as not started and not authorized. Plan commit: `06aa5485157d99cef7e8d87084232947f390b8a6`.
 - **Round registration commit:** `c63991192f29e791bd417245e8274f7cd78be57c`.
 - **Round outcome:** Documentation consistency correction completed. Phase 1 remains open; Phase 2 and implementation have not started. No application code, tests, assets, dependencies, lockfiles, workflows, protected routes, #1967 or `main` were changed.
-- **Read-back:** Pending final verification of both updated documents and branch head.
+- **Read-back:** Verified from the target branch after both writes. Execution-plan section 15 contains the corrected Phase 0 / Phase 1 / implementation states; this register contains the corrected Round 017 SHAs and the completed Round 018 record. The branch head is the Round 018 documentation commit; no protected or application files changed.
