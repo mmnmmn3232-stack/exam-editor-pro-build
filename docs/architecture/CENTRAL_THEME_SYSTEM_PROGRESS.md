@@ -730,3 +730,13 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Files changed by cleanup:** `.github/workflows/theme-audit-runner.yml` deleted; this progress register updated. No application files or dependency manifests changed.
 - **Round 013 final outcome:** **Complete as an execution/CI validation round; Phase 1 remains in progress.** The temporary runner is removed. The read-only command-execution blocker is resolved. The remaining technical inventory and consolidated risk matrix are still open.
 - **Next permitted work:** Continue only the remaining read-only Phase 1 audit. Before any further audit batch, implementation, or phase transition, update and commit this register with the preceding batch's actual evidence.
+
+
+---
+
+## Phase 1 — Round 014: Complete read-only color, typography, and dependency-output inventory (2026-12-19)
+
+- **Status:** Started only after Round 013 was completed, committed, and read-back verified.
+- **Scope:** Read-only inspection on `feature/central-theme-system`; complete production Dart source inventory for UI color literals, Material color references, Theme.of usage, TextStyle/fontFamily declarations, and document/rendering exclusions; review the captured `dart pub outdated` and `dart pub deps` artifact output; update the per-file inventory and risk register only after evidence is collected.
+- **Constraints:** No application/test/asset/manifest/lockfile/CI changes; no dependency upgrades/removals; no edits to the frozen #1967 baseline or `main`; preserve the six-route `allowSnapshotting: false` safeguard; do not open the protected image-delay investigation; do not change the intermediate PDF route, navigation bar, exam template/printing, logo/watermark, storage/database contracts, seven engines, or five systems.
+- **Mandatory gate:** This register was updated and committed before starting Round 014. Record the outcome and commit hashes here before any subsequent round or phase transition. No Phase 2 or implementation is authorized.
