@@ -940,3 +940,14 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Round registration commit:** `c63991192f29e791bd417245e8274f7cd78be57c`.
 - **Round outcome:** Documentation consistency correction completed. Phase 1 remains open; Phase 2 and implementation have not started. No application code, tests, assets, dependencies, lockfiles, workflows, protected routes, #1967 or `main` were changed.
 - **Read-back:** Verified from the target branch after both writes. Execution-plan section 15 contains the corrected Phase 0 / Phase 1 / implementation states; this register contains the corrected Round 017 SHAs and the completed Round 018 record. The branch head is the Round 018 documentation commit; no protected or application files changed.
+
+
+### Round 019 — close remaining Phase 1 dependency evidence gaps (2026-12-19)
+
+- **User decision:** The user accepted the Phase 1 audit findings and architectural boundaries, and explicitly directed that the two remaining technical items be completed next.
+- **Objective:** (1) extract and integrate the actual `dart pub outdated` evidence from Round 013; (2) interpret the captured `dart pub deps --style=compact` graph, distinguish direct from transitive dependencies, and reconcile it with removal/retention candidates.
+- **Scope:** Read-only technical evidence review and documentation updates to the Phase 1 report and this progress register only.
+- **Authorization boundary:** This does not close Phase 1, start Phase 2, authorize code/dependency changes, remove packages, change lockfiles, or alter implementation scope.
+- **Evidence retrieval:** Pending artifact and dependency-graph source retrieval.
+- **Outcome:** In progress.
+- **Register update commit:** Pending.
