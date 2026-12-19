@@ -104,3 +104,15 @@ Phase 2 cannot be closed until:
 ## 7. Non-actions
 
 Do not change source code, tests, assets, fonts, dependencies, lockfiles, workflows, theme values, navigation, PDF/print/template/A4 output, logo/watermark, storage, document contracts, seven engines, five systems, or the six protected `allowSnapshotting: false` route safeguards during this audit.
+
+
+## 8. Home-screen visual reference rule
+
+The home screen is the approved **visual reference** for the current NOON identity, but it is not the central theme manager.
+
+- Capture the home screen as it actually appears, including the original bottom navigation and only those brand/UI elements that are genuinely visible. Do not look for or assume a watermark on the home screen.
+- Use its current appearance as the baseline for comparing the app's other in-scope UI surfaces.
+- Do not change the home screen's current theme or redesign it during identity alignment; the other screens are evaluated for alignment with it.
+- The central theme remains the planned technical source of truth. The home screen must ultimately consume it like every other screen.
+- Future approved central-theme changes must propagate to home as well as the rest of the app.
+- This checklist records evidence only; it does not authorize source changes or alterations to protected document/PDF/print/template/logo/watermark regions.
