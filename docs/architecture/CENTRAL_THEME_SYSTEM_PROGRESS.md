@@ -755,3 +755,12 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Important audit-runner caveat:** The captured `pub-get.txt` contains the line “Upgrading analysis_options.yaml to exclude build and platform directories.” The temporary workflow's integrity step checked only `pubspec.yaml` and `pubspec.lock`, not the complete working tree. Therefore Round 013 proves those two manifests remained unchanged and the branch had no committed source changes, but it does **not** prove that the ephemeral runner workspace had zero changes to every tracked file during `flutter pub get`. This limitation is now explicitly recorded; do not describe the runner as fully read-only at filesystem level without a broader before/after diff.
 - **Current result:** Round 014 remains in progress. The 23-file scan and dependency artifact review are complete as a findings checkpoint; detailed role mapping, final risk matrix, and full per-file migration map remain to be consolidated and reviewed. No code or dependency changes are authorized.
 - **Mandatory gate:** This findings checkpoint is committed before any subsequent audit batch. Record any additional batch in this register before starting it.
+
+
+### Round 014 report synchronization and read-back gate
+
+- **Technical report updated:** `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` now includes the 23-file production source classification, font registration findings, exact Pub outdated matrix, dependency-graph observations, direct-import caveat, runner workspace-integrity correction, and updated risks.
+- **Report commit:** `873550ed2f20512bf4090cb64aed7fbd9594d065`.
+- **Findings checkpoint commit:** `b05dbd244e550e61efae1c9202f2fb4be95524b9`.
+- **Round 014 status:** Findings checkpoint documented; the round is **not closed** because role-level mapping, font provenance, and the final per-file migration/risk map remain incomplete.
+- **Next work boundary:** Before the next source-review batch, update this register with that batch's exact scope and constraints. Do not modify app code, assets, dependency manifests, lockfile, CI, or protected subsystems.
