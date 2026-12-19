@@ -783,3 +783,11 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Color ownership refinement:** Home palette values are screen identity/Chrome, distinct from the background artwork assets; exam-home header/status/navigation colors are fixed screen identity; date-picker surface/ink/selection values are component UI; editor page colors must be split between chrome, controls, and document/preview canvas; tools-page white/black and blue drawing colors belong to preview/canvas interactions unless a specific control is identified. Question capsules, paper/purple template, Yemen emblem and grade-grid rendering remain document/identity-owned.
 - **Round 014B result:** Font identities and embedded metadata are now inventoried. License confirmation, exact role mapping of every editor-page literal, and the final migration/risk matrix remain open. No app, asset, manifest, lockfile or CI changes were made.
 - **Mandatory gate:** Findings are recorded before the next audit batch. No next batch or phase transition may begin until its scope is first recorded here.
+
+
+### Round 014B report synchronization
+
+- TTF name-table metadata, duplicate blob finding, embedded license/provenance caveats, and refined UI/document ownership boundaries were added to Phase 1 report section 15.9–15.10.
+- Technical report commit: `3cedfe4aa552a7d8e4d387d99bf90aa76f40425b`.
+- Round 014B evidence commit in this register: `4937aa23ff83bef0d6be7829576054e9d2419124`.
+- Round 014 remains open. Next required work is occurrence-level mapping of the mixed editor file and final risk/migration matrix. Before starting that batch, register its scope here.
