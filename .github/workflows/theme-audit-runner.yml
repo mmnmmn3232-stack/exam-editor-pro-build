@@ -1,0 +1,113 @@
+name: Central Theme — Read-only Dart Audit
+
+on:
+  push:
+    branches:
+      - feature/central-theme-system
+    paths:
+      - .github/workflows/theme-audit-runner.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: central-theme-read-only-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Flutter 3.50.3 / Dart dependency and test audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout authorized branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/central-theme-system
+          persist-credentials: false
+
+      - name: Install pinned Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Capture toolchain
+        run: |
+          mkdir -p audit-output
+          flutter --version > audit-output/flutter-version.txt 2>&1
+          dart --version > audit-output/dart-version.txt 2>&1
+          git rev-parse HEAD > audit-output/checked-out-commit.txt
+          git branch --show-current > audit-output/checked-out-branch.txt
+
+      - name: Resolve exact locked dependencies without changing the lockfile
+        shell: bash
+        run: |
+          set +e
+          flutter pub get --enforce-lockfile > audit-output/pub-get.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/pub-get.exit-code
+          cat audit-output/pub-get.txt
+          exit "$status"
+
+      - name: Inspect available package updates (read-only)
+        shell: bash
+        run: |
+          set +e
+          dart pub outdated > audit-output/pub-outdated.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/pub-outdated.exit-code
+          cat audit-output/pub-outdated.txt
+          exit "$status"
+
+      - name: Record resolved dependency graph (read-only)
+        shell: bash
+        run: |
+          set +e
+          dart pub deps --style=compact > audit-output/pub-deps.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/pub-deps.exit-code
+          cat audit-output/pub-deps.txt
+          exit "$status"
+
+      - name: Analyze Dart and Flutter source
+        shell: bash
+        run: |
+          set +e
+          flutter analyze > audit-output/flutter-analyze.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/flutter-analyze.exit-code
+          cat audit-output/flutter-analyze.txt
+          exit "$status"
+
+      - name: Run existing test suite
+        shell: bash
+        run: |
+          set +e
+          flutter test > audit-output/flutter-test.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/flutter-test.exit-code
+          cat audit-output/flutter-test.txt
+          exit "$status"
+
+      - name: Verify dependency manifests remain unchanged
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          git diff --exit-code -- pubspec.yaml pubspec.lock > audit-output/manifest-integrity.txt 2>&1
+          status=$?
+          echo "$status" > audit-output/manifest-integrity.exit-code
+          cat audit-output/manifest-integrity.txt
+          exit "$status"
+
+      - name: Upload audit logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-theme-read-only-audit
+          path: audit-output/
+          if-no-files-found: warn
+          retention-days: 7
