@@ -920,13 +920,13 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Boundary preserved:** Actual document content/output remains document-owned: A4/paper geometry, exam template/artwork, logo/watermark, printed question content, grade grid/side panels, output-representative preview/canvas content, PDF/export/print. On mixed screens/files, each region remains classified by semantic ownership; no file-wide recoloring or literal-only replacement.
 - **Existing inventory cross-check:** The 23-file map in report section 17.1 already includes the exam-home document-type/language choices and exam-management metadata/settings controls. The new rule makes comprehensive inclusion explicit and applies to subsequently discovered UI components as well.
 - **Technical report commit:** `ff3e0cfe29d1aefd165fb913407dc3680d0e8214`; report blob SHA: `2cf56993d916ceba5ae39295c1942869b545fecc`.
-- **Round registration commit:** `cd4714ff437260a8d9a5dd4825891c5a5f668baf`.
+- **Round registration commit:** `cd4714ff437260a8a9d5aa4825891c5a5f668baf`.
 - **Files changed:** Only `CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` and this progress register. No source, tests, assets, fonts, dependencies, lockfile, workflow or execution-plan changes.
 - **Build/tests/device:** None run; documentation-only scope recording.
 - **Protected-scope checks:** No changes to #1967/main, six snapshotting safeguards, PDF route, bottom navigation, document/template/A4/PDF/print, logo/watermark, storage/database, engines/systems or protected image-delay investigation.
 - **Approval boundary:** User approved the comprehensive scope principle only. Phase 1 remains open; no Phase 2, implementation or execution-plan amendment is authorized.
 - **Outcome:** Complete for the documentation-only objective, subject to mandatory read-back verification.
-- **Register update commit:** `9e9a944bbbb1092d7bddefd2de2096010648ee85` (this final read-back correction is committed in the subsequent register commit).
+- **Register update commit:** `effa9dcefef8c5e9d44e8ac013db27d47a79affc` (final Round 017 register verification commit; confirmed from GitHub commit metadata).
 
 
 ### Round 018 — documentation consistency correction (2026-12-19)
@@ -936,5 +936,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Authorized files:** `CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md` (section 15 status table only) and this progress register (Round 017 commit references plus this Round 018 record).
 - **Boundaries:** Do not close Phase 1, begin Phase 2, alter audit findings or implementation scope, or modify application code, tests, assets, dependencies, lockfiles, workflows, protected routes, #1967, or `main`.
 - **Commit verification:** The correct Round 017 registration commit is `cd4714ff437260a8a9d5aa4825891c5a5f668baf`; the final Round 017 register verification commit is `effa9dcefef8c5e9d44e8ac013db27d47a79affc`. The prior recorded registration SHA and the final-update reference require correction.
-- **Outcome:** Documentation correction registered before execution; completion and read-back verification to be recorded after the authorized updates.
-- **Register update commit:** Pending.
+- **Plan correction:** Section 15 now records Phase 0 as closed by user approval; Phase 1 technical audit as complete and awaiting formal user acceptance (not closed); implementation as not started and not authorized. Plan commit: `06aa5485157d99cef7e8d87084232947f390b8a6`.
+- **Round registration commit:** `c63991192f29e791bd417245e8274f7cd78be57c`.
+- **Round outcome:** Documentation consistency correction completed. Phase 1 remains open; Phase 2 and implementation have not started. No application code, tests, assets, dependencies, lockfiles, workflows, protected routes, #1967 or `main` were changed.
+- **Read-back:** Pending final verification of both updated documents and branch head.
