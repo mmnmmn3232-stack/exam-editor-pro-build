@@ -419,3 +419,61 @@ The 12 TTF assets were retrieved from the authorized branch and their OpenType n
 - **Protected document/identity:** Question capsules, grade grid, paper template, purple painter, Yemen emblem and watermark/logo remain outside general app-theme replacement.
 
 This refines the earlier classification but does not yet provide the complete occurrence-by-occurrence editor-page mapping required for Phase 1 closure.
+
+
+### 15.11 Round 014C — occurrence-level role map for principal mixed screens
+
+#### `lib/features/editor/exam_editor_page.dart`
+
+| Region / occurrence | Current role | Migration disposition |
+|---|---|---|
+| Scaffold background `0xFFF0F1F3` | Editor shell surface | App/editor chrome token candidate |
+| AppBar/status/system navigation `0xFF30363E`, white foreground | Editor shell chrome | Semantic app-bar/system-bar tokens; preserve current visual identity |
+| Snackbar surface `0xFF263238`, white text | Feedback surface | Feedback/snackbar component token |
+| Delete confirmation action `Colors.red` | Destructive semantic state | Semantic error/destructive role; do not map to arbitrary brand color |
+| Page-management strip white surface | Editor toolbar chrome | Editor surface token |
+| Add icon `0xFF263238`, disabled add `0xFF9AA3AA` | Control foreground/disabled state | Control tokens |
+| Delete action `0xFFE04B4B` | Destructive control | Semantic destructive token |
+| Unsaved label `0xFF8A6D3B` | Save-status warning/state | Status token; confirm contrast |
+| Page tabs `0xFFE8EEF3`, divider `0xFFC6D2DC`, selected `0xFF536F84`, inactive text `0xFF607583` | In-editor page navigation | Component/state tokens |
+| Bottom editor toolbar white surface | Editor chrome | Editor surface token; not the protected root navigation bar |
+| `_buildPaperCanvas`: white page, black border, shadow, watermark/logo, template and side panels | A4 document surface and persisted/exported appearance | **Protected; no general app-theme substitution** |
+| Positioned question/image/formula elements and `_elementContent` | Document content | **Protected; preserve document styling and geometry** |
+| Question editor subpage background `0xFFF4F6FA` | Editing-screen shell | UI surface token |
+| Question editor white controls and borders `0xFFE1E6EF` / `0xFFD9E1EC` | Input/tool surfaces | Component/control tokens |
+| Question editor icon `0xFF53657D`, indigo/blueGrey states | Control affordances/selection | Control-state tokens |
+| Question editor text entry `0xFF172033` | Input text appearance | UI text-field token; do not confuse with document-rendered text style |
+| Formula/matrix preview white/black | Preview/export canvas | Keep separate from app chrome; preserve output appearance |
+| Image error icon and destructive action red | Error/destructive state | Semantic error token, not global palette |
+
+The same file contains a mixture of application chrome, document-owned page rendering, and editing/preview components. Any future migration must use widget/region-level edits and tests, not file-wide color replacement.
+
+#### Other principal screens/components
+
+| File | Exact ownership decision | Risk |
+|---|---|---|
+| `lib/features/home/noon_home_page.dart` | Card/footer/navigation palette and artwork-edge continuation belong to home screen identity. The PNG artwork files are separate protected assets. | High |
+| `lib/features/exams/exam_home_page.dart` | Fixed header `0xFF303B49`, accent divider `0xFF3B8294`, system navigation `0xFF30363E` are screen chrome; the page also uses ColorScheme for dialogs and content. | Medium |
+| `lib/features/settings/settings_page.dart` | Predominantly Theme consumers; local text styles should be reviewed for typography roles rather than blanket replacement. | Low |
+| `lib/features/editor/exam_management_pages.dart` | UI controls/dialogs; use ColorScheme for surfaces/outlines and semantic destructive/disabled roles. Sheet settings are controls over protected document data, not a reason to theme the resulting paper. | Medium |
+| `lib/widgets/samsung_style_date_picker.dart` | Dedicated component palette: surface, ink, muted and selected blue; map through a component theme/token group while preserving its interaction states. | Medium |
+| `lib/features/editor/exam_tools_page.dart` | Math/chemistry/matrix previews and geometry canvas are content/preview surfaces; selected shape handles are transient UI state. | High |
+| `lib/features/editor/math_symbol_picker.dart` | Already reads Theme.of; validate popup surface/selection/contrast. | Low |
+| `lib/features/editor/question_template_picker.dart` | Already partly reads Theme.of; distinguish picker chrome from any exam-template preview swatches. | Medium |
+| `lib/features/editor/question_side_panels.dart`, `lib/widgets/exam_paper_template.dart`, `lib/widgets/purple_exam_template_painter.dart`, `lib/widgets/exam_grade_grid.dart`, `lib/features/editor/question_layout.dart` | Document layout, paper and painter output; preserve geometry/colors and do not route through app ThemeData. | Critical |
+| `lib/features/editor/yemen_emblem.dart` | Identity emblem palette; preserve exact source colors. | Critical |
+| `lib/data/*`, `lib/models/*` | Storage, import, database and document model contracts; outside visual theme migration. | Out of scope |
+
+### 15.12 Provisional migration map and test gates
+
+| Order | Area | Required treatment before code changes | Minimum validation |
+|---|---|---|---|
+| 1 | AppTheme/root | Define semantic ColorScheme and typography roles without changing default appearance unexpectedly | Light/Dark/System root tests and saved-mode restoration |
+| 2 | Settings and simple Theme consumers | Replace only confirmed UI literals with semantic roles | Settings transitions, dialog surfaces, contrast in both modes |
+| 3 | Date picker | Introduce dedicated component tokens, retain selection semantics | Month/day/year wheel, selected/disabled states, both modes |
+| 4 | Home and exam-home | Map screen identity colors separately from shared tokens; keep artwork unchanged | Visual comparison of home/exams in Light/Dark and system bars |
+| 5 | Editor shell controls | Migrate only app bar, page strip/tabs, toolbar, status and editor controls | Editor navigation, selection/disabled/error/unsaved states |
+| 6 | Question editor controls | Theme its input surfaces and controls without changing saved question data or paper rendering | Text editing, Arabic/English alignment, save/reopen |
+| — | Paper, grade grid, side capsules, emblem, PDF/imported pages, painters | Exclude from general app-theme migration; any future change requires separate document specification and approval | Golden/geometry/export/print regression tests if separately authorized |
+
+This is a planning map only. It is not authorization to implement these steps. The final closure package still needs the complete test-to-file mapping, final risk acceptance, and the user-approved migration boundary.
