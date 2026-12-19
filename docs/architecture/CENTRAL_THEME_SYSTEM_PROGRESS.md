@@ -1021,3 +1021,15 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Privacy:** Checklist requests blank/test exam content or redaction before screenshots are shared.
 - **Phase 2 gate:** Remains open until device evidence and the remaining contrast/accessibility review are complete and the user reviews the final report.
 - **No implementation:** Documentation-only changes; no source, test, asset, dependency, lockfile, workflow, build or CI changes.
+
+
+### Round 022 — document the home visual reference / central theme distinction (2026-12-19)
+
+- **User authorization:** The user explicitly requested: "حدث وثائق الخطة" after confirming that the current home-screen theme is the visual reference for NOON's identity, while the central theme remains in its planned architectural location and may be changed in the future with app-wide propagation, including to home.
+- **Objective:** Record this as a binding architectural and audit rule without changing the approved central-theme architecture or the home screen's current appearance.
+- **Clarified rule:** Home is the visual reference for extracting the current identity; the central theme remains the sole technical source of truth and theme manager; all screens, including home, ultimately consume it. During initial alignment, preserve the current home theme and align other in-scope UI surfaces to it. Future approved central-theme changes propagate to home and the rest of the app.
+- **Scope authorized:** Documentation-only update to the execution plan, Phase 2 UX/accessibility audit, device validation checklist, and this progress register on `feature/central-theme-system`.
+- **Documentation commits:** Execution plan `4cf1e8be796abfb1c623866c3b0dba65ee626363`; UX/accessibility audit `081b529c7949c033318fad68aaf725e5764116bd`; device checklist `8b1bcb7c93f04a78ce6d01a01e28b807e0a23b1a`.
+- **Boundaries:** No app source, tests, assets, fonts, dependencies, lockfile, workflows, build, APK or CI changes. No change to #1967, `main`, the six `allowSnapshotting: false` safeguards, original bottom navigation, intermediate PDF route, exam/document/A4/template/print/PDF output, logo/watermark assets, storage/database/document contracts, seven engines, five systems, or protected image-delay investigation.
+- **Phase boundary:** Phase 2 remains open. This documentation clarification does not start Phase 3 or authorize implementation.
+- **Verification:** The three updated documents were fetched again from the target branch and checked for the new rule. The progress register is updated in this round; final read-back SHAs are recorded below.
