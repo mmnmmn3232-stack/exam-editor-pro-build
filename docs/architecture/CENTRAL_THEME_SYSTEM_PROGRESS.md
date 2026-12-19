@@ -986,3 +986,15 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **No implementation authority:** This authorization starts Phase 2 audit only. It does not authorize Phase 3, theme specification approval, implementation, tests, builds, APKs, or changes to the approved execution plan.
 - **Initial repository evidence:** Current branch head and recursive tree were read. The production UI surface includes the app root/theme, home, exam home, settings, exam management, editor shell/tools/pickers, and shared date picker. Document/template/painter regions remain output-owned and protected.
 - **Status:** Phase 2 opened; findings not yet completed. No application files were changed.
+
+
+### Round 021 — initial UX/accessibility source pass (2026-12-19)
+
+- **Audit report:** `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_2_UX_ACCESSIBILITY_AUDIT.md`.
+- **Report commit:** `b53dad9bdd93fa17e363e73e685d6c11d4afb818`.
+- **Work performed:** Read-only source inspection of app root/theme, home, exam home, settings, exam management, editor shell/tools and Samsung-style date picker; pattern triage for layout constraints, scrolling, RTL, SafeArea/MediaQuery, text scaling, Semantics, Tooltip, focus and touch-size declarations.
+- **Initial candidates recorded:** fixed-geometry confirmation dialog under text growth; home hero fixed-size/positioned copy; compact editor hit targets; sampled files lacking explicit Semantics declarations; inconsistent touch-size declarations; screen-specific inset/system-bar handling; incomplete whole-app responsive proof.
+- **Evidence qualification:** These are source-derived risks requiring reproduction/measurement, not confirmed device defects. Inherited Flutter semantics and text scaling may provide behavior not visible as explicit source declarations.
+- **Coverage:** Initial source pass only. Device screenshots, effective hitbox measurements, TalkBack, rendered contrast, all-screen RTL/LTR and 100–200% text-scale validation remain pending.
+- **No implementation:** No application source, tests, assets, fonts, dependencies, lockfile, workflows or protected systems changed. No build, APK, tests or CI were run.
+- **Next:** Continue the full presentation-file and state inventory, then prepare the physical-device validation checklist. Phase 2 remains open; Phase 3 and implementation remain unauthorized.
