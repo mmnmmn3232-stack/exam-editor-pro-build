@@ -116,3 +116,25 @@ The home screen is the approved **visual reference** for the current NOON identi
 - The central theme remains the planned technical source of truth. The home screen must ultimately consume it like every other screen.
 - Future approved central-theme changes must propagate to home as well as the rest of the app.
 - This checklist records evidence only; it does not authorize source changes or alterations to protected document/PDF/print/template/logo/watermark regions.
+
+
+## 9. Round 024 — visual capture evidence received (2026-12-19)
+
+The following visual evidence review is recorded as a screenshot-based review, not as a complete interactive device-validation pass:
+
+| Evidence set | File | Captures | Reviewed scope |
+|---|---|---:|---|
+| A-Light | `PDF_20261219_144427.pdf` | 10 | Home, exam list, document-type dialog, cancel dialog, settings, question management, editor, editor with keyboard, math-symbol picker, question-template picker |
+| A-Dark | `PDF_20261219_145127.pdf` | 10 | Same ten screen categories in the dark theme |
+| B-Font | `PDF_20261219_145223.pdf` | 5 | Home, exam list, cancel dialog, math-symbol picker, question-template picker |
+| C-Display | `PDF_20261219_145244.pdf` | 5 | Home, exam list, cancel dialog, math-symbol picker, question-template picker |
+
+**Review outcome (30/30 captures reported inspected):**
+- Confirmed B-Font findings: home card/hero text collision and truncation (P1); cancel-confirmation dialog action row extends beyond its container / is visually displaced (P1).
+- A-Light/A-Dark: no confirmed general layout failure in captured states; dark secondary-text contrast requires measurement; white editor surfaces require source ownership review; picker/list lower-content reachability requires interaction testing.
+- B-Font: exam-list lower card and picker/list lower content require scroll-reachability testing; text wrapping in the question-template list is not itself a defect.
+- C-Display: no confirmed layout breakdown in the five captures; lower picker/list content still requires scroll-reachability testing.
+
+**Required follow-up recording for each interactive check:** exact Samsung font-size and screen-zoom settings (no multiplier inferred), screen/state, reproduction steps, expected/actual behavior, second-attempt reproducibility, and screenshot identifier. Separately measure contrast and effective hitboxes; screenshots cannot prove TalkBack/Semantics, focus order, touch dimensions, or scroll reachability.
+
+**Gate:** These captures update the visual-evidence record only. They do not satisfy the full Phase 2 exit criteria in Section 6. Phase 2 remains open; Phase 3 and implementation remain unauthorized.
