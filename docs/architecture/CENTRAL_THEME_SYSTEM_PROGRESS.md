@@ -926,4 +926,4 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Protected-scope checks:** No changes to #1967/main, six snapshotting safeguards, PDF route, bottom navigation, document/template/A4/PDF/print, logo/watermark, storage/database, engines/systems or protected image-delay investigation.
 - **Approval boundary:** User approved the comprehensive scope principle only. Phase 1 remains open; no Phase 2, implementation or execution-plan amendment is authorized.
 - **Outcome:** Complete for the documentation-only objective, subject to mandatory read-back verification.
-- **Register update commit:** pending read-back verification.
+- **Register update commit:** `9e9a944bbbb1092d7bddefd2de2096010648ee85` (this final read-back correction is committed in the subsequent register commit).
