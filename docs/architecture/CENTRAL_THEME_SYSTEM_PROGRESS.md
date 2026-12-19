@@ -864,3 +864,15 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Method:** Read-only review on `feature/central-theme-system`; no application, asset, dependency, lockfile, workflow, or plan changes.
 - **Protected constraints:** Keep #1967 and main frozen; preserve all six route `allowSnapshotting: false` safeguards; do not alter intermediate PDF route, root bottom navigation, exam/document/template/print/PDF/logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation.
 - **Approval gate:** No Phase 2 or code changes without separate explicit approval. Update this progress register with the review result and verify both documents before presenting a closure recommendation.
+
+
+### Round 015 formal review result and report synchronization
+
+- Formal technical review and app-UI/document/preview boundary decision added to Phase 1 report section 16.
+- **Decision:** The boundary and provisional migration order are technically accepted as the recommended baseline. Phase 1 remains open.
+- **Phase 1 blockers:** (1) occurrence/role mapping for every remaining production UI file, (2) systematic duplicate component/value review, and (3) reconcile report scope/status against the approved execution plan.
+- **Implementation-stage mandatory gates:** production-root preference restoration/System-mode tests, SharedPreferences failure behavior, accessibility/contrast states, and document/PDF/print visual regression evidence. These are not claimed as already passing.
+- **Font disposition:** embedded metadata is identification only; no unverified font is to be registered, substituted, redistributed or deleted.
+- **Plan discrepancy:** approved plan section 15 still says baseline/audit “not started,” contrary to the Phase 0 closure report and current audit evidence. The approved plan was not modified; correction requires explicit approval.
+- **Technical report update commit:** `843f060c58cb62b3bba6f8e5ca5e647fbaae42e5`.
+- No source, test, asset, dependency, lockfile, workflow, or protected subsystem was changed. No Phase 2 or implementation started.
