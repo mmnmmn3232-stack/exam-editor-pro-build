@@ -799,3 +799,21 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Method:** Read-only source review at current branch; no source modifications.
 - **Constraints:** Preserve all protected document and navigation contracts; do not alter assets, fonts, app code, dependencies, lockfile, workflows, PDF route, six-route snapshotting safeguard, image-delay investigation, engines or systems.
 - **Gate:** Record the occurrence-level findings and report synchronization in this register before any further audit batch or phase transition.
+
+
+### Round 014C findings — occurrence-level widget ownership
+
+- **Editor shell / app chrome in `exam_editor_page.dart`:**
+  - Scaffold background `0xFFF0F1F3`, app bar/status/navigation chrome `0xFF30363E), white foreground, and snackbar surface `0xFF263238` are application/editor-shell candidates.
+  - Page-management strip is UI: white surface, add icon `0xFF263238`, add-disabled `0xFF9AA3AA`, destructive delete `0xFFE04B4B), and unsaved indicator `0xFF8A6D3B`.
+  - Page tabs are UI: `0xFFE8EEF3` surface, `0xFFC6D2DC` divider, selected `0xFF536F84`, inactive text `0xFF607583`.
+  - Bottom editor toolbar is UI chrome. It is not the app's protected root navigation bar.
+- **Document canvas in the same file:** `_buildPaperCanvas` uses a white A4 surface, black border and shadow, watermark/logo, ExamPaperTemplate, QuestionSidePanels and positioned document elements. These are document-owned and must not inherit general app surface/text colors.
+- **Question editing subpage:** `_QuestionEditorPage` background `0xFFF4F6FA), white input/tool surfaces, borders `0xFFE1E6EF`/`0xFFD9E1EC`, icon/control states (indigo/blueGrey), and input text `0xFF172033` are UI/editor-control roles. The saved question content and paper rendering remain document content; distinguish edit-field appearance from rendered exam text.
+- **Preview and content colors:** Formula text and math/chemistry/matrix preview canvases in `exam_editor_page.dart` and `exam_tools_page.dart` use white/black for preview/export content; geometry drawing uses black strokes and blue selection handles. Treat selection handles as transient editor state, but preserve the drawing appearance that is emitted into document content.
+- **Exam-home header:** `exam_home_page.dart` fixes app bar/status color `0xFF303B49`, bottom accent `0xFF3B8294`, and system navigation color `0xFF30363E`; this is established screen chrome, not document rendering.
+- **Home:** Local palette is used by home cards, footer/navigation surface, typography and artwork continuation. It is screen identity; artwork images are separate assets and remain unchanged.
+- **Management/settings:** confirmation dialogs and settings controls use Theme colorScheme; destructive actions are explicitly red and reorder affordance blueGrey. Sheet-settings page edits document metadata/logo/watermark controls, but its controls are app UI and its output document appearance remains protected.
+- **Date picker:** local surface/ink/muted/selection palette is component-owned UI, suitable for a dedicated component token set; selected blue is not necessarily the global brand primary.
+- **Risk map:** critical = mixed editor canvas/document boundaries and document widgets; high = home identity and editor chrome due broad visual surface; medium = date picker, exam-home fixed header and semantic states; low = settings and management controls already consuming Theme in many places. These ratings are preliminary until final migration tests are mapped.
+- **Round 014C result:** occurrence-level roles for the principal mixed files are now classified. Remaining work: consolidate the complete file-by-file migration map, verify coverage of all 23 production files and relevant tests, and produce the final Phase 1 risk/closure checklist. No implementation or asset/dependency changes were made.
