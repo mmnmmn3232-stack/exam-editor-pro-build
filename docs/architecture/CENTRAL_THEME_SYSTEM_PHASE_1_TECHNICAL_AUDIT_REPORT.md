@@ -596,3 +596,104 @@ These tests must be scheduled explicitly before the relevant implementation batc
 ### 16.6 Round 015 decision
 
 **Decision: boundary and provisional migration order technically accepted as the recommended project baseline; Phase 1 is NOT closed.** The remaining blockers are the complete per-occurrence UI map, duplicate-component/value review, and scope/status reconciliation. No Phase 2, implementation, dependency update, or protected-subsystem change is authorized.
+
+
+## 17. Round 016 — complete production-file role map and duplicate review (2026-12-19)
+
+### 17.1 Inventory coverage and method
+
+The current Git tree at the Round 016 source baseline contains exactly **23 production Dart files under `lib/`**. All 23 were enumerated and classified. The UI/theme-related files were inspected for concrete widget, style, color, system-bar, canvas and painter occurrences; the remaining files were checked to establish whether they own visual presentation. This closes the inventory-coverage uncertainty from Round 015, while preserving the distinction between a complete file inventory and a visual design/UX audit.
+
+The source inventory is:
+
+| Production file | Ownership classification | Theme-system disposition / observed occurrences |
+|---|---|---|
+| `lib/app/app_theme.dart` | Theme core | Owns Light/Dark `ThemeData`, seeded `ColorScheme`, scaffold background, AppBar baseline and typography defaults. Current core is centralized but does not yet expose a complete NOON token/`ThemeExtension` system. |
+| `lib/app/exam_editor_app.dart` | App root / theme consumer | Binds `AppTheme.mode`, `lightTheme` and `darkTheme` to `MaterialApp`; owns locale/delegates and route construction. No independent palette was found. Preserve all six explicit `allowSnapshotting: false` route declarations. The intermediate PDF route remains separately classified and untouched. |
+| `lib/main.dart` | Bootstrap / no visual role | Initializes bindings, calls `AppTheme.load()`, preloads the database and starts `ExamEditorApp`. No visual tokens or widgets. |
+| `lib/data/app_storage.dart` | Data/storage / no visual role | File-system roots and app-private/cache path handling only. |
+| `lib/data/backup_service.dart` | Data/backup / no visual role | Backup serialization, asset collection and file-picker operations; no presentation widgets or visual tokens. |
+| `lib/data/exam_database.dart` | Data/database / no visual role | SQLite lifecycle, queries, cache and document persistence; no presentation widgets or visual tokens. |
+| `lib/data/legacy_import_service.dart` | Data/import / no visual role | Legacy database/preferences/XML import and migration logic; no presentation widgets or visual tokens. |
+| `lib/models/exam_document.dart` | Domain/document model / no app-theme role | Document data, serialization, date/title helpers and exam element structures. Values here define document semantics, not app chrome. |
+| `lib/features/home/noon_home_page.dart` | App UI / screen identity | Local palette constants at lines 8–15; effective Light/Dark selection and page/card/footer/ink roles at 89–96; status/system navigation treatment at 103–112; home footer/navigation surface at 116–130; action-card text, icon, hover/tap and card states across the action-card/navigation widgets (approximately 264–659). Artwork assets are not tokens. Preserve the existing bottom navigation structure and behavior. |
+| `lib/features/exams/exam_home_page.dart` | App UI / screen identity | Duplicate-document and overwrite dialogs at 95–145; edit/create metadata dialog fields, previews, validation and actions at 167–245 and 258–380; language/document-type choice widgets at 621–709; screen AppBar, empty/loading state and document list/cards at 511–620. The fixed header/system-bar colors are existing screen chrome. |
+| `lib/features/settings/settings_page.dart` | App UI / Theme consumer | Settings AppBar and explanatory copy at 9–55; settings sections and theme-mode selection at 89–229; reusable local components `_SectionHeading`, `_SettingsCard`, `_ThemeChoice`, `_UnavailableSetting`, `_SettingsDivider`, `_StatusNote` and `_AboutDetail` at 233–485. Most colors/typography already consume `Theme.of(context)`; remaining local font weights/sizes are component typography decisions to map in the design-spec phase. |
+| `lib/features/editor/exam_management_pages.dart` | Mixed app UI and document-settings controls | Shared confirmation-dialog component at 9–65; exam-sheet settings screen fields, section cards, option-selection dialogs/tiles, date/time controls, logo/watermark controls and footer-name controls across 67–694; question-management AppBar/list/cards/actions at 695–850. These controls are app UI even when they edit document metadata or document appearance settings. The logo/watermark source assets and the resulting printed appearance remain document-owned and protected. |
+| `lib/features/editor/exam_tools_page.dart` | Mixed app UI and preview/canvas content | Tool screen AppBar, segmented tool selector, buttons, fields and interactions at 223–368. Math/chemistry/matrix white backgrounds, black formula text and equation previews (153–196, 243–278, 304–368) represent output content and must not be recolored as ordinary app surfaces. Geometry drawing strokes are output/content-owned; transient selection outlines/handles are editor affordances only where they are not persisted into document output. |
+| `lib/features/editor/math_symbol_picker.dart` | App UI / reusable picker | Modal sheet surface, heading, symbol selection grid/tile interaction and selected surface at 19–75. Symbol glyphs are picker content, while sheet, typography, dividers and selected-state treatment are theme-owned. |
+| `lib/features/editor/exam_editor_page.dart` | Mixed app UI, document canvas and document content | App/editor shell: Scaffold background, AppBar and system bars at 1253–1340; page-management strip and tabs at 1668 onward; page actions and editor toolbar controls at 1773–1820. Question-editing page controls are in `_QuestionEditorPage` from 1838 onward. Protected document/output: element rendering and formula/matrix text at 727–820; paper canvas at 1602–1667; imported PDF/image surfaces, A4 white paper, borders/shadows, document text and output geometry in the canvas/rendering path. This file must be migrated only by explicit region/occurrence, never by file-wide color replacement. |
+| `lib/features/editor/question_layout.dart` | Document layout / no app-theme role | `TextPainter` measurement, line height, question typography measurement and side-label measurement. These values determine persisted/rendered question layout and are document-owned. |
+| `lib/features/editor/question_side_panels.dart` | Document rendering / no app-theme role | A4-coordinate `CustomPainter`, side-panel geometry, fill/outline/label colors and question-group aggregation. The purple accent and panel palette are printed-document styling, not global UI tokens. |
+| `lib/features/editor/question_template_picker.dart` | App UI / editor picker | Modal picker heading and sheet controls at 27–70; symbol grid and template list widgets at 72–115. Picker surfaces, selection and control typography are theme-owned; sample symbols/text are picker content. |
+| `lib/features/editor/yemen_emblem.dart` | Document artwork / no app-theme role | Custom-painted national emblem colors and paths. Preserve as document artwork; do not map these colors to app tokens. |
+| `lib/widgets/exam_grade_grid.dart` | Document rendering / no app-theme role | A4 grade-grid geometry, text labels, dimensions and paint/layout calculations. It is part of the exam output. |
+| `lib/widgets/exam_paper_template.dart` | Document rendering / no app-theme role | A4 paper, logo, template text slots, Arabic text shaping/stretching, separators and painter output. All appearance is document-owned. |
+| `lib/widgets/purple_exam_template_painter.dart` | Document rendering / no app-theme role | Purple template frame, header, student band, grade grid, instruction strip, question area and footer painter. Preserve exact geometry and palette. |
+| `lib/widgets/samsung_style_date_picker.dart` | App UI / component-owned palette | Modal sheet and barrier at 22–42; local Light/Dark surface, ink and muted roles at 67–71; selected day, disabled day, calendar/wheel states and action controls at 187–407. Its selected blue is a component-specific state, not automatically the global brand primary. |
+
+### 17.2 Coverage conclusion
+
+- All 23 production Dart files are now accounted for. The first-pass inventory is no longer missing production paths.
+- The production UI/theme surface is concentrated in the app/theme root, home, exams, settings, management, editor shell, editor pickers/tools and date picker.
+- The data/storage files, domain model, question-layout measurement, paper template, grade grid, side panels, Yemen emblem and purple painter do not own general app-theme appearance. They remain outside a general theme migration.
+- Mixed files are explicitly split by region/role above; file membership alone is not permission to recolor the whole file.
+- The map is a source-level ownership audit. It does not claim that every screen has passed visual, responsive, contrast or accessibility validation; those remain later UX/accessibility and implementation verification work.
+
+### 17.3 Systematic duplicate component review
+
+The inspected production UI declarations and call relationships show the following:
+
+1. **Confirmed shared component:** `buildExamConfirmationDialog` in `exam_management_pages.dart` is an explicitly shared confirmation-dialog helper. Its fixed geometry and shared typography/divider structure are already centralized; preserve its shared role rather than creating parallel copies.
+2. **Local, non-duplicated component families:** `_SettingsCard`, `_SectionHeading`, `_ThemeChoice`, `_UnavailableSetting`, `_SettingsDivider`, `_StatusNote` and `_AboutDetail` form one settings-local component family. `_sectionCard`, option-selection tiles and date/time rows form an exam-sheet-settings-local family. `_NoonActionCard` and `_NoonNavigationItem` are home-specific identity components. The source inventory did not establish cross-file duplicate declarations of these same semantic components.
+3. **Similar-looking but semantically distinct UI:** the custom document-type/language dialogs in `exam_home_page.dart`, option-selection dialog in `exam_management_pages.dart`, and shared confirmation dialog serve different workflows, sizing/interaction contracts and content. They are not safe candidates for mechanical consolidation solely because each uses a Dialog/Container/Column.
+4. **Distinct painters are not duplicate widgets:** `_Painter` in `exam_tools_page.dart`, `_GeometryElementPainter` in `exam_editor_page.dart`, `QuestionSidePanelsPainter`, `YemenEaglePainter`, `_TemplateTextLayer` and `PurpleExamTemplatePainter` paint different coordinate systems and output contracts. They must not be merged into a generic theme painter.
+5. **Built-in Material widgets are repeated by design:** repeated `Card`, `ListTile`, `Dialog`, `TextButton`, `OutlinedButton`, `InkWell` and `TextStyle` usages are framework primitives, not evidence of duplicated custom components. Their defaults are candidates for component themes; custom one-off layouts remain local until a shared semantic contract is demonstrated.
+
+**Result:** No additional cross-file custom component duplication was established that warrants a new shared component at this audit stage. The existing shared confirmation helper is the confirmed reusable component. This is a source-declaration and role-based review, not a proof that no visual pattern could ever be abstracted; new shared components should be proposed only where repeated semantics, behavior and state contracts match.
+
+### 17.4 Repeated literal-value review
+
+A scan of hexadecimal color literals across the 16 presentation/theme files found these exact repeated values across files:
+
+| Literal | Files / occurrences | Ownership assessment |
+|---|---|---|
+| `0xFFFFF7EC` | `app_theme.dart` (scaffold background); `exam_home_page.dart` (background for the auto-start-create state) | Same broad light app-background role; a candidate to express through a shared semantic background token in a future approved implementation. |
+| `0xFF30363E` | `exam_home_page.dart` (system navigation bar); `exam_editor_page.dart` (status/app bar/system navigation treatment) | Similar dark shell/system-chrome role, but each occurrence must be verified against screen ownership and system-bar behavior before consolidation. |
+| `0xFFA93DCA` | `question_side_panels.dart`, `exam_paper_template.dart`, `purple_exam_template_painter.dart` | Repeated document-template purple. This is intentional document identity and must remain outside the global app theme. |
+
+The repeated generic values `Colors.white`, `Colors.black`, `Colors.red`, transparent and standard framework colors also occur in multiple contexts. They are not safe global duplicates: white/black may be paper or formula output, transparent may be an overlay or a painter gap, and red may be destructive UI or document content/error output. A tokenization decision must be based on semantic role and output ownership, not literal equality.
+
+No mass replacement or token edit was performed. The two app-chrome candidates above should be considered during the formal token specification; the purple document value remains protected.
+
+### 17.5 Reconciliation against the approved execution plan
+
+The Phase 1 technical scope in section 4.1 of the approved plan was cross-checked against the report:
+
+| Approved Phase 1 audit item | Current evidence / disposition |
+|---|---|
+| UI/theme Dart files | Complete inventory of all 23 production Dart files; role map in section 17.1. |
+| `pubspec.yaml` and `pubspec.lock` | Reviewed and package/version findings recorded in earlier report sections. |
+| Material/Cupertino imports | Production import review recorded; no current production legacy Material/Cupertino mix requiring a compatibility bridge was established. |
+| External packages and dependency graph | Lockfile and outdated/dependency outputs reviewed; no blanket upgrades or removals authorized. |
+| Current themes | AppTheme, MaterialApp root, settings consumer and local palettes reviewed. |
+| Colors, fonts and fixed values | Fixed-color scan, font metadata and protected document roles recorded; license evidence and visual validation limitations remain explicit. |
+| Theme preference management | Existing `theme_mode` load/set behavior reviewed; fresh-root restoration and failure behavior are mandatory later tests, not claimed as passed. |
+| Localization | Arabic root locale, supported locale declaration and independent document language recorded. |
+| Duplicate components and visual values | Source-level duplicate review and cross-file repeated-hex review recorded in sections 17.3–17.4. |
+| Flutter/Dart/package compatibility | Flutter 3.50.3 / Dart 3.14.3 and package compatibility findings recorded in earlier report sections. |
+| Existing/missing/conflicting state and risks | Sections 1–17 record present behavior, ownership boundaries, gaps, risks and migration constraints. |
+
+**Explicitly deferred to later phases/batches:** device UX and accessibility inspection; responsive/small-screen/text-scaling/edge-to-edge validation; full Light/Dark/System contrast and interaction-state validation; approved design-token values and typography specification; root persistence/failure tests; golden tests proving protected document/PDF/print output is unchanged during any future app-chrome migration; implementation, migration, build and device verification. These are not represented as completed Phase 1 source-audit tasks.
+
+**Approved-plan status discrepancy:** the approved execution plan's historical status table in section 15 still labels baseline and comprehensive audit as “not started.” That table is stale relative to the accepted Phase 0 closure and this report. The plan remains immutable and was not edited. The current evidence-based status is: Phase 0 closed by user approval; Phase 1 technical audit deliverables are now review-ready, but Phase 1 remains open pending formal user review/acceptance. Any correction to the plan's status table requires separate explicit approval.
+
+### 17.6 Round 016 decision
+
+- **Production file inventory:** Complete — 23/23 files classified.
+- **Occurrence/role map:** Complete at source ownership and region level for all presentation-bearing files; mixed files explicitly split into UI and document/preview regions.
+- **Duplicate component review:** Complete at source declaration/semantic-role level; one confirmed shared confirmation-dialog helper; no additional safe cross-file custom component duplication established.
+- **Repeated literal review:** Complete for exact hexadecimal literals across presentation/theme files; semantic distinctions and candidates recorded.
+- **Plan scope reconciliation:** Complete; deferred UX, accessibility, specification and implementation-stage validations are explicitly listed.
+- **Phase 1 status:** **Review-ready but NOT closed.** The report and progress register must be synchronized and read-back verified. No Phase 2 or implementation is authorized by this round.
+- **No application, test, asset, font, dependency, lockfile, workflow or protected-subsystem changes were made.**
