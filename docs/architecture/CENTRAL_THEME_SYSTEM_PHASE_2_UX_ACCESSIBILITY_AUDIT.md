@@ -82,6 +82,30 @@ This pass covers the application's presentation layer and its interactive states
 
 **Required validation:** Capture and inspect every app screen at representative compact, standard and expanded widths, portrait and landscape, with Arabic and English content and text scaling.
 
+### UX-02-008 — Seven-column symbol grids may produce undersized tap cells
+
+**Evidence:** `lib/features/editor/math_symbol_picker.dart` and `lib/features/editor/question_template_picker.dart` use a fixed seven-column grid, fixed spacing and a fixed child aspect ratio. The symbol tiles are InkWell surfaces without an explicit minimum hit size.
+
+**Risk to validate:** On compact logical widths, the effective tile width may be below the 48×48dp Android target. The actual grid constraints and InkWell hit region must be measured; this is not yet a confirmed failure.
+
+**Required validation:** Measure tile and hit-region dimensions at compact/standard widths and both orientations; verify keyboard/TalkBack navigation and symbol selection.
+
+### UX-02-009 — Modal picker heights are proportional to the full screen and need inset/keyboard validation
+
+**Evidence:** The math-symbol picker uses 48% of `MediaQuery.sizeOf(context).height`; the question-template picker uses 72%; both use modal bottom sheets with SafeArea. Their content includes a fixed header/tab region and scrollable grid/list.
+
+**Risk to validate:** Available content height may become constrained when the keyboard, landscape orientation, display insets or larger text are present. Confirm whether scrolling and modal resizing remain usable in each state.
+
+**Required validation:** Open each picker with and without the keyboard, in portrait and landscape, at 100–200% text scaling, and with system gesture/navigation insets.
+
+### UX-02-010 — UI locale and document language are separate and must not be conflated
+
+**Evidence:** `ExamEditorApp` sets the app locale to Arabic while listing Arabic and English as supported locales. English/RTL selection appears separately in editor/document flows through `_examLanguage` and `isEnglish` parameters. Settings does not expose a global language selector.
+
+**Interpretation:** This is consistent with the existing project constraint that global app-language selection is not part of this workstream. The English document option must not be mistaken for a global English UI mode. No defect is raised here; verify that English document content and Arabic application chrome remain intentional and coherent.
+
+**Required validation:** Verify Arabic app chrome, English exam content, field direction, numeric entry and mixed-script text without changing the app-wide locale contract.
+
 ## 4. Preliminary coverage matrix
 
 | Dimension | Source evidence in this pass | Status |
@@ -96,9 +120,29 @@ This pass covers the application's presentation layer and its interactive states
 | Loading / error / disabled / focus | Loading and disabled states exist; focus nodes exist in editor; complete state inventory not done | Partial source evidence |
 | Contrast | Theme roles and local colors exist; no full rendered contrast measurement performed | Pending |
 | Semantics / TalkBack | Built-in controls and some tooltips; explicit Semantics not found in sampled files | Assistive-technology audit pending |
-| Responsive / adaptive | Local responsive primitives exist | Whole-app proof pending |
+| Responsive / adaptive | Local responsive primitives exist; seven-column symbol grids and proportional modal heights need compact-width checks | Whole-app proof pending |
 
-## 5. Mandatory next audit work
+## 5. Expanded source inventory
+
+All 23 Dart files under `lib/` were enumerated. The presentation-bearing review now covers:
+
+- App composition and theme: `app/exam_editor_app.dart`, `app/app_theme.dart`.
+- Main navigation/home: `features/home/noon_home_page.dart`.
+- Exam/test discovery and creation flows: `features/exams/exam_home_page.dart`.
+- Settings: `features/settings/settings_page.dart`.
+- Exam metadata, sheet settings, question management and dialogs: `features/editor/exam_management_pages.dart`.
+- Editor shell, page controls, question editing and zoom: `features/editor/exam_editor_page.dart`.
+- Tools and calculation interfaces: `features/editor/exam_tools_page.dart`.
+- Symbol/template pickers: `features/editor/math_symbol_picker.dart`, `features/editor/question_template_picker.dart`.
+- Shared date picker: `widgets/samsung_style_date_picker.dart`.
+
+Document-output-owned components were identified but not treated as editable UI-theme targets: `question_layout.dart`, `question_side_panels.dart`, `exam_grade_grid.dart`, `exam_paper_template.dart`, `purple_exam_template_painter.dart`, and `yemen_emblem.dart`. Their geometry, colors, assets and rendering are protected.
+
+Non-UI infrastructure also enumerated but excluded: `data/*`, `models/exam_document.dart`, and `main.dart`.
+
+The inventory is a source-path inventory, not a claim that every branch, route, dialog state or visual component has been exercised.
+
+## 6. Mandatory next audit work
 
 1. Complete the source inventory across all presentation-bearing files, including every dialog, menu, form, field, list, custom control and state.
 2. Inspect the full effective hit target geometry and semantic labels, not only declared sizes.
@@ -107,6 +151,6 @@ This pass covers the application's presentation layer and its interactive states
 5. Measure rendered contrast for normal/large text, icons, disabled/selected/focused states in Light and Dark modes.
 6. Consolidate evidence and findings, then request review before Phase 3. No automatic transition.
 
-## 6. Explicit non-actions
+## 7. Explicit non-actions
 
 No application source, test, asset, font, dependency, lockfile, workflow, navigation structure, document/template/A4/PDF/print output, logo, watermark, storage/database contract, seven-engine or five-system component, protected route, #1967 or `main` was changed. No build, APK, test or CI run was initiated. Phase 3 and implementation are not authorized by opening Phase 2.
