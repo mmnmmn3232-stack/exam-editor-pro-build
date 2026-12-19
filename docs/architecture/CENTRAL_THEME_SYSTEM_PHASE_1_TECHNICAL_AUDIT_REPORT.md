@@ -477,3 +477,49 @@ The same file contains a mixture of application chrome, document-owned page rend
 | — | Paper, grade grid, side capsules, emblem, PDF/imported pages, painters | Exclude from general app-theme migration; any future change requires separate document specification and approval | Golden/geometry/export/print regression tests if separately authorized |
 
 This is a planning map only. It is not authorization to implement these steps. The final closure package still needs the complete test-to-file mapping, final risk acceptance, and the user-approved migration boundary.
+
+
+### 15.13 Round 014D — test inventory and coverage mapping
+
+The repository currently contains 15 Dart test files. The latest baseline CI evidence (run `50468179781`) reports 73 tests passing.
+
+| Test file | Coverage relevant to theme/migration safety | Limitation |
+|---|---|---|
+| `test/noon_home_page_test.dart` | Light/dark artwork selection; Light/Dark/System effective brightness; reacts to platform brightness changes; responsive home layout | Uses a standalone `MaterialApp`, not production `ExamEditorApp` |
+| `test/settings_navigation_test.dart` | Production root; original bottom bar remains present; settings open/return/back; Light→Dark propagates to settings and home | No fresh-process persisted-mode restoration |
+| `test/dark_mode_icon_visibility_diagnostic_test.dart` | Editor action icon visibility in light and dark modes | Focused icon diagnostic, not whole-screen visual coverage |
+| `test/widget_test.dart` | Paper template fields, editor background, date-picker safe areas, question management, legacy date-picker compatibility | Not a complete contrast/accessibility or visual regression suite |
+| `test/exam_document_test.dart`, `test/models/exam_document_test.dart` | Document serialization, imported pages, editable text, page settings, logical question identity, PDF attachment round-trip | Protects document behavior, not app theme behavior |
+| `test/exam_grade_grid_test.dart` | Grade-grid geometry, question identity, page totals and row boundaries | No app theme coverage |
+| `test/question_side_panels_test.dart` | Capsule dimensions/placement, question identity and page-local layout | Protects document geometry |
+| `test/question_layout_test.dart` | Arabic/English layout, wrapping, text styles and measurement | Not a theme-mode test |
+| `test/math_symbol_picker_test.dart`, `test/question_template_picker_test.dart`, `test/exam_tools_page_test.dart` | Picker selection and editor tool interaction | Limited visual/theme-state assertions |
+| `test/bilingual_exam_test.dart` | Independent document language, labels, numbering and bilingual output | Not a general app locale/theme test |
+| `test/app_storage_test.dart` | Storage cleanup boundaries | Does not test ThemeMode preference failure/recovery |
+| `test/exam_loading_transition_diagnostic_test.dart` | Legacy/modern loading transition and compatibility bridge behavior | Diagnostic-only, not central theme coverage |
+
+### 15.14 Remaining verification gaps
+
+1. Fresh production-root startup restores persisted `ThemeMode` from the existing `theme_mode` preference.
+2. Production-root System mode follows live platform brightness changes.
+3. SharedPreferences read/write failures do not prevent application startup or leave the UI in an inconsistent mode.
+4. Full-screen visual/contrast/accessibility review across Light, Dark and System, including disabled, selected, destructive, error, focus and overlay states.
+5. No golden suite currently proves that the document page, imported PDF pages, logo/watermark, grade grid, side capsules and print/PDF output remain visually unchanged after future app-chrome migration.
+
+These gaps are explicitly separated: items 1–3 are suitable for targeted root/persistence tests before or during the theme-core migration; items 4–5 are validation gates for the relevant UI/document migration batches. Their classification must be accepted in the final Phase 1 review rather than assumed.
+
+### 15.15 Phase 1 closure readiness
+
+| Plan requirement | Evidence | Status |
+|---|---|---|
+| Full UI/theme source inventory | 23 production Dart files enumerated and classified | Complete first-pass |
+| Dependency manifests and lockfile review | `pubspec.yaml`, `pubspec.lock`, exact Pub outdated output and resolved graph | Complete |
+| Material/Cupertino import review | Production import scan and compatibility findings | Complete for current source |
+| Theme and persistence review | AppTheme/root/settings behavior reviewed; persistence test gaps documented | Complete with open test gaps |
+| Localization review | Arabic app locale, supported locale list, independent document language documented | Complete |
+| Fixed colors/fonts review | 23-file color/font scan; 12 TTF metadata inventory; protected document boundaries mapped | Complete first-pass; license/visual validation open |
+| Flutter/Dart/package compatibility | Flutter 3.50.3 / Dart 3.14.3 audit and exact update matrix | Complete for pinned environment |
+| Current/missing/conflicting state report | Sections 1–15 and per-file migration map | Review-ready |
+| Risk and dependency list | Risk tables and package-specific API constraints | Review-ready; user acceptance required |
+
+**Phase 1 recommendation:** The technical mapping is sufficiently developed for a formal review, but the phase must remain open until the user accepts (a) the app-chrome vs document-rendering boundary, (b) the provisional migration order and protected exclusions, and (c) which root/persistence/visual verification gaps are mandatory before implementation versus mandatory during the corresponding implementation batch. No implementation or Phase 2 transition is authorized by this report.
