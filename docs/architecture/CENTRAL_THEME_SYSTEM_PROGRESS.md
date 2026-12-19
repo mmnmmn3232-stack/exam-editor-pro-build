@@ -177,8 +177,7 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 
 - **Date:** 2026-12-19
 - **Phase / batch:** Phase 0 — Baseline
-- **Objective:** Verify the reference commit, working branch ancestry, source/dependency snapshot, existing CI baseline, and protected-route snapshotting declarations without changing application code.
-- **Scope authorized for this round:** Read-only repository and CI inspection; update this progress register only.
+- **Objective:** Verify the reference commit, working branch ancestry, source/dependency snapshot, existing CI baseline, and protected-route snapshotting declarations without changing application code.- **Scope authorized for this round:** Read-only repository and CI inspection; update this progress register only.
 - **Actions actually performed:**
   1. Read the current branch ref and verified its HEAD is `d887e2d28f26ff49c3c584497c7b5c7cd7ea2cea`.
   2. Compared the branch HEAD against approved reference SHA `217a9cb4169d6d64522e8ecfdbcd16417408a039`. GitHub reports the branch is ahead by two commits, behind by zero; the only changed paths are the execution plan and this progress register. No application source files differ from the reference.
@@ -358,7 +357,6 @@ A successful CI run alone does not prove on-device behavior. A successful build 
 - **Register update commit:** To be filled after this update is committed and verified.
 
 ### Phase 0 status after Round 003
-
 | Item | Status | Evidence / notes |
 |---|---|---|
 | Reference SHA and ancestry | Verified | #1967 SHA; branch merge base matches |
@@ -537,8 +535,7 @@ This confirmation does not reopen the image-delay investigation and does not aut
 
 ### Phase 0 status correction after Round 006
 
-| Item | Current status | Evidence / notes |
-|---|---|---|
+| Item | Current status | Evidence / notes ||---|---|---|
 | Reference SHA and ancestry | Verified | Approved #1967 baseline and dedicated branch ancestry |
 | Branch source isolation | Verified at last comparison | No application-source or dependency changes recorded |
 | Flutter SDK pin | Verified | Run #2095 configured Flutter 3.50.3 |
@@ -665,3 +662,39 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Contents:** Current theme architecture, UI/document rendering boundary, file-by-file risk matrix, font inventory, ThemeMode persistence behavior, localization findings, dependency version/API compatibility, Flutter 3.50 Android toolchain, test coverage gaps, protected scope, and remaining closure requirements.
 - **Phase status:** Phase 1 remains in progress. The report is deliberately labeled interim because the required dart pub outdated and local dependency graph commands could not be executed in the current environment, which has no Dart/Flutter executables.
 - **No implementation:** No app source, test source, pubspec.yaml, pubspec.lock, CI workflow, or protected files were changed. The report and progress register are documentation-only changes.
+
+---
+
+## Phase 1 — Round 012: Continue read-only audit and revalidate outstanding toolchain gate (2026-12-19)
+
+- **Objective:** Continue Phase 1 without crossing into implementation; revalidate branch integrity, the current audit report, declared dependency metadata, and the remaining command-execution blocker.
+- **Scope:** Read-only inspection of the approved plan, progress register, interim Phase 1 report, pubspec.yaml, pubspec.lock, CI workflow, and current branch comparison. Update this progress register only.
+- **Branch integrity:** Compared `feature/central-theme-system` with frozen #1967 SHA `217a9cb4169d6d64522e8ecfdbcd16417408a039`. GitHub reports **23 commits ahead / 0 behind**, with #1967 as merge base. The changed paths remain limited to:
+  1. `.github/workflows/flutter-ci.yml`
+  2. `docs/architecture/CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md`
+  3. `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_0_BASELINE_REPORT.md`
+  4. `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md`
+  5. `docs/architecture/CENTRAL_THEME_SYSTEM_PROGRESS.md`
+  No application source, tests, `pubspec.yaml`, or `pubspec.lock` differ from #1967.
+- **Document read-back:** Re-read the approved execution plan, the progress register through Round 011, and the interim Phase 1 technical audit report. The plan's gates remain unchanged: Phase 1 must be completed and reviewed before Phase 2 or implementation. The interim report still explicitly records that Phase 1 is not closed.
+- **Dependency metadata cross-check:** Re-fetched `pubspec.yaml` and `pubspec.lock` from the working branch. The lockfile marks `cupertino_icons`, `share_plus`, `cross_file`, `image`, and `flutter_localizations` as **direct main dependencies**. The earlier source-import sweep did not find direct imports/usages for these candidates; this is not proof they are safe to remove. Their transitive roles and the resolved package graph still require `dart pub deps` in the pinned environment. No dependency was changed or removed.
+- **Toolchain availability check:** Rechecked the active execution container. Neither `flutter` nor `dart` is present on PATH. The repository CI workflow currently runs `flutter pub get`, `flutter analyze`, `flutter test`, and the release APK build; it does not run `dart pub outdated` or `dart pub deps`. No workflow-dispatch action is exposed in the connected GitHub tools for this session. The prior approved workflow change only pinned Flutter 3.50.3 and enabled the branch push trigger; it did not authorize adding audit commands. No workflow modification was made.
+- **Commands not run:** `dart pub outdated`, `dart pub deps`, `flutter analyze`, and `flutter test` remain unexecuted in this round. Do not infer their results from CI #2095 or from lockfile metadata.
+- **Files changed:** This progress register only. No source, tests, dependency manifests/lockfile, workflow, Android scaffold, or protected investigation files changed.
+- **Protected-scope checks:** `main`, #1967, six `allowSnapshotting: false` routes, the intermediate PDF route, original bottom navigation, exam template/printing, logo/watermark, storage/database contracts, seven engines, five systems, and the protected image-delay investigation remain untouched.
+- **Outcome:** **Partial / blocked.** Branch isolation and dependency declarations were revalidated. The required SDK-driven dependency commands and full resolved dependency graph remain unavailable in the current environment.
+- **Next permitted step:** Continue read-only source-level audit work that does not require Flutter/Dart execution, or obtain an approved Flutter 3.50.3 / Dart 3.14.3 runner for the outstanding commands. Do not edit CI, application source, tests, dependencies, or begin Phase 2 without the required authorization and evidence.
+- **Register update commit:** To be recorded after this update is committed and read-back verified.
+
+### Phase 1 gate after Round 012
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Branch isolation from #1967 | Verified | 23 ahead / 0 behind; only five documented paths differ |
+| Interim technical audit report | Present | Round 011 report; explicitly non-final |
+| Declared direct dependencies | Rechecked | `pubspec.yaml` and `pubspec.lock` |
+| Resolved dependency graph | Not verified | `dart pub deps` unavailable |
+| Current package update matrix | Partial | Pub.dev observations only; `dart pub outdated` not run |
+| Full local analyze/test on current HEAD | Not run | Flutter/Dart executables unavailable |
+| Phase 1 closure | **Not approved / not ready** | Required dependency commands and remaining audit evidence incomplete |
+| Phase 2 / implementation | **Not authorized** | Await Phase 1 completion and explicit user approval |
