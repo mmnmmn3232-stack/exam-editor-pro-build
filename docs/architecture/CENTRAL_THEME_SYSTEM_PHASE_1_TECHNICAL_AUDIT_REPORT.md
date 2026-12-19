@@ -697,3 +697,29 @@ The Phase 1 technical scope in section 4.1 of the approved plan was cross-checke
 - **Plan scope reconciliation:** Complete; deferred UX, accessibility, specification and implementation-stage validations are explicitly listed.
 - **Phase 1 status:** **Review-ready but NOT closed.** The report and progress register must be synchronized and read-back verified. No Phase 2 or implementation is authorized by this round.
 - **No application, test, asset, font, dependency, lockfile, workflow or protected-subsystem changes were made.**
+
+
+### 17.7 User-approved comprehensive scope rule for all application UI
+
+On 2026-12-19, the user explicitly agreed to define the central theme scope comprehensively rather than attempting to enumerate every individual card, field, dialog or widget.
+
+**Approved scope principle:** The central theme system must cover **all application tabs, screens and windows**, including every UI surface and component within them: cards, document-type and document-language selection interfaces, exam-data entry forms, fields, lists, dialogs, menus, buttons, controls, reusable components and their visual interaction states. No application interface is excluded merely because it was not individually named in an inventory or example list.
+
+This is a scope-level rule, not a blanket instruction to recolor every visual element in every source file. The existing ownership boundary remains mandatory:
+
+- **Theme-owned:** all application UI and its visual states, including controls that edit document metadata or document appearance settings. Their controls belong to the app theme even when the values they edit are document-related.
+- **Document/output-owned and protected:** the actual exam document content and its rendered appearance; A4 dimensions and paper geometry; template artwork, logo and watermark; printed question text, grade grid and side panels; output-representative preview/canvas content; generated PDF, export and print output.
+- **Mixed screens/files:** classify each visual region by semantic ownership. A screen's inclusion in the comprehensive UI scope does not authorize changing its document canvas or output-owned regions. No file-wide or literal-only replacement is permitted.
+
+The existing 23-file inventory in section 17.1 already identifies the principal UI-bearing files and explicitly includes the exam-home document-type/language choice widgets and exam-management metadata/settings controls. This approved principle makes their inclusion explicit and governs any UI components discovered in subsequent UX review or implementation mapping; it does not claim that a device-level visual audit or implementation has occurred.
+
+**Approval boundary:** The user approved this scope principle only. Phase 1 remains open pending formal review/acceptance; this agreement does not close Phase 1, authorize Phase 2, authorize implementation, or amend the approved execution plan. All protected project constraints remain in force.
+
+### 17.8 Round 017 disposition
+
+- Comprehensive app-UI scope principle: **User-approved**.
+- Existing file/region ownership map: retained; no source edits made.
+- Document/output exclusions and mixed-file region boundaries: retained without relaxation.
+- Phase 1: **Review-ready, NOT closed**.
+- Phase 2 and implementation: not started and not authorized.
+- Execution plan: unchanged.
