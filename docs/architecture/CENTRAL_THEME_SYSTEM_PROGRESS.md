@@ -833,3 +833,15 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Method:** Read-only GitHub source/test/report inspection; no code or dependency changes.
 - **Constraints:** No source/assets/manifest/lockfile/workflow changes; no protected image-delay investigation; no changes to frozen baseline, navigation, document/print, storage, engines or systems.
 - **Gate:** Record final cross-check results and read-back verify both Phase 1 documents before presenting the next decision. Do not close Phase 1 or start Phase 2 without explicit user approval.
+
+
+### Round 014D findings — tests and Phase 1 closure checklist
+
+- **Test inventory:** Enumerated 15 Dart test files. The current CI run reports 73 passing tests.
+- **Theme behavior coverage:** `noon_home_page_test.dart` covers light/dark artwork and Light/Dark/System effective brightness, including platform brightness change; these cases mount a standalone MaterialApp rather than the production `ExamEditorApp` root.
+- **Production settings integration:** `settings_navigation_test.dart` mounts `ExamEditorApp`, verifies the original bottom bar remains present, settings navigation/back behavior, and a Light→Dark change propagates to settings/home. It does not verify saved-mode restoration after a fresh process restart.
+- **Other relevant coverage:** `dark_mode_icon_visibility_diagnostic_test.dart` checks editor action icon visibility in both modes; `widget_test.dart` covers date-picker safe areas, paper template fields, editor background, and navigation-related components; document/grade-grid/side-panel tests protect serialization, question identity, grade geometry and capsule placement; PDF attachment round-trip is tested.
+- **Confirmed gaps:** No test proves `AppTheme.load()` restores persisted ThemeMode through a fresh production-root startup; no explicit SharedPreferences read/write failure tests; no production-root System-mode test with live platform brightness change; no comprehensive golden/visual contrast audit for all screens and accessibility states.
+- **Execution-plan cross-check:** Phase 1 requires the full UI/theme Dart source inventory, dependency/lockfile and import review, theme/persistence/localization inspection, fixed color/font review, package compatibility and a current/missing/conflict + risk/dependency report. The 23-file source inventory, dependency artifact, font metadata, test inventory and risk map are now recorded; unresolved limitations are explicit rather than silently treated as complete.
+- **Round 014D outcome:** Test-to-area mapping and closure criteria reviewed. The report is approaching review-ready status but Phase 1 is **not closed**; remaining decisions include user acceptance of the app/document boundary and migration map, plus confirmation whether the unresolved persistence/failure tests are mandatory closure blockers or scheduled validation gates for the implementation phase.
+- **Mandatory gate:** This cross-check is recorded before any next batch. No Phase 2 or implementation begins without an explicit decision after presentation.
