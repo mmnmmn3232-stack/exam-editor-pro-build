@@ -1,0 +1,106 @@
+# Phase 2 — Physical Device Validation Checklist
+
+**Date:** 2026-12-19  
+**Target device for first pass:** Samsung Galaxy S21 FE 5G (SM-G990U2)  
+**Branch:** `feature/central-theme-system`  
+**Status:** Prepared; execution requires a user-operated device session and evidence capture.
+
+## 1. Purpose
+
+This checklist converts the source-derived risks in `CENTRAL_THEME_SYSTEM_PHASE_2_UX_ACCESSIBILITY_AUDIT.md` into reproducible device checks. It does not authorize implementation or visual changes.
+
+## 2. Test conditions
+
+Run the same navigation sequence under each condition and record the exact setting used:
+
+| Profile | Display text size | Screen zoom | Orientation | Navigation |
+|---|---|---|---|---|
+| A — Baseline | Current/default | Current/default | Portrait | Current setting |
+| B — Large text | Maximum practical system font size | Same as A | Portrait | Same as A |
+| C — Large UI | Same as B | One step larger, if available | Portrait | Same as A |
+| D — Landscape | Same as A | Same as A | Landscape | Same as A |
+| E — Alternate navigation | Same as A | Same as A | Portrait | Gesture / three-button alternate |
+
+Do not enable developer options or alter display resolution. Record the exact Samsung setting labels and values; Samsung's font-size slider is not assumed to equal a specific Flutter text-scaling multiplier.
+
+## 3. Capture sequence
+
+For every profile, capture screenshots of the following screens/states:
+
+1. Home screen with original bottom navigation visible.
+2. Home screen after scrolling, if scrolling is available at that profile.
+3. Exam list with at least one item; also capture the empty state if available.
+4. New exam/test creation flow, including each dialog and its action row.
+5. Exam metadata/settings page, including lower sections after scrolling.
+6. Question management list, including add/delete/reorder controls.
+7. Editor main screen with page controls expanded and collapsed.
+8. Editor question text field with keyboard visible.
+9. Editor tools screen, including a formula input and any horizontal scrolling.
+10. Math-symbol picker and question-template picker.
+11. Date picker in calendar mode and wheel mode.
+12. App settings, including the bottom of the list.
+
+Avoid exposing private exam content in screenshots; use a blank/test document or redact its content before sharing.
+
+## 4. Specific measurements and observations
+
+### Layout and text
+- Any clipped, overlapped, truncated or unreachable text.
+- Whether dialogs retain visible and reachable actions at large text.
+- Whether scrollable content can reach its final item and bottom actions.
+- Whether text remains readable without horizontal scrolling where not intended.
+- Whether the keyboard obscures the active field or submit/save action.
+
+### RTL / LTR
+- Arabic application chrome remains RTL.
+- English exam content remains LTR where the document language is English.
+- Mixed Arabic/Latin numbers, punctuation, formulas and filenames maintain logical reading and cursor behavior.
+- Back, close, next/previous and directional icons are visually and behaviorally correct.
+
+### Insets and system UI
+- Status bar does not cover app-bar content.
+- Bottom navigation and bottom-sheet actions clear the gesture/navigation area.
+- Keyboard appearance/disappearance does not leave blank gaps or cover controls.
+- Landscape and cutout/inset conditions do not obscure critical controls.
+
+### Touch targets
+- Test every icon-only action and adjacent pair of controls.
+- Record any action that requires repeated taps or is hard to hit.
+- Prioritize the 7-column symbol grids and the editor page-management strip.
+- Do not infer hit-region size from icon artwork; record actual interaction success and, where measurable, the logical dimensions.
+
+### Accessibility
+- If TalkBack is already familiar and can be enabled safely, inspect focus order, spoken labels, role, selected/disabled state and whether focus is visible.
+- Do not change permanent accessibility settings. Restore the prior setting after the check.
+- Record controls that are skipped, announced ambiguously, or difficult to activate.
+
+## 5. Evidence record
+
+For each observation, record:
+- Profile (A–E)
+- Screen and exact state
+- Expected behavior
+- Actual behavior
+- Reproduction steps
+- Screenshot filename
+- Severity: blocker / major / moderate / minor
+- Whether reproducible on a second attempt
+
+A screenshot alone does not establish a touch-target or TalkBack defect; those require interaction observations.
+
+## 6. Exit criteria for Phase 2
+
+Phase 2 cannot be closed until:
+- All presentation routes and relevant states have been inventoried.
+- Source-derived candidates are classified as confirmed, not reproduced, or requiring further evidence.
+- Compact/standard/large text and portrait/landscape checks have evidence.
+- RTL/LTR and mixed-script behavior has been reviewed.
+- Safe areas, system bars, keyboard and navigation modes have been checked.
+- Effective touch targets and TalkBack/semantics have been evaluated.
+- Light/dark contrast has been measured on rendered UI.
+- The final report distinguishes device-verified findings from source-only observations.
+- The user reviews the final Phase 2 report before Phase 3 begins.
+
+## 7. Non-actions
+
+Do not change source code, tests, assets, fonts, dependencies, lockfiles, workflows, theme values, navigation, PDF/print/template/A4 output, logo/watermark, storage, document contracts, seven engines, five systems, or the six protected `allowSnapshotting: false` route safeguards during this audit.
