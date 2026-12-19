@@ -901,3 +901,13 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Files changed in this round:** This progress register and `CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` only. No app source, tests, assets, fonts, dependencies, lockfile, workflow, execution plan or protected subsystem changed.
 - **Build/tests/device:** None run; this was a read-only source audit and documentation update.
 - **Next permitted step:** Present the Phase 1 report and request the user's explicit review/decision. Do not start Phase 2, implementation, or another audit batch until that decision is received.
+
+
+### Round 017 — registered user-approved comprehensive app-UI theme scope (2026-12-19)
+
+- **Objective:** Record the user's explicit agreement that the central theme must cover every application tab, screen, window and UI surface, without requiring an exhaustive hand-maintained list of individual cards, fields or dialogs.
+- **Authorized scope:** Documentation-only update to the Phase 1 technical audit report and this progress register on `feature/central-theme-system`; reconcile the principle with the existing 23-file inventory and its UI/document ownership boundaries.
+- **Expected evidence:** A clear scope rule covering all app tabs/screens/windows and their cards, fields, lists, dialogs, controls and visual interaction states; explicit preservation of document/output-owned areas.
+- **Constraints:** No application source, tests, assets, fonts, dependencies, lockfile, workflow or approved execution-plan changes. Do not alter the original bottom navigation, six `allowSnapshotting: false` safeguards, intermediate PDF route, document/template/A4/PDF/print, logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation. Do not start Phase 2 or implementation or close Phase 1.
+- **Approval boundary:** The user approved this comprehensive scope principle only. It is not authorization for implementation, phase transition, or modification of the approved execution plan.
+- **Read-back gate:** After recording findings, re-fetch both documents and verify the committed content and branch.
