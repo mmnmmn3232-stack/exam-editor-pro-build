@@ -1048,3 +1048,25 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Outcome:** Complete for recording the user-reported field confirmation; underlying findings remain unresolved.
 - **Next permitted step:** Continue Phase 2 by tracing each confirmed UI defect to its owning source/layout constraints and complete the remaining accessibility/contrast checks. Present the consolidated evidence and proposed file-specific remediation for review; do not implement before explicit approval.
 - **Register update commit:** `c5f0e38198ecdd674d7709c73f0fc402510f1978` (Round 023 entry); final commit-reference correction recorded in the subsequent register commit.
+
+
+### Round 024 — record visual evidence for A, B and C (2026-12-19)
+
+- **Objective:** Record the supplied visual audit findings for A-Light, A-Dark, B-Font and C-Display in the Phase 2 source documents. This is documentation of the evidence supplied in the user's report; it is not a new independent inspection of the PDFs in this round.
+- **Evidence reported:** Four PDFs, 30/30 pages inspected:
+  - A-Light: `PDF_20261219_144427.pdf`, 10 pages.
+  - A-Dark: `PDF_20261219_145127.pdf`, 10 pages.
+  - B-Font: `PDF_20261219_145223.pdf`, 5 pages.
+  - C-Display: `PDF_20261219_145244.pdf`, 5 pages.
+- **A findings:** No confirmed general layout failure in the supplied Light/Dark captures. Open indicators: dark-mode secondary-text contrast measurement; source-level determination of white editor-surface ownership; scroll reachability in lower picker/template content.
+- **B findings:** Two confirmed affected UI locations, both assessed P1 in the supplied report: (1) home hero/card text collision and truncation; (2) cancel-confirmation dialog action row extends beyond its container / is visually displaced. Four reported visual symptoms are retained under these two locations, not asserted as four independent root causes. Exam-list lower card and picker/list lower-content reachability remain unverified. Text wrapping alone is not classified as a defect.
+- **C findings:** No confirmed layout breakdown in the five supplied captures. Lower picker/template content reachability remains unverified.
+- **Evidence limitations:** Screenshots do not establish contrast ratios, actual hitbox dimensions, TalkBack/Semantics, focus order, all keyboard/system-bar/gesture states, persistence, or complete route/state coverage. Exact font-size and display-zoom multipliers were not supplied and are not inferred.
+- **Documents updated:**
+  1. `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_2_UX_ACCESSIBILITY_AUDIT.md` — Section 9 records the A/B/C findings and evidence limits. Commit: `4cd6dc877b369f2c08e2303c609516c1c55ceb34`; blob: `5ba062b72c379cd914bf463d6fe09efc3f025b8a`.
+  2. `docs/architecture/CENTRAL_THEME_SYSTEM_PHASE_2_DEVICE_VALIDATION_CHECKLIST.md` — Section 9 records the capture sets, findings and required interactive follow-up. Commit: `9020c41cc7c9ce59a306a38a28e0f8fa95c9815e`; blob: `c5309171f5e68f6cc963af66dcff2bc240067e9a`.
+  3. This progress register — Round 024 record.
+- **No changes:** No application source, tests, assets, fonts, dependencies, lockfile, workflow, build, APK or CI. No change to #1967, `main`, six `allowSnapshotting: false` safeguards, original bottom navigation, PDF route, exam/document/A4/template/print output, logo/watermark, storage/database/document contracts, seven engines, five systems, or protected image-delay investigation.
+- **Phase status:** Phase 2 remains **In progress**. This documentation update does not close Phase 2, start Phase 3, or authorize implementation.
+- **Outcome:** Complete for recording the supplied A/B/C visual findings in the audit and device checklist. Whole-app B coverage and all remaining interactive/accessibility measurements remain open.
+- **Next permitted step:** Continue Phase 2 coverage by inventorying and validating the remaining presentation screens/components and states, then perform the outstanding interaction, contrast, hit-target, TalkBack/Semantics, RTL/LTR, orientation, keyboard, system-bar and gesture checks. Present results for user review; do not implement or transition phases without explicit approval.
