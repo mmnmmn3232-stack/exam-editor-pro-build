@@ -723,7 +723,7 @@ The existing 23-file inventory in section 17.1 already identifies the principal 
 - Comprehensive app-UI scope principle: **User-approved**.
 - Existing file/region ownership map: retained; no source edits made.
 - Document/output exclusions and mixed-file region boundaries: retained without relaxation.
-- Phase 1: **Review-ready, NOT closed**.
+- Phase 1 status **at the conclusion of Round 017:** review-ready and not yet closed; this historical status was superseded by Round 020.
 - Phase 2 and implementation: not started and not authorized.
 - Execution plan: unchanged.
 
@@ -786,5 +786,5 @@ Other direct packages were also matched to source imports: `phosphor_icons` (hom
 - Direct/transitive graph interpretation: **complete for the captured compact graph and current identical dependency manifests/lockfile**.
 - Direct source-use cross-check: **23 production Dart files and 15 test files**; four direct declaration candidates retained for separate review.
 - Remaining uncertainty: the compact graph does not explain every solver constraint or prove platform runtime irrelevance; no deletion or upgrade conclusion is inferred from absence of imports alone.
-- Phase 1: **remains open pending formal closure review**. This round completes the two dependency-evidence tasks only; it does not close Phase 1 or authorize Phase 2 or implementation.
+- Phase 1 status **at the conclusion of Round 019:** remained open pending the final review. This historical status was superseded by the formal closure recorded in Round 020. Round 019 itself did not authorize Phase 2 or implementation.
 - No application source, tests, assets, fonts, dependencies, lockfile, workflow, protected route, #1967, or `main` was changed.
