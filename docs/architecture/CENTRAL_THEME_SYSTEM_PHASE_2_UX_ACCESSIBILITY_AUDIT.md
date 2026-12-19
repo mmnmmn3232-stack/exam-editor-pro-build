@@ -174,3 +174,56 @@ The user clarified and approved the following architectural distinction for this
 - Evaluate other in-scope screens for alignment with that reference, while distinguishing app chrome from document-owned content.
 - Do not infer that screenshots prove the future central-theme architecture; architecture is validated later through source review and implementation tests.
 - This is a documentation and audit rule only. It does not authorize Phase 3, implementation, tests, builds, APKs or changes to application files.
+
+
+## 9. Round 024 — visual evidence review: groups A, B and C (2026-12-19)
+
+**Evidence supplied for this round:** Four PDF capture sets were reviewed and reported as 30/30 pages inspected: `PDF_20261219_144427.pdf` (A-Light, 10 pages), `PDF_20261219_145127.pdf` (A-Dark, 10 pages), `PDF_20261219_145223.pdf` (B-Font, 5 pages), and `PDF_20261219_145244.pdf` (C-Display, 5 pages). The page-to-screen mapping for A-Light/A-Dark is: home, exam list, document-type dialog, cancel-confirmation dialog, settings, question management, editor, editor with keyboard, math-symbol picker, and question-template picker. B and C each cover five screens; their own page mappings are recorded in the evidence report and must not be inferred from A's ten-page order.
+
+### A — Light and Dark (20 captures)
+
+- Home (A-Light p1 / A-Dark p1): structure, four cards, primary card and bottom navigation remain present in both modes. Dark-mode secondary text is a contrast-measurement candidate, not a confirmed contrast failure.
+- Exam list (p2): cards, names and visible actions remain present; dark-mode card boundaries are less distinct in the captures. No confirmed defect.
+- Document-type dialog (p3): options and text remain visible in both modes. No confirmed defect.
+- Cancel-confirmation dialog (p4): both actions remain within the dialog at baseline text size. No confirmed defect in A.
+- Settings (p5): section structure and selection states remain consistent; secondary dark-mode text requires measured contrast.
+- Question management (p6): question cards and visible actions remain present. No confirmed defect.
+- Editor (p7–8): white editing/tool surfaces remain in dark mode. This is an architectural ownership/theme-consumption question, not a confirmed defect; document canvas may have intentionally independent styling. Determine ownership from source before proposing changes.
+- Math-symbol picker (p9) and question-template picker (p10): lower content approaches or extends beyond the capture viewport. Scroll reachability is unverified, not a confirmed clipping defect.
+
+**A conclusion:** no confirmed functional disappearance or general layout failure in the captured states. Contrast, editor-surface ownership and scroll reachability remain open checks.
+
+### B — Large font (5 captures)
+
+- Home (B-Font p1): primary-card title/description visually collide; multiple card titles/descriptions are truncated or ellipsized. Confirmed visual layout/content-loss finding; priority P1.
+- Exam list (p2): third card extends toward/beyond the capture's lower edge. Scroll reachability is unverified; do not classify as confirmed clipping.
+- Cancel-confirmation dialog (p3): red cancel action extends outside the dialog bounds and the action row is visually displaced/overlapping. Confirmed dialog containment/layout finding; priority P1.
+- Math-symbol picker (p4): lower rows are not fully visible in the capture; scroll reachability is unverified.
+- Question-template picker (p5): larger text wraps; lower list content is outside the captured viewport. Wrapping itself is expected; row sizing and scroll reachability remain unverified.
+
+**B conclusion:** at least two confirmed affected UI locations (home and cancel-confirmation dialog). The report records four visual symptoms across those two locations; they should not be counted as four independent root-cause defects until source tracing establishes whether symptoms share a cause. The five B captures are not whole-app coverage and do not establish that other screens are defect-free.
+
+### C — Display zoom increased one step (5 captures)
+
+- Home (p1), exam list (p2), and cancel-confirmation dialog (p3): no confirmed layout failure in the captured states.
+- Math-symbol picker (p4) and question-template picker (p5): lower content is near/beyond the capture edge; scroll reachability remains unverified.
+
+**C conclusion:** no confirmed layout breakdown in the five supplied captures. This is limited to the captured states and does not establish whole-app success.
+
+### Consolidated evidence classification
+
+| Classification | Findings |
+|---|---|
+| Confirmed visual defects | B p1 home text collision/truncation; B p3 cancel-dialog action containment/layout failure |
+| Indicators requiring interaction/measurement | A dark-mode secondary-text contrast; A editor white-surface ownership; A/B/C picker/list lower-content reachability; B exam-list lower card |
+| No confirmed defect in supplied captures | Remaining reviewed states in A and C, subject to the evidence limitations below |
+
+The review report assigns P1 to the two affected locations. This is an audit assessment, not a severity taxonomy independently sourced from an approved standard. The four reported symptoms are retained as symptoms, not asserted as four independent technical root causes.
+
+### Evidence limitations and remaining Phase 2 work
+
+Screenshots do not establish contrast ratios, effective touch-target dimensions, TalkBack announcements, Semantics, focus order, keyboard behavior across states, persistent theme storage, system-mode behavior, or all safe-area/gesture conditions. No numeric font-scale or display-zoom multiplier was supplied. The captures therefore support visual findings only; they do not close the device/accessibility audit.
+
+The evidence set covers 20 Light/Dark captures, five large-font captures and five display-zoom captures. B and C are five-screen samples, not exhaustive route/state coverage. Complete presentation-route and state inventory, interaction checks, contrast measurements, effective hitbox checks, TalkBack/Semantics, RTL/LTR, orientation, keyboard, system bars and gesture validation remain required.
+
+**Status:** visual evidence review recorded; Phase 2 remains In progress. No source change, test, build, APK or CI run is authorized or recorded by this evidence review. No Phase 3 transition or implementation approval is implied.
