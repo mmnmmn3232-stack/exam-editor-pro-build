@@ -887,3 +887,17 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Protected constraints:** Keep #1967 and main frozen; preserve all six route `allowSnapshotting: false` safeguards; do not modify the intermediate PDF route, original bottom navigation, exam/document/template/print/PDF/logo/watermark, storage/database contracts, seven engines, five systems, or protected image-delay investigation.
 - **Expected evidence:** Complete production-Dart inventory and role map; duplicate-component/value review with concrete file/role references and explicit limitations; updated Phase 1 closure checklist.
 - **Approval boundary:** This round cannot close Phase 1 or authorize implementation/Phase 2. Present findings and wait for explicit user approval before any subsequent batch.
+
+
+### Round 016 findings and report synchronization
+
+- **Production inventory:** Enumerated all 23 Dart files under `lib/`; every file is classified in Phase 1 report section 17.1. No production Dart path remains unaccounted for.
+- **Occurrence/role map:** Mapped the presentation-bearing files and separated app chrome, component UI, document rendering, preview/output content, and mixed editor regions. Data/storage/model/bootstrap and document-rendering-only files are explicitly marked as having no general app-theme role.
+- **Duplicate component review:** Confirmed the shared `buildExamConfirmationDialog` helper. Reviewed settings-local, home-local and exam-sheet-settings-local widget families; no additional cross-file custom component duplication with matching semantic/behavior/state contracts was established. Similar Dialog/Card/Tile/Button usage is not treated as a duplicate component without matching contracts.
+- **Repeated values:** Cross-file repeated hex values recorded: `0xFFFFF7EC` (app background candidate), `0xFF30363E` (screen/system chrome candidate), and `0xFFA93DCA` (protected document-template purple). Generic white/black/red/transparent values remain context-dependent and are not globally deduplicated.
+- **Execution-plan reconciliation:** Every Phase 1 technical-audit item was cross-checked against the approved plan. UX/accessibility inspection, design-token specification, root persistence/failure tests, golden output regression, implementation and device validation remain explicitly deferred to their appropriate later phases/batches. The stale status table in approved plan section 15 remains unmodified and requires separate approval to correct.
+- **Technical report update:** Section 17 added in commit `2ba0a4d2e7146e51fd0ae91df4a18159b606baad`; report blob SHA after write: `16ddc71a356c641c2f70e773a1be8fc8cac1ff58`.
+- **Round outcome:** Audit deliverables are review-ready. Phase 1 is **not closed** pending user review/acceptance. No Phase 2 or implementation is authorized.
+- **Files changed in this round:** This progress register and `CENTRAL_THEME_SYSTEM_PHASE_1_TECHNICAL_AUDIT_REPORT.md` only. No app source, tests, assets, fonts, dependencies, lockfile, workflow, execution plan or protected subsystem changed.
+- **Build/tests/device:** None run; this was a read-only source audit and documentation update.
+- **Next permitted step:** Present the Phase 1 report and request the user's explicit review/decision. Do not start Phase 2, implementation, or another audit batch until that decision is received.
