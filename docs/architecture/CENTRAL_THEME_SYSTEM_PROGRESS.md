@@ -720,3 +720,13 @@ This confirmation does not reopen the image-delay investigation and does not aut
 - **Outstanding work:** Remove the temporary runner and record that deletion; finish the complete per-file color/token and risk inventory; reconcile all font-file identities/uses without changing them; consolidate and read-back verify the final Phase 1 report and migration map. No Phase 2 work or application implementation is authorized.
 - **Next permitted step:** Complete the Round 013 cleanup and read-back verification, then continue the remaining read-only Phase 1 inventory as a separately recorded round. Do not start Phase 2 or implementation until Phase 1 is complete, presented, and explicitly approved.
 - **Evidence:** Audit run `50468179922`; CI run `50468179781`; tested SHA `3447ad8ada064a3340142ba29140f4f81256e041`; audit artifact `17301504477`; APK artifact `17302191015`.
+
+
+### Round 013 cleanup and register gate — verified
+
+- **Temporary workflow deletion:** `.github/workflows/theme-audit-runner.yml` was deleted after both audit and CI evidence had been captured. Deletion commit: `e2a4334460845a1146c0519135da57b54a18eb45`.
+- **Workflow absence:** The file was fetched from the branch before deletion to capture its blob SHA `0cee3ac24b5202f853f7e2688ed6a50d646e996c`; post-deletion read-back is required below.
+- **Register sequence:** Round 013 evidence was first committed in `20b6443dba32d493dedc240426428e0718c56bb5`; this cleanup addendum records the subsequent deletion commit. This preserves the mandatory rule that the audit evidence was documented before removing its runner.
+- **Files changed by cleanup:** `.github/workflows/theme-audit-runner.yml` deleted; this progress register updated. No application files or dependency manifests changed.
+- **Round 013 final outcome:** **Complete as an execution/CI validation round; Phase 1 remains in progress.** The temporary runner is removed. The read-only command-execution blocker is resolved. The remaining technical inventory and consolidated risk matrix are still open.
+- **Next permitted work:** Continue only the remaining read-only Phase 1 audit. Before any further audit batch, implementation, or phase transition, update and commit this register with the preceding batch's actual evidence.
