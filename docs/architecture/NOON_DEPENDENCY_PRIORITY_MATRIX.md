@@ -1702,3 +1702,49 @@ This closes the previously bounded **production Dart source inventory**; it does
 - **Authorization boundary:** read-only repository inspection and this documentation update only; no code or test changes, no test execution, no CI/build/APK/device activity, and no import/restore/PDF/print execution.
 
 **Single next step:** stop repeating the production Dart route inventory. The remaining blocker is no longer an unidentified Dart producer; it is the missing enforced Core/Persistence boundary and current owner-backed evidence for its contract. IG-01 remains held until that boundary is implemented and evidenced under explicit authorization. Do not start IG-02.
+
+
+## 28. Round 17 — Document Core authority and design-approval reconciliation (read-only)
+
+**Inspection baseline:** source branch `phase-2-engine-map`, HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`. This round reads the current owner decision and its two design companions; it does not inspect or execute new application code.
+
+### 28.1 Exact source records inspected
+
+| Record | Blob SHA | What it establishes | Approval boundary |
+|---|---|---|---|
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` | `dc241c7732998dca1f04369a2f167cb8726c7e01` | DC-ADM-001: Core is sole final accept/reject authority; E1–E7 retain domain validation; Persistence commits only the exact admitted candidate; four named producer families are covered. | **APPROVED — ARCHITECTURAL PRINCIPLE ONLY.** No detailed API, implementation, schema, tests, CI, build, migration or runtime acceptance. |
+| `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` | `8962271faa5eb7332de4594c0f71b22a98dba146` | DAC-DC-001 v0.1 defines conceptual candidate snapshot, identity, fingerprint, receipt, blocked/rejected/accepted outcomes, Persistence hand-off and commit-time checks. | **OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY.** It explicitly leaves concrete API, digest, schema, transaction and asset-staging choices open; implementation is not authorized. |
+| `docs/architecture/DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | `e7ace803971a5e8c309592e691dd0ca148f95a09` | Proposes bounded parallel Core foundation with minimum E1/E6/E7 and CH contracts, with Persistence integrated after the acceptance boundary is clear. | **PENDING PROJECT-OWNER APPROVAL.** It expressly does not authorize implementation commencement, API/schema freezing or a Phase 3 schedule. |
+| `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` | `127d3b605d0faeb9d73c650189ca73eb98a75fef` | Records owner-approved conceptual identity/relationship policy and its remaining proof obligations. | **APPROVED DESIGN BASELINE; IMPLEMENTATION NOT AUTHORIZED.** Physical schema, API, ID encoding, rank algorithm and migration remain open. |
+
+### 28.2 Reconciled authority findings
+
+1. The sole-admission rule is not merely an assistant recommendation: DC-ADM-001 is an explicit owner-approved architectural principle.
+2. The detailed admission contract is approved only as a design baseline. Its conceptual receipt/fingerprint/revision obligations must not be reported as implemented interfaces.
+3. The implementation-precedence document is still pending owner approval. It cannot be used to claim that Core implementation has been authorized or that its proposed ordering is a binding project decision.
+4. The identity/relationship policy approval does not close Core L1/L2 or satisfy production identity integration and proof.
+5. The four required producer families—new-document creation, editor mutation/save, Legacy Import and Backup Restore—are explicitly within the approved admission-coverage principle. The direct-save source findings in Rounds 14–16 therefore represent a conflict with the approved target architecture on the inspected production routes, not an ambiguity in owner policy.
+
+### 28.3 Contract obligations versus implementation evidence
+
+| Obligation | Design evidence | Production enforcement evidence in this round | Disposition |
+|---|---|---|---|
+| Core sole final admission authority | DC-ADM-001 §§1–4; DAC-DC-001 | None added; Rounds 14–16 already identify direct Persistence producer paths. | Approved principle; implementation not evidenced on inspected routes. |
+| Exact candidate / immutable snapshot binding | DC-ADM-001 §3; DAC-DC-001 §§5, 7, 9 | No runtime or test evidence added. | Design obligation; implementation unverified. |
+| Persistence commit-time receipt and revision verification | DAC-DC-001 §9 | Raw save API and direct producer findings remain as recorded in Rounds 15–16. | Design obligation; enforcement not evidenced in inspected API. |
+| Core implementation order | Precedence decision §§1–8 | No implementation authorization or code evidence. | Proposed sequencing remains pending owner approval. |
+| Identity and relationship integration | Identity proposal §§1–12 | No production integration or executed proof inspected in this round. | Approved conceptual policy; proof obligations remain open. |
+
+### 28.4 Gate and governance adjudication
+
+- **JCR-03:** approved policy is unambiguous; inspected direct-save routes remain contradictory to the target authority boundary.
+- **JCR-04/JCR-05:** exact receipt binding and commit-time verification remain design obligations, not evidenced production capabilities.
+- **JCR-06:** revision/CAS/linearization implementation remains unverified; no concrete storage strategy is approved by the cited design records.
+- **JCR-09:** the four producer families are explicitly named by the owner decision; the source bypass findings remain a failure for the inspected routes. The production Dart inventory is already closed for the exact tree in Round 16; do not repeat that inventory.
+- **IG-01: NOT PASSED / PHASE HOLD.** This round clarifies the authority of the design records but adds no implementation or executed-test evidence and does not remove the direct-save conflict.
+- **IG-02…IG-08: OPEN / NOT ADJUDICATED AS PASSED.**
+- **Document Core:** OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE.
+- **Owner decisions:** no new decision is requested. Do not elevate the pending precedence proposal into an approved decision.
+- **Authorization:** read-only document/source inspection and this matrix update only. No code, tests, CI, build, APK, device, schema, migration, backup/restore, PDF or print activity was performed.
+
+**Single next step:** inspect the Persistence audit's current evidence and decision records against DAC-DC-001's commit-time obligations, then determine whether any approved owner decision or existing source contract supplies the missing receipt, revision/CAS and operation-outcome semantics. Do not begin IG-02, implementation, or test execution.
