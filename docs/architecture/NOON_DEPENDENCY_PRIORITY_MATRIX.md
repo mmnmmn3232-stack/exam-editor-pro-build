@@ -2224,3 +2224,50 @@ Each tracked blob path below has one stable census ID for this exact tree snapsh
 **Gate:** IG-01 remains **NOT PASSED / PHASE HOLD**. IG-02…IG-08 remain **OPEN; IG-02 is not started**. This traceability pass is documentation-only and does not authorize implementation, tests, CI, builds, APKs, migrations, import/restore, PDF or print operations.
 
 **Next documentary step:** resolve the named authority/evidence gaps only where they affect a specific claim, beginning with locating and pinning the authoritative V4.9 architecture record; do not repeat the source census or begin IG-02.
+---
+
+## 35. Round 24 — V4.9 authority location and approval-status reconciliation
+
+**Scope:** read-only repository-path and provenance check for the master architecture reference cited throughout this draft. No source contents were copied into this section.
+
+### 35.1 Search performed
+
+The exact expected filename `NOON_MASTER_ARCHITECTURE_V4_9.md`, filename variants, and paths matching `NOON_MASTER_ARCHITECTURE` / `MASTER_ARCHITECTURE` / `V4.9` were not found in the following complete recursive trees:
+
+| Branch | Tree HEAD | Entries | Result |
+|---|---|---:|---|
+| `main` | `87141e2c6b0577862641814f5d233117b529d7ed` | 90 | No matching master architecture path |
+| `phase-2-engine-map` | `600e59bcb427ff9a7b11c093e73f534a62fc41c2` | 175 | No matching master architecture path |
+| `docs/noon-dependency-priority-matrix-v0.3` before this round | `77a6c72de41877c96788482c82225ab8609a3d2c` | 176 | No matching master architecture path |
+| `architecture/modular-editor-foundation` | `64be4f0da2696321793c0a9a4949aaa716594cfc` | 70 | No matching master architecture path |
+| `source/main` | `c19c812240860829660ee26c32b1469bb970260c` | 83 | No matching master architecture path |
+| `feature/central-theme-system` | `30eea9982a026980f4d8dc1d2cd5e16caf60fe23` | 131 | No matching master architecture path |
+| `g3-closeout-work-2026-12-01` | `36471f6a8fdd8cca6a8673e2e4c761a9016f1cdd` | 140 | No matching master architecture path |
+| `docs/e1-minimum-core-review` | `2aaac711296ac28c44630bfe15e77ddf287b3a94` | 84 | No matching master architecture path |
+| `feature/e1-minimum-core` | `fb91be3670de059308895f881663fa6d9fd0a69e` | 90 | No matching master architecture path |
+| `release/initial-exam-ready-2026-12-03` | `279833ddfce552f52f24bb86e68bc3860656995d` | 85 | No matching master architecture path |
+
+Exact-path commit-history queries for `docs/architecture/NOON_MASTER_ARCHITECTURE_V4_9.md`, `docs/architecture/NOON_MASTER_ARCHITECTURE_V4.9.md`, and `docs/architecture/NOON_MASTER_ARCHITECTURE.md` returned no commits. Repository code search for the exact V4.9 filename/title also returned no matches. These checks do not cover external repositories, attachments, Library files, private locations outside the connected repository, or an unindexed external artifact.
+
+### 35.2 Provenance and approval discrepancy
+
+The draft contains historical statements that Round 1 read and reconciled V4.9, cites it as the basis for architectural gaps, and separately records its status as `Pending Final Approval` with proposals not all finally approved. The current repository evidence cannot bind that historical reading to an exact in-repository path, blob SHA, or current revision.
+
+**Finding:** this is an **authority/provenance gap**, not yet a proven contradiction in the architecture model itself. It would be unsafe to treat all statements attributed to V4.9 as currently verified or finally approved until its authoritative copy and status are established. The historical Round 1 record is retained as history, not erased or upgraded.
+
+### 35.3 Owner decision required — HOLD
+
+Please resolve both points:
+
+1. **Authoritative source:** identify the exact authoritative V4.9 file/location and revision (repository + branch/path + commit/blob SHA, or the external artifact/document reference). If V4.9 was superseded, identify its successor.
+2. **Approval status:** confirm whether V4.9 remains `Pending Final Approval`, whether only specified sections/decisions were approved independently, or whether a later approval superseded that status. Identify the approval record/date or the exact approved decision references.
+
+Until this is resolved:
+
+- Keep V4.9 classified as an **external/unpinned authority reference**.
+- Do not describe its proposals as globally owner-approved or finally approved.
+- Do not discard the historical Round 1 reconciliation; mark claims dependent on V4.9 as authority-unverified until the source is pinned.
+- Do not alter the approved four-layer model, ownership boundaries, or owner decisions based only on this missing reference.
+- IG-01 remains **NOT PASSED / PHASE HOLD**; IG-02…IG-08 remain open and IG-02 is not started.
+
+**Next step:** wait for the owner's source-location and approval-status resolution, then update only the affected claim mappings and authority labels. No implementation, code, tests, CI, builds, APKs, migrations, import/restore, PDF or print operations were performed.
