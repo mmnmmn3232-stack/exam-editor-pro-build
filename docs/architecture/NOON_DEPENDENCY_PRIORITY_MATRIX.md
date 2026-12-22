@@ -1436,3 +1436,52 @@ A-09 لا يُغلق بورقة المصالحة. يتطلب فحصًا حديث
 
 **Round 13 — Owner Response Follow-up على القضايا القائمة #17 و#18 و#19 فقط**: تحديث سجل المتابعة/الربط في الوثيقة بناءً على أي ردود تقنية جديدة يضيفها أصحاب الأنظمة، دون إنشاء قضايا مكررة أو تعيين أشخاص أو تغيير السياسات. إذا لم ترد إجابات جديدة عند إعادة الفحص، يسجل NO RESPONSE RECEIVED وتُحدد بدقة أصغر حزمة عقد/دليل لازمة؛ ولا يُصطنع رد أو قبول. يظل A-09 مسارًا منفصلًا لا يُنفذ إلا ضمن تفويض فحص المصدر read-only.
 
+## 24. Round 13 — Owner Response Follow-up (#17–#19)
+
+**الغرض والنطاق:** إعادة فحص الاستجابات التقنية في القضايا القائمة #17 Persistence و#18 Document Core و#19 Command & History، وتحديث سجل الاستلام دون إنشاء قضايا جديدة أو تعيين أشخاص أو تغيير سياسة المالك. هذا فحص لحالة القضايا والتعليقات فقط؛ لا يتضمن source audit أو تنفيذًا أو اختبارًا.
+
+### 24.1 إعادة التحقق من القضايا والتعليقات
+
+أُعيد جلب نص كل قضية وسجل تعليقاتها مباشرة من GitHub في Round 13:
+
+| القضية | الحالة الحالية | التعليقات الحالية | ما استجد منذ Round 12 | الحكم |
+|---|---|---:|---|---|
+| [#17 Persistence](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17) | OPEN؛ بلا assignee | 0 | لا تعليق أو عقد أو دليل جديد | **NO RESPONSE RECEIVED** |
+| [#18 Document Core](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18) | OPEN؛ بلا assignee | 0 | لا تعليق أو عقد أو دليل جديد | **NO RESPONSE RECEIVED** |
+| [#19 Command & History](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19) | OPEN؛ بلا assignee | 1 | التعليق الوحيد هو قرار Project Owner في 2026-12-01 الخاص بـBundle B، وهو موجود أصلًا في Round 12؛ لم يصل رد تقني جديد من CH | **POLICY BASELINE ACCEPTED; NO TECHNICAL RESPONSE RECEIVED** |
+
+**حدود الاستنتاج:** لا توجد استجابة تقنية جديدة في أي من القضايا الثلاث. تعليق #19 لا يُحتسب استجابة من مالك Command & History، ولا دليلًا على وجود receiver inbox أو deduplication أو durable acknowledgement أو cursor recovery. بقاء القضايا OPEN لا يغير قرارات المالك المعتمدة، والصمت لا يعني ACCEPT أو REJECT.
+
+### 24.2 أصغر حزمة استجابة/دليل لازمة لكل جهة
+
+الهدف هو طلب الحد الأدنى القابل للتحكيم، لا طلب إعادة كتابة الوثائق أو تقديم وعود عامة:
+
+| الجهة / النطاق | أسئلة JCR المرتبطة | أصغر حزمة لازمة | ما لا يكفي |
+|---|---|---|---|
+| **Document Core** | JCR-02 / JCR-03 / JCR-04 | عقد admission receipt بإصدار محدد يعرّف Candidate ID والبصمة والسياق/الأساس، ويثبت أن Core وحده يصدر قرار القبول؛ قواعد exact-candidate binding والإبطال؛ حالات changed candidate وstale base وduplicate admission؛ مرجع source/test يثبت فرض العقد عند حد القبول | وصف receipt نظري أو تأكيد أن Core هو المالك دون عقد نافذ ودليل enforcement |
+| **Persistence** | JCR-05 / JCR-06 / JCR-07 / JCR-08 | عقد commit boundary يثبت التحقق من receipt والمرشح الدقيق؛ تعريف revision/CAS/linearization؛ نتيجة lookup موثوقة حسب Operation ID واحتفاظها بالنتيجة الأصلية؛ انتقالات COMMITTED / NOT_COMMITTED / REVISION_CONFLICT / COMMIT_INDETERMINATE؛ دليل interruption/reconciliation وعدم blind retry | نجاح save عادي أو قراءة أحدث نسخة للمستند أو ادعاء idempotency دون إثبات lookup والنتيجة الأصلية |
+| **Command & History** | JCR-10 / JCR-11 / JCR-12 | Command Envelope يربط Operation ID بهوية الأمر/النتيجة؛ فصل Request Result Delivery عن History Publication بهويتي Delivery ID مستقلتين؛ عقد receiver acceptance/dedup/ack؛ ترتيب History حسب DocumentRevision؛ حفظ ack قبل cursor advancement؛ recovery/reconstruction وحالات الفجوة والتكرار؛ اختبارات/أدلة crash-recovery | قرار Bundle B المعتمد وحده، أو إرسال ناجح في الذاكرة، أو cursor متقدم دون دليل ack دائم |
+| **Shared mutation entry / producer routes — المالك لم يُحسم** | JCR-01 / JCR-09 | تحديد الجهة المسؤولة صراحةً عن إصدار Operation ID وتفرده وثباته؛ inventory حديث لمسارات المنتجين يربط كل مسار بحد Core/Persistence ويثبت no-bypass، مع batch/partial-failure coverage | افتراض أن Core أو Persistence أو CH يملك جميع المسارات؛ أو تعميم تدقيق G3 Round 53 القديم على HEAD الحالي |
+
+**تبعيات لا يجوز دمجها:** Core يثبت هوية المرشح وإيصال القبول؛ Persistence يثبت الالتزام الدائم ونتيجته؛ CH يثبت دورة الأمر والنشر/التسليم والتعافي؛ وتغطية جميع مداخل التعديل/المنتجين تحتاج تعيين مالك صريح قبل نسبة المسؤولية. لا تحسم هذه الجولة أي API أو schema أو storage أو algorithm.
+
+### 24.3 ربط المتابعة بمخرجات JCR
+
+- **Core:** JCR-02 وJCR-03 وJCR-04 تبقى بلا استجابة تقنية؛ المطلوب عقد receipt ملزم وربط exact candidate ودليل enforcement.
+- **Persistence:** JCR-05 إلى JCR-08 تبقى بلا استجابة تقنية؛ المطلوب عقد commit/revision/lookup/reconciliation ودليل حالات الانقطاع.
+- **Command & History:** JCR-10 إلى JCR-12 تبقى بلا استجابة تقنية؛ JCR-11 وJCR-12 لا تتحولان إلى PASS بسبب اعتماد Bundle B، إذ ما زال تنفيذ التسليم والإقرار والاسترداد غير مثبت.
+- **Shared mutation entry / producer routes:** JCR-01 وJCR-09 لا تنسبان إلى مالك غير مثبت. يظل A-09 تدقيقًا مستقلًا يتطلب تفويضًا منفصلًا؛ لم يُنفذ في Round 13.
+
+### 24.4 السياسة المعتمدة والبوابة
+
+- **Owner policy:** BASELINE ACCEPTED — NO REOPEN. لم يظهر تعارض جديد يستدعي قرار مالك.
+- **OWNER DECISION REQUIRED:** 0.
+- **Technical owner responses received in this round:** 0 من أصل 3 قضايا مفحوصة.
+- **New implementation or verification evidence received:** 0.
+- **IG-01: NOT PASSED / PHASE HOLD.** لا توجد عقود تقنية جديدة أو أدلة إنفاذ تجتاز JCR؛ لا يُسمح ببدء IG-02.
+- **A-09:** لم يُنفذ؛ بقي خارج نطاق هذه الجولة.
+- **التفويض المنفذ:** قراءة المسودة والقضايا والتعليقات وتحديث هذه الوثيقة فقط. لم يُنفذ كود أو اختبار أو CI أو APK أو فحص جهاز أو PDF/طباعة، ولم تتغير الفروع المحمية أو المصدرية.
+
+### 24.5 الخطوة التالية الوحيدة
+
+**Round 14 — Evidence adjudication عند وصول أول حزمة تقنية فعلية**: لا تُفتح جولة تحليل جديدة لمجرد مرور الوقت. عند ورود عقد/مصدر/اختبارات من إحدى الجهات، يُحكّم فقط JCRs التي يغطيها الرد، وتُسجل النسخة والدليل والفجوات والاختبارات غير المنفذة. إذا لم يصل شيء، تبقى الحالة NO RESPONSE RECEIVED ولا يُعاد تدوير الأسئلة. لا يبدأ IG-02 إلا بعد اجتياز IG-01.
