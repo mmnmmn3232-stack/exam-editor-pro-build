@@ -2432,3 +2432,84 @@ Blob SHA المفحوص: `9b03b6507059254298ce3b4666e7192ed2a541d5`
 - لا يبدأ IG-02؛ ولا تتغير حالة IG-01.
 
 **حالة البوابة:** IG-01 **NOT PASSED / PHASE HOLD**؛ IG-02 **لم يبدأ**. جولة 27 وثائقية فقط.
+
+
+---
+
+## 39. Round 28 — تصنيف عقود الأنظمة الخمسة وفصلها عن Repository contracts
+
+**الغرض:** اختبار قاعدة ملكية العقود على المسؤوليات والعقود الفعلية المحددة للأنظمة الخمسة، وعدم افتراض أن كل واجهة أو hand-off هي Repository contract. هذه جولة وثائقية فقط.
+
+**المصادر الحاكمة التي فُحصت:**
+- سجل الأنظمة الخمسة المدمج في `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` على فرع `phase-2-engine-map`: §§14.1–14.6 و§14.7.1–14.7.5.
+- سجل العقود/التخطيط الخاص بـDocument Core في المصدر نفسه: §16، وبخاصة DC-PLAN-01…DC-PLAN-06.
+- نتائج Command & History وPersistence الحاكمة: §19.1–§19.4، مع الإحالات إلى `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` و`PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md`.
+- نتائج Page Flow: §§21–26، بما فيها خريطة الملكية في Round 4، وإغلاق التدقيق في §25، وتحدي كفاية الإغلاق في §26.
+- نتائج PDF & Print: §31، وبخاصة خريطة الحدود والملكية في §§31.2–31.3.
+- مصدر التدقيق: `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`، الفرع `phase-2-engine-map`، Blob SHA عند الفحص: `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+
+### 39.1 معيار التصنيف المستخدم
+
+لا يُصنّف العقد Repository contract إلا إذا كان يمثل وصولًا إلى بيانات/مصدر تخزين أو عمليات مستودع. أما العقد الذي يحدد قبول مستند، أو دورة أمر، أو مراجعة تخزين، أو إسقاط تخطيط، أو مدخلات إخراج، فهو عقد نظام/تكامل حتى لو نُفّذ لاحقًا بواسطة interface أو port.
+
+ويجب الفصل بين مستويين:
+- **مالك المسؤولية/السلوك:** النظام أو المحرك الذي يملك القرار أو الوظيفة.
+- **مالك تعريف الواجهة داخل الطبقات:** Application أو Domain أو موضع آخر وفق المستهلك والسياسة التي يجسدها العقد. لا يحدد سجل التدقيق موضعًا طبقيًا لكل واجهة لمجرد أنه حدد مالك المسؤولية.
+
+### 39.2 مصفوفة العقود والعائلات المحددة
+
+| النظام | عائلة العقد أو hand-off المحددة في السجل | التصنيف الصحيح | مالك المسؤولية بحسب السجل | المرشح الطبقي / ما يمكن حسمه |
+|---|---|---|---|---|
+| Document Core | Candidate envelope، typed-content admission، validator declarations/manifest، قرار قبول أو رفض المرشح وإصدار receipt | عقد قبول وتكامل بين Core والمحركات المنتجة؛ **ليس Repository contract** | Document Core يملك قرار القبول النهائي؛ E1–E7 تملك دلالات التحقق ومحتوى تقاريرها | لا يحدد السجل هل واجهة الاستدعاء تُعرّف في Application أم Domain. لا يجوز جعل Domain مالكًا لسياسة القبول الشاملة لمجرد أن بعض المدخلات دلالية. |
+| Document Core ↔ Persistence | Exact-candidate fingerprint/receipt verification، expected-base-revision، commit handshake، receipt consumption/reconciliation | عقد قبول-إلى-تخزين بين نظامين؛ **ليس Repository contract بحد ذاته** | Core يملك admission والreceipt؛ Persistence يملك revision assignment وCAS/transaction والكتابة الدائمة والتحقق/الاستهلاك عند commit | موضع تعريف الواجهة الطبقي غير محسوم في السجل. تنفيذ التخزين والتحقق من commit ضمن Persistence؛ لا تُنقل سلطة القبول الدلالي إليه. |
+| Document Core | Document/Page identity، page membership/order، graph integrity، cross-reference validation | عقد نموذج/ثوابت مجال ومستند، وليس Repository contract | Core يملك Document/Page graph والاتساق الشامل؛ E7 يملك هوية وتراتبية Question/Part/Content Block؛ E6 يملك AssetId ومراجع الأصول؛ E1/Page Flow يملكان placement/fragment identities ضمن حدودهما | قد تستلزم بعض التجريدات Domain إذا احتاجتها قواعد المجال نفسها؛ لكن لا يثبت السجل أن واجهة Repository هي الوسيلة أو أن كل هذه العقود يجب أن تكون في Domain. |
+| Document Core | Document schema dispatch، canonical serialization، document-level adapters | عقد تسلسل/توافق للمستند؛ ليس Repository contract | Core يملك تفسير إصدار المستند وتسلسله ومحولات المستند؛ Persistence يملك SQLite schema migration؛ المحركات تملك payload migrations الخاصة بها | لا يوجد حكم طبقي شامل في سجل التدقيق. لا نضع DB migrations في Domain. |
+| Command & History | Command lifecycle، operation identity/result/error، preview/commit/cancel، history entry، undo/redo، grouping/atomicity/replay | عقد دورة أوامر وتاريخ وتنسيق تغيير؛ **ليس Repository contract** | Command & History يملك orchestration/history semantics؛ المحركات تملك inverse/replay/recompute الخاصة بدلالاتها؛ Core يملك admission؛ Persistence يملك commit الدائم | Application هو المرشح الطبيعي لواجهات تنسيق use cases التي تستدعي دورة الأمر؛ لكن تفاصيل واجهات النظام لم تُجمّد، ولا يثبت السجل أن كل واجهة Command & History يجب أن تُعرّف في Application. Domain يملك فقط تجريدًا يحتاجه منطق المجال نفسه، لا تاريخ الأوامر لمجرد كونه تاريخًا. |
+| Persistence | Persisted document envelope، serialization boundary، save/load result/error، transaction/atomicity، revision/CAS، recovery، compatibility | عقد تخزين/استرجاع؛ قد يتضمن **Repository ports فعلية** إذا عُرّفت واجهة مثل load/save/query للمستهلك الداخلي، لكن السجل يصف عائلات السلوك ولا يثبت أسماء أو تعريفات Repository بعينها | Persistence يملك التخزين الدائم، revisions، transactions، storage integrity/recovery؛ Core يملك semantic admission؛ المحركات تملك تفسير payloads | هذا هو الموضع الأقرب لوجود Repository implementation/adapter في Infrastructure. أما مالك تعريف كل port فيعتمد على مستهلكه: Application لاستعمالات use cases؛ Domain فقط إذا احتاج منطق المجال نفسه إلى abstraction. لا يوجد جرد فعلي في السجل يثبت port بعينه أو مستهلكه. |
+| Persistence ↔ Document Core / Command & History | admitted-candidate commit، revision assignment، receipt verification، durable outcome/reconciliation | عقد تكامل بين الأنظمة؛ ليس Repository contract تلقائيًا | Persistence يملك commit/revision/storage؛ Core يملك admission؛ Command & History ينسق operation lifecycle | لا يمكن إسناد العقد كله إلى طبقة واحدة؛ يجب أن يبقى توزيع المسؤولية بين الأنظمة كما هو. |
+| Page Flow | Page identity/order inputs، geometry/measurement aggregation، break/fragmentation/continuation، overflow، reflow proposal/layout projection | عقد تخطيط مشتق وتكامل عابر للمحركات؛ **ليس Repository contract** | Core يملك canonical Page identity/order؛ E1 يملك page-space geometry؛ E2–E5 تملك دلالات المحتوى والقياس ونقاط الكسر؛ E7 يملك semantic identity/order؛ Page Flow ينسق pagination/fragmentation/projection | لا يوجد ما يبرر وضع هذه المسؤوليات في Repository. موضع أي واجهة استخدام/تنسيق في Application غير محسوم تفصيليًا؛ ملكية قواعد المحتوى تبقى عند المحركات المالكة لها. |
+| Page Flow ↔ Command & History / Core / Persistence | reflow proposal، preview/commit/cancel/undo، candidate admission، durable revision، derived-versus-persisted layout/cache binding | عقد دورة تغيير وتكامل؛ ليس Repository contract | Page Flow يقترح layout؛ Command & History يملك operation lifecycle؛ Core يقبل candidate؛ Persistence يثبت الحالة المقبولة والمراجعة؛ سياسة حفظ layout/cache ما زالت مفتوحة | لا يُدمج في عقد Repository واحد. يجب أن تبقى كل خطوة عند مالكها، وأن تُحسم الواجهات التفصيلية في بوابة التصميم اللاحقة. |
+| PDF & Print | authoritative input snapshot، page boxes/output geometry، semantic/resource projections، renderer، artifact/result/error/resource lifecycle، print hand-off | عقد إخراج/تحويل/منصة؛ **ليس Repository contract** | PDF & Print يملك composition/rendering/page boxes/artifact lifecycle/output fidelity؛ Core/Persistence/Page Flow والمحركات توفر المدخلات ذات السلطة؛ platform adapters تنفذ print/share hand-off | لا تُنقل ملكية renderer أو output contracts إلى Application/Domain. Application قد ينسق طلب التصدير، وInfrastructure/platform adapters تنفذ تفاصيل المنصة، لكن السجل لا يحدد مواقع كل interface تفصيليًا. |
+| PDF & Print ↔ Persistence / Page Flow / E1–E7 | accepted snapshot/revision، layout projection، semantic content adapters، resolved managed assets | عقد hand-off متعدد الأنظمة؛ ليس Repository contract | كل مصدر يملك بياناته وسلطته؛ PDF & Print يملك تحويلها إلى output | لا يجوز جعل PDF & Print مستهلك Repository عامًا أو مصدرًا بديلًا للحقيقة؛ يجب أن يستهلك snapshot/revision معتمدًا وإسقاطات أصحاب البيانات. |
+
+**قيد مهم:** الجدول يصنف عائلات العقود التي حددها السجل، وليس قائمة API نهائية. بعض العائلات ما زالت متطلبات/hand-offs مستقبلية، وبعض واجهاتها concrete API أو OER لم تُصمم أو تُعتمد. لا يجوز تحويل أسماء العائلات إلى أسماء classes أو methods مفترضة.
+
+### 39.3 ما الذي أثبته الفحص وما الذي لم يثبته؟
+
+1. سجل التدقيق يثبت توزيع مسؤوليات الأنظمة الخمسة، ويحدد عدة عائلات عقود وتبعيات، لكنه لا يقدم جردًا فعليًا كاملًا لـRepository interfaces ولا يربط كل واحدة بمستهلك طبقي محدد.
+2. Persistence هو المجال الذي تظهر فيه بوضوح عائلات save/load/revision/transaction والتخزين؛ لكنه لا يثبت وحده أن كل عقد Persistence هو Repository contract أو أن Domain هو المستهلك.
+3. عقود Document Core وCommand & History وPage Flow وPDF & Print التي جرى تحديدها هي في الأساس عقود سلطة/دورة حياة/تكامل/إخراج، وليست Repository contracts.
+4. سجل Page Flow يصرح أن علاقات SYS-CORE-PF وSYS-CH-PF وSYS-PERS-PF وSYS-PF-OUT كانت target relationships وليست frozen interfaces؛ ثم يغلق التدقيق الوظيفي مع بقاء PF-CF-01…09 مفتوحة كالتزامات لاحقة. لذلك لا نعاملها كواجهات معتمدة.
+5. سجل PDF & Print يغلق التدقيق المحدود فقط، بينما تبقى L1 جزئية وL2 غير مستوفاة وL3 غير قابلة للتقييم، وتظل hand-offs والعقود/OERs التفصيلية عملًا لاحقًا.
+6. إغلاق التدقيق الوظيفي لـCommand & History وPersistence لا يعني تجميد APIs أو السماح بالتنفيذ؛ IG-01…IG-08 مفتوحة، وCore technical closure ما زالت متطلبًا سابقًا.
+
+### 39.4 القاعدة المعمارية الناتجة
+
+القاعدة الأنسب ليست «كل Repository contracts في Application» ولا «كلها في Domain»، ولا «كل interface بين نظامين يتبع طبقة المستهلك». الصياغة المنضبطة هي:
+
+- Application تملك ports التي تحتاجها حالات الاستخدام لتنسيق عمليات التطبيق، بما فيها Repository ports التي تستهلكها تلك الحالات.
+- Domain يملك التجريدات التي يحتاجها منطق المجال نفسه مباشرةً لتطبيق قواعده، عندما توجد حاجة فعلية إليها.
+- عقود الأنظمة المشتركة تُنسب أولًا إلى مالك المسؤولية/السلطة التي تصفها؛ ولا تُسمى Repository contracts إلا إذا كانت فعلًا واجهات وصول إلى بيانات أو عمليات مستودع.
+- Infrastructure تنفذ عقود التخزين والخدمات الخارجية التي تقع ضمن مسؤوليتها، ولا تستولي على العقود التي يملك سلوكها نظام داخلي آخر.
+- Composition Root يربط التعريفات بالتنفيذات ولا يملك السياسات.
+- لا يُستنتج من هذا التوزيع أن جميع عقود Persistence في Domain أو Application؛ يجب ربط كل Repository port بمستهلك فعلي محدد قبل تعيين طبقة تعريفه.
+
+### 39.5 الحكم على التعديل الثالث
+
+**الحكم المعماري:** قاعدة الملكية بحسب المستهلك والسياسة سليمة، وأدق من اختيار Application أو Domain اختيارًا مطلقًا لكل العقود.
+
+**الحكم الإثباتي:** لا يستطيع سجل الأنظمة الخمسة وحده أن يثبت ملكية كل Repository contract فعليًا؛ لأنه لم يقدم جردًا كاملاً لهذه الواجهات ومستهلكيها. لذلك لا نسجل أن جميع العقود حُسمت، ولا نختلق قائمة interfaces غير موجودة.
+
+**ما يمكن حسمه الآن:** لا توجد حجة في سجل الأنظمة الخمسة لفرض أن Document Core أو Command & History أو Page Flow أو PDF & Print تملك Repository contracts لمجرد أنها تملك عقودًا. وتبقى Persistence مالكة لسلوك التخزين والكتابة الدائمة، لا مالكة تلقائيًا لتعريف كل Repository port.
+
+**ما يبقى مفتوحًا:** عند تصميم/جرد Repository ports الفعلية، يُحدد لكل واحدة: المستهلك، العملية، هل هي application orchestration أم domain-required abstraction، مالك تعريفها الطبقي، والتنفيذ المقابل. لا يلزم فتح تدقيق الأنظمة الخمسة مجددًا لهذا الغرض؛ فهذا جرد معماري محدد لعقود Repository الفعلية عند ظهورها في التصميم/المصدر.
+
+### 39.6 أثر الجولة والبوابة التالية
+
+- لم يُعدل `NOON_MASTER_ARCHITECTURE_V4_9.md`.
+- لم تُصدر V5 ولم يُعتمد تعديل ثالث نهائيًا بعد.
+- لم تُجمّد أي API أو OER أو schema، ولم يبدأ تنفيذ أو كود أو اختبار أو CI أو بناء أو APK أو ترحيل أو استيراد/استعادة أو PDF/طباعة.
+- لم تتغير حالة IG-01: **NOT PASSED / PHASE HOLD**؛ IG-02 **لم يبدأ**.
+- الخطوة التالية ليست إعادة تدقيق الأنظمة الخمسة؛ بل صياغة قرار التعديل الثالث في المعمارية باعتباره **قاعدة ملكية عامة**، مع النص صراحة على أن تصنيف كل Repository port يتم عند تحديد مستهلكه الفعلي، وأن عقود الأنظمة المشتركة لا تُخلط بها.
+
+**حالة الجولة:** Round 28 — مكتملة على مستوى التصنيف الوثائقي؛ لم يُعتمد تعديل V5 ولم يُمنح أي إذن تنفيذ.
