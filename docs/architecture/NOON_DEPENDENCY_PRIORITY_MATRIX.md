@@ -1640,3 +1640,65 @@ Thus the four Round 14 direct-save families remain valid, while PDF import and e
 - **Authorization boundary:** unchanged. Read-only source/document inspection only; no code, tests, CI, build, APK, device, migration, backup/restore, PDF or print execution.
 
 **Single next step:** obtain current, source-bound owner evidence for the Core admission boundary and producer coverage, or—if continuing repository-only inspection—first identify any remaining uninspected production Dart paths from this exact tree and trace them to persistence. Do not start IG-02 or claim IG-01 passed.
+
+
+## 27. Round 16 — Complete Production Dart Route Closure (read-only)
+
+**Audit baseline:** `phase-2-engine-map` HEAD remains `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; its recursive tree `0afd933c0d425bb252499f35fa2aa65f0ed92efc` contains 175 entries, with `truncated=false`. All 19 production `.dart` files under `lib/` were retrieved and inspected for persistence calls, document mutation, import/restore, filesystem asset writes, and references to producer/tool routes. The tree contains 20 Dart test files; relevant database, model, PDF-export, legacy-fixture, widget, and PoC test sources were inspected. This is a complete inventory of the production Dart files in this exact tree, not a claim about runtime behavior or uninspected non-Dart/plugin internals.
+
+### 27.1 Complete production Dart route map
+
+| Production route / component | Source behavior established from the inspected files | Persistence / Core boundary | Round 16 disposition |
+|---|---|---|---|
+| Home document creation | `ExamHomePage._create()` creates a new `ExamDocument`, calls `ExamDatabase.instance.save(doc)`, then opens the editor. | Direct DB save; no Core admission hand-off shown. | **CONFIRMED direct producer.** |
+| Editor canonical save | `ExamEditorPage._save()` calls `ExamDatabase.instance.save(_document())`. It is the common persistence sink for the editor's current in-memory document. | Direct DB save; no candidate receipt, expected revision, Operation ID or Core gate in the inspected call. | **CONFIRMED direct producer.** |
+| Editor metadata and element changes | Title/subject, element content and page element-list changes update editor state and use `_save()`. | Converge on the editor direct-save sink; not separate DB call sites. | **CONFIRMED producer family; same bypass boundary.** |
+| Question add/edit/delete and reflow | Question creation routes through `_add('question')`; editing rebuilds/reflows question elements across pages; deletion filters the logical question group. These paths save through `_save()`. | Canonical content mutation is persisted through the editor direct-save sink. | **CONFIRMED producer family; same bypass boundary.** |
+| Page add/delete | `_addPage()` and `_deleteCurrentPage()` mutate `_pages` and call `_save()`. Page selection alone changes UI selection and does not save. | Add/delete converge on editor direct save; selection is not a canonical persistence mutation in the inspected path. | **CONFIRMED producer family; same bypass boundary.** |
+| Sheet settings and logo | Sheet-settings submission saves through `_save()`. Logo selection copies a file into the Branding directory, updates `logoPath`, and saves; restoring the default clears the reference and saves. | Document metadata/reference change goes through editor direct save; file copy and DB save are sequential, with no visible E6 transaction/compensation protocol. | **CONFIRMED producer family; same bypass boundary.** |
+| Generic PDF import | Stores the source PDF and page-image files, builds imported pages, updates editor state, and saves. | Converges on editor direct save after filesystem writes. | **CONFIRMED producer workflow; same bypass boundary.** |
+| Embedded-project PDF restore | Recreates embedded assets/logo files, reconstructs an `ExamDocument`, replaces editor state, and saves. | Converges on editor direct save after filesystem writes. | **CONFIRMED producer workflow; same bypass boundary.** |
+| Legacy import | `LegacyImportService.pickAndImport()` converts imported records and invokes DB save per document. | Direct DB save per record, outside an evidenced Core admission boundary. | **CONFIRMED direct producer.** |
+| Backup restore | `BackupService.importBackup()` reconstructs assets and invokes DB save per document. | Direct DB save per record; sequential batch behavior remains as Round 15. | **CONFIRMED direct producer.** |
+| Document deletion | `ExamDatabase.delete(id)` exists. The complete `lib/` caller scan did not identify a production caller; database test calls the method. | Raw deletion API exists without a demonstrated user-facing Core lifecycle producer. | **NO PRODUCTION CALLER IDENTIFIED IN THE COMPLETE `lib/` DART TREE.** |
+| PDF export / print | Editor renders page images and `ExamPdfExportService.export()` writes a PDF artifact and portable embedded project payload. | No canonical DB save in the inspected export route; output-only. | **NOT A DOCUMENT PERSISTENCE PRODUCER.** |
+| Exam tools page | `ExamToolsPage` holds local math/chemistry/geometry/matrix working state and returns an `ExamToolResult`; editor, home and app composition files contain no reference to `ExamToolsPage` or `ExamToolResult`. | No reachable production document mutation/persistence hand-off was established from the complete `lib/` source tree. Its internal local edits are not proof of a document producer. | **NO INTEGRATED PRODUCER ROUTE IDENTIFIED; do not count as a live engine-to-document path.** |
+| Settings / appearance | Settings import calls `BackupService.importBackup()`; theme and locale preferences use their own preference state/storage paths. | Backup import is already counted above. Appearance/locale preferences are not canonical exam-document writes. | **NO ADDITIONAL DOCUMENT PRODUCER.** |
+| Remaining presentation/model/widget files | Locale, theme, app composition, symbol/template pickers, question layout, emblem, document model and paper template contain no additional `ExamDatabase.save/delete` producer call. | No extra canonical Persistence sink identified. | **NO ADDITIONAL PRODUCER IN THESE FILES.** |
+
+### 27.2 Complete Dart-tree call-site and test findings
+
+- The complete production Dart source inspection identified two direct application-level call locations for `ExamDatabase.instance.save`: Home `_create()` and Editor `_save()`. The two import services add two further direct call locations: `LegacyImportService` and `BackupService`. The editor import, question, page, metadata, element and logo workflows converge on the editor call rather than creating independent DB APIs.
+- `ExamDatabase.save` is still the raw `insert('exams', ..., conflictAlgorithm: ConflictAlgorithm.replace)` boundary. `ExamDatabase.delete` is a raw delete method; no production caller was identified in the complete `lib/` Dart tree.
+- The inspected authored tests establish basic database CRUD/reopen/same-ID replacement, model serialization, legacy fixture round-trips, and PDF export/embedded-payload behavior. They do not establish Core admission receipts, exact candidate binding, revision/CAS, Operation ID outcome lookup, indeterminate reconciliation, producer no-bypass enforcement, or CH delivery/history publication.
+- The asset-registry and question-model files under `test/engine_poc/` are explicitly PoC-local models, not production Core/Persistence or engine integration evidence.
+- No backup-import integration test or legacy-import-to-Core conformance test was identified in the inspected test sources. This is a test-source observation, not a claim that tests were run.
+- No tests, analyzer, CI, build, APK, emulator/device, database migration, import/restore, PDF generation or print operation was executed.
+
+### 27.3 Final production-Dart inventory conclusion
+
+The exact current source tree contains **19 production Dart files**, and all 19 were inspected. The producer inventory is now closed for the `lib/` Dart layer:
+
+1. Home creation → direct `ExamDatabase.save`.
+2. Editor mutation family (metadata, question, element, page, sheet settings/logo, PDF import and embedded restore) → editor `_save()` → direct `ExamDatabase.save`.
+3. Legacy import → direct `ExamDatabase.save` per record.
+4. Backup restore → direct `ExamDatabase.save` per record.
+5. Delete API → no production caller identified in `lib/`.
+6. PDF export/print → output artifact, not a canonical document commit.
+7. ExamToolsPage → no integration into the inspected production app/editor route.
+
+This closes the previously bounded **production Dart source inventory**; it does not prove that every possible persistence route in external plugins, generated code, native platform code or future source is covered. No fifth direct producer was found in the complete current `lib/` Dart tree. The already confirmed direct-save producers remain sufficient to fail the no-bypass condition.
+
+### 27.4 Gate adjudication
+
+- **JCR-03:** remains **CONTRADICTED BY INSPECTED PRODUCTION DART ROUTES**; Core sole admission is not enforced on the confirmed direct-save paths.
+- **JCR-05/JCR-06/JCR-07/JCR-08:** remain **NOT EVIDENCED / NOT ENFORCED IN THE INSPECTED PERSISTENCE API**.
+- **JCR-09:** remains **FAIL**; complete `lib/` Dart inventory did not remove the direct-save bypasses. This is now a complete source-tree finding for production Dart, not an owner-attested cross-platform guarantee.
+- **JCR-10/JCR-11/JCR-12:** remain **NOT EVIDENCED** by the inspected producer/test sources.
+- **IG-01: NOT PASSED / PHASE HOLD.** Full production Dart inventory closure does not satisfy the Core admission and Persistence commit contracts; it confirms the bypass routes.
+- **IG-02…IG-08: OPEN / NOT ADJUDICATED AS PASSED.**
+- **A-09:** production Dart route inventory is **COMPLETE FOR THE EXACT INSPECTED `lib/` TREE**; global/cross-platform owner-attested no-bypass coverage remains **NOT ESTABLISHED**.
+- **Owner policy:** unchanged. No new owner decision requested.
+- **Authorization boundary:** read-only repository inspection and this documentation update only; no code or test changes, no test execution, no CI/build/APK/device activity, and no import/restore/PDF/print execution.
+
+**Single next step:** stop repeating the production Dart route inventory. The remaining blocker is no longer an unidentified Dart producer; it is the missing enforced Core/Persistence boundary and current owner-backed evidence for its contract. IG-01 remains held until that boundary is implemented and evidenced under explicit authorization. Do not start IG-02.
