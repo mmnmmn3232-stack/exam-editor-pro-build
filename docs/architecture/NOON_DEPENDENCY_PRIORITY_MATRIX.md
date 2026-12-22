@@ -1206,3 +1206,88 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 **الخطوة التالية الوحيدة:** إعداد مصفوفة feasibility/reconciliation لحالات A-01…A-10، تبدأ بتحديد ما يمكن إثباته من المصدر الحالي وما يتطلب قرارًا تقنيًا من Core/Persistence/CH owners؛ لا تنفيذ ولا اختبار ولا تجميد عقد قبل تفويض مستقل.
 
 **حد التفويض:** توثيق ومصالحة فقط. لم يتغير كود أو مخطط أو migration أو اختبارات أو CI أو APK أو جهاز أو PDF/طباعة، ولم يتغير أي فرع محمي أو يحدث دمج.
+
+
+---
+
+## 21. Round 10 — مصفوفة جدوى وإثبات A-01…A-10 لبوابة IG-01
+
+**الغرض:** تصنيف كل التزام في IF-01/IF-02 إلى ما هو محسوم كسياسة، وما تدعمه أدلة المصدر الحالية المتاحة، وما لا يمكن حسمه دون عقد/تنفيذ/اختبار. هذه الجولة لا تعيد تصميم العقد ولا تختار تقنية.
+
+### 21.1 قاعدة تقييم الأدلة
+
+- **BASELINE ACCEPTED — POLICY ONLY:** قرار المالك أو القاعدة المعيارية محسومة؛ لا يعني وجود تنفيذ.
+- **SOURCE EVIDENCE — PRESENT:** توجد مشاهدة مصدر محددة تدعم الوصف، ضمن commit التدقيق المذكور فقط.
+- **SOURCE EVIDENCE — ABSENT IN AUDITED BASELINE:** لم يظهر المكون في نطاق المصدر الذي فُحص؛ لا تعمم النتيجة على commits لاحقة دون فحص جديد.
+- **CONTRACT REQUIRED:** لا يمكن استنتاج سلوك إنفاذي من السياسة؛ يلزم عقد مشترك محدد من المالكين التقنيين.
+- **EXECUTION EVIDENCE REQUIRED:** لا يحسمه النص أو source inspection وحدهما؛ يلزم اختبار قابل للتكرار وسجل نتيجة.
+- **OWNER DECISION REQUIRED:** لا يستخدم إلا إذا ظهر خيار سياسة غير محسوم يحتاج قرار المالك. لم يظهر في A-01…A-10 خيار سياسة جديد في هذه الجولة.
+
+**حد صلاحية المصدر:** سجل G3 Round 53 هو تدقيق قراءة فقط على commit `712d511f180816c805bf0c11fc559ba7e23b22ea`؛ لم يشغّل اختبارات ولم يغيّر الإنتاج. لذلك تُنسب مشاهداته إلى ذلك baseline، ولا تُعرض كفحص حديث لـHEAD الحالي. سجل C4-A1…A4 يصف مراجعة تصميم/مصدر جزئية، ولا يثبت التنفيذ أو الاختبار.
+
+### 21.2 مصفوفة A-01…A-10
+
+| ID | الادعاء/المطلب | ما يثبته المصدر المتاح | ما لا يثبته / نوع الفجوة | التصنيف العملي | أثره على IG-01 |
+|---|---|---|---|---|---|
+| A-01 | تفرد Operation ID ونطاق الإصدار وعدم التصادم | السياسة تعرف Operation ID كهوية عملية منطقية، وتفرقها عن Candidate ID وfingerprint وDocumentRevision؛ C4-B1 يذكر أن identity-generation/uniqueness غير مثبت | لا يوجد دليل issuer production أو نطاق uniqueness أو concurrent/restart collision test | BASELINE ACCEPTED — POLICY ONLY؛ CONTRACT REQUIRED؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ لا يمكن الوثوق بـlookup أو idempotency قبل هوية عملية فريدة |
+| A-02 | Candidate immutability وربط fingerprint بالمحتوى والسياق | السياسة تشترط immutable candidate وcanonical fingerprint؛ Round 53 وجد عدم وجود production Candidate model في baseline المدقق | لا يوجد enforcement مثبت يمنع تعديل المرشح بعد fingerprint، ولا fixtures mutation-after-freeze أو canonicalization mismatch | BASELINE ACCEPTED — POLICY ONLY؛ SOURCE EVIDENCE — ABSENT IN AUDITED BASELINE؛ CONTRACT + EXECUTION REQUIRED | مانع مباشر؛ exact-candidate receipt لا معنى إنفاذيًا له دون مرشح ثابت |
+| A-03 | Receipt أصيل ومقيد بالعملية/المستند/المرشح/السياق/الأساس ويُستهلك مرة واحدة | C4-A2 يثبت أن مبادئ الربط وsingle-use/nonce موجودة في التصميم | لا concrete receipt representation/API، ولا Persistence verifier/consumption أو durable consumption/recovery؛ Round 53 لم يجد receipt model إنتاجيًا | BASELINE ACCEPTED — POLICY ONLY؛ CONTRACT REQUIRED؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ لا يمكن السماح بالـCommit قبل تحقق commit-boundary |
+| A-04 | خطية الالتزام وCAS/expected revision ومنع السباق وABA | التصميم يحدد Persistence owner للإصدار وCAS؛ C4-A3 يذكر generation+sequence، absence proof للإنشاء، generation جديدة لإعادة الإنشاء | لا transaction/linearization proof أو CAS enforced؛ Round 53 وصف save يستخدم SQLite `ConflictAlgorithm.replace` ولا يطبق البروتوكول | BASELINE ACCEPTED — POLICY ONLY؛ SOURCE EVIDENCE — RAW REPLACE IN AUDITED BASELINE؛ CONTRACT + EXECUTION REQUIRED | مانع مباشر؛ لا إثبات أن مرشحًا واحدًا فقط يلتزم على الأساس المتوقع |
+| A-05 | ذرية الحالة المستندية والإصدار ونتيجة العملية واستهلاك receipt والتزامات التسليم | Round 47/48 يحدد النتيجة والالتزامات عند Commit كاتجاه حاكم؛ Bundle B يحدد dual obligations | لا دليل على حد دائم ذري يجمعها؛ Round 53 لم يجد delivery/outbox/inbox أو operation ledger في baseline | BASELINE ACCEPTED — POLICY ONLY؛ CONTRACT REQUIRED؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ قد تظهر حالة مستند دون نتيجة موثوقة أو obligations مكتملة |
+| A-06 | مصالحة COMMIT_INDETERMINATE دون blind retry أو duplicate commit | قواعد المصالحة معتمدة؛ Round 53 يذكر عدم وجود authoritative operation lookup/reconciliation في baseline | لا interruption matrix منفذة أو durable lookup أو crash/restart evidence | BASELINE ACCEPTED — POLICY ONLY؛ SOURCE EVIDENCE — ABSENT IN AUDITED BASELINE؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ لا يمكن تصنيف نتيجة الانقطاع بأمان |
+| A-07 | استرجاع نتيجة عملية قديمة بعد كتابة أحدث | القاعدة صريحة: نتيجة Operation ID الأصلية وإصدارها لا يستنتجان من current revision | لا operation ledger/lookup مثبت ولا test يثبت حفظ النتيجة الأصلية بعد later writer | BASELINE ACCEPTED — POLICY ONLY؛ CONTRACT + EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ خطر إعادة تطبيق عملية ملتزمة أو فقدان نتيجتها |
+| A-08 | اكتمال lookup والاحتفاظ؛ غياب السجل لا يعني NOT_COMMITTED تلقائيًا | القاعدة صريحة بأن absence لا يثبت عدم الالتزام دون إثبات completeness/coverage/retention | لا ledger completeness/retention/compaction contract ولا دليل تغطية لجميع commit linearization points | BASELINE ACCEPTED — POLICY ONLY؛ CONTRACT REQUIRED؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ لا يمكن تحويل missing record إلى definitive non-commit |
+| A-09 | عدم وجود producer bypass لكل مسارات الإنشاء/الحفظ/الاستيراد/الاستعادة | Round 53 رصد direct save في editor، وbackup_service، وlegacy_import_service؛ IF-08 سجل أن new-document route يحتاج إثباتًا مستقلًا | لا source proof حديث لكل route ولا negative test يمنع raw save؛ فحص Round 53 يعود إلى baseline محدد | SOURCE EVIDENCE — BYPASSES PRESENT IN AUDITED BASELINE؛ CONTRACT + FRESH SOURCE COVERAGE + EXECUTION REQUIRED | مانع مباشر؛ وجود مسار واحد خارج boundary يبطل ادعاء السلطة الواحدة |
+| A-10 | مصفوفة تنفيذ حالات الهوية/الإيصال/التزامن/الانقطاع/الاستعادة/replay | المتطلبات والحالات السلبية معرفة في Round 47 وRound 9؛ Round 53 لم يشغّل الاختبارات، وCI #921 فشل في Analyze قبل Test/Build | لا نتائج اختبار ناجحة أو fault-injection/restart evidence في السجل المدقق؛ CI الفاشل ليس نتيجة اختبار قبول | BASELINE ACCEPTED — TEST SPEC ONLY؛ EXECUTION EVIDENCE REQUIRED | مانع مباشر؛ لا يمكن إعلان IG-01 PASS من وجود متطلبات اختبار فقط |
+
+### 21.3 تجميع الفجوات حسب نوع العمل
+
+| نوع العمل | العناصر | المخرج اللازم | هل هو قرار مالك جديد؟ |
+|---|---|---|---|
+| عقد Core/Persistence/CH مشترك | A-01، A-03، A-04، A-05، A-07، A-08 | تعريف enforceable identity/receipt/commit/result/lookup guarantees، بما لا يتعارض مع Round 47/48 | لا؛ تفصيل تقني مشترك ضمن السياسة المعتمدة |
+| عقد المنتج والمرشح | A-02 | ضمان immutable candidate وcanonicalization context وربطهما بالـreceipt | لا؛ تجسيد للقاعدة المعتمدة |
+| تغطية مسارات الإنتاج | A-09 | جرد source call paths على commit حديث لكل producer، وإثبات مرورها بالحد المشترك أو تسجيل exception محدد | لا؛ إثبات/تصحيح توافق |
+| اختبارات تنفيذية | A-01…A-10 | uniqueness/concurrency/negative receipt/crash windows/later writer/lookup completeness/no-bypass/restart/replay | لا؛ تنفيذ خطة الإثبات بعد التفويض |
+| مراجعة التعارض | عند ظهور تعارض حقيقي فقط | exception موثق مع source lines وقرار مالك إن كان يمس السياسة | فقط إذا تعذر حله داخل السياسة المعتمدة |
+
+### 21.4 ترتيب معالجة الأدلة دون حلقة مراجعة
+
+1. **A-09 source coverage** بالتوازي مع صياغة العقود: لأنه يحدد حدود جميع producers، ويكشف أي مسار لا يمر بالبوابة.
+2. **A-01 + A-02**: تثبيت هوية العملية وثبات المرشح قبل أن يصبح receipt قابلًا للتحقق.
+3. **A-03**: عقد receipt والتحقق والاستهلاك المرتبط بمحاولة commit.
+4. **A-04 + A-05**: عقد commit linearization/CAS والذرية وحدود النتيجة.
+5. **A-07 + A-08**: عقد authoritative outcome lookup والاحتفاظ وشمولية المصالحة.
+6. **A-06**: مصفوفة fault/restart النهائية المبنية على العقد السابق.
+7. **A-10**: تشغيل حزمة قبول واحدة تغطي الحالات السابقة وتربط النتائج بالـsource revision.
+
+هذا ترتيب اعتماديات مقترح للتوثيق؛ لا يعني أن أي عنصر بدأ تنفيذه أو اجتاز.
+
+### 21.5 ما يمكن حسمه الآن وما لا يمكن
+
+**حُسم من المصدر:**
+- السياسة المطلوبة لكل A-01…A-10 موجودة في Round 47/48 أو متطلبات C4/IG ذات الصلة.
+- لا يوجد قرار سياسة مالك جديد مطلوب في هذه الجولة.
+- مصدر G3 Round 53 يثبت فجوة تنفيذية واضحة في baseline المدقق: لا Core/receipt/CAS/operation reconciliation production path؛ save أساسي بـSQLite replace؛ لا durable delivery machinery؛ وثلاثة مسارات direct-save ظاهرة في editor/import/backup restore.
+- CI #921 لم يقدم passing tests: Analyze فشل، وTest وBuild تم تخطيهما. لا يجوز وصفه بأنه فشل اختبار G3؛ الاختبارات لم تُنفذ في ذلك التشغيل.
+
+**لا يمكن حسمه من الأدلة الحالية:**
+- هل تغيّر أي من هذه المسارات في commits أحدث من baseline التدقيق؟
+- كيف ستُفرض الهوية والـreceipt والذرية والlookup في التنفيذ؟
+- هل توجد اختبارات لاحقة غير موثقة هنا؟
+- هل توجد آلية تمنع producer bypass في المسارات غير التي أظهرها audit؟
+
+الإجابة عن ذلك تتطلب تفويضًا لفحص source الحالي أو تنفيذ/اختبار؛ لا نستبدل غياب الدليل بادعاء غياب مطلق أو بقبول افتراضي.
+
+### 21.6 قرار Round 10 وحالة IG-01
+
+- **A-01…A-10: 10/10 مصنفة** من حيث السياسة، دليل المصدر المتاح، نوع الفجوة، والمخرج المطلوب.
+- **OWNER DECISION REQUIRED: 0** في هذه الجولة.
+- **EVIDENCE PASS: 0/10**؛ لا توجد أدلة تنفيذ/اختبار جديدة في هذه الجولة.
+- **IG-01: NOT PASSED / PHASE HOLD**؛ لأن الهوية والمرشح والإيصال والالتزام والنتيجة والمصالحة وعدم التجاوز لم تثبت كعقد قابل للإنفاذ مع أدلة.
+- لا نعيد فتح Round 48 أو Bundle A أو Bundle B policy.
+- لا نختار API أو schema أو storage أو commit algorithm.
+- لا نبدأ IG-02 ولا نعتبر صياغة العقد بديلًا عن proof.
+
+**الخطوة التالية الوحيدة:** إعداد **Joint Technical Contract Reconciliation Sheet** لأصحاب Core وPersistence وCommand & History، يحول فجوات A-01…A-08 إلى أسئلة تعاقدية مغلقة المخرج (قبول/رفض/غير محسوم + دليل مطلوب)، مع إبقاء A-09 كمسار source-coverage مستقل. لا يُجرى تعديل كود أو اختبار أو CI أو migration دون تفويض صريح.
+
+**حد التفويض:** قراءة المصادر وتحديث وثيقة المصفوفة فقط. لا تغييرات كود أو API/schema/storage، ولا اختبارات أو CI أو APK أو جهاز أو PDF/طباعة، ولا merge أو تعديل للفروع المحمية.
