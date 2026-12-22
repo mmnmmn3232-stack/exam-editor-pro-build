@@ -1942,3 +1942,241 @@ No contradiction was found in the ownership boundaries. A material distinction i
 - No code, schema, migration, tests, CI, build, APK, device, import/restore, PDF or print operation was performed.
 
 **Single next step:** stop broad document/source inventory. The remaining blocker is not an unresolved architecture-definition or hidden non-Dart source question; it is the absent production-enforced Core admission → Persistence commit boundary and its owner-backed verification. Any implementation or test execution must wait for separate explicit authorization. Do not start IG-02.
+
+
+---
+
+## 33. Round 22 — Unified source census, evidence classification and cross-record reconciliation (read-only)
+
+**Source repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
+**Source branch:** `phase-2-engine-map`  
+**Source HEAD:** `600e59bcb427ff9a7b11c093e73f534a62fc41c2`  
+**Recursive Git tree:** `0afd933c0d425bb252499f35fa2aa65f0ed92efc` — `truncated=false`; 175 total tree entries, comprising **146 tracked files**.  
+**Draft branch:** `docs/noon-dependency-priority-matrix-v0.3`  
+**Draft base blob SHA:** `41b49f2bd135919f894057490dc6f2d48dcf09cf`  
+**Method:** Read-only GitHub tree and file inspection. No code, test, CI, build, APK, device, import/restore, PDF or print operation was run.
+
+### 33.1 Exact source census and deduplicated count
+
+The census counts each tracked blob path once at the pinned source HEAD. Directories are not files. Repeated mentions of the same path in multiple audit documents are one source entry, not multiple sources.
+
+| Source class | Unique tracked files | Interpretation |
+|---|---:|---|
+| Architecture, contract, decision, research and audit documents | 73 | Includes current controlling records, proposals, superseded pointers and historical audit rounds; these do not all have equal authority. |
+| Application Dart source under `lib/` | 19 | Source files; source presence alone does not prove a reachable production workflow or runtime behavior. |
+| Dart test source under `test/` | 20 | Authored tests; no execution is implied. Eleven are under `test/engine_poc/` and remain PoC-oriented test sources. |
+| Isolated E5 renderer PoC project | 4 | Separate project files under `poc/e5_renderer/`; not part of production application integration. |
+| GitHub Actions workflow definitions | 2 | Workflow configuration, not evidence that a workflow ran at this HEAD. |
+| Other project documents | 4 | Requirements, rebuild/template and legacy-recovery references. |
+| Legacy test fixtures | 5 | One README and four JSON fixture files; data inputs, not test results. |
+| Application assets | 14 | Fonts and images; resources, not independent implementation/acceptance evidence. |
+| Root configuration and project metadata | 5 | README, package/configuration and repository metadata files. |
+| **Total** | **146** | **146 unique tracked file paths; no duplicate path counted twice.** |
+
+The 20 Dart test files include the 11 files in `test/engine_poc/`; those 11 are not added again to the total. Likewise, the four isolated E5 PoC files are counted once under their own directory and are not part of the `test/` count.
+
+### 33.2 Controlling records directly reconciled
+
+| Record | Blob SHA at `phase-2-engine-map` | Role and adjudication |
+|---|---|---|
+| `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `38a81019851bfa3927ccd87c59e3fa816d7e802e` | Planning-only definition for CH, Persistence, Page Flow and PDF & Print; explicitly distinguishes source-observed findings, authored tests and executed evidence. |
+| `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `e7564922567901170b08726b17c6cd1d90164941` | Defines target edges and owner boundaries; expressly distinguishes intended relationships from implementation evidence. G3 Round 53 classifies the asset registry as PoC-only and direct producer bypasses as source-observed. |
+| `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `f0e5b129fb36b86831089dc04b04559da2219208` | Core implementation definition and later acceptance requirements; not evidence of production implementation. |
+| `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | `bbca414120ef2619f4761ce73971e8df58bd231f` | Traceability from Core requirements to sources and required future evidence; authored tests are not Core-admission proof. |
+| `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | Consolidated functional-audit dispositions; audit closure is distinct from technical/production closure. |
+| `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | `db6db7f8a40399b40111ffcc25c6653da4a7215c` | Command & History audit/planning record; its source and test inventories do not imply execution or production conformance. |
+| `PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` | `0c05bbcf59b5ef512bd2175f55d78107f4e82e90` | Persistence source/test/fixture inventory and bounded static findings; no test execution inferred. |
+| `PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md` | `3c832f5f3707aa39b8e05ce6b04d22bb56281149` | Page Flow source and authored-test findings; prepared-fragment fixtures do not prove fragment generation or integration. |
+| `PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md` | `4b4bf36af2ffc81630908ec7ac8f65f148195480` | PDF & Print source and authored-test findings; PDF generation/CI does not establish physical print acceptance. |
+| `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `9b03b6507059254298ce3b4666e7192ed2a541d5` | Consolidated seven-engine/five-system functional audit register; its audit closures remain distinct from production implementation. |
+| `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` | `0354b730e442b56075f0b21278830640ce0f3e8a` | Confirms five-system ownership and dependency reconciliation at documentation scope only; no interface freeze or implementation authorization. |
+
+**Cross-record result:** no ownership contradiction was found between the four-system implementation-definition matrix and the shared-system/engine edge ledger in the inspected controlling statements. The matrix defines work packages and acceptance obligations; the ledger defines directed/mediated relationships and edge ownership. Neither turns a target edge into a current runtime path. Historical status statements in older sections remain subordinate to their later explicit addenda and system-specific closure records.
+
+### 33.3 PoC, test and later-source classification
+
+| Evidence item | Exact path / reference | Correct class | What it does not prove |
+|---|---|---|---|
+| E5 renderer comparison | `poc/e5_renderer/README.md`, `lib/main.dart`, `pubspec.yaml`, `test/renderer_poc_test.dart` | Four-file isolated PoC project | Production renderer adoption, editor integration, canonical chemistry model, PDF fidelity, device acceptance or licensing clearance. The README explicitly says no production dependency adoption is implied. |
+| E5 PoC workflow | `.github/workflows/e5-renderer-poc.yml` | Isolated PoC CI workflow definition | A successful run at the inspected source HEAD. The workflow file is configuration, not a run result. |
+| Assets registry experiment | `test/engine_poc/assets_registry_poc_test.dart` | Research-only in-memory PoC test source | Production AssetId registry, filesystem lifecycle, DB/filesystem atomicity, reference accounting or recovery. Its source comment explicitly says it is not the production asset schema. |
+| Other engine PoC tests | `test/engine_poc/*.dart` (11 files) | Authored experimental test sources | Production engine modules, integrated editor workflows or accepted runtime behavior. |
+| Main app tests | `test/*.dart` and `test/models/*.dart` | Authored test sources | Passing status unless an exact commit-bound run is separately identified; these files were not executed in this round. |
+| Branch-specific engine/text sources cited in audit Rounds 48–52 | Branch/commit-specific source pins in those audit records | Branch-local candidates, diagnostic sources or authored tests | Merged production integration. The cited audits explicitly distinguish branch-local implementation, authored tests and exact-commit CI from current working-branch production and physical acceptance. |
+| Vector PDF exporter cited in audit Rounds 53–54 | `feature/vector-pdf-export/...` in the historical source record | Unmerged PoC / branch-only candidate | Approved PDF renderer, import semantics, production integration or device/print acceptance. |
+
+The later source reviews inspected for this classification include audit Rounds 44 and 46–55, the engine-map research records, the G3 inverse/replay worksheet, and the current PoC/test/workflow files. Those records consistently distinguish authored test sources, branch-local code, PoCs, exact-commit CI and physical acceptance. A test source or workflow definition is not itself an executed result.
+
+**Misclassification finding:** no instance was found in the inspected controlling matrix, edge ledger, audit execution plans or later source/PoC reconciliation records where `poc/e5_renderer`, the in-memory Assets PoC, or an authored test was validly presented as production-conformance proof. Earlier records do contain PoC and branch-specific evidence, but the later reconciliations label and limit it correctly. This is a bounded finding for the records and paths listed above, not a claim that every historical statement in every commit has been exhaustively re-audited.
+
+### 33.4 Missing or unpinned authority source
+
+The filename census found no `NOON_MASTER_ARCHITECTURE_V4_9.md` or equivalent `NOON_MASTER_ARCHITECTURE` path in either the inspected `phase-2-engine-map` tree or the repository `main` tree. The earlier Round 1 statement that V4.9 was read remains a historical record, but this round cannot bind that master document to a current in-repository path/blob SHA. It is therefore recorded as an **external/unpinned authority reference**, excluded from the 146-file count, and must not be silently represented as a file verified in this census.
+
+Similarly, documents whose contents point to the legacy repository or to other feature branches remain historical/external or branch-local evidence. They are not counted as current `phase-2-engine-map` production files, and their code/test/CI results are not transferred to the current production baseline.
+
+### 33.5 Complete deduplicated tracked-path register
+
+Each tracked blob path below has one stable census ID for this exact tree snapshot. The class is a source-type label, not a claim that the file is approved or proves runtime behavior.
+
+| Source ID | Class | Exact tracked path | Evidence limit |
+|---|---|---|---|
+| SRC-001 | CI workflow definition | `.github/workflows/e5-renderer-poc.yml` | Workflow configuration only; a run must be separately pinned to prove execution |
+| SRC-002 | CI workflow definition | `.github/workflows/flutter-ci.yml` | Workflow configuration only; a run must be separately pinned to prove execution |
+| SRC-003 | Root project configuration / metadata | `.gitignore` | Build/configuration context; not feature acceptance evidence |
+| SRC-004 | Root project configuration / metadata | `FONT-INVENTORY.md` | Build/configuration context; not feature acceptance evidence |
+| SRC-005 | Root project configuration / metadata | `README.md` | Build/configuration context; not feature acceptance evidence |
+| SRC-006 | Root project configuration / metadata | `analysis_options.yaml` | Build/configuration context; not feature acceptance evidence |
+| SRC-007 | Application asset | `assets/fonts/aldewantom.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-008 | Application asset | `assets/fonts/arial.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-009 | Application asset | `assets/fonts/font.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-010 | Application asset | `assets/fonts/font700.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-011 | Application asset | `assets/fonts/g4_5899792387474983077.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-012 | Application asset | `assets/fonts/nasa_n.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-013 | Application asset | `assets/fonts/nasa_soft154.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-014 | Application asset | `assets/fonts/nasa_soft160.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-015 | Application asset | `assets/fonts/nasa_soft44.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-016 | Application asset | `assets/fonts/nasa_soft55.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-017 | Application asset | `assets/fonts/s4_5904295987102353672.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-018 | Application asset | `assets/fonts/u4_5899792387474983078.ttf` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-019 | Application asset | `assets/images/official_exam_template_v2.png` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-020 | Application asset | `assets/images/school_logo.jpg` | Runtime/design resource; not independent implementation or acceptance evidence |
+| SRC-021 | Architecture Decision Record | `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | Decision record; approval/status must be read from its own text |
+| SRC-022 | Architecture Decision Record | `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | Decision record; approval/status must be read from its own text |
+| SRC-023 | Architecture / contract / audit / research | `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-024 | Architecture / contract / audit / research | `docs/architecture/DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-025 | Architecture / contract / audit / research | `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-026 | Decision and feature inventory | `docs/architecture/PHASE-2_3_COMPREHENSIVE_DECISION_FEATURE_INVENTORY.md` | Controlling inventory; individual items retain their own approval/status |
+| SRC-027 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-028 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-029 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-030 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-031 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-032 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-033 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-034 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-035 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-036 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-037 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-038 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-039 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-040 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-041 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-042 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-043 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-044 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-045 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-046 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_FINAL_CLOSURE_REVIEW.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-047 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-048 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-049 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-050 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-051 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-052 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-053 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-054 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-055 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-056 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-057 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_PAGE_FLOW_CLOSURE_ADEQUACY_CHALLENGE.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-058 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_PDF_IMPORT_AND_PRINT_BOUNDARIES_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-059 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-060 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-061 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-062 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-063 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-064 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-065 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-066 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-067 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-068 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-069 | Architecture / contract / audit / research | `docs/architecture/PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-070 | Architecture / contract / audit / research | `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-071 | Architecture / contract / audit / research | `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-072 | Architecture / contract / audit / research | `docs/architecture/UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md` | Classify authority per document and latest addendum; not all are approved decisions |
+| SRC-073 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-35_LEGACY_PHASE_SUPERSESSION_AND_ADR_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-074 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-36_VIDEO_SOURCE_02_03_FEATURE_COVERAGE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-075 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-37_SOURCE01_AND_GRADE_ROADMAP_SUPERSESSION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-076 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-38_LEGACY_TEMPLATE_AND_RECOVERY_SOURCE_PIN_AUDIT.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-077 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-39_LEGACY_PARITY_E1_AND_HISTORICAL_GATE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-078 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-40_DOCUMENT_CORE_PERSISTENCE_G3_EVIDENCE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-079 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-080 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-42_HANDOFF_CURRENT_STATE_CORRECTION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-081 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-43_LEGACY_BRANCH_FEATURE_SOURCE_PIN_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-082 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-44_ASSET_FONT_AND_DEPENDENCY_PARITY_AUDIT.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-083 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-45_PHASE_GATE_AND_MONETIZATION_ADR_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-084 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-46_BRANCH_SOURCE_AND_CI_EVIDENCE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-085 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-086 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-48_BUILD_BRANCH_TREE_AND_SOURCE_PIN_AUDIT.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-087 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-088 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-50_APP_AND_POC_SOURCE_OMISSION_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-089 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-090 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-52_TEXT_BRANCH_EVIDENCE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-091 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-092 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-093 | Historical audit / reconciliation | `docs/architecture/audits/ROUND-55_E1_CROSS_REPOSITORY_EVIDENCE_RECONCILIATION.md` | Historical snapshot; preserve chronology; not automatically current authority |
+| SRC-094 | Requirements / recovery / implementation reference | `docs/legacy-app-recovery/README.md` | Reference or requirement source; authority depends on owner approval/status |
+| SRC-095 | Requirements / recovery / implementation reference | `docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md` | Reference or requirement source; authority depends on owner approval/status |
+| SRC-096 | Requirements / recovery / implementation reference | `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` | Reference or requirement source; authority depends on owner approval/status |
+| SRC-097 | Requirements / recovery / implementation reference | `docs/requirements/REQUIREMENTS_SPEC.md` | Reference or requirement source; authority depends on owner approval/status |
+| SRC-098 | Application Dart source | `lib/app/app_locale.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-099 | Application Dart source | `lib/app/app_theme.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-100 | Application Dart source | `lib/app/exam_editor_app.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-101 | Application Dart source | `lib/data/backup_service.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-102 | Application Dart source | `lib/data/exam_database.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-103 | Application Dart source | `lib/data/exam_pdf_export_service.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-104 | Application Dart source | `lib/data/legacy_import_service.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-105 | Application Dart source | `lib/features/editor/exam_editor_page.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-106 | Application Dart source | `lib/features/editor/exam_management_pages.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-107 | Application Dart source | `lib/features/editor/exam_tools_page.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-108 | Application Dart source | `lib/features/editor/math_symbol_picker.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-109 | Application Dart source | `lib/features/editor/question_layout.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-110 | Application Dart source | `lib/features/editor/question_template_picker.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-111 | Application Dart source | `lib/features/editor/yemen_emblem.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-112 | Application Dart source | `lib/features/exams/exam_home_page.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-113 | Application Dart source | `lib/features/settings/settings_page.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-114 | Application Dart source | `lib/main.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-115 | Application Dart source | `lib/models/exam_document.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-116 | Application Dart source | `lib/widgets/exam_paper_template.dart` | Source-observed code candidate; static presence is not runtime proof or full production integration |
+| SRC-117 | Isolated PoC project | `poc/e5_renderer/README.md` | Research only; not production integration or technology approval |
+| SRC-118 | Isolated PoC project | `poc/e5_renderer/lib/main.dart` | Research only; not production integration or technology approval |
+| SRC-119 | Isolated PoC project | `poc/e5_renderer/pubspec.yaml` | Research only; not production integration or technology approval |
+| SRC-120 | Isolated PoC project | `poc/e5_renderer/test/renderer_poc_test.dart` | Research only; not production integration or technology approval |
+| SRC-121 | Root project configuration / metadata | `pubspec.yaml` | Build/configuration context; not feature acceptance evidence |
+| SRC-122 | Authored PoC test source | `test/engine_poc/assets_registry_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-123 | Authored PoC test source | `test/engine_poc/canvas_gesture_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-124 | Authored PoC test source | `test/engine_poc/canvas_resize_handle_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-125 | Authored PoC test source | `test/engine_poc/canvas_selection_resize_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-126 | Authored PoC test source | `test/engine_poc/canvas_snap_move_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-127 | Authored PoC test source | `test/engine_poc/canvas_transform_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-128 | Authored PoC test source | `test/engine_poc/canvas_viewport_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-129 | Authored PoC test source | `test/engine_poc/geometry_primitives_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-130 | Authored PoC test source | `test/engine_poc/math_renderer_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-131 | Authored PoC test source | `test/engine_poc/question_model_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-132 | Authored PoC test source | `test/engine_poc/text_rtl_poc_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-133 | Authored test source | `test/exam_database_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-134 | Authored test source | `test/exam_document_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-135 | Authored test source | `test/exam_pdf_export_integration_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-136 | Test fixture / sample data | `test/fixtures/legacy_documents/README.md` | Input data only; not a test result or production capability |
+| SRC-137 | Test fixture / sample data | `test/fixtures/legacy_documents/legacy-custom-decimals.json` | Input data only; not a test result or production capability |
+| SRC-138 | Test fixture / sample data | `test/fixtures/legacy_documents/legacy-defaults.json` | Input data only; not a test result or production capability |
+| SRC-139 | Test fixture / sample data | `test/fixtures/legacy_documents/legacy-imported-multipage.pdf-pages.json` | Input data only; not a test result or production capability |
+| SRC-140 | Test fixture / sample data | `test/fixtures/legacy_documents/legacy-imported-pdf.json` | Input data only; not a test result or production capability |
+| SRC-141 | Authored test source | `test/legacy_document_fixtures_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-142 | Authored test source | `test/math_symbol_picker_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-143 | Authored test source | `test/models/exam_document_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-144 | Authored test source | `test/question_layout_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-145 | Authored test source | `test/question_template_picker_test.dart` | Test source only; execution/pass status requires an exact run |
+| SRC-146 | Authored test source | `test/widget_test.dart` | Test source only; execution/pass status requires an exact run |
+
+### 33.6 Gate and next-step disposition
+
+- The source census is complete for the exact 146 tracked files at `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; this is a tree/path inventory, not a claim that every file's entire contents were semantically reviewed.
+- The matrix/edge ownership reconciliation found no contradiction in the controlling statements reviewed.
+- No PoC, authored test or workflow definition was promoted to production-conformance evidence.
+- **IG-01 remains NOT PASSED / PHASE HOLD.** The current production source still does not demonstrate the required enforced Core-admission → Persistence exact-candidate commit/reconciliation boundary.
+- **IG-02…IG-08 remain OPEN; IG-02 is not started.**
+- No code, tests, CI, build, APK, device, migration, import/restore, PDF or print operation was performed.
+
+**Correction to Round 21 carry-forward:** its final suggestion to move directly to Core → Persistence implementation was not the next action required by the dependency-priority draft. Round 20's documentary instruction controls: reconcile the system definitions and edge ledger, and verify evidence classification before any later stage. Round 22 performs that documentary reconciliation and creates the deduplicated source census; it does not authorize implementation.
+
+**Single next documentary step:** create a claim-to-source traceability pass over the dependency and priority statements in this draft, linking each material claim to the relevant `SRC-###` entries, the authority level of that source, and its evidence class. Keep the source revision pinned and do not start IG-02 or implementation.
