@@ -721,3 +721,117 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 - كل الأولويات في §15.6 مقترحة؛ لا تُعامل كقرار مالك.
 
 **الخطوة المقترحة التالية:** إعداد مصفوفة outcome-by-outcome للبوابة P0: ربط Core admission outcomes بنتائج Persistence commit وبحالة History، وإظهار ما الذي يمكن إثباته من العقود الحالية وما الذي يتطلب قرار مالك أو دليلًا تقنيًا. لا نختار آلية recovery ولا API ولا schema قبل حسم مصدر السلطة والأسئلة المفتوحة.
+
+
+---
+
+## 16. Round 5 — مصفوفة نتائج Core Admission × Persistence Commit × History State
+
+**الحالة:** مصفوفة تحليلية مستخلصة من العقود/النتائج الموثقة في سجل Command & History وسجل الحواف؛ ليست API مجمدة ولا قرار recovery جديدًا.  
+**المصادر:** سجل المحركات والأنظمة §17، ولا سيما G3 outcome reconciliation وG3 blockers؛ سجل الحواف §5.3؛ Round 4 في هذه الوثيقة.  
+**حدود الجولة:** لم تُعدّل ملفات التطبيق أو الاختبارات، ولم تُشغّل CI أو APK أو fault-injection. لم تُحسم Issues #17–#20، ولا يُفترض وجود رد مالك عليها.
+
+### 16.1 ثلاثة محاور مستقلة لا يجوز دمجها
+
+| المحور | السلطة/المالك | الحالات التي يمكن إثباتها من المصدر | ما لا يعنيه |
+|---|---|---|---|
+| Core Admission | Document Core وحده | ACCEPTED / REJECTED / BLOCKED | ACCEPTED لا يعني أن البيانات حُفظت دائمًا |
+| Persistence Commit | Persistence وحده | COMMITTED / ADMISSION_RECEIPT_INVALID / CANDIDATE_MISMATCH / REVISION_CONFLICT / STORAGE_FAILURE (rollback confirmed) / COMMIT_INDETERMINATE | نتيجة التخزين لا تمنح Core صلاحية قبول المرشح |
+| History publication | Command & History | لم تُثبت كل الحالات كـAPI نهائية؛ النشر/تحريك المؤشر بعد COMMITTED فقط، مع احتمال post-commit publication failure | commit الناجح لا يثبت أن History/session state تم تحديثها |
+
+**قاعدة الربط:** لا يُفسر أي محور بمعزل عن المحورين الآخرين. Core يقرر صلاحية المرشح، Persistence يقرر النتيجة الدائمة، وCH ينسق نتيجة العملية والتاريخ. لا توجد في المصدر أسماء حقول أو Dart types أو API signatures نهائية تسمح بتحويل هذه المصفوفة مباشرة إلى تنفيذ.
+
+### 16.2 مصفوفة النتائج الأساسية
+
+| # | Core Admission | Persistence result | Document durable state | History/cursor state المسموح | النتيجة المرئية للعملية | Retry / recovery | التصنيف |
+|---|---|---|---|---|---|---|---|
+| 1 | ACCEPTED | COMMITTED لنفس المرشح/receipt والـbase revision | الحالة المقبولة مثبتة على revision جديد | يسمح بنشر logical history entry واحدة وتحريك cursor بعد تأكيد COMMITTED | نجاح التغيير والحفظ؛ لا يعلن قبل اكتمال شروط نشر History المطلوبة للجلسة | لا تعاد mutation؛ duplicate publication يجب أن يكون idempotent، لكن آليته غير محسومة | المسار المستهدف؛ التنفيذ غير مثبت |
+| 2 | REJECTED | لا يجوز استدعاء Persistence | canonical document بلا تغيير من العملية المرفوضة | لا entry جديدة ولا cursor movement | رفض نطاقي/دلالي واضح، لا نجاح | تصحيح المدخلات ينتج طلبًا/مرشحًا جديدًا؛ لا تعاد محاولة المرشح المرفوض كما هو دون تغيير | قاعدة حاكمة موثقة |
+| 3 | BLOCKED | لا يجوز استدعاء Persistence | canonical document بلا تغيير من العملية المحجوبة | لا entry جديدة ولا cursor movement | العملية غير قابلة للمتابعة حاليًا؛ تعرض كحالة حظر لا كرفض نطاقي ولا نجاح | إزالة سبب الحظر ثم إعداد/قبول مرشح صالح وفق عقد جديد؛ تفاصيل retry مرتبطة بالسبب | قاعدة حاكمة موثقة |
+| 4 | ACCEPTED | ADMISSION_RECEIPT_INVALID | لا يثبت commit؛ لا تغيير canonical من العملية | لا entry ولا cursor movement | فشل تحقق عقد/إيصال، وليس نجاحًا | لا blind retry؛ يلزم إعادة بناء/تحقق admission receipt حسب العقد، مع بقاء آلية الإصدار والتحقق مفتوحة | نتيجة موثقة؛ آلية الإصلاح مفتوحة |
+| 5 | ACCEPTED | CANDIDATE_MISMATCH | لا يجوز حفظ مرشح مختلف عن exact admitted candidate | لا entry ولا cursor movement | فشل سلامة/مطابقة | لا يعاد استخدام إيصال المرشح المختلف؛ candidate المصحح يحتاج هوية/قبولًا جديدًا وفق سجل الحواف | نتيجة موثقة؛ enforcement غير مثبت |
+| 6 | ACCEPTED | REVISION_CONFLICT | التزام هذا المرشح لم يحدث؛ توجد حالة أحدث أو base revision غير صالح | لا entry ولا cursor movement لهذه العملية | تعارض يحتاج مصالحة، لا نجاح | reload/rebase، إنشاء candidate جديد، ثم Core admission جديد؛ لا إعادة commit على receipt/base القديم | قاعدة موثقة؛ CAS/atomicity غير مثبتين |
+| 7 | ACCEPTED | STORAGE_FAILURE مع rollback مؤكد | لا تغيير دائم من العملية؛ rollback confirmation شرط في هذا الصف | لا entry ولا cursor movement | فشل حفظ صريح | retry فقط بعد تصنيف الفشل والتأكد من rollback وصلاحية المرشح/الـbase؛ سياسة idempotency التفصيلية مفتوحة | نتيجة موثقة مشروطة |
+| 8 | ACCEPTED | COMMIT_INDETERMINATE | الحالة الدائمة مجهولة: قد يكون commit وقع أو لم يقع | يمنع نشر History أو تحريك cursor حتى المصالحة | لا نجاح ولا فشل نهائي مؤكد؛ حالة غير محسومة | يمنع blind retry. Persistence يملك authoritative reconciliation لنفس العملية/المرشح؛ lookup key وlinearization point ودليل durability ما زالت OPEN | blocker حرج BLK-CH-G3-01 |
+| 9 | ACCEPTED | COMMITTED، ثم فشل نشر History | المستند محفوظ durable بالفعل | History غير متزامن/غير متاح؛ لا يجوز الادعاء أن history entry نُشرت | committed document مع session-history inconsistency؛ لا نجاح كامل مضلل ولا وصفه بأنه لم يُحفظ | آلية retry/deduplication/replay/session disposition غير معتمدة؛ لا rollback أو outbox أو compensation مفترض | blocker حرج BLK-CH-G3-02 |
+| 10 | REJECTED أو BLOCKED | Persistence استُدعي رغم ذلك | خرق لحدود السلطة؛ حالة التنفيذ تحتاج تحقيقًا ولا تُصنف كمسار صالح | لا تنشأ History للعملية المخالفة؛ لا يمكن افتراض عدم وجود side effect دون فحص | خرق معماري/تنفيذي، وليس نتيجة تشغيل طبيعية | إيقاف المسار والتحقيق في أثر التخزين والمصالحة؛ لا تُخفِ الأثر بإعادة المحاولة | invariant violation |
+| 11 | ACCEPTED | COMMITTED لكن receipt/fingerprint/revision لا تثبت exact candidate | لا يمكن قبول النتيجة كإثبات أن المرشح المقبول نفسه حُفظ | لا History success claim حتى حل mismatch | نتيجة التزام غير كافية لإثبات العملية المقصودة | reconcile against authoritative stored revision; لا تنشئ success من تشابه سطحي | فجوة BLK-CH-G3-03 / evidence gate |
+
+**تنبيه:** الصف 11 ليس حالة مستقلة مجمدة في enum المصدر؛ هو بوابة إثبات مشتقة من مبدأ exact-candidate binding. لا يضيف نتيجة API جديدة.
+
+### 16.3 تسلسل النشر بعد COMMITTED
+
+بعد تأكيد Persistence أن exact admitted candidate أصبح durable:
+
+1. CH يربط نتيجة commit بهوية العملية والمرشح والـrevision المعني.
+2. يسمح بنشر logical history entry واحدة للعملية وتحريك cursor وفق lifecycle المستهدف.
+3. إذا فشل النشر، تبقى حقيقة document commit قائمة ولا يجوز تمثيلها كـrollback.
+4. لا يعاد تنفيذ mutation لمجرد إعادة محاولة نشر History.
+5. يجب أن تكون إعادة النشر، إن أجازها العقد لاحقًا، idempotent ومربوطة بهوية العملية والـrevision.
+6. **ما زال غير محسوم:** آلية النشر الذري أو outbox أو journal أو replay أو deduplication، وسياسة استمرار الجلسة/تعطيل Undo/Redo/إعادة فتحها بعد تعذر النشر. لا تختار هذه الوثيقة أيًا منها.
+
+### 16.4 قواعد Undo / Redo
+
+- Undo وRedo ليسا استثناءً من البوابات: ينتجان logical candidate، يمر عبر Core admission، ثم Persistence commit، ثم نتيجة History.
+- inverse/replay الدلالي مسؤولية المحرك المالك للبيانات؛ CH ينسق ولا يخترع inverse عامًّا لبيانات المحركات.
+- فشل Core admission أو Persistence قبل commit المؤكد لا يحرك cursor.
+- COMMIT_INDETERMINATE يمنع افتراض أن Undo/Redo لم يحدث أو حدث؛ يلزم reconciliation أولًا.
+- commit ناجح مع فشل نشر History يبقى فجوة حرجة نفسها؛ لا يجوز أن يتقدم cursor بصمت.
+- إعلانات inverse/replay من ملاك المحركات لم تثبت مكتملة في المصدر؛ سجل G3 يشير إلى 7/7 غير مكتملة في الموضع المشار إليه.
+
+### 16.5 ما هو محسوم وما يحتاج قرارًا/دليلًا
+
+| البند | ما يمكن اعتباره ثابتًا الآن | ما يزال مطلوبًا |
+|---|---|---|
+| Core authority | Core وحده يقبل/يرفض؛ REJECTED/BLOCKED لا يصلان Persistence | إثبات sole admission production path ورفض المسارات المباشرة |
+| Exact candidate | Persistence لا يحفظ إلا exact Core-admitted candidate | receipt/fingerprint binding، candidate identity، verifier ومكان enforcement |
+| Revision conflict | التعارض يتطلب reload/rebase وcandidate/admission جديدين | expected revision وCAS/atomic commit proof |
+| Storage failure | rollback-confirmed failure لا ينشئ History | كيف يثبت rollback، وتمييز الفشل المعلوم من indeterminate |
+| COMMIT_INDETERMINATE | يمنع النجاح الكاذب وblind retry وHistory advancement | Persistence authoritative lookup key، linearization point، durability proof، crash/fault-injection evidence |
+| Post-commit History failure | لا يمحو حقيقة commit ولا يجوز افتراض rollback | owner-approved session disposition، idempotent publication/recovery design، duplicate prevention |
+| History lifetime | سجل الحواف يذكر أن History session-only؛ restart يبدأ session جديدة | سياسة الجلسة الحالية عند publication failure، واستعادة قابلية Undo/Redo |
+| Engine notification | الإشعار يأتي بعد commit، ويُفصل عن document durability | recipients، retries، acknowledgements، idempotency؛ المقترح غير مجمد |
+| Compound/Assets | لا يُسمح باعتبار document-only commit نجاحًا كاملًا عند وجود آثار E6 غير محسومة | E6 staging/promotion/reference atomicity/compensation، شرط عند دخول الأصول |
+
+### 16.6 حزمة الإثبات المطلوبة قبل رفع الحواجز
+
+| حزمة الدليل | الحالات التي يجب تغطيتها | الدليل المطلوب |
+|---|---|---|
+| A — Admission isolation | ACCEPTED / REJECTED / BLOCKED | Core tests تثبت sole authority، وعدم وصول REJECTED/BLOCKED إلى Persistence، وثبات canonical state عند الرفض/الحظر |
+| B — Exact-candidate commit | COMMITTED / RECEIPT_INVALID / CANDIDATE_MISMATCH / REVISION_CONFLICT | إثبات تطابق receipt/fingerprint/candidate/base revision عند حد الالتزام الذري؛ اختبار تحديثين على base واحد |
+| C — Known storage failure | STORAGE_FAILURE + rollback confirmed | fault injection مع إثبات عدم وجود durable mutation أو History entry |
+| D — Indeterminate commit | COMMIT_INDETERMINATE | fault injection حول نقطة الالتزام، crash/restart، authoritative lookup لنفس العملية، ومنع blind retry قبل reconciliation |
+| E — Post-commit publication | COMMITTED ثم History publication failure | حقن فشل بعد commit وقبل/أثناء النشر، وإثبات document durable منفصلًا عن History state، ثم إثبات recovery/deduplication بعد اعتماد السياسة |
+| F — Undo/Redo | Undo/Redo في كل فئات الفشل ذات الصلة | engine-owned inverse/replay، Core admission، commit gating، cursor invariants، stale/revision conflict behavior |
+| G — Compound operation | عملية تشمل document + AssetId إن وجدت | إثبات staged assets/reference closure/compensation/restore؛ لا يطبق على النص الخالص إلا إذا أدخل أصولًا |
+
+لا تُعد حزمة دليل مكتملة بمجرد وجود test plan أو authored test؛ يجب فصل: authored، executed locally، CI passed، device verified، accepted by owner.
+
+### 16.7 أثر المصفوفة على VS-01 وVS-02
+
+- **VS-01:** لا تُقبل الشريحة حتى تثبت الصفوف 1–9 ذات الصلة، بما فيها منع النجاح الكاذب في الصفين 8 و9. أما الصفوف 10 و11 فهي اختبارات حماية من خرق الحدود وفجوة الإثبات.
+- **VS-02:** تنطبق بوابات VS-01 نفسها على كل تحرير/نقل/Undo/Redo؛ ويضاف إثبات inverse/replay وثبات الهوية والترتيب والـfragments. لا يجوز قبول عملية النقل اعتمادًا على UI movement فقط.
+- **كلتا الشريحتين:** يمكن إعداد اختبارات failure injection والعقود بالتوازي، لكن لا يُعلن القبول قبل أدلة تنفيذية على المسار المتكامل.
+
+### 16.8 سجل الأسئلة والملكية المفتوحة
+
+الأسئلة التالية تظل على ملاكها المحددين في سجل المصدر، ولا تجيب عنها هذه الوثيقة نيابة عنهم:
+
+1. **Persistence / Issue #17:** ما authoritative lookup key وكيف يثبت commit أو عدمه بعد COMMIT_INDETERMINATE؟ وما durability/linearization point؟
+2. **Document Core / Issue #18:** كيف يصدر admission receipt ويرتبط بالـexact candidate/fingerprint/document identity؟
+3. **Command & History / Issue #19:** ما session outcome والسياسة المرئية عند durable commit مع History publication failure؟ وما retry/deduplication behavior؟
+4. **Persistence / Issue #20:** ما قواعد revision conflict وidempotent retry وreload/rebase ومنع duplicate commit؟
+5. **Engine owners:** أين declarations الخاصة بـinverse/replay لكل mutation، وكيف تثبت مع CH؟
+
+الحالة الإدارية المعروفة في المصدر: Issues #17–#20 مفتوحة وغير مسندة عند آخر توثيق متاح؛ لا يوجد في هذه الجولة استرجاع لردود جديدة أو تعيين مالك أو موعد.
+
+### 16.9 قرار الجولة الخامسة
+
+- اكتملت مصفوفة ربط Core Admission وPersistence Commit وHistory State على مستوى النتائج والقيود.
+- ثبت الفصل بين document durability وHistory/session publication؛ لا توجد حالة واحدة اسمها "نجاح العملية" تغطيهما تلقائيًا.
+- تم تحديد ما يجوز وما يمنع لكل نتيجة، مع قواعد retry/rebase/reconciliation بالقدر الذي يثبته المصدر.
+- بقيت آليات reconciliation وpost-commit recovery وreceipt enforcement وCAS/idempotency قرارات/أدلة مفتوحة؛ لم نخترع حلًا لها.
+- لم تتغير أي حالة تنفيذ أو قبول، ولم تنفذ اختبارات، ولم تُغلق G3 أو CH PHASE HOLD أو Core L1 NOT MET.
+- الأولويات والتوصيات في هذه الوثيقة ما زالت مقترحة وغير معتمدة.
+
+**الخطوة المقترحة التالية:** مصالحة الأسئلة المفتوحة في Issues #17–#20 مع كل متطلب/حافة في سجل المصدر، ثم إعداد سجل قرار يبين لكل سؤال: صاحب القرار، الخيارات المسموح مناقشتها، الدليل اللازم، والأثر على VS-01/VS-02. لا نختار آلية تقنية أو نرسل استفسارات خارجية دون إذن.
