@@ -1291,3 +1291,73 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 **الخطوة التالية الوحيدة:** إعداد **Joint Technical Contract Reconciliation Sheet** لأصحاب Core وPersistence وCommand & History، يحول فجوات A-01…A-08 إلى أسئلة تعاقدية مغلقة المخرج (قبول/رفض/غير محسوم + دليل مطلوب)، مع إبقاء A-09 كمسار source-coverage مستقل. لا يُجرى تعديل كود أو اختبار أو CI أو migration دون تفويض صريح.
 
 **حد التفويض:** قراءة المصادر وتحديث وثيقة المصفوفة فقط. لا تغييرات كود أو API/schema/storage، ولا اختبارات أو CI أو APK أو جهاز أو PDF/طباعة، ولا merge أو تعديل للفروع المحمية.
+
+---
+
+## 22. Round 11 — Joint Technical Contract Reconciliation Sheet (Core / Persistence / Command & History)
+
+**الغرض:** تحويل فجوات A-01…A-08 وواجهات IF-01…IF-04 إلى أسئلة تعاقدية مشتركة ذات مخرج مغلق، تمنع بقاء المسؤولية موزعة بين الأنظمة دون عقد قابل للتحقق. هذه الجولة لا تختار API أو schema أو storage أو commit algorithm، ولا تنشئ قرار مالك جديدًا.
+
+**المراجع الحاكمة التي تمت مراجعتها لهذه الجولة:**
+- `phase-2-engine-map` — `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`، G3 Round 47 §§47.1–47.4 وقرار المالك G3 Round 48.
+- `phase-2-engine-map` — `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`، ملخص C4-A1…A4 وC4-B1…B2، وحالة IG-01.
+- مسودة المصفوفة الحالية §§19.1–19.2 و§21، بما فيها IF-01…IF-08 وA-01…A-10.
+- G3 Round 48 هو baseline policy معتمد؛ لا يعاد فتحه. G3 Rounds 51–52 اعتماد حزمة أدلة فقط، ولا يثبتان تنفيذًا أو اختبارًا.
+
+### 22.1 قواعد قراءة المخرجات
+
+- **BASELINE ACCEPTED — NO REOPEN:** سياسة أو حد ملكية حُسم بقرار المالك؛ المطلوب ترجمة ضمانه إلى عقد قابل للإنفاذ، لا إعادة التصويت عليه.
+- **UNRESOLVED:** السؤال التقني لم يُحسم بعقد مشترك قابل للتحقق. لا يعني ذلك وجود خلاف سياسة أو أن خيارًا بعينه قد اختير.
+- **REJECT:** نتيجة مطلوبة إذا خالف التنفيذ/العقد الثوابت المعتمدة؛ ليست ادعاءً بأن تنفيذًا بعينه اختُبر ورُفض في هذه الجولة.
+- المالك في الجدول يعني **جهة النظام/المسؤولية المعمارية**، لا اسم شخص أو تعيينًا إداريًا.
+- «قرار مالك مطلوب؟» يخص تغيير السياسة أو حدود الملكية فقط. لا يُطلب قرار مالك لمجرد استكمال تفصيل تقني داخل السياسة المعتمدة.
+
+### 22.2 ورقة المصالحة المشتركة
+
+| ID | السؤال التعاقدي الدقيق ذو المخرج المغلق | الأطراف / مالك المسؤولية | المخرج الحالي | الدليل المطلوب لإغلاق السؤال | أثر عدم الحسم | الاعتماديات السابقة | قرار مالك مطلوب؟ |
+|---|---|---|---|---|---|---|---|
+| JCR-01 | هل تضمن نقطة الدخول المشتركة إصدار Operation ID فريدًا لكل عملية منطقية، مع بقاء الهوية نفسها فقط لإعادة محاولة العملية نفسها دون تغيير، ومنع التصادم وإعادة الاستخدام بين العمليات؟ | نقطة دخول التغيير المشتركة + Command & History؛ Persistence يستهلك الهوية | **UNRESOLVED**؛ سياسة الهوية BASELINE ACCEPTED — NO REOPEN | عقد نطاق الإصدار والتفرد؛ أدلة تصادم/تزامن/إعادة تشغيل؛ ربط الهوية بالعملية حتى النتيجة الدائمة؛ اختبارات إعادة المحاولة المطابقة | لا يمكن إثبات idempotency أو ربط النتيجة الدائمة بطلب واحد | Round 48؛ A-01؛ IF-01/02؛ JCR-02 | لا، ما لم يُقترح تغيير قاعدة الهوية المعتمدة |
+| JCR-02 | هل يُنشأ Candidate ID لكل مرشح قبول غير قابل للتغيير بعد تثبيت هويته وبصمته، وهل يؤدي أي تغيير في المحتوى أو السياق أو الأساس إلى مرشح وهوية عملية جديدين؟ | Document Core + منتجو المرشحات؛ Persistence يتحقق عند الالتزام | **UNRESOLVED**؛ مبدأ المرشح غير القابل للتغيير BASELINE ACCEPTED — NO REOPEN | إثبات immutability عند جميع نقاط التسليم؛ تطابق fingerprint مع canonicalization context؛ حالات تعديل بعد البصمة، وإعادة الأساس، وrebase | قد تُستخدم موافقة قديمة لمرشح مختلف أو سياق مختلف | Round 48 §§47.1–47.2؛ A-02؛ IF-01؛ JCR-01 | لا، إلا إذا تغيرت سياسة الهوية |
+| JCR-03 | هل يظل Document Core الجهة الوحيدة التي تصدر ACCEPT/REJECT للمرشح النهائي، مع بقاء التحقق التخصصي للمحركات، ومنع المنتج أو CH أو Persistence من منح قبول بديل؟ | Document Core؛ المحركات للتحقق التخصصي؛ CH للتنسيق؛ Persistence للتحقق من الإيصال لا من دلالات المجال | **BASELINE ACCEPTED — NO REOPEN**؛ عقد الإنفاذ UNRESOLVED | عقد Core/validator يحدد مدخلات القرار وسياق النسخة ونتيجة القرار؛ أدلة رفض أي مسار قبول بديل؛ تتبع كل المنتجين إلى Core | تضارب سلطة القبول أو تسرب مرشح غير معتمد إلى التخزين | Round 48؛ C4-A1؛ IF-01/08؛ JCR-09 | لا |
+| JCR-04 | هل يربط إيصال Core، على نحو غير قابل للاستبدال، قرار القبول بالـOperation ID وCandidate ID والوثيقة/schema identity والبصمة canonicalization context وexpected base DocumentRevision وسياق السياسات/validators؟ | Core مصدر الإيصال؛ Persistence مستهلك ومتحقق عند commit boundary؛ CH ينسق الارتباط | **UNRESOLVED**؛ عناصر الربط المطلوبة BASELINE ACCEPTED — NO REOPEN | مواصفة تحقق ملزمة لكل عنصر؛ حالات missing/forged/stale/mismatched/wrong-document/wrong-base؛ إثبات رفضها قبل أي commit | receipt substitution أو TOCTOU أو قبول على أساس قديم | Round 48؛ C4-A2؛ IF-01؛ JCR-05 | لا، ما لم يتطلب الحل تغيير مضمون الربط المعتمد |
+| JCR-05 | هل يتحقق Persistence من الإيصال والمرشح المطابقين ويستهلك الإيصال مرة واحدة ضمن حد الالتزام الذري نفسه، بحيث لا يحدث commit بلا إيصال صحيح ولا يعاد استهلاك الإيصال بعد rollback أو interruption؟ | Persistence مالك commit والاستهلاك الدائم؛ Core مالك إصدار الإيصال؛ CH لا يتجاوز الحد | **UNRESOLVED**؛ مبدأ التحقق والاستهلاك الذري BASELINE ACCEPTED — NO REOPEN | إثبات commit-boundary enforcement؛ حالات الاستهلاك المكرر والتزامن والrollback والانقطاع؛ سجل استهلاك قابل للمصالحة؛ negative proof لمسارات bypass | قبول غير مرتبط بالمرشح الدقيق أو إعادة تطبيق الإيصال | Round 48؛ C4-A2/A3؛ IF-01؛ JCR-04/JCR-06 | لا |
+| JCR-06 | هل يملك Persistence وحده DocumentRevision الدائم، ويفرض expected-revision/CAS وcreate-absence/recreation-generation semantics عند نقطة linearization واحدة مرتبطة بالمرشح والإيصال والنتيجة؟ | Persistence؛ Core يقدم expected base/receipt؛ CH يستهلك النتيجة | **UNRESOLVED**؛ قواعد revision/CAS وABA BASELINE ACCEPTED — NO REOPEN | عقد linearization محدد تقنيًا دون فرض خوارزمية؛ إثبات concurrency على الأساس نفسه؛ create/delete/recreate؛ crash windows؛ atomic linkage للمرشح والإيصال والنتيجة | lost update أو ABA أو نجاح غير متسق مع revision | Round 48؛ C4-A3؛ IF-01/02؛ JCR-05 | لا |
+| JCR-07 | هل يستطيع Persistence إرجاع النتيجة الأصلية authoritative لكل Operation ID، بما يشمل committed revision الأصلي حتى بعد restart أو commits لاحقة، وهل يثبت اكتمال lookup ومدة الاحتفاظ؟ | Persistence مالك النتيجة والسجل؛ CH/الطالب مستهلكان | **UNRESOLVED**؛ Persistence sole durable outcome authority BASELINE ACCEPTED — NO REOPEN | lookup بعد restart وبعد later writers؛ إثبات completeness/retention لكل commit linearization point؛ collision/reuse cases؛ committed وdefinitive NOT_COMMITTED | غياب السجل قد يُفسر خطأً كعدم commit، أو تضيع النتيجة الأصلية | Round 48 §§47.2 و47.4؛ C4-A4؛ IF-02؛ JCR-01/JCR-06 | لا |
+| JCR-08 | هل تظل COMMIT_INDETERMINATE غير محسومة حتى مصالحة authoritative، مع منع blind retry أو compensation أو إعلان نجاح/فشل، وهل يثبت غياب السجل عدم الالتزام فقط إذا ثبتت lookup completeness؟ | Persistence للمصالحة؛ CH لفرض الحاجز؛ Core لإعادة admission عند إنشاء محاولة جديدة | **UNRESOLVED**؛ سياسة عدم التخمين وعدم blind retry BASELINE ACCEPTED — NO REOPEN | fault injection حول commit/response loss/restart؛ lookup مع سجل مكتمل وغير مكتمل؛ لاحق writer؛ إثبات no duplicate commit/effect؛ إثبات الحاجز على mutations وUndo/Redo | تكرار mutation أو تعويض مدمر أو ادعاء نهائي كاذب | Round 48؛ C4-A4؛ IF-02؛ JCR-06/JCR-07 | لا |
+| JCR-09 | هل تمر جميع مسارات إنشاء/تعديل المستند والاستيراد والاستعادة عبر مسار القبول والالتزام المحكوم نفسه، دون raw-save bypass، مع سياسة batch/partial failure محددة؟ | مالكو producer routes الأربعة + CH/Core/Persistence؛ لا يُفترض مالك فردي | **UNRESOLVED**؛ IF-08 يشير إلى bypasses في baseline المفحوص، لكن التغطية الحالية غير مثبتة | source-route inventory حديث لكل producer؛ call-path proof إلى boundary؛ إثبات منع raw save؛ حالات batch/import/restore failure والكتابة الجزئية | بقاء مسار إنتاجي يتجاوز القبول أو يكتب جزئيًا | A-09 مستقل؛ IF-08؛ C4-A1/A3؛ JCR-03/JCR-05 | لا، إلا إذا احتاجت سياسة الاستيراد/الاستعادة إلى قرار منتج |
+| JCR-10 | هل يربط Command Envelope العملية بهويات Operation/Candidate/fingerprint/base revision وإيصال Core ونتيجة Persistence دون أن يمنح CH سلطة القبول أو الالتزام؟ | Command & History؛ Core وPersistence مصدرَا قراريهما | **UNRESOLVED**؛ فصل الهويات والسلطات BASELINE ACCEPTED — NO REOPEN | عقد end-to-end يثبت عدم خلط الهويات؛ uniqueness/reuse rules؛ trace من الطلب إلى receipt ثم durable outcome؛ إثبات عدم bypass | لا يمكن تتبع الأمر أو استرداد نتيجته، أو تتضخم سلطة CH خارج حدوده | Round 48؛ C4-B1؛ IF-01/02؛ JCR-01…08 | لا |
+| JCR-11 | هل ينشئ commit المؤكد Request Result Delivery obligation مستقلة بهوية Delivery ID ثابتة، ويضمن receiver deduplication وdurable acknowledgement وretry/recovery دون إعادة Commit؟ | Persistence مالك إنشاء الالتزام المرسل؛ receiver مالك القبول؛ CH/الطالب يستهلك النتيجة | **UNRESOLVED**؛ الفصل عن History Publication BASELINE ACCEPTED — NO REOPEN | إثبات إنشاء الالتزام مع commit حيث ينطبق؛ duplicate/lost-ack replay؛ durable inbox/dedup؛ acknowledgement persistence؛ independent recovery؛ no recommit | فقد النتيجة أو تكرار أثرها أو إعادة mutation بسبب delivery retry | Bundle B وRound 48؛ C4-B2؛ IF-03؛ JCR-07 | لا |
+| JCR-12 | هل تُنشأ History Publication كالتزام مستقل عن Request Result، وتُقبل بترتيب revision لكل مستند مع durable effect-before-ack، ثم durable sender acknowledgement قبل cursor advance، ومنع gap skipping وإعادة Commit؟ | Persistence مالك sender obligations؛ CH/History receiver مالك durable acceptance/cursor؛ CH يفرض session barrier | **UNRESOLVED**؛ Bundle B وقرارات الجلسة BASELINE ACCEPTED — NO REOPEN | N/N+1 ordering؛ duplicate/lost-ack؛ ack-persisted/cursor-not-updated restart؛ independent delivery completion؛ cursor contiguous؛ no duplicate History effect؛ restart reconciliation | فساد ترتيب Undo/Redo أو تقدم cursor كاذب أو فقد History بعد حفظ المستند | Bundle B؛ G3 Rounds 41–42 و49–50؛ C4-B2؛ IF-04؛ JCR-11 | لا |
+
+### 22.3 ربط الأسئلة بفجوات A وواجهات IF وبوابة IG-01
+
+| مراجع الفجوة/الواجهة | أسئلة المصالحة | ما تغطيه الجولة | ما لا تدعيه |
+|---|---|---|---|
+| A-01 / IF-01 | JCR-01 | نطاق Operation ID وتفرده وثباته | لا تثبت issuer uniqueness في المصدر |
+| A-02 / IF-01 | JCR-02 | Candidate immutability والبصمة والسياق | لا تختار canonicalization implementation |
+| A-03 / IF-01 | JCR-03 | سلطة Core والتحقق التخصصي | لا تثبت وجود Core production boundary |
+| A-04 / IF-01 | JCR-04–05 | exact receipt binding والتحقق والاستهلاك | لا تختار receipt representation أو API |
+| A-05 / IF-01/02 | JCR-06 | revision/CAS/linearization | لا تختار database أو transaction algorithm |
+| A-06 / IF-02 | JCR-07 | authoritative operation outcome والاحتفاظ | لا تثبت ledger أو lookup completeness |
+| A-07 / IF-02 | JCR-08 | indeterminate reconciliation ومنع blind retry | لا تثبت crash recovery |
+| A-08 / IF-01…04 | JCR-10–12 | command linkage والنتيجتان المستقلتان وHistory cursor | لا تثبت outbox/inbox أو receiver implementation |
+| A-09 | JCR-09 — **مسار مستقل** | يحدد السؤال المطلوب في تدقيق تغطية المنتجين | لا يعيد تنفيذ تدقيق المصدر ولا يثبت HEAD الحالي |
+| A-10 | JCR-06–08 | ABA/later-writer/lookup completeness ضمن proof matrix | لا يستبدل أدلة التنفيذ الخاصة بكل حالة |
+
+**IG-01 disposition: NOT PASSED / PHASE HOLD.** هذه الجولة أغلقت صياغة أسئلة المصالحة وحددت المخرجات والأدلة، لكنها لم تستلم عقودًا مشتركة منفذة أو أدلة تقنية تجتازها. لا ينتج عن اكتمال ورقة الأسئلة اجتياز IG-01، ولا يبدأ IG-02.
+
+### 22.4 مسار A-09 المستقل — Source-route coverage audit
+
+A-09 لا يُغلق بورقة المصالحة. يتطلب فحصًا حديثًا read-only على commit محدد وحديث من الفرع المستهدف، مع تتبع مسارات المنتجين الأربعة: إنشاء مستند جديد، الحفظ من المحرر، legacy import، backup restore. يجب أن يسجل التدقيق SHA والملفات ونقاط الدخول والاستدعاءات حتى حد CH/Core/Persistence، وأي raw-save bypass، مع حالات batch/partial failure. لا يجوز تعميم نتائج G3 Round 53 على HEAD أحدث؛ ذلك التدقيق ثبت فقط baseline عند commit `712d511f180816c805bf0c11fc559ba7e23b22ea`.
+
+### 22.5 الحكم والبوابة والخطوة التالية
+
+- **Round 11:** مكتملة بوصفها ورقة مصالحة تعاقدية وأسئلة مغلقة المخرج؛ لا تعني قبول العقود التقنية.
+- **OWNER DECISION REQUIRED:** لا توجد قرارات مالك جديدة مطلوبة ضمن السياسة الحالية. أي تعارض يستلزم تغيير السياسة المعتمدة يُرفع منفصلًا ولا يُحسم ضمن هذه الورقة.
+- **IG-01:** NOT PASSED / PHASE HOLD؛ 12 سؤالًا محددًا، وما زالت أدلة الإنفاذ والتنفيذ غير مثبتة.
+- **A-09:** يبقى مستقلًا وينتظر source-route coverage audit حديثًا.
+- **IG-02:** ممنوع البدء قبل اجتياز IG-01.
+- **التفويض المستخدم:** قراءة الوثائق وتحديث هذه المسودة فقط؛ لم يُنفذ كود أو اختبار أو CI أو APK أو فحص جهاز أو PDF/طباعة.
+
+**الخطوة التالية الوحيدة المقترحة:** Round 12 — تجهيز حزمة استجابات مشتركة JCR-01…JCR-12 من أصحاب Core وPersistence وCommand & History، بحيث يجيب كل طرف ACCEPT / REJECT / UNRESOLVED مع رابط عقد/مصدر ودليل إنفاذ محدد؛ مع إبقاء A-09 مسار تدقيق مصدر مستقل. لا تُعامل الإجابة اللفظية وحدها كدليل اجتياز.
+
