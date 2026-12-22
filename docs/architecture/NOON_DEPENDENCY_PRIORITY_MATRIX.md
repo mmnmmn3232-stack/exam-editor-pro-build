@@ -835,3 +835,99 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 - الأولويات والتوصيات في هذه الوثيقة ما زالت مقترحة وغير معتمدة.
 
 **الخطوة المقترحة التالية:** مصالحة الأسئلة المفتوحة في Issues #17–#20 مع كل متطلب/حافة في سجل المصدر، ثم إعداد سجل قرار يبين لكل سؤال: صاحب القرار، الخيارات المسموح مناقشتها، الدليل اللازم، والأثر على VS-01/VS-02. لا نختار آلية تقنية أو نرسل استفسارات خارجية دون إذن.
+
+
+---
+
+## 17. Round 6 — مصالحة Issues #17–#20 مع العقود والحواف وشرائح VS-01/VS-02
+
+**الحالة:** مصالحة توثيقية مبنية على قراءة حالات Issues وتعليقاتها الفعلية، ثم مقارنتها بسجل Command & History وخريطة الحواف على `phase-2-engine-map`.  
+**نطاق التحقق:** #17 و#18 و#19 و#20، بما في ذلك التعليقات؛ لا نفترض أن بقاء Issue مفتوحة يعني غياب قرار مالك، ولا أن وجود قرار مالك يعني اكتمال الدليل التقني.
+
+### 17.1 النتيجة الإدارية الفعلية للـIssues
+
+| Issue | المالك/المسؤول الوظيفي | الحالة الإدارية التي ظهرت في GitHub | القرار/الرد الموجود | ما لم يُحسم |
+|---|---|---|---|---|
+| [#17 Persistence — COMMIT_INDETERMINATE](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17) | Persistence، مع مدخلات لازمة من Core وCH | OPEN؛ بلا assignee؛ لا تعليقات | لا يوجد رد تقني أو قرار جديد ظاهر في Issue | authoritative lookup key، linearization/durability point، reconciliation بعد crash، same-operation idempotency، later-writer behavior، exact-candidate read-back |
+| [#18 Document Core — admission receipt](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18) | Document Core، مع استهلاك/تحقق من Persistence وتنسيق CH | OPEN؛ بلا assignee؛ لا تعليقات | لا يوجد رد تقني أو قرار جديد ظاهر في Issue | immutable Candidate identity/fingerprint/revision claims، receipt validity/consumption، duplicate-vs-new admission، exact receipt-to-commit binding |
+| [#19 Command & History — lifecycle / History publication](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19) | Command & History + Persistence | OPEN؛ بلا assignee؛ تعليق مالك واحد | تعليق Round 42 يثبت اعتماد Bundle B policy كاملة؛ وRound 43 في المصدر يثبت مصالحة Issue | enforceable CH/Persistence contracts، durable History receiver acceptance/inbox، deduplication، sender acknowledgement persistence، cursor reconstruction، revision-gap reconciliation، crash/recovery feasibility |
+| [#20 Project Owner — session/product policy](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/20) | Project Owner للسياسة؛ CH/Persistence للتنفيذ التقني | OPEN؛ بلا assignee؛ تعليق مالك واحد | قرار APPROVED: المستند المؤكد حفظه يبقى محفوظًا؛ في الجلسة الحية القراءة متاحة وتُعلّق mutations وUndo/Redo عند انتظار History؛ بعد restart تتم المصالحة ثم تبدأ جلسة History جديدة فارغة؛ تُفصل رسالة document-saved عن delivery-complete؛ no-save terminal result لا ينشئ History Publication | لا يبقى سؤال سياسة مالك مفتوحًا هنا؛ المتبقي إثبات أن الآليات التقنية تنفذ هذه السياسة بأمان، بما فيها حماية الأعمال غير المحفوظة وسلامة الاستئناف |
+
+**الاستنتاج الإداري:** لا يجوز وصف #19 أو #20 بأنهما ينتظران قرار سياسة المالك. قرار Bundle B معتمد ومثبت في التعليقات وسجل Rounds 42–43. لكنهما يظلان OPEN لأن إغلاقهما يتطلب أدلة تقنية قابلة للتحقق. أما #17 و#18 فلا يظهر فيهما رد مالك/تقني جديد في حالة GitHub التي تمت قراءتها.
+
+### 17.2 مصالحة كل Issue مع المتطلبات والحواف
+
+| Issue | Blocker / requirement mapping | الحافة/حد السلطة | ما يجب إثباته قبل الإغلاق |
+|---|---|---|---|
+| #17 | BLK-CH-G3-01؛ ويتقاطع مع BLK-CH-G3-05 | Core → Persistence؛ CH ↔ Persistence | Persistence يثبت نتيجة نفس العملية/المرشح بعد interruption؛ لا blind retry؛ reconcile COMMITTED/NOT_COMMITTED/INDETERMINATE؛ ربط النتيجة بـOperation ID والـcandidate والـrevision؛ اختبار later writer وcrash/read-back |
+| #18 | BLK-CH-G3-03؛ prerequisite لـG3-01/-05 | E1–E7 → Core؛ Core → Persistence | Core receipt يربط exact immutable candidate؛ Persistence يتحقق من receipt عند commit boundary؛ إثبات عدم إمكان تمرير candidate مختلف أو تجاوز Core |
+| #19 | BLK-CH-G3-02؛ يتقاطع مع G3-01/-05 | Persistence ↔ Command & History | obligation records منفصلة لـRequest Result Delivery وHistory Publication؛ Delivery IDs ثابتة؛ receiver durable dedup/effect-before-ack؛ sender ack durable قبل cursor؛ ترتيب DocumentRevision بلا gap skipping؛ retry لا يعيد Commit |
+| #20 | سياسة BLK-CH-G3-02، وليست blocker سياسة مستقلة بعد الموافقة | Project Owner policy؛ CH/Persistence تنفيذ | إثبات تنفيذ سياسة الجلسة الحية/restart؛ فصل document commit عن delivery completion؛ حماية pending/unsaved work؛ operation outcomes تبقى قابلة للاستعلام؛ no-save لا ينشئ History |
+
+### 17.3 القرارات المعتمدة مقابل التفاصيل التقنية المفتوحة
+
+**قرارات/اتجاهات ملزمة سبق اعتمادها — لا تُفتح مجددًا في هذه الجولة:**
+
+1. Core وحده صاحب قرار admission؛ Persistence لا يعيد تقييم صلاحية المجال ولا يحفظ مرشحًا غير exact candidate المقبول.
+2. Persistence وحده يملك durable commit/reconciliation؛ CH ينسق lifecycle ولا يقرر أن commit حدث دون دليل Persistence.
+3. بعد Commit المؤكد، يوجد التزامان مستقلان للتسليم: Request Result Delivery وHistory Publication؛ لكل منهما Delivery ID مستقل وثابت عبر المحاولات.
+4. receiver يسجل القبول/الأثر بصورة durable قبل acknowledgement؛ sender يسجل acknowledgement بصورة durable قبل إكمال الالتزام أو تحريك cursor.
+5. History مرتب حسب DocumentRevision لكل مستند؛ لا تخطّ gaps ولا تعِد ترتيبها، ويظل cursor عند أعلى revision متصل تم تأكيده durable.
+6. retry لتسليم النتيجة أو History لا يعيد document Commit ولا يكرر أثر receiver.
+7. في الجلسة الحية: القراءة متاحة مع History pending، بينما mutations وUndo/Redo معلقة. بعد restart: تتم مصالحة الالتزامات المعلقة ثم تبدأ جلسة جديدة بذاكرة Undo/Redo فارغة.
+8. document-saved وdelivery-complete حالتان منفصلتان؛ يجوز الإبلاغ عن حفظ المستند بعد Commit المؤكد، ولا يجوز ادعاء اكتمال التسليم قبل acknowledgement المطلوب.
+9. terminal no-save outcome يستخدم Request Result Delivery فقط ولا ينتج History Publication.
+
+**تفاصيل لا تزال مفتوحة ولا يجوز تحويلها إلى قرار ضمني:**
+
+- صيغة receipt/fingerprint/Operation ID/Candidate ID/Delivery ID والـschema/API والـstorage layout.
+- مصدر الحقيقة ومفتاح البحث الدائم وcommit linearization point.
+- atomic creation/transaction of commit plus delivery obligations.
+- durable receiver inbox/deduplication، sender acknowledgement journal، cursor reconstruction.
+- exact revision/CAS and later-writer reconciliation.
+- session behavior عند وجود عمليات أخرى غير محفوظة، وما يلزم لحمايتها قبل تعليق/إعادة تهيئة History.
+- تنفيذ failure injection وcrash/restart والـsource-backed producer-route proof.
+- لا يوجد في هذه المصالحة اختيار outbox أو journal أو transaction technology أو storage mechanism.
+
+### 17.4 ربط الأدلة بشرائح VS-01 وVS-02
+
+| الشريحة | Issues ذات الصلة | مسار الإثبات المطلوب | أثر بقاء Issue مفتوحة |
+|---|---|---|---|
+| VS-01 — إنشاء مستند وحفظه واستعادته | #17 و#18؛ #19 عند إثبات نتيجة العملية والتسليم/History | Core exact-candidate receipt → Persistence commit/revision → authoritative result reconciliation → reopen/read-back؛ إثبات حالات rejection/conflict/failure/indeterminate وعدم false success | لا تقبل الشريحة على أنها محفوظة/مستعادة تكامليًا لمجرد نجاح SQLite CRUD أو ظهور المستند بعد إعادة الفتح |
+| VS-02 — إنشاء سؤال وتحريره ونقله مع ثبات الهوية والترتيب | #17/#18/#19، مع E7/E1/E2 وCH | كل mutation يمر عبر Core/commit؛ Operation/Question IDs ثابتة؛ undo/redo بعد commit gate؛ History ordered/idempotent؛ rebase عند revision conflict؛ no cursor movement عند indeterminate | لا يقبل النقل أو Undo/Redo اعتمادًا على تغير UI أو ترتيب بصري فقط؛ يلزم إثبات canonical state والهوية والـcursor |
+| VS-02 multi-page extension | #19 مع Page Flow/E1/E2/E7 | fragments مرتبطة بـQuestionId، القياس مربوط بإصدار المصدر، والـHistory لا يتقدم قبل قبول transition | لا يغير قرار #19 ملكية Page Flow أو هوية السؤال؛ لا تُحمّل هذه Issue مسؤولية التجزئة الدلالية |
+
+**ملاحظة نطاق:** #20 لا يضيف ميزة جديدة إلى VS-01/VS-02؛ إنه يحسم سياسة فشل التسليم بعد Commit، ويحدد ما يجب على المسارين احترامه عند تحقق الحالة. ولا يجعل PDF أو Page Flow شرطًا لإنشاء المستند في VS-01.
+
+### 17.5 قائمة إغلاق دقيقة حسب المالك
+
+| المالك | العمل/الدليل المتبقي | Issues | بوابة القبول |
+|---|---|---|---|
+| Document Core | عقد receipt versioned؛ exact candidate binding؛ invalidation/duplicate rules؛ اختبار sole admission/no bypass | #18 | لا يستطيع Persistence قبول commit دون receipt صالح مطابق للمرشح |
+| Persistence | commit linearization؛ revision/CAS؛ Operation outcome ledger/lookup؛ indeterminate reconciliation؛ durable dual obligations؛ inbox/ack/cursor persistence؛ crash proof | #17، #19 | كل نتيجة قابلة للمصالحة دون blind retry أو duplicate commit/effect |
+| Command & History | stable operation lifecycle؛ unresolved state؛ History receiver acceptance/dedup؛ ack/cursor ordering؛ live barrier/restart behavior؛ عدم تحريك cursor قبل durable ack | #19 | History transition واحدة فقط لكل Delivery ID/revision، وcursor متصل لا يتخطى gap |
+| Project Owner | لا يوجد قرار سياسة إضافي مطلوب من #20 وفق التعليق المعتمد | #20 | لا يعاد طلب اعتماد السياسة؛ يُطلب منه فقط قبول/رفض أي تغيير سياسة جديد إذا ظهر لاحقًا |
+| E1–E7 / E6 | inverse/replay contributions وcompound semantics وAssetId cross-store proof | خارج نطاق #17–#20 وحدها؛ مرتبطة بـBLK-CH-G3-04 وBundle C | لا تعتبر #17–#20 بديلًا عن إثبات المحركات والأصول |
+
+### 17.6 حالة المصالحة وقرارات عدم التغيير
+
+- تمت قراءة Issues #17–#20 نفسها، وحالاتها وتعليقاتها؛ #17/#18 بلا تعليقات، و#19/#20 تحملان تعليقي اعتماد Bundle B وسياسة المالك.
+- Issue #19: قرار السياسة مكتمل؛ المتبقي تقني.
+- Issue #20: طلب قرار المالك محلول؛ تبقى مفتوحة فقط للمصالحة/الأدلة التقنية، كما يصرح تعليقها.
+- Issue #17/#18: لا يوجد رد تقني جديد؛ تظل أسئلتهما ومتطلباتهما مفتوحة.
+- لا ننشئ Issues مكررة، ولا نغلق أي Issue، ولا نعيّن أشخاصًا، ولا نغيّر labels أو milestones.
+- لا تتغير حالات BLK-CH-G3-01…05 أو G3 أو Core أو Persistence أو CH بناءً على هذه المصالحة.
+- لم تُنفذ اختبارات، ولم تُفحص تغييرات إنتاجية، ولم يُصرّح بتنفيذ أو API/schema freeze.
+- هذه الجولة لا تعيد فتح Bundle B ولا قرار المالك؛ توثق ما حُسم وما بقي من أدلة.
+
+### 17.7 قرار الجولة السادسة
+
+اكتملت مصالحة #17–#20 مع المسؤوليات والحواف والمتطلبات وVS-01/VS-02. والتمييز الحاسم هو:
+
+- **#17 و#18:** لا تزالان تنتظران عقود/أدلة Core وPersistence المحددة.
+- **#19:** سياسة Bundle B معتمدة؛ التنفيذ التقني للتسليم وHistory ما زال غير مثبت.
+- **#20:** قرار المالك معتمد؛ لا يوجد سؤال سياسة مفتوح لإعادة طرحه، والمتبقي هو إثبات التنفيذ التقني.
+
+لا يُغلق أي blocker لمجرد اكتمال هذه المصالحة. تبقى G3 وحواجزها التقنية كما هي في المصدر الحاكم؛ هذه الجولة تغلق عمل التتبع الإداري/التحليلي فقط.
+
+**الخطوة المقترحة التالية:** إعداد مصفوفة ربط evidence-by-evidence لبوابات IG-01 إلى IG-08، بحيث يُربط كل دليل مطلوب بمصدره ومالكه وشرط قبوله، مع تمييز الأدلة الموجودة فعليًا عن خطط الاختبار والمواصفات غير المنفذة. لا يبدأ تنفيذ أي بوابة دون تفويض مستقل.
