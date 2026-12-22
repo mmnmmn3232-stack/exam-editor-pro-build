@@ -1578,3 +1578,65 @@ The controlling register records CS-01 and CS-02 as closed only at their bounded
 - **Implementation authorization:** unchanged. No code, schema, tests, CI, build, APK, device, PDF or print work was performed or authorized.
 - **Single next step:** continue a bounded read-only route inventory for remaining producer families and locate the exact Core/Persistence companion contract evidence, without changing code or executing tests. Do not begin IG-02 and do not mark IG-01 passed.
 
+
+
+## 26. Round 15 — Remaining Producer Route Inventory (read-only)
+
+**Audit baseline:** source branch `phase-2-engine-map`, current branch HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; commit tree `0afd933c0d425bb252499f35fa2aa65f0ed92efc`. GitHub's recursive tree response reported 146 entries and `truncated=false`. The four previously identified direct-save routes remain confirmed. This round re-read the current draft and expanded the bounded source inspection across the editor, home, database, backup, legacy-import, PDF-export, document-model and relevant authored-test paths. No code or tests were changed or executed.
+
+### 26.1 Additional route findings
+
+| Route / operation | Inspected source behavior | Core/Persistence implication | Evidence disposition |
+|---|---|---|---|
+| Editor metadata and canonical edits | `ExamEditorPage._document()` constructs the current document from widget state. `_save()` calls `ExamDatabase.instance.save(_document())`. Editor mutation helpers, including element updates and page deletion, mark the document dirty and route through `_save()`. | These are not separate Persistence APIs; they converge on the same raw save boundary already found in Round 14. The inspected flow does not show a Core admission receipt or revision-bound commit hand-off. | **CONFIRMED — editor mutation family reaches direct Persistence save.** |
+| Generic PDF import | `_importPdf()` copies the original PDF into app storage, renders/imports pages and background images, mutates the editor's in-memory pages, then calls `_save()`. | This is a distinct candidate-producing workflow, but its document commit converges on the editor's direct-save route. The inspected sequence creates filesystem assets before document persistence; no compensating cleanup/reconciliation contract is visible in this path. | **CONFIRMED — additional producer workflow; same Core bypass boundary.** |
+| Embedded editable-project restoration from PDF | `_restoreEmbeddedProject()` reconstructs embedded image/logo files and returns an `ExamDocument`; the caller replaces editor state and then calls `_save()`. | Asset reconstruction and canonical document save are sequential operations. No Core receipt, E6 stage/finalize acknowledgement, or cross-store recovery mechanism is visible in the inspected flow. | **CONFIRMED — additional restore producer workflow; same direct-save boundary.** |
+| Backup restore | `BackupService.importBackup()` reconstructs image/PDF/logo files, then calls `ExamDatabase.instance.save(ExamDocument.fromMap(map))` inside the per-document loop. | The batch is visibly processed as sequential per-document writes, not one evidenced atomic multi-document transaction. A later failure can occur after earlier document writes/assets; no batch outcome/reconciliation contract is visible in the inspected implementation. | **CONFIRMED — direct Core bypass; partial-batch exposure in inspected sequence.** |
+| Legacy import | `LegacyImportService.pickAndImport()` converts each legacy row and calls `ExamDatabase.instance.save(document)` inside the row loop. | This is sequential per-document Persistence submission; no Core admission hand-off or explicit batch partial-success/recovery protocol is visible in the inspected path. | **CONFIRMED — direct Core bypass; partial-batch exposure in inspected sequence.** |
+| New document creation | `ExamHomePage._create()` calls `ExamDatabase.instance.save(doc)` before opening the editor. | Separate direct Persistence producer, as recorded in Round 14. | **CONFIRMED — previously known bypass.** |
+| PDF export / print | Editor captures page images and calls `ExamPdfExportService.export()`; the service writes a PDF artifact and embeds the editable project payload. The inspected export path does not call `ExamDatabase.save`. | Output generation is not itself a canonical document mutation or Persistence document-commit producer. It must not be counted as another Core bypass merely because it serializes document data into an output artifact. | **CLASSIFIED — output-only path in the inspected flow; no document-save call evidenced.** |
+| Document deletion | `ExamDatabase.delete(id)` exists as a raw database method. The G4 mutation matrix records no production caller in its inspected 20-file Dart scope; the database test calls it. | A low-level delete method is not evidence of a user-facing delete producer or a Core-governed lifecycle path. Do not count it as a confirmed production producer without a caller. | **UNRESOLVED / NO PRODUCTION CALLER IDENTIFIED IN THE INSPECTED SCOPE.** |
+| Duplicate / clone / copy / move | The current inspected lifecycle/editor/home/data paths and the G4 route matrix do not establish a distinct document duplicate/clone producer. Page/element movement inside editor state is not a separate persisted producer; it is included in the editor save family. | No extra Persistence route can be asserted from these sources. | **NOT IDENTIFIED IN THE INSPECTED SCOPE; not a repository-wide feature-absence claim.** |
+
+### 26.2 Persistence and test evidence cross-check
+
+- `ExamDatabase.save(ExamDocument)` remains a raw `insert('exams', document.toMap(), conflictAlgorithm: ConflictAlgorithm.replace)`. Its signature has no Core receipt, Candidate ID/fingerprint, expected DocumentRevision, Operation ID, or commit-outcome reconciliation input.
+- The production database exposes `all()`, `save()`, `delete()`, and connection close. The inspected implementation contains no separate revision/CAS or operation-outcome API.
+- `test/exam_database_test.dart` authors basic create/save/reopen/update/delete coverage and explicitly expects saving the same ID to replace its row. It does not author Core admission, receipt binding, revision race/CAS, operation reconciliation, or batch recovery cases.
+- The inspected model/legacy-fixture tests exercise serialization and restored document shape. The PDF export integration test exercises the exported/embedded payload. These are not route-level accepted/rejected Core admission tests.
+- Test files were read as authored source only. No test, analyzer, CI, build, APK, device, migration, backup/restore operation, PDF generation or print operation was run.
+
+### 26.3 Consolidated producer inventory disposition
+
+The current evidence now distinguishes **producer workflows** from **distinct Persistence call sites**:
+
+1. New document creation — direct save.
+2. Editor mutation/save family — direct save; includes metadata, page/element/sheet-setting changes.
+3. Generic PDF import — candidate-producing editor workflow, then editor direct save.
+4. Embedded editable-project PDF restore — asset reconstruction plus editor direct save.
+5. Legacy import — direct save per imported document.
+6. Backup restore — direct save per restored document.
+7. PDF export/print — output-only in the inspected path; not counted as a document Persistence producer.
+8. Document deletion — raw database method exists, but no production caller was identified in the inspected scope.
+9. Duplicate/clone/copy/move document routes — no distinct document producer identified in the inspected scope; no global absence claim.
+
+Thus the four Round 14 direct-save families remain valid, while PDF import and embedded-project restoration are now separately named producer workflows that converge on the editor save route. Backup and legacy import expose sequential per-document writes. This is stronger route characterization, not proof that the complete repository has no other producer outside the bounded files inspected.
+
+### 26.4 JCR and gate adjudication
+
+| Requirement | Round 15 evidence effect | Disposition |
+|---|---|---|
+| JCR-03 Core sole admission | Editor/PDF-import/embedded-restore, legacy-import and backup-restore paths visibly reach raw Persistence save without a Core admission hand-off in the inspected source. | **CONTRADICTED FOR THE INSPECTED ROUTES.** |
+| JCR-05 receipt verification/consumption | Raw save signature and call sites show no receipt parameter or commit-time receipt verification. | **NOT EVIDENCED / NOT ENFORCED IN THE INSPECTED API.** |
+| JCR-06 revision/CAS/linearization | Raw save uses replace semantics; no expected-revision/CAS contract is exposed by the inspected API. | **NOT EVIDENCED.** |
+| JCR-07/JCR-08 operation lookup and indeterminate reconciliation | No such Persistence interface appears in the inspected database implementation or producer calls. | **NOT EVIDENCED.** |
+| JCR-09 producer no-bypass coverage | More workflows are characterized, but the identified canonical producer paths still bypass Core; complete owner-attested route coverage is not established. | **FAIL FOR THE INSPECTED ROUTES; GLOBAL COVERAGE NOT ATTESTED.** |
+| JCR-10/JCR-11/JCR-12 command envelope, request-result delivery and History publication | The inspected producer routes do not expose those lifecycle hand-offs. Existing tests do not prove them. | **NOT EVIDENCED.** |
+
+- **IG-01: NOT PASSED / PHASE HOLD.** Round 15 adds no evidence that would overturn the direct-bypass findings or establish the required exact-candidate admission and Persistence commit boundary.
+- **IG-02…IG-08: OPEN / NOT ADJUDICATED AS PASSED.**
+- **A-09 producer-route coverage: PARTIAL.** The route inventory is materially expanded and tied to the current inspected branch tree, but it is not an owner-attested complete inventory and does not establish a no-bypass implementation.
+- **Owner policy:** unchanged. No owner decision was reopened or newly requested.
+- **Authorization boundary:** unchanged. Read-only source/document inspection only; no code, tests, CI, build, APK, device, migration, backup/restore, PDF or print execution.
+
+**Single next step:** obtain current, source-bound owner evidence for the Core admission boundary and producer coverage, or—if continuing repository-only inspection—first identify any remaining uninspected production Dart paths from this exact tree and trace them to persistence. Do not start IG-02 or claim IG-01 passed.
