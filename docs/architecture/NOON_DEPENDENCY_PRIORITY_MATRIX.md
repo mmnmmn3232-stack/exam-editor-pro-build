@@ -1070,3 +1070,139 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 **Next single step:** deepen **IF-01 + IF-02 as one bounded Bundle A hand-off**: turn the already owner-approved Core receipt / Persistence outcome model (G3 Rounds 47–48) into a technology-neutral interface contract table with exact preconditions, immutable identity bindings, state transitions, retry eligibility, durable lookup guarantees and negative cases. Do not define physical API fields, schema or storage technology; do not rerun the policy review. This is the direct prerequisite to IG-01 and the remaining delivery interfaces.
 
 **Authorization boundary:** documentation/reconciliation only. No source code, API/schema freeze, migration, test authoring/execution, CI, APK, device, PDF, print, merge or protected-branch change occurred or is authorized by this round.
+
+
+---
+
+## 20. Round 9 — IF-01 + IF-02: عقد Core Admission إلى Persistence Commit ونتيجة العملية
+
+**السؤال المحدد:** ما العقد السلوكي القابل للملاحظة بين قبول Document Core والتزام Persistence، وكيف تُعرف نتيجة العملية نفسها بعد الانقطاع دون إعادة تنفيذ التغيير أو الخلط بين حالة المستند الحالية ونتيجة العملية الأصلية؟
+
+**المصادر الحاكمة التي تمت مطابقتها:**
+- `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` على `phase-2-engine-map`: G3 Round 47 §§47.1–47.4 وقرار المالك في Round 48؛ وكذلك Rounds 25 و27 لقواعد الهوية والانتقال.
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`: حافتا SYS-CORE-CH وSYS-CORE-PERS، وثوابت exact candidate / revision binding.
+- Round 8 §19.1 IF-01 وIF-02 في هذه الوثيقة.
+  
+**حدود النطاق:** هذا عقد سلوكي وتقني محايد للتقنية، لا يحدد أسماء حقول API أو صيغة payload أو مخطط قاعدة بيانات أو آلية تخزين أو خوارزمية دمج. ولا يثبت وجود تنفيذ مطابق.
+
+### 20.1 الهوية والسياق الملزمان
+
+| العنصر | معناه ومالكه | قاعدة الثبات والربط |
+|---|---|---|
+| Operation ID | هوية العملية المنطقية الواحدة؛ يصدر عند مدخل التغيير المشترك | يبقى ثابتًا عند إعادة المحاولة المؤهلة للعملية نفسها وبالمرشح والسياق نفسيهما؛ لا يعاد استخدامه لنية جديدة أو مرشح متغير |
+| Candidate ID | هوية محاولة قبول واحدة لمرشح immutable | يخص نسخة مرشح واحدة؛ لا يعدّل المرشح بعد تثبيت هويته وبصمته |
+| Canonical content fingerprint | يعرّف المحتوى المعياري الدقيق ضمن سياق canonicalization محدد؛ يشتقه Core ولا يستبدل أي هوية أخرى | يجب أن يطابق البايتات/المحتوى المعياري للمرشح نفسه والسياق المحدد؛ لا يكفي تطابقه إذا اختلف الأساس أو سياق القبول |
+| Document identity + schema/canonicalization context | يحددان المستند وشكل تفسير المرشح | جزء من سياق الإيصال والقبول، ولا يجوز تبديلهما عند التسليم إلى Persistence |
+| Expected base DocumentRevision | الإصدار السابق الذي بُني عليه المرشح؛ Persistence يملك خط الإصدارات الدائم | يجب أن يطابق الأساس الذي قُبل المرشح عليه؛ التعارض أو إعادة الأساس يبطلان صلاحية الإيصال القديم |
+| Core admission receipt | دليل قبول صادر من Core ومقيد بالعملية والمرشح والسياق والأساس | opaque من منظور المستهلك؛ لا يجوز إنشاؤه أو تعديله أو إعادة توظيفه لمرشح آخر؛ يجب أن يتحقق Persistence منه عند حد الالتزام |
+
+**قاعدة تغيير السياق:** أي تغيير في المرشح أو الأساس أو سياق القبول، بما فيه rebase، ينشئ Candidate ID جديدًا وOperation ID جديدًا، ثم قبولًا جديدًا من Core. تطابق fingerprint وحده لا يجعل محاولة ذات base revision مختلف هي المحاولة نفسها.
+
+### 20.2 عقد IF-01 — Core Admission → Persistence Commit
+
+| المرحلة | شرط الدخول | الفعل/النتيجة الملزمة | شرط الانتقال |
+|---|---|---|---|
+| 1. بدء العملية | نية تغيير من مدخل مشترك خاضع للحوكمة | إصدار Operation ID وتجميع مرشح معزول غير قابل للتعديل بعد تثبيت هويته | لا يرسل المرشح إلى Persistence قبل قرار Core النهائي |
+| 2. تعريف المرشح | مستند وسياق schema/base محددان | إسناد Candidate ID وربط المرشح بسياق المستند والأساس؛ Core يشتق fingerprint وسياق التحقق | لا يثق Core في ادعاء المنتج بشأن القبول أو fingerprint أو مجموعة validators |
+| 3. Core = BLOCKED | التقييم غير مكتمل تشغيليًا | لا receipt ولا commit؛ النتيجة غير نهائية | يجوز استئناف/إعادة محاولة العملية والمرشح نفسيهما فقط ما دام السياق صالحًا ولم يتغير |
+| 4. Core = REJECTED | تحقق نهائي يرفض المرشح | نتيجة no-save نهائية للعملية؛ لا receipt ولا Persistence commit ولا History Publication | التصحيح أو نية جديدة ينشئان عملية ومرشحًا جديدين |
+| 5. Core = ACCEPTED | تحقق Core من قواعد المجال والمستند | إصدار receipt يربط Operation ID وCandidate ID والمرشح الدقيق وfingerprint/canonicalization context وهوية المستند وexpected base revision وسياق التحقق | يسلم إلى Persistence المرشح نفسه دون نسخ متغيرة أو استبدال أو تعديل |
+| 6. Persistence commit admission | وصول المرشح المقبول وإيصاله وسياقه | Persistence يتحقق من صحة الإيصال وربطه بالمرشح والبصمة والسياق والأساس عند حد الالتزام، ويمنع الاستبدال وTOCTOU والتجاوز | لا يكتب إذا كان الإيصال مفقودًا أو مزورًا أو غير مطابق أو stale أو كان الأساس متعارضًا |
+| 7. Commit confirmed | اجتياز التحقق الذري/المتزامن وحدود الإصدار | Persistence وحده يقرر ويثبت COMMITTED، ويربط العملية بنتيجة دائمة وDocumentRevision الناتج | لا يعلن CH نجاح الحفظ قبل النتيجة الدائمة من Persistence |
+| 8. Commit rejected/conflicted | فشل شرط الإيصال أو الأساس أو سلامة الالتزام | رفض قبل التغيير أو REVISION_CONFLICT بنتيجة مميزة؛ لا قبول بديل ولا حفظ raw | عند conflict: reload/rebase ثم هويات جديدة وقبول Core جديد |
+| 9. Commit uncertain | انقطاع/timeout يمنع معرفة النتيجة | COMMIT_INDETERMINATE؛ لا نجاح ولا فشل نهائي ولا كتابة ثانية | المصالحة بمرجع Operation ID قبل أي retry أو mutation جديد |
+
+**ثوابت IF-01:**
+- Core وحده صاحب قرار admission؛ تحقق Persistence من الإيصال ليس إعادة تقييم لصحة المجال.
+- Persistence وحده صاحب قرار durable commit؛ ACCEPTED من Core ليس نجاح حفظ.
+- يجب أن يثبت commit-time verification أن المحتوى الملتزم هو exact candidate المقبول، لا مجرد مستند يحمل Document ID نفسه.
+- استهلاك receipt، والتغيير المستندي، والإصدار الدائم، ونتيجة العملية، والتزاما التسليم المرتبطان بالـCommit تخضع لحد الالتزام الذري المعتمد في Round 47/48 وBundle B؛ لا يُفترض تنفيذ هذا الحد حاليًا.
+- لا مسار raw-save أو producer-specific bypass يتجاوز CH/Core/Persistence.
+
+### 20.3 عقد IF-02 — Persistence Commit ↔ authoritative Operation outcome
+
+| الحالة المرصودة | ما يجب أن تثبته Persistence | النتيجة المسموح بها | ما يمنع |
+|---|---|---|---|
+| COMMITTED | نتيجة دائمة تربط Operation ID بالمرشح/البصمة/المستند والإصدار الذي التزم به | إرجاع النتيجة الأصلية وDocumentRevision الأصلي للعملية | إعادة كتابة التغيير عند ضياع الرد أو تأخر التسليم |
+| definitive NOT_COMMITTED | دليل authoritative يثبت أن أي أثر من آثار حد الالتزام الذري لم يصبح دائمًا | retry فقط للعملية والمرشح والسياق نفسيهما إذا ظلت مؤهلة؛ وإلا هويات جديدة وقبول جديد | تصنيف الفشل المؤقت أو غياب سجل غير مضمون الاكتمال على أنه عدم التزام |
+| REVISION_CONFLICT | الأساس المتوقع لم يعد صالحًا ولم يلتزم المرشح القديم | قراءة الحالة الحالية، rebase لنية المستخدم، ثم Candidate ID وOperation ID جديدان وCore admission جديد | إعادة استخدام receipt أو candidate القديم على أساس جديد |
+| COMMIT_INDETERMINATE | النتيجة لم تُحسم؛ يلزم استعلام ومصالحة للعملية ذاتها | إبقاء العملية unresolved حتى COMMITTED أو definitive NOT_COMMITTED أو استمرار INDETERMINATE | blind retry، التعويض الإتلافي، ادعاء نجاح/فشل نهائي، أو بدء mutations وUndo/Redo جديدة |
+| lookup finds COMMITTED after later writer | سجل العملية يثبت revision الذي التزمت به العملية حتى لو تقدم المستند لاحقًا | إرجاع نتيجة العملية الأصلية منفصلة عن أحدث DocumentRevision الحالي | استنتاج عدم الالتزام من أن الإصدار الحالي أحدث أو أن المرشح لم يعد الحالة الحالية |
+| lookup finds no operation | إثبات شمول lookup ومدة الاحتفاظ وتغطية جميع نقاط الالتزام والانقطاع | فقط إذا ثبتت الشمولية يجوز تصنيفها definitive NOT_COMMITTED؛ وإلا تبقى INDETERMINATE | اعتبار غياب سجل منفرد دليلًا كافيًا على عدم الالتزام |
+| identity/context mismatch | تعارض نزاهة/هوية بين Operation ID وما عثر عليه من candidate/document/fingerprint/context | إيقاف آمن وتصعيد الحالة للمصالحة | توليد هوية بديلة تلقائيًا أو إجراء commit ثانٍ |
+
+**الفصل بين النتيجتين:** نتيجة العملية الدائمة ليست هي أحدث حالة للمستند. يجب أن يستطيع الاستعلام استرجاع نتيجة Operation ID الأصلية وإصدارها حتى بعد عمليات أحدث، دون أن يعيد تطبيق التغيير.
+
+### 20.4 قواعد retry وإعادة القبول
+
+| الحالة | هوية العملية/المرشح | الإجراء |
+|---|---|---|
+| retry مطابق بعد نتيجة مؤقتة أو انقطاع | نفس Operation ID وCandidate ID والسياق والمرشح immutable | مسموح فقط بعد ثبوت أهلية retry؛ إذا بقيت النتيجة indeterminate فالمطلوب lookup/reconciliation لا commit جديد |
+| Core BLOCKED مع بقاء السياق صالحًا | نفس الهويتين والمرشح | استئناف/إعادة تقييم العملية نفسها؛ لا commit قبل ACCEPTED |
+| Core REJECTED نهائيًا | لا يعاد استخدام هوية العملية/المرشح لنية مصححة | التصحيح عملية جديدة بهويات جديدة |
+| changed candidate أو changed base أو rebase | Operation ID جديد وCandidate ID جديد | إعادة Core admission ثم Persistence hand-off جديد |
+| REVISION_CONFLICT | الهويات القديمة محفوظة كسجل محاولة غير ملتزمة | لا تستخدم receipt القديمة؛ اقرأ وأعد بناء المرشح على الأساس الحالي |
+| COMMIT_INDETERMINATE | احتفظ بهوية العملية الأصلية | استعلام authoritative متكرر للمصالحة؛ لا retry أو تعويض أو ادعاء نهائي قبل الحسم |
+| COMMITTED مع delivery pending | نفس نتيجة العملية الملتزمة | أعد تسليم obligations فقط؛ لا تعِد Commit |
+
+### 20.5 مصفوفة أدلة الخروج
+
+| الرمز | الادعاء المطلوب إثباته | المالك | دليل الخروج القابل للتحقق | الوضع الحالي |
+|---|---|---|---|---|
+| A-01 | Operation ID uniqueness/issuer scope | مدخل التغيير المشترك + CH | دليل تصادم/تفرد يغطي حدود النطاق وإعادة التشغيل والعمليات المتزامنة | EVIDENCE REQUIRED |
+| A-02 | Candidate immutability وfingerprint binding | Core + منتج المرشح | إثبات أن تعديل المرشح بعد التثبيت أو تبديل المحتوى يكشف mismatch ولا يمر | EVIDENCE REQUIRED |
+| A-03 | Receipt authenticity/context/exact-candidate binding | Core + Persistence | حالات missing/forged/stale/wrong-document/wrong-candidate/wrong-fingerprint/wrong-base تُرفض قبل commit | EVIDENCE REQUIRED |
+| A-04 | Commit boundary ومنع TOCTOU وrevision race | Persistence + Core | اختبار تنافس على base revision واحد يثبت أن فائزًا واحدًا فقط يلتزم وأن المرشح الخاسر لا يكتب | EVIDENCE REQUIRED |
+| A-05 | Atomic durable operation outcome | Persistence | إثبات ترابط حالة المستند والإصدار ونتيجة العملية واستهلاك receipt والتزامات التسليم؛ فشل المعاملة لا يترك subset committed | EVIDENCE REQUIRED |
+| A-06 | COMMIT_INDETERMINATE reconciliation | Persistence | fault injection قبل الالتزام وأثناءه وبعده وقبل الرد؛ كل حالة تُحسم دون blind retry أو duplicate commit | EVIDENCE REQUIRED |
+| A-07 | Later-writer recovery | Persistence | commit للعملية N ثم commit لاحق؛ lookup للعملية N يعيد نتيجتها وإصدارها الأصليين | EVIDENCE REQUIRED |
+| A-08 | Lookup completeness/retention | Persistence | إثبات أن absence تعني NOT_COMMITTED فقط عند تغطية كاملة ونطاق احتفاظ معروف؛ وإلا تبقى indeterminate | EVIDENCE REQUIRED |
+| A-09 | Producer-route no-bypass | أصحاب مسارات الإنشاء والتحرير والاستيراد والاستعادة + CH/Core/Persistence | source/call-path proof لكل المسارات واختبار سلبي يمنع أي raw-save bypass | EVIDENCE REQUIRED؛ Round 8 سجل bypasses في بعض المسارات |
+| A-10 | Outcome/retry identity matrix | CH + Persistence + Core | حالات replay المطابق، candidate مختلف، base مختلف، rejection، conflict، missing lookup، mismatch، lost response وrestart | EVIDENCE REQUIRED |
+
+### 20.6 ما حُسم وما بقي مفتوحًا
+
+**BASELINE ACCEPTED — لا يعاد فتحه:**
+- فصل Operation ID وCandidate ID وfingerprint وDocumentRevision.
+- Core وحده يقبل المرشح؛ Persistence وحده يثبت النتيجة الدائمة.
+- receipt مقيد بالمرشح الدقيق وسياق القبول والأساس، والتحقق منه عند commit boundary.
+- عدم إعادة المحاولة عميانيًا عند indeterminate؛ المصالحة حسب Operation ID.
+- تغيير المرشح أو الأساس/rebase يتطلب هويات جديدة وقبولًا جديدًا.
+- نتيجة COMMITTED الأصلية تبقى قابلة للاسترجاع حتى مع وجود writer أحدث.
+- نتيجة المستند المحفوظ والتزامات التسليم حالتان منفصلتان؛ retry للتسليم لا يعيد Commit.
+- اتجاه هذه القواعد معتمد بقرار المالك في G3 Round 48؛ Bundle B يحدد التزامات التسليم ذات الصلة.
+
+**CONTRACT / EVIDENCE OPEN:**
+- جهة إصدار Operation ID ونطاق uniqueness وإثبات عدم التصادم.
+- التمثيل التقني للـreceipt والتحقق من مصدره وإبطال/استهلاك الإيصال وسلوك rollback.
+- طريقة فرض immutability وعزل المرشح وcanonical fingerprint في الإنتاج.
+- نقطة linearization الفعلية وآلية commit-time CAS/concurrency enforcement.
+- سجل النتيجة الدائم ومفتاح lookup وشموليته ومدة الاحتفاظ/compaction.
+- إثبات NOT_COMMITTED النهائي بعد الانقطاع، خصوصًا عند غياب سجل.
+- إثبات recovery عند وجود later writer وعمليات create/delete/recreate.
+- مطابقة كل producer route ومنع raw-save bypass.
+
+**OWNER DECISION REQUIRED:** لا يوجد قرار سياسة جديد مطلوب ضمن IF-01/IF-02 وفق Round 48. لا تُرفع توصية تقنية إلى قرار، ولا يعاد طلب اعتماد القواعد المحسومة.
+
+### 20.7 أثر العقد على الشرائح والبوابة
+
+- **VS-01:** لا تقبل شريحة إنشاء المستند وحفظه واستعادته دون إثبات exact-candidate admission، durable operation result، واسترجاع الإصدار الصحيح بعد reopen أو interruption.
+- **VS-02:** كل تعديل سؤال/نص/نقل يجب أن يمر عبر العقد نفسه؛ conflict يفرض rebase وهويات جديدة، وUndo/Redo لا يتقدم أثناء indeterminate.
+- **VS-03 وما بعدها:** تستهلك نفس حد الالتزام؛ متطلبات E6 الإضافية لا تغيّر سلطة Core/Persistence ولا توسع IF-01/02.
+- **IG-01:** هذا العقد يحدد نطاق التحقق المطلوب، لكنه لا يغلق IG-01 دون عقود قابلة للإنفاذ وأدلة منفذة لجميع A-01…A-10 ذات الصلة.
+- **IG-02:** لا يبدأ كمسار قبول متكامل قبل ثبوت نتيجة commit الموثوقة في IG-01؛ قواعد dual delivery المعتمدة لا تعوض نقص IF-01/02.
+
+### 20.8 قرار الجولة التاسعة
+
+تم تحويل IF-01 وIF-02 من وصف واجهات إلى عقد سلوكي موحد، مع فصل واضح بين:
+1. قرار Core لقبول المرشح.
+2. قرار Persistence بالالتزام الدائم.
+3. النتيجة الأصلية للعملية واستعادتها.
+4. حالة المستند الحالية التي قد تكون تقدمت لاحقًا.
+5. التزامات التسليم التي لا يجوز أن تعيد تنفيذ Commit.
+
+**حالة المصالحة:** العقد موثق ومطابق لاتجاه Round 47/48؛ **IG-01 لم تجتز** لأن enforceability وlookup completeness وcommit linearization وno-bypass وfault-injection evidence غير مثبتة. لا يوجد API/schema/storage choice في هذه الجولة.
+
+**الخطوة التالية الوحيدة:** إعداد مصفوفة feasibility/reconciliation لحالات A-01…A-10، تبدأ بتحديد ما يمكن إثباته من المصدر الحالي وما يتطلب قرارًا تقنيًا من Core/Persistence/CH owners؛ لا تنفيذ ولا اختبار ولا تجميد عقد قبل تفويض مستقل.
+
+**حد التفويض:** توثيق ومصالحة فقط. لم يتغير كود أو مخطط أو migration أو اختبارات أو CI أو APK أو جهاز أو PDF/طباعة، ولم يتغير أي فرع محمي أو يحدث دمج.
