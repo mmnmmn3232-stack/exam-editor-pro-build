@@ -615,3 +615,109 @@ ADR-002 متخصص في التحكم الدائم بالإصدار والتحد�
 - لا Legacy Feature Parity، ولا Dynamic Grade Grid.
 
 **الخطوة المقترحة التالية:** مصالحة VS-01/VS-02 مع قائمة L1 الكاملة للأنظمة المشتركة وحواف التكامل، ثم تثبيت مصفوفة تتبع requirement → contract → owner → test → evidence. لا يبدأ التنفيذ أو تتغير الأولويات المعتمدة دون موافقة المالك.
+
+
+---
+
+## 15. Round 4 — مصالحة VS-01 وVS-02 مع L1 للأنظمة المشتركة وحواف التكامل
+
+**الحالة:** مصالحة وثائقية لخريطة VS-01/VS-02؛ لا تمثل إغلاقًا لأي بوابة تقنية.  
+**المصادر الحاكمة:** سجل المحركات والأنظمة على `phase-2-engine-map`، ولا سيما §14.7.1–14.7.5 و§§16–18؛ وسجل الحواف §§2–4؛ وتفكيك Round 3 في هذه الوثيقة.  
+**حدود الجولة:** لم تُعدّل ملفات التطبيق أو الاختبارات، ولم تُشغّل CI أو APK أو اختبارات جهاز.
+
+### 15.1 نتائج المصالحة التي تؤثر في تصميم الشرائح
+
+1. **CH ليس مجرد ناقل أوامر.** دورة التغيير المستهدفة تمر بالنية، والتحضير، وقبول Core، والتزام Persistence، ثم تسوية النتيجة ونشر History. لذلك لا يكفي اختبار أن الأمر وصل إلى Core؛ ولا يكفي Core ACCEPTED لإعلان نجاح الحفظ.
+2. **Core وPersistence سلطتان مختلفتان.** Core وحده يقبل/يرفض المرشح؛ Persistence وحده يثبت المرشح المقبول durable. يجب ربط إيصال القبول بالمرشح نفسه وبنتيجة commit/revision. لا توجد في المصدر مواصفة API أو receipt نهائية مجمدة.
+3. **هناك فجوتان حرجتان في CH G3:** المصالحة عند COMMIT_INDETERMINATE، والتعامل مع نجاح commit ثم فشل نشر History. لا يجوز افتراض rollback أو outbox أو replay أو compensation؛ لم يُعتمد حل تقني لهذه الحالات. Issues #17–#20 تسجل أسئلة المالك والأدلة المطلوبة، ولا تثبت وصول إجابات أو حل العوائق.
+4. **Persistence ليست بوابة قبول.** وجود SQLite CRUD واختبار save/reopen لا يثبت حفظ Core-accepted state؛ كما أن اختبارات قاعدة البيانات المؤلفة لم تُثبت في هذا المصدر على أنها منفذة.
+5. **Page Flow ليس مالك السؤال أو النص.** E7 يملك الهوية والترتيب الدلالي، E2 يملك مصدر النص والقياس/التشكيل، E1 يملك هندسة الصفحة والتفاعل، وPage Flow ينسق التخطيط والتجزئة والامتداد بين الصفحات. fragment لا يصبح سؤالًا جديدًا.
+6. **Page Flow لا يستمد canonical state من Persistence مباشرة.** الخريطة الموحدة تصفه كمستهلك للمرشح المقبول/اللقطة المصرح بها من Core. إذا كان المصدر محفوظًا يرتبط الإصدار الدائم باللقطة؛ لكن الإخراج من مرشح مقبول غير محفوظ مسموح من حيث المبدأ إذا اختيرت لقطة ثابتة واحدة وربطت بها كل القياسات والإسقاطات والأصول. لا يُفترض أن كل PDF يتطلب حفظًا مسبقًا.
+7. **PDF & Print ليس شرط خروج لـVS-01.** إنشاء المشروع وحفظه واستعادته وظيفة مستقلة عن إخراج PDF. أما VS-02 فلا يثبت إخراجًا نهائيًا بمجرد نجاح التحرير؛ يظل handoff/output مسارًا منفصلًا.
+8. **E6 مشروط في VS-01/VS-02 النصيتين.** لا نضيف E6 إلى اختبار خروج الشريحة إلا إذا تضمنت بياناتها مراجع أصول. وعند دخول الصور تصبح سلامة AssetId وعملية staging/restore/compensation شرطًا؛ لا تكفي path references.
+
+### 15.2 مصفوفة التتبع المشتركة — VS-01
+
+| Requirement / outcome | العقد أو الحافة المرجعية | المالك المسؤول | اختبار القبول المطلوب | وضع الدليل الحالي |
+|---|---|---|---|---|
+| بيانات Test/Exam صحيحة وحقول الفترة متنافية | E7 L1-01؛ E7-L1-T01/T02 | E7 | T01 + T02 | الاختبارات معرفة في المصدر؛ لا دليل هنا على تنفيذها |
+| الصف/المادة متوافقان والكتالوج ذو إصدار | E7 L1-02؛ E7-L1-T03 | E7 | T03 مع حالات صف/مادة صالحة وغير صالحة | مواصفة اختبار؛ التنفيذ/النتيجة غير مثبتين |
+| الاسم فريد قبل الإنشاء | E7 L1-03؛ E7-L1-T04 | E7، مع ضمان التخزين عند حد uniqueness | T04، واختبار تزامن VS01-INT-02 المقترح | نطاق uniqueness وآلية منع السباق غير محسومين؛ اختبار التزامن مقترح لا أصلي |
+| DocumentId وهوية المستند والصفحات ثابتة | Core identity/envelope boundary؛ E7 document metadata | Core لهوية المستند والصفحة؛ E7 لهوية السؤال | round-trip لهوية المستند والصفحات مع رفض duplicate/dangling IDs | Core L1 NOT MET؛ page IDs والـcanonical envelope ليست مثبتة إنتاجيًا |
+| العملية تمر عبر lifecycle موحد | CH-PLAN / CH lifecycle؛ CH → Core | Command & History | حالات intent/precondition/admission/commit/result/history، مع عدم إنشاء history عند REJECTED/BLOCKED | CH PHASE HOLD؛ G3 PARTIAL؛ لا تنفيذ إنتاجي مطابق مثبت |
+| Core يقبل المرشح كاملًا أو يرفضه دون تعديل جزئي | CORE admission boundary؛ Core sole acceptance | Document Core | قبول مرشح صحيح ورفض غير صحيح وإثبات immutability بعد الرفض | Core L1 NOT MET؛ الاختبارات المتكاملة غير مثبتة |
+| Persistence يثبت exact admitted candidate | Core receipt ↔ Persistence commit/revision | Persistence مع receipt/acceptance contract من Core | مطابقة المرشح/receipt/revision ثم close/reopen/read-back | production conformance غير مثبت؛ receipt/API وrevision/CAS ما زالت تفاصيل مفتوحة |
+| COMMIT_INDETERMINATE لا ينتج نجاحًا كاذبًا | CH G3-01 / Persistence reconciliation | Persistence يملك مصالحة الالتزام؛ CH ينسق حالة العملية | fault injection ثم authoritative reconciliation قبل retry أو history publication | blocker حرج مفتوح؛ لا آلية معتمدة مثبتة |
+| commit ناجح مع تعذر نشر History | CH G3-02 / post-commit publication | CH، مع Persistence لمعلومة commit | إثبات حالة committed/pending publication وسلوك session/retry الآمن | blocker حرج مفتوح؛ لا rollback/outbox/replay مفترض |
+| الاستعادة تعيد المستند المقبول نفسه | Persistence restore + Core candidate admission | Persistence للاستعادة الدائمة؛ Core لقبول المرشح المستعاد؛ CH لتنسيق العملية | save → close → reopen/restore → compare stable identity, metadata, schema/revision | اختبار قاعدة البيانات الأساسي مؤلف بحسب المصدر؛ لا إثبات تنفيذ/قبول تكاملي |
+
+**بوابة VS-01 المصالحة:** لا يمكن وصفها بأنها جاهزة للدمج الإنتاجي قبل حسم/إثبات CH lifecycle، Core admission، exact-candidate persistence، ونتائج حالات الالتزام الملتبسة. لا تدخل Page Flow أو PDF شرطًا وظيفيًا لإنشاء المستند وحفظه واستعادته، إلا إذا احتوى اختبار الاستعادة نفسه على بيانات صفحات/تخطيط canonical.
+
+### 15.3 مصفوفة التتبع المشتركة — VS-02
+
+| Requirement / outcome | العقد أو الحافة المرجعية | المالك المسؤول | اختبار القبول المطلوب | وضع الدليل الحالي |
+|---|---|---|---|---|
+| QuestionId ثابت ولا يعتمد على موضع أو index | CORE-E7؛ E7 L1-04؛ E7-L1-T06 | E7 للهوية الدلالية؛ Core لسلامة الغلاف/القبول | edit/save/reopen مع مقارنة QuestionId | المواصفة موجودة؛ typed production integration مفتوح |
+| ترتيب السؤال canonical مستقل عن موضع الصفحة | CORE-E7؛ E7 L1-05؛ E7-L1-T09 | E7 | reorder يغير order فقط ولا يستنتج الترتيب من y/page index | rank-key والتفاصيل التخزينية غير محسومة؛ الاختبار معرفة مواصفته |
+| مصدر النص الدلالي هو ما يُحفظ | CORE-E2؛ CH-E2؛ E2 L1 | E2 | edit/RTL/mixed text/save/reopen؛ glyph/render output لا يحل محل المصدر | E2 baseline معتمد؛ typed Core adapter/history inverse/replay والتكامل التنفيذي مفتوحة |
+| الصفحة/الموضع/التحويل لا يتسرب إلى مصدر النص أو ترتيب السؤال | CORE-E1 + CH-E1؛ PF-E1 | E1 | move/resize preview/commit/cancel مع بقاء source/order/IDs | إطار الإحداثيات/الوحدات والدقة وinverse/replay declaration غير مثبتة بالكامل |
+| نقل السؤال عملية منطقية قابلة للتراجع | CH-E7 وCH-E1؛ EDGE-T02/T03 | CH ينسق؛ E7/E1 يقدمان domain intent/inverse | move/reorder → undo → redo مع مقارنة graph والهوية والترتيب | CH PHASE HOLD؛ owner inverse/replay declarations غير مكتملة (7/7 في سجل G3: صفر) |
+| قبول التغيير كاملًا | CORE-E7؛ Core admission | Document Core | رفض مرشح ذي reference/identity/order غير صالح دون partial mutation | Core L1 NOT MET؛ تكامل الإنتاج غير مثبت |
+| حفظ الحالة المقبولة واستعادتها | PERS mediated boundary؛ Core → Persistence | Persistence | commit exact accepted candidate ثم reopen/restore مع مقارنة QuestionId والنص والmarks | لا direct engine→Persistence edge؛ production conformance غير مثبت |
+| سؤال منطقي يعبر صفحات مع بقاء الهوية | E7 L1-09؛ PF-E7؛ E1/PF-E1/E2/PF-E2؛ E7-L1-T10 | E7 للهوية والترتيب؛ E2 للقياس؛ E1 لهندسة الصفحة؛ Page Flow للتجزئة والتدفق | سؤال متعدد الصفحات، لا فقد/تكرار للمحتوى، وكل fragment يشير إلى QuestionId نفسه | Page Flow L1 PARTIAL؛ E2 measurement protocol وE1 geometry contract وE7 split rules مفتوحة |
+| قياس النص ونتائج reflow مرتبطة بإصدار المصدر | PF-E2؛ E2 text measurement boundary | E2 + Page Flow | قياس RTL/Arabic/Latin مع عرض/خط متغير؛ رفض نتيجة async قديمة | بروتوكول القياس والوحدات والإلغاء/cache invalidation مفتوح؛ لا دليل تكامل تنفيذي |
+| إلغاء preview لا يترك تغييرًا canonical | CH-E1/CH-E2؛ EDGE-T02 | E1/E2 لإلغاء التفاعل/التحرير؛ CH لدورة العملية؛ Core للقبول | cancel أثناء move/edit ثم فحص accepted state/history | حد معماري موثق؛ لا proof production متكامل |
+| output handoff من لقطة متسقة عند طلب PDF | OUT-E1/OUT-E2 + Page Flow → PDF | PDF & Print للإخراج؛ E1/E2 للـprojections؛ Page Flow للتخطيط | snapshot/revision binding، ثم مقارنة الصفحة/النص/الخطوط؛ فشل output لا يفسد المصدر | PDF L1 PARTIAL؛ current raster/editor capture لا يثبت semantic output؛ physical print غير مثبت |
+
+**حدود VS-02:** لا تعتبر الصور أو AssetId جزءًا من قبول المسار النصي الأساسي. إذا دخلت صورة في سؤال، تتحول الحالة إلى اعتماد E6/E7 layered relation وتدخل بوابات VS-03؛ لا تُخفّض تلك المتطلبات أو تُستعاض عنها بمسار ملف محلي.
+
+### 15.4 مصالحة الحالة التقنية للأنظمة المشتركة
+
+| النظام | حالة المصدر ذات الصلة | أثرها على VS-01/VS-02 |
+|---|---|---|
+| Document Core | L1 NOT MET؛ L2 NOT MET؛ لا sole acceptance production route مثبت | حاجز قبول مشترك للشريحتين |
+| Command & History | L1/L2 NOT MET في crosswalk؛ PHASE HOLD؛ G3 PARTIAL/IN PROGRESS | حاجز lifecycle/undo/redo/commit مشترك |
+| Persistence | L1 PARTIAL فقط كـSQLite CRUD/basic save-reopen؛ ليس persistence لمرشح Core مقبول؛ L2 NOT MET | لا يُقبل save/reopen الحالي وحده كدليل الشريحة |
+| Page Flow | L1 PARTIAL؛ سؤال-فقط/تدفق محدود في الإنتاج؛ لا typed cross-engine flow كامل | يعتمد عليه جزء multi-page/fragment من VS-02، وليس إنشاء المستند الأساسي في VS-01 |
+| PDF & Print | L1 PARTIAL؛ raster capture وA4 مفروض في المسار المفحوص؛ L2 NOT MET | ليس شرط VS-01؛ output acceptance منفصل عن VS-02 editing acceptance |
+
+### 15.5 تصحيحات دقيقة على خريطة الاعتماد
+
+- **تصحيح اتجاه البيانات:** لا نرسم Persistence → Page Flow كحافة سلطة أو مصدر canonical. Page Flow يعمل على accepted snapshot/candidate المصرح به من Core؛ revision دائم يُرفق عند كون اللقطة محفوظة.
+- **تصحيح بوابة PDF:** لا يلزم حفظ المستند أولًا في كل حالة تصدير؛ يمكن الإخراج من accepted unsaved snapshot إذا ثُبتت هوية اللقطة وربطت كل الإسقاطات والقياسات والموارد بها. هذا لا يجعل output نجاحًا للحفظ.
+- **تصحيح نطاق VS-01:** لا يُطلب PDF كاختبار خروج لشريحة إنشاء/حفظ/استعادة المستند. لا يضاف إلا اختبار handoff مستقل إذا كان ضمن نطاق منتج منفصل.
+- **توضيح VS-02:** عندما يشمل معيار الشريحة استمرار السؤال عبر الصفحات، Page Flow اعتماد فعلي في الاختبار النهائي؛ يمكن إعداد عقوده بالتوازي، لكن لا يُقبل هذا الجزء قبل إثبات fragmentation/continuation identity.
+- **توضيح History:** لا تساوِ بين Persistence COMMITTED ونشر History الناجح. هما نتيجتان مختلفتان، وفشل النشر بعد commit blocker معلوم لا يُحل بافتراض rollback.
+
+### 15.6 الاعتماديات المفتوحة مرتبة بحسب أثرها على الشريحتين
+
+**P0 — بوابات مشتركة مانعة للقبول:**
+1. CH G3-01: آلية/سياسة مصالحة COMMIT_INDETERMINATE، بملكية Persistence وتنسيق CH.
+2. CH G3-02: حالة commit الدائم مع فشل نشر History؛ owner-approved recovery/session outcome.
+3. Core exact-candidate admission receipt وربطه بالمرشح/revision.
+4. Persistence exact-candidate commit، revision/conflict/idempotency، وقراءة تحقق بعد الالتزام.
+5. تعريف انتقالات العملية وحالات REJECTED/BLOCKED/STORAGE_FAILURE/INDETERMINATE دون نجاح كاذب.
+
+**P1 — متطلبات VS-01/VS-02 domain:**
+1. E7 typed metadata/catalog/name uniqueness/document-question identity.
+2. E7 typed question/order/marks/legacy adapter.
+3. E1 page identity/geometry/unit/precision/preview-commit-cancel and inverse/replay.
+4. E2 canonical text payload/version, RTL/bidi, measurement hand-off and inverse/replay.
+5. Page Flow fragment mapping and revision-bound measurement for VS-02 multi-page acceptance.
+
+**P2 — output / conditional scope:**
+1. PDF semantic renderer/font/page-box/physical print acceptance؛ مسار مستقل عن VS-01.
+2. E6 AssetId staging/restore/cross-store compensation إذا دخلت الأصول؛ شرط أساسي لـVS-03 وليس للمسار النصي الخالص.
+
+هذا ترتيب أثر واعتماد **مقترح**، لا قرار تنفيذ معتمد ولا تقدير مدة.
+
+### 15.7 قرار الجولة الرابعة
+
+- تمت مصالحة VS-01 وVS-02 مع حواف Core/CH/Persistence/Page Flow/PDF، ومع حدود E1/E2/E7.
+- تأكد أن VS-01 لا ينبغي أن تُحمّل شرط PDF أو Page Flow غير اللازم لإنشاء المستند واستعادته.
+- تأكد أن جزء multi-page من VS-02 يحتاج Page Flow كمنسق للتجزئة، لكنه لا يملك هوية السؤال أو النص أو الترتيب الدلالي.
+- ظهرت فجوتا CH G3-01 وG3-02 كحاجزين حرجين لا يمكن إخفاؤهما بعبارة "حفظ ناجح".
+- لم يُحل أي blocker، ولم تُرقَّ أي حالة إلى Verified/Accepted، ولم تُنفذ اختبارات.
+- كل الأولويات في §15.6 مقترحة؛ لا تُعامل كقرار مالك.
+
+**الخطوة المقترحة التالية:** إعداد مصفوفة outcome-by-outcome للبوابة P0: ربط Core admission outcomes بنتائج Persistence commit وبحالة History، وإظهار ما الذي يمكن إثباته من العقود الحالية وما الذي يتطلب قرار مالك أو دليلًا تقنيًا. لا نختار آلية recovery ولا API ولا schema قبل حسم مصدر السلطة والأسئلة المفتوحة.
