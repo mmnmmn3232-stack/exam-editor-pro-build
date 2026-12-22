@@ -1898,3 +1898,47 @@ The database test's successful save/reopen assertions do not prove CH delivery, 
 - **Authorization:** source/document/test-source inspection only. No tests were run; no code, CI, build, APK, device or runtime operation was performed.
 
 **Single next step:** reconcile the four-system implementation-definition matrix and shared-system edge ledger for the exact approved ownership/contract boundaries, then identify whether any later source or PoC has been incorrectly counted as production evidence. Do not promote PoC/test evidence into production conformance and do not start IG-02.
+
+
+## 32. Round 21 — Cross-document authority and non-Dart implementation-surface reconciliation (read-only)
+
+**Source ref:** `phase-2-engine-map` HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; recursive tree `truncated=false`, 175 entries.  
+**Draft baseline:** `docs/noon-dependency-priority-matrix-v0.3` (current draft fetched before this update).  
+**Method:** Reconciled the current source tree and the controlling Core/shared-system definition, traceability, ownership and edge records. This round is documentation/source inspection only; no tests or runtime operations.
+
+### 32.1 Current-tree non-Dart surface audit
+
+The complete 175-entry tree contains no Kotlin, Java, Swift/Objective-C, SQL migration, Rust/C/C++ native persistence module, or separate platform database adapter. No Android/iOS native implementation tree or generated persistence layer is present in this repository snapshot. The non-Dart files relevant to executable behavior are limited to Flutter/Dart package and CI configuration; the remaining JSON files are fixtures, and `poc/e5_renderer` is an explicitly isolated research PoC.
+
+**Bounded conclusion:** there is no additional non-Dart production persistence/Core implementation surface in this exact repository tree that could overturn the Dart-source findings. This does not make a claim about external packages, Flutter/plugin internals, untracked files, deployment environments, or a different commit.
+
+### 32.2 Controlling-document reconciliation
+
+| Record | Exact source revision | Reconciled authority / disposition |
+|---|---|---|
+| `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `f0e5b129fb36b86831089dc04b04559da2219208` | Audit-definition is sufficient for execution planning only. Core remains OPEN; L1/L2 NOT MET; no API/schema or implementation authorization. Core admission and exact immutable-candidate receipt remain Core responsibilities. |
+| `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | `bbca414120ef2619f4761ce73971e8df58bd231f` | Evidence-source presence is not completion; C-L2-A…E remain evidence-gated. Producers attest hand-off, Core owns admission, Persistence owns accepted-state commit/recovery, CH owns orchestration. |
+| `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `38a81019851bfa3927ccd87c59e3fa816d7e802e` | CH, Persistence, Page Flow and PDF & Print retain separate responsibilities. CH does not own admission or durable commit; Persistence does not decide validity or command semantics. Their integrated lifecycle requires Core-admitted state. |
+| `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` | fetched from the same source HEAD | Five-system ownership/dependency reconciliation is closed at documentation scope only; no technical closure, interface freeze, implementation or verification authorization. |
+| `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `e7564922567901170b08726b17c6cd1d90164941` | Edge ledger defines target/mediated relationships and expressly distinguishes them from implementation evidence. Its G3 Round 53 source snapshot is historical (commit `712d511f180816c805bf0c11fc559ba7e23b22ea`), so it is not substituted for the current-tree audit at `600e59bcb427ff9a7b11c093e73f534a62fc41c2`. |
+| `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | Five shared-system audit/planning tracks may be closed at their declared scope while technical/system closure and production acceptance remain open. |
+
+No contradiction was found in the ownership boundaries. A material distinction is preserved: the five-system/edge documents specify the intended mediated architecture; the current production source still exposes direct raw-document Persistence writes. A target edge is not a runtime path.
+
+### 32.3 Evidence classification after reconciliation
+
+- **Document Core:** no production admission/receipt implementation surfaced in the exact source tree; OPEN, L1/L2 NOT MET.
+- **Persistence:** basic SQLite CRUD/save-reopen exists, but the production API remains raw-document save with replacement semantics; no demonstrated Core receipt verification, expected-revision/CAS, authoritative Operation ID outcome lookup or indeterminate-commit reconciliation.
+- **Command & History:** owner-approved Bundle B policy and audit definitions remain design/policy evidence; the exact production tree contains no integrated command/history implementation, durable dual-delivery mechanism or History cursor/recovery service.
+- **PoC/test evidence:** remains isolated research or authored-test evidence. It is not promoted to production conformance and no tests were executed in this round.
+- **Producer bypass:** the already inventoried direct-save routes remain incompatible with the intended mediated Core→Persistence lifecycle. This round found no alternate native/platform implementation that changes that result.
+
+### 32.4 Gate and governance result
+
+- **IG-01: NOT PASSED / PHASE HOLD.** The cross-document definitions are internally consistent, but current production evidence does not implement/enforce the agreed Core→Persistence boundary.
+- **IG-02…IG-08: OPEN.** No later gate is started by this reconciliation.
+- **A-09:** remains COMPLETE only for the exact inspected `lib/` production Dart tree; this round adds the bounded finding that no non-Dart production persistence surface exists in the complete 175-entry repository tree at the inspected HEAD. It does not extend the claim to external dependencies or other repositories.
+- No new Project Owner decision is required. No approved owner boundary is reopened or changed.
+- No code, schema, migration, tests, CI, build, APK, device, import/restore, PDF or print operation was performed.
+
+**Single next step:** stop broad document/source inventory. The remaining blocker is not an unresolved architecture-definition or hidden non-Dart source question; it is the absent production-enforced Core admission → Persistence commit boundary and its owner-backed verification. Any implementation or test execution must wait for separate explicit authorization. Do not start IG-02.
