@@ -1801,3 +1801,48 @@ This closes the previously bounded **production Dart source inventory**; it does
 - **Authorization:** read-only repository-document inspection and matrix update only. No code, tests, CI, build, APK, device, migration, import/restore, PDF or print operation was performed.
 
 **Single next step:** reconcile the Persistence-specific decision/issue records and the exact current-tree database implementation against P-02/P-04, focusing only on whether any current approved record or production path provides DocumentRevision/CAS and authoritative Operation ID outcome lookup. Do not reopen the completed Persistence audit or repeat the full producer inventory; do not start IG-02.
+
+
+## 30. Round 19 — Current Persistence issue and production API reconciliation (read-only)
+
+**Current source ref:** `phase-2-engine-map` HEAD verified as `600e59bcb427ff9a7b11c093e73f534a62fc41c2`.  
+**Method:** Read the current GitHub issue records and all issue comments, then fetched the exact production database and document-model files from that same ref. No code or test execution.
+
+### 30.1 Owner-facing technical requests — live GitHub state
+
+| Issue | Live state | Assignees | Comments | Result |
+|---|---|---:|---:|---|
+| #17 — Persistence: COMMIT_INDETERMINATE reconciliation and durable commit proof | OPEN | None | 0 | No technical owner response or evidence supplied. |
+| #18 — Document Core: admission-receipt identity and exact-candidate binding | OPEN | None | 0 | No technical owner response or evidence supplied. |
+
+Issue #17 asks for the authoritative durable lookup key, commit linearization/durability point, provable outcomes, post-interruption reconciliation without a second write, idempotency cases, and exact admitted-snapshot proof. Issue #18 asks for immutable candidate identity/fingerprint/revision guarantees, receipt reuse/invalidation, duplicate-delivery behavior and exact candidate proof. These are unresolved cross-system contract dependencies, not merely missing prose in the matrix.
+
+### 30.2 Exact production files at the current source HEAD
+
+| File | Blob SHA | Direct observation |
+|---|---|---|
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` | Schema contains no DocumentRevision, generation/sequence, operation ledger or commit-result record. `save(ExamDocument)` accepts only a raw document and calls `db.insert(... ConflictAlgorithm.replace)`; no expected revision, Core receipt, Operation ID, conditional update, or outcome lookup is exposed. |
+| `lib/models/exam_document.dart` | `3c66573780d71ad7ac8b9b61fceddb81a7534cd1` | Model carries `schemaVersion` but no DocumentRevision, candidate identity, canonical fingerprint or admission receipt. Serialization stores the known document fields and nested page/settings JSON. |
+
+These exact blob SHAs match the historical Persistence G3 source observations cited in the execution plan. This establishes that the inspected production database/model files at the current source HEAD are byte-identical to those previously assessed; it does **not** establish that every repository file is unchanged or that runtime behavior was executed.
+
+### 30.3 JCR adjudication after direct current-file inspection
+
+- **JCR-05 — receipt verification/consumption:** NOT PRESENT IN THE INSPECTED DATABASE API. The raw save signature cannot express receipt validation or single-use receipt consumption.
+- **JCR-06 — Revision/CAS/linearization:** NOT PRESENT IN THE INSPECTED MODEL/SCHEMA/SAVE API. No application-level expected-revision check or conditional write is visible.
+- **JCR-07 — authoritative operation outcome lookup/retention:** NOT PRESENT IN THE INSPECTED DATABASE SERVICE. No Operation ID outcome query or durable operation record is exposed.
+- **JCR-08 — indeterminate reconciliation:** NOT PRESENT IN THE INSPECTED DATABASE SERVICE. No reconcile/query operation is exposed; callers cannot use this API to prove whether an interrupted write committed.
+- **JCR-03/JCR-09:** the save API remains a raw-document Persistence entry point, consistent with the previously documented bypass finding on the four producer families.
+
+**Important precision:** This is a source/API conformance finding. It does not claim that a particular crash, race, duplicate commit or data-loss event was reproduced. The current API simply does not expose the approved proof/reconciliation capabilities.
+
+### 30.4 Gate result and next step
+
+- **IG-01: NOT PASSED / PHASE HOLD.** The direct current-file evidence confirms the missing receipt/revision/operation-outcome boundary in the inspected Persistence API.
+- **IG-02…IG-08: OPEN.**
+- Issues #17 and #18 remain OPEN with no assignee and no comments. Do not interpret their silence as approval, rejection or technical resolution.
+- No new Project Owner decision is needed to classify these source gaps; the approved Core authority and conceptual design already establish the target obligations.
+- No concrete API, schema, algorithm, transaction protocol, migration, or implementation order is selected by this round.
+- No code, tests, CI, build, APK, device, PDF or print operation was performed.
+
+**Single next step:** inspect the Command & History production source and its authored tests for stable operation identity, delivery acknowledgement, durable history cursor and unresolved-outcome blocking, then reconcile those findings against JCR-01 and JCR-10…JCR-12. This is the remaining side of the same commit/delivery boundary; do not start IG-02.
