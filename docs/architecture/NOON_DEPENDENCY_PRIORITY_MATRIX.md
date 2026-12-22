@@ -1846,3 +1846,55 @@ These exact blob SHAs match the historical Persistence G3 source observations ci
 - No code, tests, CI, build, APK, device, PDF or print operation was performed.
 
 **Single next step:** inspect the Command & History production source and its authored tests for stable operation identity, delivery acknowledgement, durable history cursor and unresolved-outcome blocking, then reconcile those findings against JCR-01 and JCR-10…JCR-12. This is the remaining side of the same commit/delivery boundary; do not start IG-02.
+
+
+## 31. Round 20 — Command & History production-path and test-source reconciliation (read-only)
+
+**Source ref:** `phase-2-engine-map` HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`.  
+**Controlling audit record:** `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`, blob SHA `db6db7f8a40399b40111ffcc25c6653da4a7215c` (646,890 characters). Targeted sections around G3 Bundles B/B4 and D4 were inspected; the record explicitly distinguishes owner-approved policy from absent production enforcement.
+
+### 31.1 Current production files directly fetched
+
+| File | Blob SHA | Observed behavior relevant to CH |
+|---|---|---|
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | Editor owns local widget state (`_pages`, settings/controllers). Its save path calls raw `ExamDatabase.instance.save(_document())`; local `_saving/_saveQueued` flags serialize saves within this widget only. No Command/History coordinator, Operation ID, accepted command envelope, Undo/Redo delegate, delivery ID, acknowledgement or cursor path appears in the inspected file. |
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` | New-document creation calls raw `ExamDatabase.instance.save(doc)`; no CH operation envelope or Core admission hand-off appears in this route. |
+| `test/exam_database_test.dart` | `ba6d2cb891d960a97018935f355ebd8c39875ae8` | Tests basic save/read/reopen/same-ID replacement/delete. No Operation ID, command replay, History publication, delivery acknowledgement, cursor ordering or restart reconciliation assertion appears in this test file. Source inspected only; not executed. |
+
+The current tracked `lib/data` directory contains only backup, database, PDF export and legacy-import services; the current `lib/features` directory contains editor, exams and settings. The inspected current production tree therefore shows no dedicated Command & History module in those directory inventories. This is a bounded tree/source observation, not a claim about generated, external or uninspected runtime code.
+
+### 31.2 Approved policy versus current production evidence
+
+The controlling Command & History execution plan records that Bundle B / G3 Rounds 49–50 were owner-approved, including:
+- separate Request Result Delivery and History Publication obligations;
+- stable Delivery IDs and receiver-side durable deduplication;
+- receiver durable acceptance before acknowledgement;
+- sender-side durable acknowledgement before completion/cursor movement;
+- highest-contiguous-acknowledged-revision cursor with gap blocking;
+- retry/recovery using the same Delivery ID and never invoking document Commit;
+- unresolved History blocks live-session mutations and Undo/Redo while reads remain available;
+- after restart, reconcile durable obligations first, then start a new empty in-memory Undo/Redo session.
+
+The same audit record explicitly says those policies are not production proof. It reports no production Command & History/history/undo/redo module, no durable dual-delivery outbox/inbox, no Delivery ID/deduplication/acknowledgement store, and no History publication cursor/reconciliation service in the bounded inspected production path.
+
+### 31.3 JCR adjudication
+
+| JCR | Current inspected evidence | Result |
+|---|---|---|
+| JCR-01 — Operation ID uniqueness/stability | Editor save and home creation expose raw document saves; no shared Operation ID issuer is visible in the inspected files. | NOT EVIDENCED |
+| JCR-09 — producer no-bypass | Home creation and editor save both call raw Persistence save directly. | FAIL FOR THESE INSPECTED ROUTES |
+| JCR-10 — Command Envelope identity linkage | No accepted command envelope or linked Operation/Candidate/Revision identity appears in the inspected editor path. | NOT EVIDENCED |
+| JCR-11 — Request Result Delivery | No durable result obligation, stable Delivery ID, receiver deduplication or sender acknowledgement appears in the inspected production files. | NOT EVIDENCED |
+| JCR-12 — History Publication | No History publication record, durable acknowledgement, ordered cursor or restart reconstruction appears in the inspected production files. | NOT EVIDENCED |
+
+The database test's successful save/reopen assertions do not prove CH delivery, History persistence or cursor recovery. The editor's local save-queue flags are not a substitute for a shared operation lifecycle or durable delivery protocol.
+
+### 31.4 Gate and governance result
+
+- **IG-01: NOT PASSED / PHASE HOLD.** The inspected producer paths remain outside a demonstrated Core→Persistence→CH governed operation boundary.
+- **IG-02…IG-08: OPEN.** In particular, no production evidence supports IG-02 delivery, IG-03 restart recovery or IG-06 compound operation/cursor acceptance.
+- **Command & History policy:** owner-approved and audit-defined; production implementation and executed acceptance evidence remain absent in the inspected paths.
+- **No old History stack restoration requirement is introduced.** The approved rule remains a new empty in-memory session after durable reconciliation.
+- **Authorization:** source/document/test-source inspection only. No tests were run; no code, CI, build, APK, device or runtime operation was performed.
+
+**Single next step:** reconcile the four-system implementation-definition matrix and shared-system edge ledger for the exact approved ownership/contract boundaries, then identify whether any later source or PoC has been incorrectly counted as production evidence. Do not promote PoC/test evidence into production conformance and do not start IG-02.
