@@ -2180,3 +2180,47 @@ Each tracked blob path below has one stable census ID for this exact tree snapsh
 **Correction to Round 21 carry-forward:** its final suggestion to move directly to Core → Persistence implementation was not the next action required by the dependency-priority draft. Round 20's documentary instruction controls: reconcile the system definitions and edge ledger, and verify evidence classification before any later stage. Round 22 performs that documentary reconciliation and creates the deduplicated source census; it does not authorize implementation.
 
 **Single next documentary step:** create a claim-to-source traceability pass over the dependency and priority statements in this draft, linking each material claim to the relevant `SRC-###` entries, the authority level of that source, and its evidence class. Keep the source revision pinned and do not start IG-02 or implementation.
+---
+
+## 34. Round 23 — Compact claim-to-source traceability (read-only)
+
+**Purpose:** trace the material architecture, dependency, priority and implementation-status claims already present in this draft without copying source contents into it.
+
+**Source handling rule:** this section is an index, not a source archive. `SRC-###` identifies the source title/path already listed in §33. Open the original source only when a specific claim requires verification. Do not paste source passages or duplicate source inventories here.
+
+**Pinned review baseline:** source branch `phase-2-engine-map`, HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; source census §33. The following document pins are the revisions recorded in §32.2. A pin identifies the reviewed revision; it does not by itself confer owner approval.
+
+### 34.1 Material claim map
+
+| Claim family in this draft | Source index / authority anchor | Evidence class and pin | Support status |
+|---|---|---|---|
+| Four shared systems retain distinct ownership and implementation responsibilities | SRC-048 — Four Shared Systems Final Implementation Definition Matrix; SRC-064 — Shared Systems Functional Audit Register | Architecture/definition and audit records; matrix `38a81019851bfa3927ccd87c59e3fa816d7e802e`; audit `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | **Confirmed at definition scope**; not proof of production conformance |
+| Document Core alone admits/rejects the canonical candidate; engines retain domain validation | SRC-031 — Document Core Admission Authority Decision; SRC-034 — Document Core Final Implementation Definition Matrix; SRC-033 — Core Evidence Traceability Register | Authority/contract records; matrix `f0e5b129fb36b86831089dc04b04559da2219208`; traceability `bbca414120ef2619f4761ce73971e8df58bd231f` | **Confirmed as target authority boundary**; production admission/receipt remains **unverified** |
+| Command & History coordinates command/history lifecycle but does not own Core admission or durable commit | SRC-028 — Command History Audit Execution Plan; SRC-029 — G4 Mutation Coverage Matrix; SRC-048 | Planning/contract evidence; no production CH implementation established by the inspected source inventory | **Confirmed at definition scope**; production lifecycle/delivery/history conformance **unverified** |
+| Persistence owns durable storage, recovery and commit mechanics, not document semantics or admission | SRC-060 — Persistence Audit Execution Plan; SRC-048; SRC-102 — `lib/data/exam_database.dart` | Audit/definition plus production source at source HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2` | Basic CRUD/save exists; approved Core-bound commit/reconciliation protocol **not demonstrated** |
+| Engine ↔ shared-system relationships are mediated/conditional as recorded; target edges are not runtime call paths | SRC-065 — Shared System–Engine Integration Edge Ledger; SRC-047 — Five Shared Systems Architecture Reconciliation | Architecture edge ledger `e7564922567901170b08726b17c6cd1d90164941`; reconciliation record reviewed at source HEAD | **Confirmed at conceptual/ownership scope**; individual production integrations remain **unverified** unless separately source-proven |
+| E6 owns AssetId and asset lifecycle; Persistence stores bytes/references; PoC does not establish production registry | SRC-050 — G3 Engine Inverse/Replay Evidence Worksheet; SRC-122 — Assets Registry PoC Test; SRC-115 — Exam Document model; SRC-101/102 — backup/database sources | Worksheet/PoC test source and production source; PoC is not production evidence | Ownership target **supported**; production AssetId registry/reference accounting **not demonstrated** |
+| Producer routes currently bypass the intended Core/CH boundary in the inspected production tree | SRC-101 — Backup Service; SRC-102 — Exam Database; SRC-104 — Legacy Import Service; SRC-105 — Editor Page; SRC-112 — Exam Home Page | Production Dart source inspection at pinned source HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2` | **Confirmed within the inspected tree and routes**; bounded to this repository revision |
+| Gate order, priority and evidence thresholds are planning controls, not implementation authorization | SRC-053 — Implementation Schedule and Gates; SRC-034; SRC-048; SRC-065; issue #17–#20 owner/owner-system records where applicable | Planning, contract and owner-decision evidence; issue records are external to the §33 file census | **Confirmed as draft governance sequence**; gate passage must be established independently with admissible evidence |
+| Test sources, PoCs and workflow definitions are not equivalent to executed tests, passing CI or production acceptance | SRC-001/002 — workflow definitions; SRC-117–120 — isolated E5 PoC; SRC-122–135 and SRC-141–146 — authored test sources | Configuration, PoC and authored-test source only; no execution result inferred from file presence | **Confirmed evidence rule**; execution status requires a separately pinned run/artifact |
+| Owner-approved policy for preserving a saved document while History delivery is pending | Project Owner issue #20 and its owner comment; related technical follow-ups #17–#19 | Explicit owner policy record, separate from source-tree census; technical owner responses remain distinct evidence | **Owner policy approved**; implementation conformance remains **unverified** |
+
+### 34.2 Interpretation rules
+
+- **Confirmed** applies only to the scope and evidence class stated in the row. A confirmed architecture/ownership statement does not make its production implementation confirmed.
+- **Partial** means the source demonstrates only a subset (for example, basic database CRUD), not the full approved contract.
+- **Unverified** means no admissible evidence was established in the pinned scope; it is not a claim that the capability is impossible or absent everywhere.
+- **Contradicted** is reserved for direct evidence that conflicts with the claim. No new owner decision or approved ownership boundary is classified as contradicted in this pass.
+- Historical audit snapshots must not replace the current source pin. PoCs, authored tests and workflow definitions must not be promoted to production or execution evidence.
+- The table intentionally uses source IDs and short titles only. The detailed source register remains §33; original content remains in its source file and is fetched only when needed.
+
+### 34.3 Gaps and gate disposition
+
+1. **Architecture authority gap:** the previously referenced `NOON_MASTER_ARCHITECTURE_V4_9.md` was not present in the inspected `phase-2-engine-map` or `main` tree. Its current authoritative location/revision and final approval status remain to be verified before claims that depend on it are described as finally approved. Do not infer approval from its citation in older notes.
+2. **Owner evidence gap:** issues #17 and #18 had no technical owner response in the last direct review recorded by Round 12–13; #19's owner comment records policy, not a technical CH implementation response. Re-fetch those records only when the next decision depends on their current state.
+3. **Production proof gap:** the pinned production source findings still do not demonstrate the enforced Core admission → exact-candidate Persistence commit/reconciliation boundary, nor integrated CH delivery/history conformance.
+4. **No unsupported mapping:** where a claim cannot be tied to a source with an appropriate authority/evidence class, retain it as a gap and inspect the original source before changing its status. Do not add speculative SRC mappings.
+
+**Gate:** IG-01 remains **NOT PASSED / PHASE HOLD**. IG-02…IG-08 remain **OPEN; IG-02 is not started**. This traceability pass is documentation-only and does not authorize implementation, tests, CI, builds, APKs, migrations, import/restore, PDF or print operations.
+
+**Next documentary step:** resolve the named authority/evidence gaps only where they affect a specific claim, beginning with locating and pinning the authoritative V4.9 architecture record; do not repeat the source census or begin IG-02.
