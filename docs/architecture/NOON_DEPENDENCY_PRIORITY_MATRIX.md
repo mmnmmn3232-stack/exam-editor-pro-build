@@ -1361,3 +1361,78 @@ A-09 لا يُغلق بورقة المصالحة. يتطلب فحصًا حديث
 
 **الخطوة التالية الوحيدة المقترحة:** Round 12 — تجهيز حزمة استجابات مشتركة JCR-01…JCR-12 من أصحاب Core وPersistence وCommand & History، بحيث يجيب كل طرف ACCEPT / REJECT / UNRESOLVED مع رابط عقد/مصدر ودليل إنفاذ محدد؛ مع إبقاء A-09 مسار تدقيق مصدر مستقل. لا تُعامل الإجابة اللفظية وحدها كدليل اجتياز.
 
+---
+
+## 23. Round 12 — Joint Owner Response Pack & Evidence Intake (JCR-01…JCR-12)
+
+**الغرض:** إنشاء سجل استلام موحد لاستجابات Core وPersistence وCommand & History، وفصل ما هو قرار مالك معتمد عما هو جواب تقني من صاحب النظام، وعما لا يزال بلا رد. هذه الجولة توثق حالة GitHub الفعلية للقضايا #17–#20 وتجهز مسار adjudication للأسئلة JCR-01…JCR-12. لا تنسب إجابة إلى أي صاحب نظام دون تعليق/عقد صريح يمكن مراجعته.
+
+### 23.1 مصادر الاستلام وحالة قضايا GitHub
+
+تمت قراءة القضايا وتعليقاتها مباشرة من المستودع `mmnmmn3232-stack/exam-editor-pro-build` في هذه الجولة:
+
+| GitHub issue | نطاق الاستجابة | الحالة المرصودة | التعليقات ذات الصلة | ما يمكن اعتماده الآن |
+|---|---|---|---|---|
+| [#17 Persistence](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17) | commit outcome / COMMIT_INDETERMINATE / durable lookup | OPEN؛ بلا assignee؛ **0 comments** | لا توجد استجابة من Persistence في سجل القضية | لا جواب تقني مستلم؛ تبقى أسئلة Persistence غير محسومة |
+| [#18 Document Core](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18) | admission receipt / exact-candidate binding | OPEN؛ بلا assignee؛ **0 comments** | لا توجد استجابة من Core في سجل القضية | لا جواب تقني مستلم؛ تبقى أسئلة Core غير محسومة |
+| [#19 Command & History](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19) | unresolved lifecycle / History publication recovery | OPEN؛ بلا assignee؛ **1 comment** من Project Owner بتاريخ 2026-12-01 | التعليق يثبت قرارات Bundle B وسياسة الجلسة، ويذكر صراحة أن العقود التقنية وأدلة receiver/cursor/recovery ما زالت مطلوبة | **BASELINE POLICY ACCEPTED — NO REOPEN**؛ ليس جوابًا تقنيًا من CH |
+| [#20 Project Owner](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/20) | قرار سياسة الجلسة بعد حفظ المستند وتعذر History | OPEN؛ بلا assignee؛ **1 comment** من Project Owner بتاريخ 2026-12-01 | القرار APPROVED لسياسة Bundle B؛ والقضية تبقى مفتوحة للأدلة التقنية فقط | **OWNER POLICY RESOLVED — NO NEW OWNER DECISION**؛ لا يثبت سلامة التنفيذ |
+
+**حدود الرصد:** حالة القضايا والتعليقات كما ظهرت وقت فحص Round 12. عدم وجود تعليق لا يساوي REJECT ولا ACCEPT؛ يسجل **NO RESPONSE RECEIVED**. بقاء القضية OPEN لا ينفي اعتماد سياسة ورد في تعليقها، لكنه يمنع اعتبار متطلبات الأدلة التقنية مغلقة.
+
+### 23.2 حزمة الاستجابة المطلوبة لكل سؤال JCR
+
+لكي يُقبل أي رد لاحق، يجب أن يتضمن الحد الأدنى التالي:
+1. **الجهة المجيبة ودورها** (Core / Persistence / Command & History)، دون افتراض أن Project Owner هو صاحب الجواب التقني.
+2. **نسخة العقد أو commit SHA** الذي يجيب عنه.
+3. **Disposition صريح:** ACCEPT أو REJECT أو UNRESOLVED.
+4. **ضمان تعاقدي محدد** بصيغة قابلة للاختبار، مع حالات النجاح والفشل والانتقال.
+5. **مرجع دليل قابل للفحص**: ملف/مقطع عقد أو source path/commit أو test/CI artifact محدد.
+6. **الفجوات المتبقية والاختبارات غير المنفذة** وأي hand-off مطلوب من نظام آخر.
+7. لا يُقبل «تم الاتفاق» أو «مدعوم» دون تحديد الضمان والمرجع والدليل. ولا يحول الرد اللفظي وحده الحالة إلى VERIFIED.
+
+### 23.3 سجل الاستجابات حسب JCR
+
+| JCR | جهة الرد التقنية المطلوبة | مصدر الرد الحالي | disposition المستلم | المطلوب لإغلاق الاستجابة |
+|---|---|---|---|---|
+| JCR-01 | Shared mutation entry / Command & History | Issue #19 لا يتناول تفرد Operation ID تعاقديًا | **NO RESPONSE RECEIVED** | issuer scope/uniqueness contract + collision/concurrency evidence |
+| JCR-02 | Document Core + candidate producers | Issue #18 بلا تعليقات | **NO RESPONSE RECEIVED** | immutability/fingerprint/context contract + changed-candidate proof |
+| JCR-03 | Document Core | Owner-approved Round 48 policy؛ Issue #18 بلا رد تقني | **POLICY BASELINE ACCEPTED; TECHNICAL RESPONSE ABSENT** | Core admission boundary/validator contract + no-alternative-admission proof |
+| JCR-04 | Document Core، مع إقرار استهلاك Persistence | Issue #18 بلا تعليقات | **NO RESPONSE RECEIVED** | exact receipt claims/bindings and invalidation contract |
+| JCR-05 | Persistence + Document Core | Issue #17 بلا تعليقات؛ Issue #18 بلا تعليقات | **NO RESPONSE RECEIVED** | commit-time verification/one-time consumption guarantee + bypass/rollback evidence |
+| JCR-06 | Persistence | Issue #17 بلا تعليقات | **NO RESPONSE RECEIVED** | revision/CAS/linearization and create-recreate contract + concurrency/crash evidence |
+| JCR-07 | Persistence | Issue #17 بلا تعليقات | **NO RESPONSE RECEIVED** | authoritative Operation ID lookup, original-result retention and completeness proof |
+| JCR-08 | Persistence + Command & History | Issue #17 بلا تعليقات؛ Issue #19 يتضمن baseline policy فقط | **POLICY BASELINE ACCEPTED; TECHNICAL RESPONSE ABSENT** | indeterminate state/reconciliation contract + lost-response/restart/no-blind-retry evidence |
+| JCR-09 | جميع producer-route owners مع Core/Persistence | لا تغطيها إجابات القضايا #17–#20 | **NO RESPONSE RECEIVED** | current-commit route inventory and end-to-end boundary/no-bypass proof؛ A-09 audit مستقل |
+| JCR-10 | Command & History مع Core/Persistence | Issue #19 لا يقدم Command Envelope contract | **NO RESPONSE RECEIVED** | identity/correlation lifecycle contract and end-to-end trace |
+| JCR-11 | Persistence + Request Result receiver | Issue #19/#20 تثبتان Bundle B policy فقط | **POLICY BASELINE ACCEPTED; TECHNICAL RESPONSE ABSENT** | atomic obligation creation, stable Delivery ID, durable receiver dedup/ack and independent recovery proof |
+| JCR-12 | Persistence + Command & History receiver | Issue #19/#20 تثبتان Bundle B policy فقط | **POLICY BASELINE ACCEPTED; TECHNICAL RESPONSE ABSENT** | ordered History acceptance, durable effect-before-ack, sender ack persistence, contiguous cursor/restart proof |
+
+### 23.4 سياسة المالك المعتمدة التي لا تُعاد مناقشتها
+
+تُعامل العناصر التالية كـ **BASELINE ACCEPTED — NO REOPEN** وفق قرار المالك المسجل في G3 Round 48 وBundle B Rounds 41–42 والتعليقات على #19 و#20:
+- Document Core وحده يملك قرار قبول المرشح؛ Persistence وحده يملك نتيجة الالتزام الدائمة.
+- Operation ID وCandidate ID والبصمة وDocumentRevision هويات/مفاهيم منفصلة؛ تغيير المرشح أو الأساس أو سياق rebase يستلزم هويات جديدة وCore admission جديدًا.
+- لا blind retry ولا ادعاء نهائي أثناء COMMIT_INDETERMINATE؛ المصالحة تكون بالهوية التشغيلية وبنتيجة Persistence الموثوقة.
+- Commit المؤكد يبقى محفوظًا؛ Request Result Delivery وHistory Publication التزامان منفصلان بهويتين مستقلتين واسترداد مستقل؛ retry للتسليم لا يعيد Commit.
+- عند انتظار History في الجلسة الحية تبقى القراءة متاحة وتُعلق mutations وUndo/Redo؛ بعد restart تتم المصالحة ثم تبدأ جلسة جديدة بسجل Undo/Redo فارغ.
+- no-save terminal result ينشئ Request Result Delivery فقط ولا ينشئ History Publication.
+- يجب التمييز بين «المستند محفوظ» و«اكتمل التسليم/History».
+
+هذه القرارات لا تثبت وجود تنفيذ أو عقود إنفاذ أو receiver deduplication أو lookup completeness أو cursor recovery.
+
+### 23.5 حصيلة الاستلام والبوابة
+
+- **إجابات تقنية مكتملة من أصحاب الأنظمة في القضايا #17–#20: 0.**
+- **تعليقات سياسة مالك معتمدة ذات صلة: 2** (#19 و#20)، وهي تؤكد baseline سبق اعتماده ولا تنشئ قرارًا جديدًا.
+- **Core #18 وPersistence #17:** لا توجد تعليقات أو assignees في القضايا وقت الفحص.
+- **Command & History #19:** تعليق المالك ليس ردًا تقنيًا من CH؛ المتطلبات التقنية لا تزال مفتوحة.
+- **OWNER DECISION REQUIRED:** 0 ضمن السياسة الحالية؛ لا تُنشأ مطالبة قرار مالك مكررة.
+- **IG-01: NOT PASSED / PHASE HOLD.** لا يوجد أي JCR حصل على استجابة تقنية موثقة ودليل إنفاذ يجتاز المطلوب. حالات POLICY BASELINE ACCEPTED لا تُحسب كـtechnical pass.
+- **A-09:** لا يزال مسار source-route coverage audit مستقلًا، ولم تنفذ هذه الجولة فحص source حديثًا.
+- **IG-02:** لا يبدأ قبل اجتياز IG-01.
+
+### 23.6 الخطوة التالية الوحيدة
+
+**Round 13 — Owner Response Follow-up على القضايا القائمة #17 و#18 و#19 فقط**: تحديث سجل المتابعة/الربط في الوثيقة بناءً على أي ردود تقنية جديدة يضيفها أصحاب الأنظمة، دون إنشاء قضايا مكررة أو تعيين أشخاص أو تغيير السياسات. إذا لم ترد إجابات جديدة عند إعادة الفحص، يسجل NO RESPONSE RECEIVED وتُحدد بدقة أصغر حزمة عقد/دليل لازمة؛ ولا يُصطنع رد أو قبول. يظل A-09 مسارًا منفصلًا لا يُنفذ إلا ضمن تفويض فحص المصدر read-only.
+
