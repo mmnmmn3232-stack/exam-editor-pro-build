@@ -1485,3 +1485,96 @@ A-09 لا يُغلق بورقة المصالحة. يتطلب فحصًا حديث
 ### 24.5 الخطوة التالية الوحيدة
 
 **Round 14 — Evidence adjudication عند وصول أول حزمة تقنية فعلية**: لا تُفتح جولة تحليل جديدة لمجرد مرور الوقت. عند ورود عقد/مصدر/اختبارات من إحدى الجهات، يُحكّم فقط JCRs التي يغطيها الرد، وتُسجل النسخة والدليل والفجوات والاختبارات غير المنفذة. إذا لم يصل شيء، تبقى الحالة NO RESPONSE RECEIVED ولا يُعاد تدوير الأسئلة. لا يبدأ IG-02 إلا بعد اجتياز IG-01.
+
+
+---
+
+## 25. Round 14 — Read-only Repository Evidence Investigation
+
+**Purpose:** replace the previous wait-for-external-response-only posture with a bounded investigation of evidence already present in the repository. This round inspects the current source and supporting architecture records for JCR-01…JCR-12. It does not change owner policy, define a new API/schema, implement code, or execute tests.
+
+### 25.1 Revision and inspection boundary
+
+- **Target repository:** `mmnmmn3232-stack/exam-editor-pro-build`.
+- **Source branch:** `phase-2-engine-map`.
+- **Source branch HEAD observed:** `600e59bcb427ff9a7b11c093e73f534a62fc41c2` (tree `0afd933c0d425bb252499f35fa2aa65f0ed92efc`).
+- **Evidence method:** GitHub read-only file/tree retrieval, with source files and architecture records tied to the observed branch revision. No local checkout, source edit, test execution, CI run, build, APK, device, PDF or print operation was performed.
+- **Target document branch:** `docs/noon-dependency-priority-matrix-v0.3`; this round is recorded here only.
+- **Important limitation:** the branch is an older, bounded source snapshot. The findings below describe the exact inspected revision and files, not uninspected later commits or runtime behavior.
+
+### 25.2 Sources inspected
+
+| Source | Inspected revision / blob SHA | What it establishes |
+|---|---|---|
+| `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | branch HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`; blob `db6db7f8a40399b40111ffcc25c6653da4a7215c` | Command & History audit is closed at execution-planning scope only; implementation remains PHASE HOLD; no implementation/runtime claim is permitted. |
+| `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | branch HEAD; blob `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | CS-01 and CS-02 audit dispositions, requirement statuses, and mandatory IG-01…IG-08 implementation gates. |
+| `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` | branch HEAD; blob `0c05bbcf59b5ef512bd2175f55d78107f4e82e90` | Persistence G6 audit closure is not production conformance; P-01…P-09 production gaps remain, with P-03/P-06 partial and the remaining families not demonstrated. |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` | branch HEAD; inspected decision text | Core is the approved sole candidate-admission authority; producers must not self-certify; Persistence must verify the exact admitted candidate. The decision explicitly does not establish implementation. |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | branch HEAD; blob `f0e5b129fb36b86831089dc04b04559da2219208` | Current production gaps include no shared Core admission/no-bypass boundary, raw replace-style persistence, no evidenced candidate receipt/fingerprint verification, and incomplete canonical document envelope. |
+| `docs/architecture/PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` | branch HEAD; blob `9c3f1f7e7dc033f1f053250bb6b9e2abe21782d7` | The route matrix is explicitly a working audit baseline; several routes are direct DB writes, and Undo/Redo has no production implementation evidenced in its recorded baseline. |
+| `lib/data/exam_database.dart` | branch HEAD; blob `5f30513263c4ba2f590436e06f084b65e43f0e5c` | SQLite schema version 2; `save(ExamDocument)` inserts with `ConflictAlgorithm.replace`; no receipt, expected revision/CAS, or Operation ID parameter appears in this inspected class. |
+| `lib/features/editor/exam_editor_page.dart` | branch HEAD; blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | Editor save constructs the current document and calls `ExamDatabase.instance.save(_document())` directly. |
+| `lib/features/exams/exam_home_page.dart` | branch HEAD; inspected source | `_create` directly saves a newly constructed document; `_uploadFile` opens an editor with a new unsaved document; legacy import is dispatched separately. |
+| `lib/data/legacy_import_service.dart` | branch HEAD; blob `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Each converted legacy document is sent directly to `ExamDatabase.instance.save(document)`. |
+| `lib/data/backup_service.dart` | branch HEAD; blob `304d595c89871e8f42ba301863e8a103be9b3a55` | Backup restore reconstructs document data/assets and directly calls `ExamDatabase.instance.save(ExamDocument.fromMap(map))`. |
+| `test/exam_database_test.dart` | branch HEAD; blob `ba6d2cb891d960a97018935f355ebd8c39875ae8` | An authored SQLite integration test covers create/save/reopen/update/delete for a simple document. It does not cover Core admission, receipt binding, CAS, Operation ID reconciliation, delivery or History. The test was inspected, not run. |
+| `test/exam_document_test.dart` | branch HEAD; blob `6f87656449f154dee4cc7c12bb12fcad7d62a3fb` | Document serialization/round-trip and PDF embedded-project attachment coverage exists in authored tests; this is not evidence of Core admission or Persistence commit guarantees. The test was inspected, not run. |
+
+The source tree at this revision contains 175 entries. This round inspected the listed architecture records and the directly relevant production/test files above; it did not claim a complete symbol-by-symbol audit of every Dart file or every possible runtime entry point.
+
+### 25.3 Findings — contract versus source enforcement
+
+**Finding F14-01 — the approved Core authority is not enforced by the inspected production producer paths.**
+
+The approved decision requires new-document creation, editor mutation/save, Legacy Import and Backup Restore to submit candidates through one Core admission authority before canonical persistence. However, the inspected current source shows:
+- Home `_create` → direct `ExamDatabase.instance.save(doc)`.
+- Editor `_save` → direct `ExamDatabase.instance.save(_document())`.
+- Legacy importer → direct `ExamDatabase.instance.save(document)`.
+- Backup restore → direct `ExamDatabase.instance.save(ExamDocument.fromMap(map))`.
+
+No Core admission call or admission receipt hand-off is visible in these inspected producer paths. This is positive source evidence of a bypass in the inspected snapshot, not merely absence of an owner response. It is sufficient to reject a claim that JCR-03/JCR-09 are already enforced in these paths. It does not prove that no other path exists outside the inspected scope.
+
+**Finding F14-02 — the inspected Persistence boundary is a raw replace-style save, not the approved accepted-candidate commit contract.**
+
+`ExamDatabase.save` accepts a mutable `ExamDocument`, serializes via `toMap()`, and performs SQLite insert with `ConflictAlgorithm.replace`. The inspected API has no Core receipt argument, Candidate ID, canonical fingerprint, expected DocumentRevision, Operation ID, compare-and-swap precondition, commit outcome lookup, or indeterminate-commit reconciliation interface. The database has a SQLite schema version (2), while the document model has its own schemaVersion field; this separation alone does not establish the approved canonical envelope/revision protocol. This source evidence supports the documented P-01/P-02/P-03/P-04/P-05/P-06/P-07/P-08/P-09 production gap disposition; it does not identify the final implementation design.
+
+**Finding F14-03 — a narrow persistence test exists, but it does not test the required cross-system guarantees.**
+
+The authored `exam_database_test.dart` proves the intended test scenario for basic SQLite create/save/reopen/update/delete. It contains no Core admission receipt, candidate mutation-after-admission, revision race/CAS, Operation ID lookup, interrupted commit, request-result delivery, History publication, receiver deduplication, acknowledgement durability, or cursor recovery cases. The test source was read only; no test was executed and no PASS is claimed.
+
+**Finding F14-04 — the Command & History planning model is not production implementation evidence.**
+
+The G4 matrix itself labels its contents as a working audit baseline and says proposed is not approved and unverified is not absent. Its route table explicitly identifies direct DB save paths and says no production Undo/Redo implementation was found in the recorded G3 source baseline. The current inspected source files expose no command envelope or History hand-off in the traced create/editor/import/restore save paths. This supports keeping JCR-10/JCR-11/JCR-12 unverified; it does not justify claiming a complete repository-wide negative search.
+
+**Finding F14-05 — audit closure labels must not be used as implementation PASS.**
+
+The controlling register records CS-01 and CS-02 as closed only at their bounded Phase 2 audit/planning scope. The same records retain Core OPEN (L1/L2 NOT MET), Command & History PHASE HOLD, Persistence production conformance NOT ESTABLISHED, and mandatory implementation gates IG-01…IG-08 OPEN. This is internally consistent with the direct source findings above.
+
+### 25.4 JCR evidence adjudication
+
+| JCR | Repository evidence found in this round | Adjudication |
+|---|---|---|
+| JCR-01 Operation ID | No Operation ID issuer/uniqueness contract or implementation was found in the inspected sources. | **UNVERIFIED — no implementation proof.** |
+| JCR-02 Candidate immutability/fingerprint/context | The inspected model/save path uses mutable `ExamDocument` + ordinary `toMap()`; no immutable candidate/fingerprint binding was evidenced. | **NOT ENFORCED IN INSPECTED PATH — source gap.** |
+| JCR-03 Core sole admission | Approved architectural decision exists, but the traced create/editor/import/restore paths call Persistence directly. | **CONTRADICTED BY INSPECTED SOURCE PATHS — no-bypass requirement fails for these routes.** |
+| JCR-04 Exact receipt binding | No admission receipt is passed to the inspected Persistence save API. | **NOT EVIDENCED / NOT ENFORCED IN INSPECTED API.** |
+| JCR-05 Persistence receipt verification/consumption | No receipt parameter or commit-time verification appears in the inspected save API. | **NOT EVIDENCED.** |
+| JCR-06 Revision/CAS/linearization | No expected DocumentRevision or CAS/linearization contract appears in the inspected save API. | **NOT EVIDENCED.** |
+| JCR-07 authoritative Operation ID lookup | No operation-outcome lookup API was found in the inspected Persistence class. | **NOT EVIDENCED.** |
+| JCR-08 indeterminate reconciliation/no blind retry | No indeterminate outcome/reconciliation API was found in the inspected Persistence class or traced editor save flow. | **NOT EVIDENCED.** |
+| JCR-09 producer no-bypass coverage | Four required producer families have direct Persistence calls in the inspected source: create, editor save, legacy import, backup restore. | **FAIL FOR INSPECTED ROUTES — direct bypass paths evidenced; full route inventory remains bounded.** |
+| JCR-10 Command Envelope linkage | No Command Envelope or Operation ID linkage is visible in the traced source paths. | **NOT EVIDENCED.** |
+| JCR-11 Request Result Delivery | No independent Delivery ID/receiver dedup/durable acknowledgement/recovery path is visible in the inspected sources. | **NOT EVIDENCED.** |
+| JCR-12 History Publication | No History publication/receiver/cursor/ack recovery path is visible in the inspected sources. | **NOT EVIDENCED.** |
+
+**Important distinction:** “not evidenced” means the inspected files do not establish the requirement; it is not a universal claim that no implementation exists anywhere. JCR-03/JCR-09 are stronger: the specific traced producer routes directly invoke Persistence, so those routes demonstrably bypass the required Core hand-off in this source snapshot.
+
+### 25.5 Gate disposition and next action
+
+- **IG-01: NOT PASSED / PHASE HOLD.** The repository inspection found concrete bypass paths and no exact receipt/revision/CAS/Operation ID reconciliation implementation in the inspected Persistence boundary.
+- **IG-02…IG-08: OPEN / NOT ADJUDICATED AS PASSED.** No delivery/history/restart/E6/engine/compound/fault-injection proof was established by this round.
+- **A-09 producer-route coverage:** advanced from “not inspected in Round 13” to **PARTIAL — direct paths evidenced in four required producer families; comprehensive current-route inventory and no-bypass proof remain incomplete**.
+- **Owner policy:** unchanged; BASELINE ACCEPTED — NO REOPEN. No new owner decision is required by these findings.
+- **Implementation authorization:** unchanged. No code, schema, tests, CI, build, APK, device, PDF or print work was performed or authorized.
+- **Single next step:** continue a bounded read-only route inventory for remaining producer families and locate the exact Core/Persistence companion contract evidence, without changing code or executing tests. Do not begin IG-02 and do not mark IG-01 passed.
+
