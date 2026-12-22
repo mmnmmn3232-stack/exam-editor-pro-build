@@ -1748,3 +1748,56 @@ This closes the previously bounded **production Dart source inventory**; it does
 - **Authorization:** read-only document/source inspection and this matrix update only. No code, tests, CI, build, APK, device, schema, migration, backup/restore, PDF or print activity was performed.
 
 **Single next step:** inspect the Persistence audit's current evidence and decision records against DAC-DC-001's commit-time obligations, then determine whether any approved owner decision or existing source contract supplies the missing receipt, revision/CAS and operation-outcome semantics. Do not begin IG-02, implementation, or test execution.
+
+
+## 29. Round 18 — Persistence audit evidence and commit-obligation reconciliation (read-only)
+
+**Source baseline:** `phase-2-engine-map` HEAD `600e59bcb427ff9a7b11c093e73f534a62fc41c2`.  
+**Primary record:** `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md`, blob SHA `0c05bbcf59b5ef512bd2175f55d78107f4e82e90` (458,180 characters). The record was inspected at targeted sections covering G2 Revision/CAS, G3 P-01…P-09, and formal G6 closure. Its G3 production-source assessment uses the historical fixed code baseline `26c8d605cc15e6157d83a03accb048e71d78f4b5`; it is not a fresh code scan at the current documentation HEAD.
+
+### 29.1 What the Persistence audit actually closed
+
+- Persistence G6 is **CLOSED FOR AUDIT PURPOSES ONLY**, with 9/9 formal audit-closure criteria passing within the declared evidence boundary.
+- The same formal disposition explicitly states: **Persistence production conformance NOT ESTABLISHED** and **executed acceptance evidence NOT PROVIDED / NOT RUN**.
+- The audit closure does not authorize APIs, schemas, transaction protocols, migration mechanisms, code changes, tests, CI, builds, APKs, device checks, PDF export or printing.
+- Therefore, G6 audit closure is not a Persistence implementation pass and cannot satisfy IG-01.
+
+### 29.2 Commit obligations and source-level findings retained by the Persistence record
+
+| Obligation | Audit finding | Evidence boundary / meaning |
+|---|---|---|
+| P-01 — accepted candidate | Raw `ExamDatabase.save(ExamDocument)` and the four named producer families do not show a Core receipt/admitted-candidate hand-off. | Material gap against the owner-approved admission principle; later Round 16 independently closes the production `lib/` Dart inventory at HEAD and confirms the same direct-save families. |
+| P-02 — Revision/CAS | No DocumentRevision in the inspected model/table; save uses unconditional same-ID `ConflictAlgorithm.replace`; no expected-revision comparison or CAS guard. | Material gap in the historical fixed-baseline assessment; not evidence of a reproduced runtime race. |
+| P-03 — atomic commit | The audit separates database durability from filesystem/asset work and does not assume cross-store atomicity. | Asset/document staging, commit and compensation remain jointly owned obligations; SQLite plus filesystem atomicity is not claimed. |
+| P-04 — commit outcome | The G3 assessment treats successful write, definitive failure and uncertain outcome as distinct requirements; the inspected save/caller chain does not establish a queryable, reconciled operation outcome. | No commit-indeterminate recovery capability is evidenced by the inspected API/call paths. |
+| P-05 — idempotency | Raw save has no Operation ID/deduplication outcome; backup restore performs sequential asset/document effects; legacy import can partially commit. | Same-ID replacement is not operation-level idempotency or safe retry. |
+| P-06 — serialization integrity | Selected model/fixture round-trips exist, but no separate canonical admission serializer/fingerprint or admitted-snapshot-to-durable-readback verification is evidenced. | Partial serialization evidence only; schemaVersion is not DocumentRevision or canonicalization version. |
+| P-07 — failure recovery | No app-level recovery journal/preflight/reconciliation for interrupted writes/import/restore or uncertain commit was evidenced in the inspected baseline. | Ordinary close/reopen is not crash, partial-restore or commit-indeterminate recovery evidence. |
+| P-08 — asset consistency | Ownership is split across E6, Core and Persistence; cross-store consistency/compensation remains implementation evidence work. | No single owner is presumed to guarantee cross-store atomicity. |
+| P-09 — delete/lifecycle | The audit retains delete/lifecycle as a separately assessed obligation; whole-document retention/purge policy remains undefined. | No deletion/retention policy may be inferred from E6 asset-trash behavior. |
+
+### 29.3 Critical distinction: approved design versus implementation proof
+
+1. The owner-approved admission principle and the owner-approved conceptual Revision/identity design define what Persistence must eventually enforce.
+2. The Persistence audit's G2/G3 source findings are static source assessments, not executed behavior proof.
+3. The historical G3 baseline is older than the current `phase-2-engine-map` HEAD. Round 16 supplies a separate current-tree production Dart inventory; it confirms the direct save boundary but does not retroactively turn the historical G3 scan into a current-head audit of every Persistence concern.
+4. No inspected record authorizes us to choose a concrete Revision algorithm, CAS API, transaction protocol, recovery journal, schema or migration.
+5. The approved Page Flow/output policies and Persistence's owner boundary do not supply the missing commit receipt, revision/CAS or operation-outcome implementation.
+
+### 29.4 JCR and gate adjudication
+
+| JCR | Persistence evidence effect | Current disposition |
+|---|---|---|
+| JCR-05 — receipt verification/consumption | P-01 and the current-tree Round 16 save boundary show no receipt-gated Persistence API in the inspected producer route. | **NOT ENFORCED IN THE INSPECTED API / IG-01 BLOCKER.** |
+| JCR-06 — revision/CAS/linearization | P-02 records no Revision field, expected-base check or CAS in its fixed baseline; current-tree source inventory records the raw replacement save boundary. | **NOT EVIDENCED / IG-01 BLOCKER.** |
+| JCR-07 — operation outcome lookup/retention | P-04/P-05 do not evidence an Operation ID outcome query or durable deduplication ledger. | **NOT EVIDENCED.** |
+| JCR-08 — indeterminate reconciliation | P-04/P-07 do not evidence authoritative uncertain-commit lookup/reconciliation or a no-blind-retry implementation. | **NOT EVIDENCED.** |
+| JCR-09 — producer no-bypass | P-01 plus Round 16's complete `lib/` Dart route inventory retain the direct producer paths. | **FAIL FOR THE INSPECTED PRODUCTION DART ROUTES.** |
+
+- **IG-01: NOT PASSED / PHASE HOLD.** The Persistence audit is formally closed as an audit, but its own technical disposition and the current-tree producer findings do not establish the Core→Persistence commit boundary.
+- **IG-02…IG-08: OPEN / NOT ADJUDICATED AS PASSED.**
+- **Persistence:** audit G6 closed; production conformance not established.
+- **Owner decisions:** no new owner decision requested. Whole-document retention/purge remains a separate undefined owner policy and is not needed to reinterpret the direct-save finding.
+- **Authorization:** read-only repository-document inspection and matrix update only. No code, tests, CI, build, APK, device, migration, import/restore, PDF or print operation was performed.
+
+**Single next step:** reconcile the Persistence-specific decision/issue records and the exact current-tree database implementation against P-02/P-04, focusing only on whether any current approved record or production path provides DocumentRevision/CAS and authoritative Operation ID outcome lookup. Do not reopen the completed Persistence audit or repeat the full producer inventory; do not start IG-02.
