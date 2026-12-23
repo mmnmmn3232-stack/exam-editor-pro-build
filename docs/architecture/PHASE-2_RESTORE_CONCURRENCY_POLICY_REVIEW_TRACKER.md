@@ -70,12 +70,12 @@ The following materials are required or potentially controlling. Their retrieval
 | Source | Required use | Retrieval status |
 |---|---|---|
 | Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Not yet recovered in this repository inspection |
-| `NOON_MASTER_ARCHITECTURE_V4_9_2.md` | Current architecture baseline and ownership rules | Known from prior file-library retrieval; not found in the inspected `phase-2-engine-map` repository tree |
-| Document Admission Contract (DAC), exact approved/current text | Admission receipt, candidate identity, acceptance boundary | Not yet recovered in this repository inspection |
-| DIR, exact approved/current text | Identity and relationship constraints | Not yet recovered in this repository inspection |
-| CH-POL-10, exact approved/current text | Undo/Redo and History semantics | Not yet recovered in this repository inspection |
-| CH-POL-12, exact approved/current text | Batch semantics and all-or-nothing policy | Not yet recovered in this repository inspection |
-| Relevant comprehensive audit register and execution plans | Ownership, findings, and audit status | Present in repository branch; exact relevant passages still to be retrieved and checked |
+| `NOON_MASTER_ARCHITECTURE_V4_9_2.md` | Current architecture baseline and ownership rules | Retrieved from Library; 2,442 lines. Relevant sections read: §5.3, §13, §23.2 |
+| Document Admission Contract (DAC), exact approved/current text | Admission receipt, candidate identity, acceptance boundary | Retrieved: `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1; owner-approved engineering baseline, design only |
+| DIR, exact approved/current text | Identity and relationship constraints | Retrieved: `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 v0.1; owner-approved design baseline |
+| CH-POL-10, exact approved/current text | Undo/Redo and History semantics | Retrieved in `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md`; cursor-safety constraint, binding/derived, implementation contract deferred |
+| CH-POL-12, exact approved/current text | Batch semantics and all-or-nothing policy | Retrieved in the G4 matrix; owner-approved product policy (2026-12-02): one restore is one batch, all-or-nothing default, any partial outcome explicit and per-document; technical atomicity remains open |
+| Relevant comprehensive audit register and execution plans | Ownership, findings, and audit status | Retrieved from `phase-2-engine-map`: comprehensive audit register, Command & History G4 matrix and execution plan, Persistence execution plan, and shared-system integration edge ledger; authority and chronology still require reconciliation |
 | Sixth Amendment Axes 1 and 2, approved text | Boundary and compatibility cross-check only; not reopened | Approval is recorded in project continuity context; exact text still to be located if needed for comparison |
 
 **Important:** A title, summary, memory, or earlier assistant-generated list is not a substitute for the controlling source text. If a source cannot be retrieved, record that limitation and do not claim contractual verification against it.
@@ -102,8 +102,8 @@ These are review hypotheses pending source-level confirmation, not substitutes f
 | Gate | Description | Status | Exit evidence |
 |---|---|---|---|
 | G0 | Establish isolated review branch and tracker | Complete | This file created on the dedicated review branch |
-| G1 | Recover complete draft and controlling sources | Not started | Source inventory with exact versions and completeness |
-| G2 | Fix review baseline and enumerate scenarios | Blocked by G1 | Section map and verified scenario count |
+| G1 | Recover complete draft and controlling sources | Blocked — partial recovery; draft body unavailable | Complete draft text plus source inventory with exact versions and completeness |
+| G2 | Fix review baseline and enumerate scenarios | Blocked by G1 | Section map and verified scenario count from the original draft |
 | G3 | Complete internal architecture review | Not started | Section-by-section review record |
 | G4 | Complete contractual traceability | Not started | Clause-to-source traceability matrix |
 | G5 | Complete scenario and consequence review | Not started | Scenario coverage and gap analysis |
@@ -150,16 +150,39 @@ Do not create a new branch for each round. Do not update the master architecture
 
 ### Setup — 2026-12-23
 
-- Created dedicated branch `review/restore-concurrency-policy-final-review` from `phase-2-engine-map`.
+- Created dedicated branch `review/restore-concurrency-policy-final-review`.
 - Base commit: `600e59bcb427ff9a7b11c093e73f534a62fc41c2`.
 - Confirmed repository default branch is `main`; this review is intentionally isolated from `main`.
-- Inspected the recursive tree of `phase-2-engine-map`; the architecture directory contains the Phase 2 audit registers and supporting contracts, but the V4.9.2 master file and the complete Axis 3 draft were not present in the inspected tree.
-- The V4.9.2 file is known from an earlier file-library retrieval, but the exact current source artifact and the remaining controlling texts still require retrieval and verification.
+- Inspected the recursive tree of `phase-2-engine-map`; it contains the Phase 2 audit registers and supporting contracts. The V4.9.2 master file and the complete Axis 3 draft are not in that branch tree.
 - No master architecture, application code, CI workflow, or Phase 3 artifact was changed.
-- Gate G0 complete. G1 remains open.
+- Gate G0 complete.
 
-**Next action:** recover the complete Axis 3 draft and exact controlling source texts from the conversation file library and repository history before substantive review begins.
+### Round 1 — source recovery — 2026-12-23
 
+**Recovered sources**
+- Library file `NOON_MASTER_ARCHITECTURE_V4_9_2.md` (2,442 lines; file ID `file_000000000f5c92308b96c974709ff392`). Read the relevant portions:
+  - §5.3, including Backup and Restore Ownership Boundaries: Application orchestrates; Command & History coordinates operation lifecycle; Persistence owns technical container/versioning, packaging/extraction, durable storage and recovery; E6 owns asset identity/semantics/lifecycle; other engines validate their payloads; Document Core alone accepts/rejects the reconstructed candidate. The section explicitly does not freeze a call graph, transaction protocol or detailed sequence.
+  - §13: session-scoped History may be the initial implementation; durable History is not mandatory initially; History is not the acceptance authority; command creation, candidate execution and accepted History commitment are separate.
+  - §23.2: document revision model, candidate isolation/concurrency, database/file consistency, and post-acceptance persistence recovery remain open design work.
+- Repository source `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1 (blob `8962271faa5eb7332de4594c0f71b22a98dba146`): owner-approved engineering baseline, design only. It distinguishes Core admission from Persistence commit, defines commit outcomes including `REVISION_CONFLICT` and `COMMIT_INDETERMINATE`, and leaves the physical revision model and transaction/CAS mechanism open.
+- Repository source `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 (blob `127d3b605d0faeb9d73c650189ca73eb98a75fef`): owner-approved design baseline. It preserves same-record identity, requires explicit same-ID restore conflict outcomes, and leaves E6 asset sharing/copy policy and other named choices to their owners.
+- Repository source `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` (blob `9c3f1f7e7dc033f1f053250bb6b9e2abe21782d7`):
+  - CH-POL-10: cursor advances only after authoritative inverse/replay acceptance; failure, stale target or indeterminate outcome does not advance it before reconciliation.
+  - CH-POL-12: owner-approved product policy (2026-12-02): one user-initiated restore is one batch; all-or-nothing is the default; if partial completion is required, it must be explicitly reported with per-document results. The policy approval does not establish technical atomicity.
+- Also retrieved the comprehensive Phase 2 audit register, Command & History execution plan, Persistence execution plan, and shared-system integration edge ledger from `phase-2-engine-map`. Their relevant status, chronology and authority still require reconciliation before they can be treated as controlling for every disputed statement.
+
+**Unrecovered material / limitation**
+- The Library listing (65 items; no further page) and targeted Library searches did not find a separate file containing the complete Axis 3 draft.
+- Prior-conversation context confirms that the user pasted the complete draft on 2026-12-23, with sections 1–10 and verification subsections reported as §9.1–§9.12. The handover also reports 202 verification scenarios, but the actual body is not available in the current review context; the scenario count and numbering therefore remain unverified.
+- Targeted prior-conversation retrieval did not return the verbatim user message. The draft must not be reconstructed from summaries or from the provisional 22-point list.
+- The exact controlling DAC and DIR files were recovered. CH-POL-10 and CH-POL-12 were recovered in the approved G4 matrix. The audit register records their approval status. The later technical integration ledger still requires a chronology/authority check; no inference of a global transaction protocol is made.
+
+**Gate result**
+- G1: **PARTIALLY COMPLETE — BLOCKED** only by the missing verbatim Axis 3 draft.
+- G2–G9 remain blocked/not started as appropriate. No substantive section-by-section review is claimed.
+- No architecture file, application code, CI workflow, or Phase 3 artifact was changed.
+
+**Next bounded action:** obtain the original Axis 3 draft verbatim. The other key reference texts above have been located; they do not need to be resent unless a newer authoritative version exists.
 ---
 
 ## 10. Final disposition
