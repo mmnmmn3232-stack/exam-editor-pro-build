@@ -60,7 +60,7 @@
 | CH-POL-09 Lifecycle | Save preserves in-memory history; close discards it; reopen starts new history; independent history per open document/session | **Approved: DEC-CH-G2-02** |
 | CH-POL-10 Cursor safety | Cursor changes only after inverse/replay outcome is authoritatively accepted; failure, stale target or indeterminate outcome does not advance cursor until G3 reconciliation resolves | Required by G3 Bundles A/B; implementation contract deferred |
 | CH-POL-11 Read-only output | Export/print requests capture a defined document snapshot and do not themselves create commands or alter History | Proposed; PDF & Print/Core owner confirmation in G5 |
-| CH-POL-12 Restore batches | Backup/legacy restore are explicit batch operations; no silent per-record partial success. Atomic vs reported partial outcome must be decided by owner/Persistence | Open owner decision; G5 |
+| CH-POL-12 Restore batches | **Approved policy:** one user-initiated backup/legacy restore is one batch boundary; default expected outcome is all-or-nothing. Any permitted partial result must be explicitly surfaced with per-document outcomes; silent partial success is prohibited. | Owner-approved G4 Round 1B/1C; exact UX, conflict handling, technical atomicity and recovery remain assigned to G5 / Persistence |
 
 ## 4. Acceptance scenario index (definitions only; no tests authored or run)
 
@@ -82,7 +82,7 @@
 
 1. Confirm the proposed logical-command unit, compound all-or-nothing boundary, coalescing, redo-branch rule and unavailable-inverse behavior (CH-POL-01/02/03/05/06).
 2. Decide whether document deletion is an in-scope user feature (CH-L2-14).
-3. Confirm supported backup/legacy restore UX and whether batch behavior is all-or-nothing or explicitly reports partial outcomes (CH-L2-12/13; CH-POL-12).
+3. Complete G5 definition and evidence for backup/legacy restore UX, conflict handling, and technical feasibility of the approved all-or-nothing default; any permitted partial result must be explicitly reported per document (CH-L2-12/13; CH-POL-12).
 4. Confirm whether tool-produced results are intended to be insertable into the document and their supported entry point (CH-L2-15).
 5. Confirm exact supported question ordering, grading, image and page move operations; the matrix currently records these as coverage obligations where G1 did not prove a route.
 6. Confirm output snapshot selection for unsaved edits jointly with Document Core and PDF & Print (CH-POL-11; resolve integration details in G5).
