@@ -273,3 +273,10 @@ The saved source file was re-read from GitHub after creation. Its 12 verificatio
 This is a literal bullet count, not a claim that all bullets are independently executable tests. It supersedes the earlier unverified scenario estimates (including 202 and 214) for this submitted version.
 
 A transcription comparison during verification identified and corrected one omitted word in §9.7 ("constituent"). The corrected source was committed separately; its final content was then re-read and checked. The source remains a review artifact only.
+
+
+### Round 4 — governing audit-register link added — 2026-12-23
+
+The Axis 3 source document's reference list now links directly to the [Phase 2 Engines & Shared Systems Functional Audit Register](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) and identifies it as the primary functional-audit reference for the seven engines and five shared systems. Its role is to govern assessment of engine/system scope, ownership, audit status, dependencies, evidence boundaries, and open obligations. This designation does not supersede the master architecture or any more-specific governing contract, and does not convert proposals or open items into approved decisions.
+
+**Change boundary:** only the Axis 3 source reference list and this review-control record were updated. No master architecture, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated. Axis 3 remains unapproved and under review.
