@@ -69,7 +69,7 @@ The following materials are required or potentially controlling. Their retrieval
 
 | Source | Required use | Retrieval status |
 |---|---|---|
-| Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Not found as a Library file; prior-conversation context confirms it was pasted, but its verbatim body is not retrievable in the current review context |
+| Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Received verbatim in the current conversation on 2026-12-23 as the revised review draft; ten main sections and twelve verification groups (§9.1–§9.12) are present. Individual scenario count remains to be independently enumerated |
 | `NOON_MASTER_ARCHITECTURE_V4_9_2.md` | Current architecture baseline and ownership rules | Retrieved from Library; 2,442 lines. Relevant sections read: §5.3, §13, §23.2 |
 | Document Admission Contract (DAC), exact approved/current text | Admission receipt, candidate identity, acceptance boundary | Retrieved: `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1; owner-approved engineering baseline, design only |
 | DIR, exact approved/current text | Identity and relationship constraints | Retrieved: `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 v0.1; owner-approved design baseline |
@@ -102,8 +102,8 @@ These are review hypotheses pending source-level confirmation, not substitutes f
 | Gate | Description | Status | Exit evidence |
 |---|---|---|---|
 | G0 | Establish isolated review branch and tracker | Complete | This file created on the dedicated review branch |
-| G1 | Recover complete draft and controlling sources | Blocked — partial recovery; draft body unavailable | Complete draft text plus source inventory with exact versions and completeness |
-| G2 | Fix review baseline and enumerate scenarios | Blocked by G1 | Section map and verified scenario count from the original draft |
+| G1 | Recover complete draft and controlling sources | Complete for the submitted revised draft; source versions remain subject to freshness/authority check | Verbatim draft received; recovered reference inventory recorded |
+| G2 | Fix review baseline and enumerate scenarios | In progress | Section map established (10 sections); 12 verification groups confirmed; individual scenario count and exact source-version baseline still to be checked |
 | G3 | Complete internal architecture review | Not started | Section-by-section review record |
 | G4 | Complete contractual traceability | Not started | Clause-to-source traceability matrix |
 | G5 | Complete scenario and consequence review | Not started | Scenario coverage and gap analysis |
@@ -192,3 +192,34 @@ Do not create a new branch for each round. Do not update the master architecture
 **Current disposition:** Not reviewed to completion; no approval recommendation issued.
 
 This tracker is not evidence that Axis 3 is correct, complete, or approved. The final recommendation must be based on the completed gates and the exact source evidence recorded above.
+
+
+### Round 2 — receipt of revised draft and baseline update — 2026-12-23
+
+**Submitted material**
+- Received the user's complete revised text of *Version Conflicts and Concurrent Changes During Restore* in the current conversation.
+- The submitted text contains all ten main sections and twelve verification groups (§9.1–§9.12).
+- The text is treated as a revised review candidate, not as an approved policy and not as an edit to the master architecture.
+- The earlier blocker concerning absence of the verbatim draft is cleared for this submitted version. The exact count of individual verification bullets has not yet been independently enumerated; the previously reported count of 202 is not adopted as verified.
+
+**Baseline update**
+- G1 (source recovery): complete for the submitted draft and the reference materials listed in Round 1. The currentness and authority of each recovered reference must still be checked where the draft relies on it.
+- G2 (baseline fixation): in progress. Ten main sections and twelve verification groups are confirmed from the received text. Individual scenario inventory, exact draft version designation, and reconciliation of audit-register chronology/authority remain outstanding.
+
+**Initial cross-section triage — provisional questions, not yet findings**
+- §§5.4 and 6.1–6.4: test whether the stated durability of physical asset bytes and the required durable asset-reference/catalog state impose an ordering or persistence guarantee beyond the open database/file consistency and asset-promotion design boundaries in V4.9.2.
+- §5.4 versus §5.7: verify that successful-commit delivery intents and independently recoverable no-save result obligations are distinguished without contradictory transaction ownership or durability requirements.
+- §§7.1–7.5: verify that conditional wording consistently preserves the exact CH policy triggers, publication barrier, cursor model, and restart requirements rather than converting deferred details into new mandatory policy.
+- §8.2 and §8.5: verify that the user-facing all-or-nothing default remains faithful to CH-POL-12 while avoiding an implied technical global transaction or rollback protocol.
+- §§2.1–2.4 and 5.1–5.6: verify that baseline, accepted in-memory candidates, commit attempts, receipt reuse, retry eligibility, and indeterminate-outcome reconciliation form one coherent state model.
+
+These are review targets only. They are not yet classified as defects, and no correction is authorized or applied.
+
+**Work completed**
+- Updated the review baseline to the verbatim revised draft now present in the conversation.
+- Confirmed the document structure: ten main sections and twelve verification groups.
+- Cleared the prior missing-draft blocker.
+- No policy wording has been edited in the repository. No master architecture, application code, CI workflow, or Phase 3 artifact was changed.
+
+**Next bounded action**
+- Complete G2 by enumerating every verification scenario and fixing the exact review baseline; then perform the integrated section-by-section and cross-section review against the recovered governing texts. Do not publish a findings register until that review is complete.
