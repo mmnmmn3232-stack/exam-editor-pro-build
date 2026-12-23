@@ -52,6 +52,8 @@ A durable DocumentRevision is authoritative for durable revision ordering. Its c
 
 The absence of a previous durable revision must be represented explicitly when the applicable operation is creating a new document or performing an approved recreation flow. The system must not invent a previous DocumentRevision to represent that absence.
 
+A DocumentRevision has the conceptual form (generationId, sequence). Persistence assigns a fresh collision-resistant generationId when a document identity is first created. The initial sequence is 1, and each subsequent successful replacement of that document advances the sequence by exactly one. Creation must atomically verify that the target identity is absent and establish the new record and its initial generation/revision. Deletion followed by recreation must establish a fresh generation; a prior generationId or sequence must never be reused. Persistence alone owns generation and sequence assignment.
+
 Checking the durable revision alone must not be treated as sufficient when another accepted candidate or an unresolved operation can affect the same target document.
 
 A restore operation must not silently overwrite changes that occurred after its baseline was established, bypass a newer accepted candidate, or proceed on the assumption that an outstanding commit has failed when its outcome remains indeterminate.
@@ -110,7 +112,7 @@ This requirement does not prescribe a particular locking, queueing, cancellation
 
 Restoring an earlier historical state into the same document must preserve the identity of the target document.
 
-The restored content represents a new durable state of that same document. It must therefore advance the document's durable revision sequence within the applicable generation rather than moving the sequence backward or reusing a historical revision number.
+The restored content represents a new durable state of that same document. It is a successful replacement within the existing document generation and must therefore advance the document's durable revision sequence by exactly one rather than moving the sequence backward, restoring a historical DocumentRevision, or reusing a historical revision number.
 
 The restore must not erase the historical record of intervening durable revisions.
 
@@ -186,7 +188,7 @@ The provenance record for every in-scope restore, import, or duplicate operation
 
 - Source Document ID, when a source document exists.
 
-- The Operation ID assigned to the applicable operation/commit attempt under the identity and retry rules in §§4.1 and 5.1.
+- The Operation ID assigned to the applicable logical document operation under the identity and retry rules in §§4.1 and 5.1.
 
 - Origin or source kind.
 
@@ -194,7 +196,7 @@ The provenance record for every in-scope restore, import, or duplicate operation
 
 - Identity-mapping or compatibility version.
 
-These fields are mandatory. Source Document ID is conditional only on whether a source document exists. The Operation ID remains stable across eligible retries of the same attempt and changes when a revision-conflict recovery creates a new attempt. Where a logical user request spans attempts, its separate request-correlation identity, where required, must not be confused with or substituted for the Operation ID.
+These fields are mandatory. Source Document ID is conditional only on whether a source document exists. The Operation ID remains stable across eligible retries of the same logical document operation. A newly prepared or changed candidate that requires fresh Core admission begins a new logical document operation with a new Operation ID. A higher-level user-request or batch correlation identity, where required by an applicable approved contract, remains distinct from the Operation ID and is not mandatory otherwise.
 
 These fields must be retained as provenance information rather than treated as substitutes for authoritative document identity, revision, or admission evidence.
 
@@ -226,25 +228,27 @@ A pending or indeterminate persistence operation must not cause output generatio
 
 4.1 Logical Operation Coordination
 
-A restore must be treated as one logical user request, even if its internal processing involves multiple candidates, validation steps, asset operations, commit attempts, or delivery obligations.
+A user-initiated restore or other higher-level workflow may coordinate one or more logical document operations. Each logical document operation has its own Operation ID, issued by the shared change gateway when that operation begins.
 
-The Command & History shared system coordinates the logical operation lifecycle and its relationship with the relevant engines and shared systems, within the ownership boundaries established by its governing contract.
-
-A logical user request may require more than one commit attempt when an earlier attempt cannot proceed, such as after a revision conflict.
+The Command & History shared system coordinates the workflow lifecycle and its relationship with the relevant engines and shared systems, within the ownership boundaries established by its governing contract.
 
 The system must distinguish:
 
-- The identity used to correlate the user's logical request, where required.
+- The higher-level user-initiated workflow or batch, where applicable.
 
-- The Operation ID of each individual commit attempt.
+- The Operation ID identifying each logical document operation.
 
-- The Candidate ID of each immutable candidate.
+- The Candidate ID identifying each immutable candidate.
 
 - The separate identities of its Request Result Delivery and History Publication obligations.
 
-A new attempt following a revision conflict must not be represented as reuse of the previous commit-attempt identity with a different candidate.
+- Any higher-level request or batch correlation identity required by an applicable approved contract.
 
-For a multi-document restore batch, the user-facing batch boundary must not collapse the independently identifiable commit attempts of its constituent documents into one shared document Operation ID.
+A retry of the same logical document operation under valid retry conditions retains its Operation ID and Candidate ID.
+
+A revision-conflict recovery, or another change that requires a newly prepared candidate and fresh Core admission, begins a new logical document operation and must receive a new Operation ID and Candidate ID.
+
+For a multi-document restore batch, each constituent document operation must retain its own independent Operation ID and Candidate ID. A batch correlation identity, where required, must not replace or be confused with those identities.
 
 This coordination does not, by itself, establish a concrete cross-store transaction mechanism or global atomicity guarantee.
 
@@ -318,35 +322,31 @@ An operation must not be considered safe to commit solely because its baseline c
 
 5.1 Operation and Candidate Identity
 
-Each individual commit attempt must have a unique, stable Operation ID.
+The shared change gateway must issue an opaque Operation ID when each logical document operation begins.
 
-Each immutable candidate or admission attempt must have a distinct Candidate ID.
+Each immutable candidate must have a distinct Candidate ID.
 
 Operation IDs and Candidate IDs must be opaque, offline-capable identifiers and must satisfy the identifier-strength requirements established by their applicable governing contracts. They must not be derived from document content fingerprints.
 
-The identity used to correlate a user's logical request across attempts, where required, must remain distinct from the Operation ID of an individual commit attempt. It may remain stable across a revision-conflict recovery while the subsequent attempt receives new commit-attempt identities.
-
-A new immutable candidate must receive a new Candidate ID and a new Operation ID.
-
 A retry of the same immutable candidate under a still-valid context must retain its original Operation ID and Candidate ID.
 
-A BLOCKED attempt may resume with the same candidate and identities only while the candidate remains unchanged and its admission context remains valid.
+A BLOCKED operation may resume with the same candidate and identities only while the candidate remains unchanged and its admission context remains valid.
 
 A definitive NOT_COMMITTED retry may retain the original Operation ID, Candidate ID, and unconsumed admission receipt only while all applicable retry conditions remain valid.
 
-A revision-conflict recovery attempt must use a newly prepared candidate, a new Candidate ID, a new Operation ID, and new Core admission evidence.
+A revision-conflict recovery, or another change requiring a newly prepared candidate and fresh Core admission, must begin a new logical document operation and receive a new Operation ID, a new Candidate ID, and new Core admission evidence.
 
 The previous Operation ID must not be reused with the new Candidate ID.
 
 Persistence must reject reuse of an Operation ID with a different candidate.
 
-A separately initiated logical user request must receive its own request-correlation identity where that identity is required by the applicable contract, and its own Operation ID for its commit attempt.
+A higher-level user-request or batch correlation identity is not mandatory unless required by an applicable approved contract. Where present, it must remain distinct from the Operation ID.
 
 5.2 Delivery Identities
 
 Request Result Delivery and History Publication must use separate stable delivery identities.
 
-Each delivery identity must be associated with its commit-attempt Operation ID and delivery type, and must remain stable across retries of the same delivery obligation.
+Each delivery identity must be associated with its logical-operation Operation ID and delivery type, and must remain stable across retries of the same delivery obligation.
 
 Delivery identities must be sufficiently unique for their defined delivery scope and must satisfy the applicable governing contract. An entropy requirement established for Operation IDs or Candidate IDs must not automatically be extended to delivery identities unless a governing contract explicitly establishes that requirement.
 
@@ -372,6 +372,8 @@ The binding must include, at minimum:
 
 - Candidate revision or equivalent immutable snapshot identity.
 
+- Canonicalization identifier/version (exam-document-c14n-v1).
+
 - Canonical candidate fingerprint.
 
 - Expected base DocumentRevision, where a base revision exists.
@@ -386,11 +388,11 @@ The binding must include, at minimum:
 
 - Decision timestamp.
 
-- Trace or correlation identity.
+- Trace or correlation metadata, where applicable, without creating a mandatory additional operation identity unless required by an applicable approved contract.
 
-The canonical fingerprint must be produced and verified according to the approved, versioned canonicalization and fingerprinting design established by the applicable DAC.
+The canonicalization identifier/version and canonical candidate fingerprint must be bound together in the Core admission receipt and verified against the exact canonical bytes/content at commit. The applicable DAC establishes `exam-document-c14n-v1`, RFC 8785 canonical JSON, and SHA-256 over the exact UTF-8 canonical bytes. A canonicalization-version change is an explicit contract/version change; an existing receipt must not be reinterpreted under a different canonicalization identifier/version. Canonicalization identity/version is distinct from schema identity/version.
 
-This document does not independently select or approve a canonicalization algorithm, serialization standard, hash function, algorithm version, or fingerprint field set beyond the binding requirements established by DAC.
+This document does not independently select or approve a different canonicalization algorithm, serialization standard, hash function, or fingerprint field set beyond the binding requirements established by DAC.
 
 The fingerprint must cover the persisted semantic fields and references whose changes could affect validity, in accordance with that approved design.
 
@@ -512,7 +514,7 @@ A revision conflict requires:
 
 - A new Candidate ID.
 
-- A new Operation ID for the new commit attempt.
+- A new Operation ID for the new logical document operation.
 
 - New Core admission evidence and receipt.
 
@@ -520,7 +522,7 @@ A revision conflict requires:
 
 The previous candidate, Operation ID, and admission receipt must not be reused as though the baseline had not changed.
 
-The logical request-correlation identity may continue to associate the new attempt with the same user-initiated request where the applicable contract requires it. It must not be confused with or substituted for the new Operation ID.
+A higher-level user-request or batch correlation identity may continue to associate the new logical document operation with the same user-initiated workflow only where an applicable approved contract requires it. It must not be confused with or substituted for the new Operation ID.
 
 A revision conflict must not be treated as NOT_COMMITTED retry eligibility for the old candidate. It requires preparation and admission against the updated baseline.
 
@@ -948,11 +950,19 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 9.3 Operation Identity and Persistence Verification
 
-- Operation ID remains stable across retries of the same immutable commit attempt.
+- The first successful creation establishes a fresh generationId and DocumentRevision sequence 1.
+
+- Each subsequent successful replacement advances the sequence by exactly one within the same generation.
+
+- Delete/recreate establishes a fresh generationId and starts its sequence at 1.
+
+- Concurrent creation cannot establish multiple records or generations for the same previously absent Document ID.
+
+- Operation ID remains stable across eligible retries of the same logical document operation.
 
 - Candidate ID remains stable when retrying the same immutable candidate under a still-valid context.
 
-- A changed candidate receives a new Candidate ID and a new Operation ID.
+- A newly prepared or changed candidate requiring fresh Core admission begins a new logical document operation and receives a new Candidate ID and a new Operation ID.
 
 - Operation IDs and Candidate IDs satisfy the applicable approved opacity and identifier-strength requirements.
 
@@ -1024,13 +1034,13 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Revision conflict requires a new candidate.
 
-- Revision conflict requires a new Candidate ID and a new Operation ID.
+- Revision conflict requires a new Candidate ID, a new Operation ID for a new logical document operation, and fresh Core admission evidence.
 
 - The previous receipt cannot be reused against the new baseline.
 
-- A continued logical user request may retain its separate correlation identity while its new commit attempt receives new identities.
+- A higher-level user-request or batch correlation identity may remain associated with the workflow only where an applicable approved contract requires it.
 
-- A separately initiated logical operation receives its own request-correlation identity where required and its own Operation ID.
+- A separately initiated logical document operation receives its own Operation ID; a separate request-correlation identity is not mandatory unless an applicable approved contract requires it.
 
 - Core rejection produces no durable document change.
 
@@ -1307,7 +1317,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Provenance identifies the source document where applicable.
 
-- Provenance identifies the applicable commit-attempt Operation ID.
+- Provenance identifies the applicable logical document operation by its Operation ID.
 
 - Provenance retains the applicable origin or source kind and operation timestamp.
 
@@ -1571,7 +1581,7 @@ The requirements concerning multi-document restore implement the approved CH-POL
 
 The requirements concerning final no-save outcomes establish the need for durable, independently recoverable Request Result Delivery obligations. They do not prescribe the physical storage location or implementation mechanism for those obligations.
 
-The requirements concerning operation identity preserve the distinction between a logical user request, an individual commit attempt, an immutable candidate, and its independent delivery obligations. They do not establish additional identity types beyond those required by the applicable governing contracts.
+The requirements concerning operation identity preserve the distinction between a higher-level user-initiated workflow or batch, each logical document operation, its immutable candidate, and its independent delivery obligations. A higher-level request or batch correlation identity remains optional unless required by an applicable approved contract. These requirements do not establish additional mandatory identity types beyond those required by the governing contracts.
 
 The requirements concerning COMMIT_INDETERMINATE establish a reconciliation obligation. They do not create a third confirmed durable document outcome or authorize retry before the original operation's outcome has been established.
 
