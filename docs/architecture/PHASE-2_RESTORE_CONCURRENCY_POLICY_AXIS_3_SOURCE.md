@@ -1202,7 +1202,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Sender acknowledgement persistence followed by interruption before cursor advancement is recovered without losing the acknowledgement.
 
-- A later revision acknowledgement cannot advance the cursor over a missing earlier revision where contiguous ordering is required.
+- A later revision acknowledgement cannot advance the cursor over a missing earlier revision.
 
 - After restart, no new editable session or dependent mutation is enabled until outstanding durable obligations have been reconciled.
 
