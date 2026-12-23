@@ -208,7 +208,7 @@ Where the applicable output contract covers preview generation, the same snapsho
 
 The output, layout, projections, and required resources must all correspond to that same snapshot. Output generation must not combine content, layout, or resources taken from different candidates or document revisions.
 
-The applicable output contract may permit the latest in-memory canonical candidate, including unsaved edits, to be used as the output source without implicitly saving it or creating a History transition. Where Document Core acceptance is required for the selected output path, the candidate must have the applicable accepted status.
+For the approved export/print workflow, the selected source must be the latest Core-accepted in-memory canonical candidate, including unsaved edits. It need not have a durable Persistence revision, provided it is a stable Core-accepted snapshot and all dependent layout, projections, and required resources are bound to that exact snapshot. Output generation must not implicitly save the candidate or create a History transition. PDF preview remains subject to its separate preview contract.
 
 The precise eligibility rule for accepted but unsaved candidates must remain consistent with the governing output and admission contracts. This document does not independently expand the set of candidates eligible for output.
 
@@ -582,7 +582,9 @@ Required assets must be staged durably and verified by E6 before the candidate c
 
 The word "temporary" describes the staged asset's provisional lifecycle state; it does not mean that the staged bytes may be non-durable. E6 must durably stage the bytes and verify their metadata, integrity, and reference resolution before the candidate relies on them or Core admission is requested.
 
-At the Persistence Commit boundary, the accepted document state and its required durable asset-reference/catalog state must be committed consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and lifecycle semantics. E6 finalizes/promotes the lifecycle state only after confirmed Commit. The physical promotion mechanism and cross-store recovery protocol remain implementation obligations; this document does not imply one global transaction over external filesystem bytes or transfer E6 ownership to Persistence.
+Before Core admission, E6 must make every required asset durably available and resolvable under its approved asset-storage contract. For restore, DAC-DC-001 R1-DAC-05 establishes the high-level sequence: E6 durably stages and verifies the bytes, then promotes/registers the verified resources into durable managed storage before the document commit is attempted. This pre-commit promotion/registration is distinct from post-commit finalization.
+
+At the Persistence Commit boundary, Persistence must commit the accepted document state and its required durable document-to-asset reference/catalog state consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and asset lifecycle semantics; Persistence owns the durable commit mechanism for the document and the required reference/catalog records. After confirmed Commit, E6 finalizes the same operation using its Operation ID. This post-commit finalization must not repeat the document commit. The exact physical staging/promotion, registry, and cross-store recovery mechanisms remain implementation obligations. This ordering does not imply one global transaction over external filesystem bytes or transfer E6 ownership to Persistence.
 
 A candidate must not be accepted or committed on the assumption that a required asset will become durable or resolvable later if the applicable admission and commit contracts require it to be available at that point.
 
@@ -776,13 +778,13 @@ The durable outcome for that document must be all-or-nothing in accordance with 
 
 A user-initiated restore involving multiple documents must be treated as one user-facing batch boundary for preflight, conflict assessment, progress reporting, and outcome presentation.
 
-The approved default user-facing outcome for one user-initiated restore batch is all-or-nothing, as established by CH-POL-12. Any explicitly permitted partial outcome must be reported with the actual result for each affected document.
+The approved default user-facing outcome for one user-initiated backup/legacy restore batch is all-or-nothing, as established by CH-POL-12. DAC-07's independent per-candidate partial-success policy governs multi-document import; it must not be transferred to backup/legacy restore. The G5-CH-08 audit summary groups import and restore together and describes independent per-document outcomes, but it is not a separate owner-approved amendment to CH-POL-12. Per-document operation identities and independent reconciliation do not change the restore batch's all-or-nothing user-facing default. Any explicitly permitted partial restore outcome must be reported with the actual result for each affected document.
 
 This statement does not independently redefine the precise meaning of all-or-nothing under CH-POL-12. The governing policy and applicable G5/Persistence contracts must establish whether it means preflight rejection before any commit, coordinated commit, a recoverable batch outcome, or another explicitly approved behavior.
 
 The batch boundary must not be misrepresented as proof that a concrete global atomic transaction across all documents or independent stores has been designed or implemented.
 
-The technical means of satisfying the approved batch outcome remains subject to the applicable G5 and Persistence contract.
+The technical means of satisfying the approved batch outcome remains subject to the applicable G5 and Persistence contract. G5-CH-08 must be read consistently with CH-POL-12: independently identifiable per-document commits support accurate reconciliation; they do not, by themselves, authorize partial-success restore as the default.
 
 Each document restoration within the batch must have its own independently identifiable durable operation and outcome so that its status can be reconciled accurately.
 
@@ -1138,7 +1140,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Asset recovery distinguishes a definitively uncommitted operation from a committed operation with incomplete E6 finalization.
 
-- The approved high-level order is durable E6 staging and verification before candidate acceptance; Persistence commits the document plus required durable asset-reference/catalog state at Commit; E6 finalizes/promotes only after confirmed Commit. The physical promotion and cross-store recovery mechanisms remain open.
+- The approved high-level order distinguishes pre-commit availability from post-commit finalization: E6 durably stages and verifies required bytes and promotes/registers them into resolvable managed storage before Core admission/document Commit; Persistence commits the accepted document and required durable document-to-asset reference/catalog state; after confirmed Commit, E6 finalizes the operation by its Operation ID. Physical staging/promotion, registry and cross-store recovery mechanisms remain open.
 
 9.6 Command & History Verification
 
@@ -1282,6 +1284,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - A batch-level status does not overwrite the authoritative outcome of an individual document operation.
 
+- DAC-07 multi-document import partial-success rules are not transferred to backup/legacy restore; restore follows CH-POL-12's all-or-nothing user-facing default unless an applicable approved restore contract explicitly permits a partial outcome.
 - The batch outcome is not described as globally atomic unless an approved contract and implementation evidence establish that guarantee.
 
 9.8 Independent Copy and Relationship Verification
@@ -1342,7 +1345,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Layout, projections, and resources are derived from the same exact snapshot used by the output.
 
-- A Core-accepted but not yet durably committed candidate may be used as an output snapshot only where permitted by the governing architecture.
+- Export/print uses the latest stable Core-accepted in-memory candidate, including unsaved edits, as its source snapshot; this does not imply that the candidate has been durably committed.
 
 - Such an accepted but unsaved candidate is not misrepresented as durably saved.
 
@@ -1542,7 +1545,7 @@ It does not independently:
 
 - Finalize operation-ledger storage or reconciliation implementation.
 
-- Approve the physical E6 promotion, compensation, finalization, or crash-recovery mechanisms. The approved high-level lifecycle order—durable staging and verification before candidate acceptance, Persistence commit of document plus durable asset-reference/catalog state, then E6 finalization after confirmed Commit—is binding and is not reopened here.
+- Approve the physical E6 staging/promotion, compensation, finalization, or crash-recovery mechanisms. The approved high-level lifecycle order is binding: E6 durably stages and verifies required bytes and promotes/registers them into resolvable managed storage before Core admission/document Commit; Persistence commits the accepted document plus required durable document-to-asset reference/catalog state; E6 finalizes the operation only after confirmed Commit. This distinguishes pre-commit promotion/registration from post-commit finalization without selecting their physical mechanisms.
 
 - Reopen or redefine the approved same-Document-ID conflict outcomes. The permitted outcomes are already settled as an explicit choice between Replace Existing and Recover as an Independent Copy; no universal default is established.
 
@@ -1574,7 +1577,7 @@ The requirements concerning operation identity preserve the distinction between 
 
 The requirements concerning COMMIT_INDETERMINATE establish a reconciliation obligation. They do not create a third confirmed durable document outcome or authorize retry before the original operation's outcome has been established.
 
-The requirements concerning asset availability and lifecycle establish the necessary integrity and recovery outcomes. They do not independently select the timing or mechanism of asset promotion, finalization, or compensation.
+The requirements concerning asset availability and lifecycle establish the necessary integrity and recovery outcomes and the approved high-level ordering of pre-commit durable availability/promotion and post-commit finalization. They do not independently select the concrete mechanisms for staging, promotion, finalization, compensation, or cross-store recovery.
 
 The requirements concerning History Publication and mutation coordination implement the behavioral policies already approved by the applicable CH contracts: the successful durable Commit trigger, per-document DocumentRevision ordering, contiguous acknowledged cursor, originating-live-session mutation/Undo/Redo barrier, and restart reconciliation followed by a new empty session History stack. Their concrete mechanisms and executable proof remain open. The separate pre-commit restart disposition for prepared or admitted in-memory candidate state remains an explicit open decision as stated above.
 
