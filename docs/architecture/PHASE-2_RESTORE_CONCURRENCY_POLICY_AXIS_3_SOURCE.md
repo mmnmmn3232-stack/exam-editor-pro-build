@@ -1598,3 +1598,16 @@ Open technical obligations must remain open until their applicable contracts, im
 11. Additional Architectural Boundary Requirement — Data Access Contracts
 
 Data access must use the appropriate inward-defined contracts. Application workflows and protected operations must use their required Application-facing contracts. A ViewModel may invoke a read-only Repository contract directly only for a simple query that satisfies the narrow exception defined in §2.2 and the ownership and consumption controls in §2.5.4. Feature code must never access Infrastructure implementations or database details directly.
+
+
+12. Additional Architectural Boundary Requirement — E2 Text Measurement Implementation Boundary
+
+E2 retains architectural ownership of text shaping policy, text measurement semantics, layout constraints, and the meaning of the resulting text-layout data.
+
+E2's canonical text models, domain rules, and inward-facing contracts must remain independent of Flutter-specific types and APIs.
+
+Flutter-dependent text measurement mechanisms, including TextPainter, may be used as replaceable technical implementations behind an E2-owned text-layout contract. Their concrete adapters must reside outside the Domain layer, with Infrastructure providing the technical implementation and the Composition Root responsible for dependency construction and wiring.
+
+No Flutter-specific types, objects, or lifecycle requirements may leak into E2's canonical text model or inward-facing contracts. The adapter must translate framework-specific inputs and outputs into the technology-neutral types and declared measurement units required by E2, and must manage the lifecycle and disposal of framework-owned resources internally.
+
+The use of Flutter's text-layout implementation does not transfer text-domain ownership to Infrastructure, nor does it establish PDF shaping or output fidelity. PDF & Print must continue to consume the canonical text semantics through its own output implementation and remain subject to the approved Flutter/PDF comparison requirements.
