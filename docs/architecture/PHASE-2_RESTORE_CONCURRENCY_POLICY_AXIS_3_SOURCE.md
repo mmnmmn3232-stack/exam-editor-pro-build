@@ -1,0 +1,1597 @@
+# Version Conflicts and Concurrent Changes During Restore
+
+1. Purpose and Scope
+
+This document defines architectural requirements governing version conflicts, concurrent changes, and recovery behavior during document restoration.
+
+Its purpose is to ensure that restoration preserves document identity, revision integrity, admission correctness, persistence guarantees, asset consistency, and Command & History coherence.
+
+The requirements apply across the seven engines and five shared systems. They define technology-neutral behavioral contracts and architectural obligations. They do not prescribe a concrete transaction protocol, storage implementation, synchronization primitive, or execution sequence beyond explicitly established ordering and consistency requirements.
+
+This document must be interpreted together with:
+
+- NOON MASTER ARCHITECTURE V4.9.2.
+
+- The comprehensive functional audit register for the seven engines and five shared systems.
+
+- The applicable Document Admission Contract (DAC).
+
+- The applicable Document Identity and Relationship contract (DIR).
+
+- The applicable Command & History policies, including CH-POL-10 and CH-POL-12.
+
+Where a requirement remains open or deferred in the governing architecture or audit register, this document must not be interpreted as independently approving or finalizing it.
+
+Where this document restates a requirement established by a more specific or later governing decision, that decision remains authoritative. Nothing in this document may weaken an established requirement merely because an earlier baseline document uses broader or less specific wording.
+
+Where this document identifies a required behavioral outcome but the governing contracts have not yet established the mechanism or precise ownership boundary needed to achieve it, that mechanism or boundary remains an open architectural obligation. The behavioral requirement must not be treated as approval of an unreviewed implementation.
+
+The terms accepted, durably committed, published, delivered, and acknowledged describe distinct states. They must not be used interchangeably unless an applicable governing contract explicitly defines their equivalence.
+
+2. Restore Baseline and Conflict Assessment
+
+2.1 Restore Baseline
+
+A restore operation must be evaluated against an explicitly identified target-document baseline.
+
+The baseline must provide sufficient information to determine whether the target document has changed since the restore operation was prepared or initiated.
+
+The baseline must be associated with the target document identity and the relevant authoritative document-state context, including:
+
+- The target Document ID and generation.
+
+- The accepted durable DocumentRevision, where one exists.
+
+- Any applicable accepted in-memory candidate.
+
+- Any outstanding operation that can affect the target document.
+
+- Any unresolved commit outcome that may affect the authoritative state.
+
+A durable DocumentRevision is authoritative for durable revision ordering. Its conceptual form is Persistence-owned (generationId, sequence). A revision sequence must be interpreted within its document generation. A sequence number from a previous generation must not be treated as current merely because the Document ID is unchanged.
+
+The absence of a previous durable revision must be represented explicitly when the applicable operation is creating a new document or performing an approved recreation flow. The system must not invent a previous DocumentRevision to represent that absence.
+
+Checking the durable revision alone must not be treated as sufficient when another accepted candidate or an unresolved operation can affect the same target document.
+
+A restore operation must not silently overwrite changes that occurred after its baseline was established, bypass a newer accepted candidate, or proceed on the assumption that an outstanding commit has failed when its outcome remains indeterminate.
+
+The precise representation and lifecycle of the baseline, including whether it is session-bound or operation-bound, remain subject to the applicable approved consistency contract.
+
+2.2 Conflict Detection
+
+Before applying a restore operation, the system must assess whether the target document's current state remains compatible with the baseline on which the restore was prepared.
+
+The assessment must account for relevant durable revisions, accepted candidates, and outstanding operations affecting the same target document.
+
+An authoritative expected-base-revision mismatch must invalidate the baseline and produce a revision conflict. The system must not treat such a mismatch as a warning that can be ignored or as permission to continue using the old candidate.
+
+For a creation operation with no previous durable revision, the applicable contract must verify the continued absence of the target record at the authoritative persistence boundary. A concurrent creation or recreation that invalidates this condition must prevent the stale creation candidate from committing.
+
+If the target has changed in another way that invalidates the baseline, the restore must not proceed as though the original baseline were still valid.
+
+A detected revision conflict must require a new baseline assessment and a newly prepared candidate. The previous candidate must not be silently rebased or treated as though it had been admitted against the new state.
+
+Where another operation has an indeterminate commit outcome, the system must reconcile that operation before making a conflicting restore decision that depends on whether the earlier operation committed.
+
+A conflict assessment performed before the authoritative commit boundary does not, by itself, guarantee that the baseline remains valid at commit time. The applicable Persistence contract must protect the authoritative comparison and state transition against intervening changes.
+
+2.3 Session Context and Baseline Validity
+
+The relationship between a restore baseline and the lifetime of an editing session requires an explicit approved consistency rule.
+
+A session-bound baseline may be adopted as a design rule if the architecture formally establishes that closing a session terminates the baseline's validity and that reopening a document establishes a new baseline context.
+
+Until that rule is explicitly approved and incorporated into the governing contract, session termination must not be treated as an independently established architectural requirement.
+
+Regardless of session boundaries, the system must verify that the baseline remains valid against authoritative target-document state and all applicable accepted or unresolved changes before committing a restore.
+
+A new editing session must not, by itself, make a stale candidate, receipt, or baseline valid again.
+
+2.4 Accepted but Not Yet Durably Committed Candidates
+
+A candidate accepted by Document Core but not yet durably committed remains distinct from a durably persisted document revision.
+
+Nevertheless, it must not be ignored when assessing a concurrent restore against the same target document.
+
+The operation-coordination contract must ensure that a restore cannot silently bypass, overwrite, or incorrectly treat such an accepted candidate as though it did not exist.
+
+The system must determine whether the accepted candidate or its outstanding operation affects the restore baseline. If it does, the restore must be coordinated against that state rather than relying solely on the last durable DocumentRevision.
+
+The required behavior must prevent conflicting operations from committing in an order that invalidates an already accepted candidate or allows a stale restore to overwrite a newer accepted state.
+
+An accepted in-memory candidate must not be represented as a new durable DocumentRevision unless the applicable persistence contract has actually committed it.
+
+This requirement does not prescribe a particular locking, queueing, cancellation, or synchronization mechanism.
+
+3. Document Identity and Restore Semantics
+
+3.1 Restore into the Same Document
+
+Restoring an earlier historical state into the same document must preserve the identity of the target document.
+
+The restored content represents a new durable state of that same document. It must therefore advance the document's durable revision sequence within the applicable generation rather than moving the sequence backward or reusing a historical revision number.
+
+The restore must not erase the historical record of intervening durable revisions.
+
+A same-record restore must preserve the valid identities belonging to that document and its owned entities according to DIR. It must not regenerate Page, Question, Part, Content Block, or Asset identities merely because an earlier historical state is being restored.
+
+Ownership and identity preservation must follow the applicable contracts:
+
+- Document identity and Page identity remain under their established Core ownership.
+
+- Question and Part semantic identities remain under their established E7 ownership.
+
+- Asset identity, asset references, and asset lifecycle remain under E6.
+
+- Other owned identities must remain governed by their respective authoritative contracts.
+
+Values such as grades and marks must remain associated with their owning Question or Part entities. They must not be detached from their owners or converted into unrelated identity records merely because a historical state is restored.
+
+If a document is deleted and subsequently recreated, the new record must be protected by a new document generation. An old receipt or operation context from the previous generation must not be accepted as valid for the recreated record.
+
+A conflict involving an existing Document ID must never result in a silent overwrite or silent merge.
+
+DIR identifies explicit conflict resolution as an owner decision that remains open. Any proposed resolution, including Replace Existing or Recover as Independent Copy, must remain subject to that decision and its applicable identity-mapping contract.
+
+This document does not select one of those alternatives or imply that either has already been approved.
+
+Where an approved replacement operation is eventually defined, it must distinguish the identity of the destination document from the identities of its owned entities. It must not assume that replacing content authorizes replacing the destination Document ID.
+
+3.2 Independent Copy
+
+Creating an independent copy must establish a destination document with its own Document ID and destination-owned identities.
+
+Identities owned by the destination document's respective subsystems must be remapped according to their ownership and identity contracts.
+
+The copy operation must preserve valid internal relationships while ensuring that destination-owned identities do not incorrectly collide with or remain bound to the source document's owned entities.
+
+Grade and mark allocations are values owned by their corresponding Question or Part entities; they are not independent grade-record identities. A copied destination must preserve valid ownership relationships, but whether grade and mark values are copied, reset, or otherwise transformed remains subject to the applicable approved E7 copy/import policy.
+
+This document does not settle that open value policy.
+
+Asset identity and lifecycle are governed by E6. E6 must determine whether an asset is shared or cloned and how AssetId and asset-reference mapping are handled. Independent-copy processing must not assume that every source AssetId is necessarily remapped.
+
+3.3 Identity and Relationship Integrity
+
+The restore or copy operation must preserve valid references and relationships.
+
+It must not produce:
+
+- Dangling references.
+
+- Invalid ownership relationships.
+
+- Duplicate destination-owned identities.
+
+- Cross-document aliases that violate the applicable ownership contract.
+
+- Partially reconstructed document structures.
+
+- References to assets that cannot be resolved under the applicable E6 contract.
+
+If required identities, relationships, or assets cannot be resolved consistently, the operation must be rejected as a whole unless an explicitly approved contract permits a different outcome.
+
+Questions and Parts remain E7-owned semantic entities. Pages and Document identity remain Core-owned. Page placements and visual fragments must not be substituted for semantic Question or Part identity.
+
+Every copy/import operation that creates destination-owned entities must maintain a complete and consistent identity mapping for the applicable owned entities and their references before the destination candidate is committed.
+
+3.4 Provenance
+
+Restore and independent-copy operations must retain the applicable provenance information needed to identify the source and nature of the operation.
+
+The provenance record must include, where applicable:
+
+- Source Document ID, when a source document exists.
+
+- The relevant commit-attempt Operation ID.
+
+- Origin or source kind.
+
+- Operation timestamp.
+
+- Identity-mapping or compatibility version.
+
+Where a logical user request spans multiple commit attempts, provenance must not confuse the logical request-correlation identity with the Operation ID of an individual commit attempt.
+
+These fields must be retained as provenance information rather than treated as substitutes for authoritative document identity, revision, or admission evidence.
+
+Provenance must remain consistent with the applicable DIR ownership and identity contracts. It is audit metadata and must not, by itself, be treated as proof that source data is authentic or valid.
+
+3.5 Stable Snapshot for PDF, Print, and Applicable Preview Output
+
+PDF and Print generation must consume one exact, stable document snapshot.
+
+Where the applicable output contract covers preview generation, the same snapshot-consistency requirements apply to that preview path.
+
+The output, layout, projections, and required resources must all correspond to that same snapshot. Output generation must not combine content, layout, or resources taken from different candidates or document revisions.
+
+The applicable output contract may permit the latest in-memory canonical candidate, including unsaved edits, to be used as the output source without implicitly saving it or creating a History transition. Where Document Core acceptance is required for the selected output path, the candidate must have the applicable accepted status.
+
+The precise eligibility rule for accepted but unsaved candidates must remain consistent with the governing output and admission contracts. This document does not independently expand the set of candidates eligible for output.
+
+An accepted but unsaved candidate must not be represented as a durably saved document state. Generating PDF, Print, or applicable preview output from it must not implicitly save the candidate, create a durable document revision, or publish a History transition.
+
+An unaccepted candidate, a rejected candidate, or a candidate whose admission context has been invalidated by a revision conflict must not be treated as a valid accepted output snapshot.
+
+A candidate accepted earlier but subsequently invalidated by a revision conflict must not remain eligible merely because an earlier admission decision existed.
+
+The snapshot selected for output must remain stable throughout generation. A concurrent document change must not cause output generation to mix different states.
+
+A pending or indeterminate persistence operation must not cause output generation to infer that a candidate is durably saved or definitively unsaved. Output eligibility must be determined from the applicable accepted-snapshot contract, independently of an unsupported assumption about the unresolved commit outcome.
+
+4. Concurrent Changes and Operation Coordination
+
+4.1 Logical Operation Coordination
+
+A restore must be treated as one logical user request, even if its internal processing involves multiple candidates, validation steps, asset operations, commit attempts, or delivery obligations.
+
+The Command & History shared system coordinates the logical operation lifecycle and its relationship with the relevant engines and shared systems, within the ownership boundaries established by its governing contract.
+
+A logical user request may require more than one commit attempt when an earlier attempt cannot proceed, such as after a revision conflict.
+
+The system must distinguish:
+
+- The identity used to correlate the user's logical request, where required.
+
+- The Operation ID of each individual commit attempt.
+
+- The Candidate ID of each immutable candidate.
+
+- The separate identities of its Request Result Delivery and History Publication obligations.
+
+A new attempt following a revision conflict must not be represented as reuse of the previous commit-attempt identity with a different candidate.
+
+For a multi-document restore batch, the user-facing batch boundary must not collapse the independently identifiable commit attempts of its constituent documents into one shared document Operation ID.
+
+This coordination does not, by itself, establish a concrete cross-store transaction mechanism or global atomicity guarantee.
+
+4.2 Candidate Immutability
+
+Each candidate submitted for admission must represent an immutable snapshot of the proposed document state.
+
+If the candidate changes, it must be treated as a different candidate and must undergo the applicable admission process.
+
+A candidate admitted against one baseline must not be silently reused against a different baseline.
+
+A retry of the same immutable candidate is permitted only under the retry conditions established by the applicable admission and persistence contracts.
+
+4.3 Admission Authority and Producer Boundaries
+
+Document Core remains the sole authoritative admission boundary for the complete candidate.
+
+Engine-level validation and preflight checks do not replace Core admission.
+
+A candidate must not be treated as accepted merely because individual engines or subsystems have completed their own validation.
+
+Every production path capable of creating or committing a document state must pass through the applicable Document Core admission boundary and provide the required admission evidence to Persistence.
+
+This includes, where applicable:
+
+- New-document creation.
+
+- Editor save.
+
+- Import.
+
+- Backup restore.
+
+- Approved replacement operations.
+
+- Independent-copy creation.
+
+- Other document-producing or document-mutating paths.
+
+No producer, adapter, import service, restore service, or raw-save path may bypass Core and commit an accepted document state directly to Persistence.
+
+Persistence must not accept a producer's assertion that a candidate has already been accepted in place of the required Core-issued admission evidence.
+
+The same boundary must apply to alternate, recovery, batch, and background paths. A path does not become exempt merely because it is not initiated through the ordinary editor interface.
+
+4.4 Concurrent Execution Contexts
+
+The architecture must ensure that concurrent operations cannot bypass the authoritative baseline, admission, or persistence checks.
+
+Any in-memory coordination mechanism must be evaluated against the execution contexts in which the relevant operations can actually run.
+
+If operations can execute independently across isolates, processes, or other execution contexts, an in-memory guard confined to one context is not sufficient to establish global consistency.
+
+Concurrency must also remain correct when asynchronous execution within one isolate permits other work to run between baseline assessment and durable commit.
+
+The authoritative persistence boundary must protect the required comparison and state transition against concurrent changes, irrespective of whether the competing work originated in the same isolate or another execution context.
+
+The concrete synchronization and concurrency-control mechanism remains an implementation decision and must not be inferred from this behavioral requirement alone.
+
+4.5 Ordering of Accepted Candidates and Durable Commit
+
+The operation-coordination and persistence contracts must prevent an older candidate from committing after a newer accepted candidate or conflicting operation has invalidated its baseline.
+
+The authoritative baseline comparison and durable state transition must account for relevant outstanding operations and accepted candidates, not merely the order in which individual asynchronous tasks began.
+
+The implementation must preserve the required consistency outcome without assuming that an in-memory execution order alone establishes durable serialization.
+
+An operation must not be considered safe to commit solely because its baseline check succeeded earlier. The applicable authoritative checks must still hold at the commit boundary.
+
+5. Operation Identity, Admission Evidence, and Persistence
+
+5.1 Operation and Candidate Identity
+
+Each individual commit attempt must have a unique, stable Operation ID.
+
+Each immutable candidate or admission attempt must have a distinct Candidate ID.
+
+Operation IDs and Candidate IDs must be opaque, offline-capable identifiers and must satisfy the identifier-strength requirements established by their applicable governing contracts. They must not be derived from document content fingerprints.
+
+The identity used to correlate a user's logical request across attempts, where required, must remain distinct from the Operation ID of an individual commit attempt. It may remain stable across a revision-conflict recovery while the subsequent attempt receives new commit-attempt identities.
+
+A new immutable candidate must receive a new Candidate ID and a new Operation ID.
+
+A retry of the same immutable candidate under a still-valid context must retain its original Operation ID and Candidate ID.
+
+A BLOCKED attempt may resume with the same candidate and identities only while the candidate remains unchanged and its admission context remains valid.
+
+A definitive NOT_COMMITTED retry may retain the original Operation ID, Candidate ID, and unconsumed admission receipt only while all applicable retry conditions remain valid.
+
+A revision-conflict recovery attempt must use a newly prepared candidate, a new Candidate ID, a new Operation ID, and new Core admission evidence.
+
+The previous Operation ID must not be reused with the new Candidate ID.
+
+Persistence must reject reuse of an Operation ID with a different candidate.
+
+A separately initiated logical user request must receive its own request-correlation identity where that identity is required by the applicable contract, and its own Operation ID for its commit attempt.
+
+5.2 Delivery Identities
+
+Request Result Delivery and History Publication must use separate stable delivery identities.
+
+Each delivery identity must be associated with its commit-attempt Operation ID and delivery type, and must remain stable across retries of the same delivery obligation.
+
+Delivery identities must be sufficiently unique for their defined delivery scope and must satisfy the applicable governing contract. An entropy requirement established for Operation IDs or Candidate IDs must not automatically be extended to delivery identities unless a governing contract explicitly establishes that requirement.
+
+A batch correlation identity may be used where an approved contract requires it. It remains a correlation concept and must not be interpreted as a mandatory additional identity in every workflow.
+
+The delivery identity must not be replaced merely because a delivery is retried, delayed, interrupted, or acknowledged more than once.
+
+5.3 Core Admission Receipt
+
+A successful Core admission receipt must bind the admitted candidate to the complete relevant admission context.
+
+The binding must include, at minimum:
+
+- Decision identity and issuing Document Core authority.
+
+- Operation ID.
+
+- Candidate ID.
+
+- Document identity and generation.
+
+- Schema identity and version.
+
+- Candidate revision or equivalent immutable snapshot identity.
+
+- Canonical candidate fingerprint.
+
+- Expected base DocumentRevision, where a base revision exists.
+
+- Explicit no-base creation context, where applicable.
+
+- Admission context.
+
+- Validation policy and required validator-set versions.
+
+- References to the validator attestations used.
+
+- Decision timestamp.
+
+- Trace or correlation identity.
+
+The canonical fingerprint must be produced and verified according to the approved, versioned canonicalization and fingerprinting design established by the applicable DAC.
+
+This document does not independently select or approve a canonicalization algorithm, serialization standard, hash function, algorithm version, or fingerprint field set beyond the binding requirements established by DAC.
+
+The fingerprint must cover the persisted semantic fields and references whose changes could affect validity, in accordance with that approved design.
+
+The receipt must be opaque or otherwise protected against producer construction or alteration within the application's approved threat model.
+
+It must not be transferable to a different candidate, document, baseline, schema, generation, or admission context.
+
+The receipt must be consumed only as part of a confirmed successful durable commit outcome. A receipt must not be treated as consumed merely because a commit attempt was initiated or because a request was interrupted.
+
+Where a commit is definitively NOT_COMMITTED, the receipt remains unconsumed only if the applicable retry contract permits reuse and the candidate and admission context remain valid.
+
+For a new-document creation or an approved recreation flow where no previous durable revision exists, the receipt and commit contract must represent the absence of an expected base revision explicitly. It must not invent a previous DocumentRevision.
+
+5.4 Persistence Commit Boundary
+
+Persistence must commit the exact candidate admitted by Document Core.
+
+Before committing, Persistence must verify that the candidate fingerprint, document identity, generation, expected base revision or explicit no-base context, candidate/snapshot identity, and all applicable admission evidence and context still match the Core-issued receipt.
+
+The verification must cover the complete receipt binding and its applicable context, not merely the candidate fingerprint and base revision.
+
+For each successful durable document operation, the required durable commit must provide an all-or-nothing outcome covering:
+
+- The accepted document state.
+
+- The new durable DocumentRevision.
+
+- The authoritative committed outcome for the Operation ID.
+
+- The applicable admission-receipt consumption or recording.
+
+- The durable asset-reference and asset-catalog state required by the accepted document.
+
+- The durable Request Result Delivery intent associated with the successful operation.
+
+- The durable History Publication intent, where required by the applicable approved Command & History contract.
+
+The durable operation outcome must distinguish a confirmed commit from a confirmed non-commit. COMMIT_INDETERMINATE is not a third durable document outcome to be written as though the transaction itself had atomically completed in an unknown state. It describes the system's inability to establish which authoritative outcome occurred and must trigger reconciliation.
+
+For a successful durable document commit, all required records within the approved Persistence transaction boundary must be committed consistently. Subsequent delivery and acknowledgement lifecycles remain separate from the document commit.
+
+The base-revision comparison and document-state write must be protected against concurrent changes as one atomic persistence boundary.
+
+For creation or approved recreation where no prior durable revision exists, the applicable absence-of-record condition must be protected against concurrent creation or recreation at the authoritative persistence boundary.
+
+The document state must not become durably committed while its required durable asset references or catalog state remain inconsistent or unresolved.
+
+The physical asset bytes must satisfy the applicable E6 durability and resolvability requirements before the document commit is confirmed. This document does not imply that physical bytes in every external asset store participate in one global atomic transaction.
+
+This requirement defines the required persistence outcome. It does not approve a particular database, transaction API, distributed transaction protocol, physical asset-storage transaction, or cross-store atomicity mechanism.
+
+5.5 Admission and Persistence Outcome Semantics
+
+The following states must remain distinct and must preserve their applicable retry, identity, and recovery rules.
+
+ACCEPTED
+
+Document Core has accepted the exact candidate and issued the applicable receipt. Acceptance alone is not durable commitment.
+
+BLOCKED
+
+The admission decision cannot yet be completed because required validation, decision context, or operational prerequisites are unavailable or incomplete.
+
+BLOCKED is non-final, produces no admission receipt, and must not proceed to Persistence.
+
+The same unchanged candidate and identities may resume only while the admission context remains valid.
+
+REJECTED
+
+Document Core has made a definitive rejection.
+
+The candidate must not proceed to Persistence, and the rejected attempt's identities must not be reused for a different candidate or a new attempt.
+
+COMMITTED
+
+Persistence has durably committed the exact admitted candidate.
+
+Re-querying the same Operation ID must return the original committed outcome and DocumentRevision without repeating the mutation, even if later operations have changed the current document state.
+
+NOT_COMMITTED
+
+Persistence has authoritatively established that the relevant commit did not occur.
+
+It remains queryable and retryable with the same identities and unconsumed receipt only while the candidate, receipt, and context remain valid under the applicable retry contract.
+
+REVISION_CONFLICT
+
+The expected base revision or other authoritative baseline condition is invalid.
+
+The old candidate cannot be committed or retried as though its baseline remained valid. A new attempt and new admission are required.
+
+COMMIT_INDETERMINATE
+
+The system cannot yet establish whether the durable commit occurred.
+
+This is an unresolved knowledge and reconciliation state, not proof of either commit or non-commit. Authoritative reconciliation is required before retry or definitive reporting.
+
+A final user-facing result must not collapse these distinct states into a generic success or failure where doing so would conceal whether the document was durably committed.
+
+The applicable contracts must define which states are authoritative operation outcomes, which are admission decisions, and which are temporary reconciliation states. They must not treat all of these terms as interchangeable values in one undifferentiated outcome field.
+
+5.6 Commit Indeterminacy and Revision Conflict
+
+COMMIT_INDETERMINATE means that the system cannot yet determine whether the durable commit occurred.
+
+The system must reconcile the operation using its original Operation ID and authoritative persistence evidence before retrying or reporting a definitive outcome.
+
+A missing response, interrupted communication, or storage error must not be treated as proof of non-commit.
+
+REVISION_CONFLICT means that the expected base revision no longer matches the authoritative target revision or that the applicable baseline has otherwise become invalid.
+
+A revision conflict requires:
+
+- A new baseline assessment.
+
+- A newly prepared immutable candidate.
+
+- A new Candidate ID.
+
+- A new Operation ID for the new commit attempt.
+
+- New Core admission evidence and receipt.
+
+- A new expected base revision or explicit no-base creation context, as applicable.
+
+The previous candidate, Operation ID, and admission receipt must not be reused as though the baseline had not changed.
+
+The logical request-correlation identity may continue to associate the new attempt with the same user-initiated request where the applicable contract requires it. It must not be confused with or substituted for the new Operation ID.
+
+A revision conflict must not be treated as NOT_COMMITTED retry eligibility for the old candidate. It requires preparation and admission against the updated baseline.
+
+Reconciliation of an indeterminate commit must not automatically create a new attempt. If reconciliation establishes COMMITTED, the original operation is complete. If it establishes NOT_COMMITTED, retry eligibility must be evaluated against the original candidate and admission context. If the baseline has become invalid, a new candidate and admission are required.
+
+5.7 Final No-Save Outcomes and Request Result Delivery
+
+Final no-save outcomes, including Core rejection and revision conflict, must be recorded as durable Request Result Delivery obligations.
+
+They must not create a History Publication for a document state that was not durably committed.
+
+The system must retain sufficient authoritative outcome evidence and the corresponding stable Request Result Delivery identity to support reliable reporting, replay, and recovery of these final no-save outcomes.
+
+A final no-save result must not be considered delivered merely because it was generated, placed in memory, or sent to a receiver.
+
+The designated Request Result receiver must durably accept the result and its delivery identity before issuing the required acknowledgement.
+
+The sending side must durably record the acknowledgement before treating the Request Result Delivery obligation as completed.
+
+Repeated delivery of the same obligation must be idempotent at the receiver and must not produce duplicate user-visible or authoritative effects.
+
+A final no-save outcome must not be reported while the commit outcome remains indeterminate.
+
+A retryable NOT_COMMITTED result must not be converted into a final user-facing failure acknowledgement while the approved retry conditions remain available.
+
+A NOT_COMMITTED attempt that remains retryable must preserve sufficient authoritative evidence to resume the same attempt under its original valid identities and unconsumed receipt.
+
+The durable recording and recovery of a no-save Request Result Delivery obligation must not depend on a document commit having occurred.
+
+The obligation must survive process interruption and must be recoverable without assuming that a document revision or History Publication exists.
+
+The storage and reconciliation mechanism for no-save outcomes must be explicitly established by the applicable contract. This document requires durable recoverability but does not prescribe where the evidence must be stored or require it to be written through the document-commit transaction.
+
+5.8 Storage Failure and Outcome Classification
+
+Storage failure, definitive non-commit, and commit indeterminacy must remain distinct concepts.
+
+- STORAGE_FAILURE describes a storage-related failure condition. It does not, by itself, establish whether a durable commit occurred.
+
+- NOT_COMMITTED is an authoritative outcome that may be reported only when sufficient evidence proves that the relevant commit did not occur.
+
+- COMMIT_INDETERMINATE applies when the system cannot yet establish whether the commit occurred and reconciliation remains necessary.
+
+A storage failure with proven non-commit may result in NOT_COMMITTED.
+
+A storage failure without sufficient evidence to determine the commit outcome must remain COMMIT_INDETERMINATE.
+
+No outcome classification may be inferred solely from a missing response, missing operation record, or generic storage error.
+
+The absence of an operation record is not sufficient evidence of non-commit unless the applicable Persistence recovery and operation-status evidence establishes complete coverage for the relevant transaction and proves that the commit did not occur.
+
+The operation-status and reconciliation contract must define how the system establishes authoritative coverage, including the treatment of interrupted writes, incomplete status records, and recovered commits.
+
+6. Asset Lifecycle and Recovery
+
+6.1 Asset Preparation and Availability
+
+Required assets must be staged and verified before the candidate can be accepted as complete.
+
+Verification must cover the asset bytes, metadata, integrity, and required document references.
+
+Staging is a temporary preparation state and must not be confused with durable asset availability.
+
+Before a document commit can be confirmed, E6 must ensure that every AssetId referenced by the candidate is backed by asset bytes and metadata that satisfy the applicable durable storage, integrity, and resolvability requirements.
+
+The precise point at which verified assets are promoted or registered in durable managed storage, relative to Core admission and Persistence commit, must be established by the approved E6 and Persistence contracts. This document does not independently prescribe a promotion sequence or transfer E6 lifecycle ownership to Persistence.
+
+A candidate must not be accepted or committed on the assumption that a required asset will become durable or resolvable later if the applicable admission and commit contracts require it to be available at that point.
+
+E6 must provide the applicable asset-resolution and integrity evidence for Core's admission process.
+
+A candidate must not be accepted if it depends on missing, invalid, colliding, or unresolved required assets.
+
+Asset verification and promotion are not substitutes for Document Core admission. E6's preparation, integrity, and reference-validation obligations must not be interpreted as independently accepting the complete document candidate.
+
+6.2 Durable Asset State at Commit
+
+At the durable document commit boundary, Persistence must commit the applicable durable asset-reference and asset-catalog state required for the accepted document state, to the extent those records fall within its approved persistence responsibility.
+
+The accepted document state must not become durable while its required asset references remain inconsistent or unresolved.
+
+The physical bytes must satisfy the durability and resolvability requirements established by the approved E6 preparation and storage contract.
+
+The persistence commit must establish the corresponding durable document-to-asset relationship and applicable catalog state within its approved transaction boundary.
+
+E6 owns asset identity, registry semantics, reference meaning, ownership, and lifecycle rules. Persistence owns the applicable durable storage and commit mechanisms for the data under its responsibility.
+
+Neither ownership boundary may be interpreted as transferring the other's responsibilities.
+
+This obligation does not imply that the physical asset bytes and every external asset store participate in one global atomic transaction.
+
+6.3 Asset Identity Collisions
+
+An existing AssetId must not be overwritten with different asset bytes or silently reassigned to a different asset identity.
+
+Where the same AssetId and identical verified content are encountered, reuse may be idempotent only where permitted by E6's approved registry and ownership policy.
+
+Where the same AssetId is associated with different bytes, inconsistent metadata, or an ambiguous mapping, the operation must be blocked or rejected according to the applicable E6 contract.
+
+The system must not guess, silently replace the existing asset, or weaken the identity boundary.
+
+Where content equivalence cannot be established reliably, the system must treat the mapping as unresolved rather than assume that the existing asset is interchangeable.
+
+Asset collision handling must preserve all valid existing owners and references.
+
+6.4 Finalization and Compensation
+
+E6 must finalize the relevant asset lifecycle operation in accordance with its approved contract after the system has authoritative evidence of the durable document outcome.
+
+If the commit is definitively NOT_COMMITTED, E6 may perform the applicable compensation only after confirming that the assets are no longer required by:
+
+- A valid retry.
+
+- An accepted document state.
+
+- A retained history state.
+
+- A pending delivery obligation.
+
+- An unresolved operation.
+
+- Another valid owner or reference.
+
+A NOT_COMMITTED determination alone must not trigger cleanup while the same operation remains retryable or while any applicable dependency or reference still requires the assets.
+
+If the commit outcome is COMMIT_INDETERMINATE, the system must not perform cleanup or compensation that could destroy assets required by a commit that may already have succeeded.
+
+If the durable document commit succeeded but E6 finalization did not complete, the document commit must not be repeated merely to retry asset finalization.
+
+The outstanding E6 lifecycle obligation must instead remain recoverable and be reconciled using the applicable Operation ID and authoritative commit evidence.
+
+Recovery must be capable of distinguishing an uncommitted operation from a committed operation whose asset finalization remains incomplete.
+
+This section establishes lifecycle and recovery obligations. It does not approve a concrete promotion, compensation, rollback, or cross-store recovery protocol.
+
+6.5 Asset Integrity and Retention
+
+Asset cleanup must not remove an asset that remains referenced by an accepted document or another valid owner.
+
+Retention decisions must account for applicable references and obligations arising from:
+
+- Accepted document states.
+
+- Retained history states and any valid Undo/Redo-related references.
+
+- Pending Request Result Delivery or History Publication obligations where they depend on the asset.
+
+- Retryable or unresolved operations.
+
+- Other valid owners established by E6.
+
+Asset sharing, cloning, identity mapping, reference accounting, and lifecycle behavior must follow E6's approved ownership contract.
+
+An asset must not be considered eligible for cleanup solely because it is absent from the latest visible document state if another valid retained state or outstanding obligation still depends on it.
+
+7. Command & History Coherence
+
+7.1 History Publication and Commit Relationship
+
+History Publication must not publish a candidate that has merely passed engine validation or Core admission but has not satisfied the authoritative document-state requirements established by the governing Command & History and Persistence contracts.
+
+Where the approved contract requires History Publication to correspond to a durably committed document revision, publication must use that exact committed revision and must not precede its confirmed commit.
+
+The terminology in V4.9.2 concerning successful document acceptance and History commitment must be interpreted consistently with the approved DAC and CH policies. This document does not independently redefine whether the governing term document acceptance refers to Core admission, durable acceptance, or another formally defined state.
+
+The exact trigger for creating a History Publication obligation must therefore remain aligned with the applicable approved Command & History contract. It must not be inferred solely from the use of the word accepted.
+
+Where a successful durable document commit requires a History Publication, the corresponding durable intent must be preserved as part of the confirmed commit outcome, subject to the approved Persistence boundary.
+
+Final no-save outcomes, including Core rejection and revision conflict, must not create History Publication obligations for document states that were not committed.
+
+Request Result Delivery and History Publication are independent obligations. The existence or completion of one must not be used as evidence that the other has completed.
+
+7.2 Delivery and Acknowledgement
+
+History Publication must use its stable delivery identity across retries.
+
+The designated history receiver, as defined by the applicable Command & History contract, must durably accept the History transition and its effect before issuing the required acknowledgement.
+
+Receiver-side idempotency must prevent repeated delivery of the same obligation from applying the same History effect more than once.
+
+The deduplication scope must distinguish the delivery obligation type and its stable Delivery ID.
+
+The sending side must durably record the receiver's acknowledgement before treating the delivery obligation as completed or advancing the authoritative History cursor.
+
+Command & History must advance its authoritative History cursor only after the required receiver acknowledgement has been received and its persistence has been established.
+
+Repeated delivery must be handled idempotently. A repeated, delayed, or duplicated acknowledgement must not cause the same revision to be advanced more than once or cause the cursor to move beyond the acknowledged History sequence.
+
+Request Result Delivery and History Publication are separate delivery obligations. Their identities, receivers, delivery states, durable acknowledgements, retries, and recovery must not be conflated.
+
+Each obligation must be recoverable independently. Failure or delay in one delivery path must not erase, complete, or substitute for the other obligation.
+
+Neither delivery retry may repeat the document commit.
+
+7.3 Ordering and Cursor Integrity
+
+Where the applicable History contract uses the durable DocumentRevision as its ordering basis, History transitions must preserve the order of their corresponding durable DocumentRevisions.
+
+The system must not publish or advance History in a way that contradicts the authoritative durable revision sequence.
+
+The authoritative History cursor must represent the highest contiguous sequence of revisions for which the required durable acknowledgements have been received and durably recorded, if that cursor model is the one established by the approved CH contract.
+
+An acknowledgement for a later revision must not allow the cursor to skip an earlier revision whose required acknowledgement remains outstanding.
+
+Cursor reconstruction after interruption must preserve the same contiguous-ordering rule and must be idempotent.
+
+A persisted acknowledgement followed by interruption before cursor advancement must not cause the acknowledgement or History effect to be lost or duplicated.
+
+The system must not infer that a revision has been published merely because a later revision has been acknowledged.
+
+7.4 Pending Publication and Mutation Coordination
+
+The effect of a pending History Publication on subsequent document mutations must follow the approved Command & History policy.
+
+Where the approved policy establishes a mutation barrier, mutations to the affected document must remain suspended for as long as the conditions defined by that policy remain unsatisfied.
+
+If that barrier applies, its scope must include restore operations and other document-changing operations, as well as Undo and Redo, unless the governing contract explicitly defines a safe exception.
+
+Reads may remain available against the authoritative committed document state where permitted by the applicable contract.
+
+The pending publication state must be exposed or otherwise preserved sufficiently to prevent mutation processing from resuming prematurely when a barrier is required.
+
+The system must not infer that a pending publication means the preceding document commit failed. The committed document remains saved if the authoritative commit succeeded, even when History Publication remains outstanding.
+
+The barrier's activation point, scope, release conditions, restart behavior, and failure-recovery behavior must be explicitly defined by the governing CH contract. A pending obligation must not produce an indefinite mutation lock without a defined reconciliation and recovery path.
+
+This document does not independently establish a new global mutation-barrier policy, timeout, retry schedule, user-interface design, or manual recovery mechanism.
+
+7.5 Restart and Session Recovery
+
+After process restart, the system must reconcile outstanding durable operation and delivery obligations in accordance with the applicable Command & History and Persistence contracts before allowing operations that depend on their unresolved outcomes.
+
+Where the approved policy requires History reconciliation before a new editable session, that reconciliation must occur before the session resumes normal mutation processing.
+
+A new editing session must not reconstruct or reuse the previous session's in-memory Undo/Redo stack as though it were a durable History record.
+
+Once outstanding obligations have been reconciled, the new session must establish its own session-scoped History context according to the approved CH policy.
+
+The reconciliation process must preserve durable revision ordering and must not infer successful History Publication from the absence of a pending in-memory notification.
+
+Recovery must be idempotent across repeated interruptions. It must not duplicate document commits, delivery effects, or History transitions.
+
+Where a Request Result Delivery obligation exists independently of a document commit, restart recovery must reconcile it independently and must not assume that the document-commit record contains the complete evidence for that no-save result.
+
+7.6 Undo and Redo Safety
+
+Undo and Redo must follow the same applicable Document Core admission and Persistence commit boundaries as other canonical document mutations.
+
+The domain inverse or replay behavior remains owned by the responsible engines. Command & History coordinates the operation and its History transition without taking ownership of engine-specific semantics.
+
+The Undo or Redo cursor must move only after the corresponding inverse or replay operation has achieved its required authoritative acceptance and durable commit outcome, together with the applicable History acceptance requirements defined by the governing CH contract.
+
+A rejected, failed, stale, or indeterminate inverse/replay operation must not advance the cursor as though it had succeeded.
+
+An indeterminate outcome must be reconciled before another History transition that depends on it.
+
+A new command after Undo must not discard the redo branch before the new command has been authoritatively accepted and durably committed, subject to the applicable approved redo-branch policy.
+
+This subsection preserves the applicable CH-POL-10 and approved redo-branch policies; it does not define engine-specific inverse algorithms or independently settle any open redo-branch decision.
+
+8. Batch Semantics and Partial Outcomes
+
+8.1 Single-Document Restore
+
+Restoration of one document must be atomic at the document-operation level.
+
+The system must assess the applicable conflicts and baseline validity before committing the restored candidate.
+
+A failed or rejected single-document restore must not leave an undocumented partially restored document state.
+
+The durable outcome for that document must be all-or-nothing in accordance with the applicable Persistence contract.
+
+8.2 Multi-Document Restore Batch
+
+A user-initiated restore involving multiple documents must be treated as one user-facing batch boundary for preflight, conflict assessment, progress reporting, and outcome presentation.
+
+The default expected outcome for the user-initiated restore batch is all-or-nothing, in accordance with the approved CH-POL-12 policy, to the extent that policy establishes this requirement.
+
+This statement does not independently redefine the precise meaning of all-or-nothing under CH-POL-12. The governing policy and applicable G5/Persistence contracts must establish whether it means preflight rejection before any commit, coordinated commit, a recoverable batch outcome, or another explicitly approved behavior.
+
+The batch boundary must not be misrepresented as proof that a concrete global atomic transaction across all documents or independent stores has been designed or implemented.
+
+The technical means of satisfying the approved batch outcome remains subject to the applicable G5 and Persistence contract.
+
+Each document restoration within the batch must have its own independently identifiable durable operation and outcome so that its status can be reconciled accurately.
+
+Each constituent document operation must retain its own applicable:
+
+- Candidate ID.
+
+- Operation ID.
+
+- Core admission result and evidence.
+
+- Persistence commit outcome.
+
+- Request Result Delivery obligation, where applicable.
+
+- History Publication obligation, where applicable.
+
+- Final queryable and recoverable status.
+
+A batch correlation identity may group these operations for user-facing reporting where the applicable contract requires it. It must not replace or be confused with the independent document-operation identities.
+
+A partial outcome is permitted only where an applicable approved restore contract explicitly allows it.
+
+In that case, the system must report the partial result explicitly, with the actual outcome for every affected document.
+
+Partial completion must never be silent or presented as global success.
+
+The system must not assume that per-document operation identities alone authorize partial-success semantics.
+
+Completed document operations must not be committed again merely because another item in the batch failed or the batch workflow was interrupted.
+
+The batch workflow must preserve sufficient progress and outcome information to support accurate recovery and resumption without duplicating completed operations.
+
+Where the approved all-or-nothing user-facing outcome cannot be achieved after some constituent document operations have already committed, the system must not conceal the resulting condition or claim that a global rollback has occurred.
+
+The applicable approved batch and recovery contract must determine the permitted resolution and reporting behavior. This document does not invent a compensating transaction or rollback protocol.
+
+No silent partial restoration is permitted.
+
+8.3 Import Distinction
+
+Multi-document import must not be conflated with restoration of one document or with a multi-document restore batch.
+
+Where the applicable Document Admission Contract defines independent per-candidate processing and partial-success accounting for import, those semantics must remain distinct from restore semantics.
+
+Import and restore may share underlying admission or persistence obligations without thereby acquiring identical batch boundaries, identity rules, or outcome semantics.
+
+The partial-success policy for import must not be transferred to restore merely because both workflows process multiple candidates.
+
+8.4 Outcome Reporting
+
+The system must report the actual durable outcome.
+
+It must not represent a partially completed multi-document workflow as globally successful when some document operations did not commit.
+
+Likewise, a failed or rejected candidate must not be represented as a durable document change.
+
+The reported outcome must distinguish completed document operations from pending, retryable, rejected, conflicting, blocked, or indeterminate items.
+
+Where an approved contract permits a partial batch result, the reported outcome must identify each committed, non-committed, rejected, blocked, retryable, or indeterminate item accurately.
+
+A batch-level status must not overwrite or obscure the authoritative status of an individual document operation.
+
+The batch's progress and outcome accounting must reconcile with the actual constituent operation results. A batch must not be reported as fully completed while any required item remains unresolved or has not achieved the approved outcome.
+
+8.5 Atomicity Scope
+
+The all-or-nothing requirement for an individual durable document operation must not be misinterpreted as an approved global transaction spanning multiple documents or independent stores.
+
+The approved default user-facing all-or-nothing restore-batch outcome must likewise not be used to claim that a concrete cross-document transaction protocol or physical cross-store atomicity mechanism has already been approved.
+
+Any broader technical atomicity guarantee or explicitly permitted partial restore outcome requires its applicable approved contract.
+
+9. Verification Scenarios
+
+The following scenarios define behavioral verification obligations. They do not, by themselves, establish that the relevant implementation or production evidence already exists.
+
+Each scenario must be evaluated against the applicable approved contract.
+
+Where a scenario depends on a deferred implementation decision, its expected result must remain a verification obligation rather than being treated as approval of that implementation decision.
+
+Behavioral scenarios must be distinguished from architectural constraints that require static analysis, contract inspection, ownership review, or implementation evidence. A scenario listed here is not evidence that a test has been implemented, executed, or passed.
+
+9.1 Baseline and Conflict Verification
+
+- Restore against an unchanged valid baseline.
+
+- Restore after a durable target revision change.
+
+- Restore after a concurrent accepted change.
+
+- Detect a conflict before committing the affected candidate.
+
+- Require a new baseline after revision conflict.
+
+- Reject silent rebasing of an old candidate.
+
+- Verify that an unchanged baseline does not produce a false conflict.
+
+- Verify that a baseline is tied to the correct target document identity and generation.
+
+- Verify that baseline validity is checked against authoritative revision evidence.
+
+- Verify that a Core-accepted but not durably committed candidate is considered when assessing a concurrent restore.
+
+- Verify that a restore cannot silently bypass or overwrite a newer accepted candidate.
+
+- Verify that an unresolved commit on the target document is reconciled before a conflicting restore decision depends on its outcome.
+
+- Verify that an expected-base-revision mismatch invalidates the baseline rather than being treated as a warning.
+
+- Verify that an old-generation receipt or operation context is rejected after deletion and recreation of the document record.
+
+- Verify that a new-document creation candidate is rejected or conflicted if another operation creates the same target record before its authoritative commit boundary.
+
+- Verify that the absence of a previous durable revision is represented explicitly rather than fabricated as a revision value.
+
+- Verify that session termination alone does not invalidate or validate a baseline unless the applicable session-consistency rule has been formally approved.
+
+- Verify that reopening a document does not make an invalidated candidate or stale receipt valid again.
+
+9.2 Candidate and Admission Verification
+
+- Candidate immutability after preparation.
+
+- Candidate replacement requires a new Candidate ID.
+
+- Core admission binds the exact candidate fingerprint.
+
+- Core admission binds the expected base DocumentRevision or explicit no-base creation context.
+
+- Core admission binds the correct document identity and generation.
+
+- Core admission binds applicable schema, validator, and policy versions.
+
+- Receipt integrity verification.
+
+- Receipt consumption occurs only upon confirmed successful durable commit.
+
+- Rejection of receipt reuse with a different candidate.
+
+- Rejection of receipt reuse with a different baseline.
+
+- Rejection of receipt reuse with a different document identity or generation.
+
+- A candidate rejected by Core is not treated as accepted because engine-level validation succeeded.
+
+- An asset-prepared candidate is not treated as Core-accepted solely because E6 verification succeeded.
+
+- Core admission receipt includes decision identity, issuing authority, candidate/snapshot identity, validator-attestation references, decision timestamp, and trace/correlation identity.
+
+- A producer cannot construct or alter a valid Core admission receipt through the supported application contracts.
+
+- A new-document candidate does not invent a previous durable base revision.
+
+- Persistence rejects an admission receipt whose applicable context no longer matches the authoritative commit context.
+
+- A candidate whose admission context has been invalidated by revision conflict cannot be used as an accepted candidate for a later commit.
+
+- A candidate accepted before a conflicting change is not treated as durably persisted merely because Core acceptance succeeded.
+
+- The fingerprint and its verification follow the versioned canonicalization design approved by DAC without introducing an unapproved algorithm or version.
+
+9.3 Operation Identity and Persistence Verification
+
+- Operation ID remains stable across retries of the same immutable commit attempt.
+
+- Candidate ID remains stable when retrying the same immutable candidate under a still-valid context.
+
+- A changed candidate receives a new Candidate ID and a new Operation ID.
+
+- Operation IDs and Candidate IDs satisfy the applicable approved opacity and identifier-strength requirements.
+
+- Request Result Delivery and History Publication use distinct delivery identities.
+
+- Delivery identities remain stable across retries of their respective obligations.
+
+- Delivery identities are not incorrectly subjected to an unsupported entropy requirement.
+
+- Persistence commits the exact Core-admitted candidate.
+
+- Persistence rejects a candidate whose fingerprint differs from the admitted fingerprint.
+
+- Persistence rejects a stale expected base revision.
+
+- Base-revision comparison and document write are protected by one atomic persistence boundary.
+
+- Durable document state and its new DocumentRevision are committed together.
+
+- Required durable asset-reference and asset-catalog state is committed consistently with the document state.
+
+- Required durable delivery intents are preserved for a committed operation, where required by the applicable contracts.
+
+- A missing operation record alone is not interpreted as proof of non-commit.
+
+- NOT_COMMITTED is reported only when authoritative evidence establishes non-commit.
+
+- COMMIT_INDETERMINATE triggers reconciliation rather than an immediate retry.
+
+- A storage failure without sufficient evidence of non-commit remains COMMIT_INDETERMINATE.
+
+- A definitively NOT_COMMITTED attempt does not leave its admission receipt consumed as though the commit succeeded.
+
+- A valid retry after NOT_COMMITTED retains the same Operation ID, Candidate ID, and still-valid unconsumed receipt.
+
+- A successful commit consumes the applicable receipt as part of the confirmed durable outcome.
+
+- Reusing the same Operation ID with a different Candidate ID is rejected.
+
+- A proven COMMITTED operation returns its original result and DocumentRevision after later document writes without repeating the mutation.
+
+- A BLOCKED attempt resumes only with the unchanged candidate and identities while its admission context remains valid.
+
+- A REJECTED attempt does not proceed to Persistence or reuse its attempt identities for a different candidate.
+
+- A new candidate created after revision conflict cannot be committed under the previous Operation ID.
+
+- The no-base creation condition is checked authoritatively at the persistence boundary.
+
+- A concurrent creation prevents a stale no-base candidate from committing as though the target were still absent.
+
+- An interrupted commit does not cause receipt consumption to be inferred from request initiation alone.
+
+- The successful commit outcome preserves all required delivery intents without conflating their later delivery states.
+
+- COMMIT_INDETERMINATE is represented as an unresolved reconciliation state rather than as a confirmed durable commit outcome.
+
+- Reconciliation of an indeterminate attempt returns the original committed result if the commit succeeded, without repeating the mutation.
+
+- Reconciliation of an indeterminate attempt establishes NOT_COMMITTED only when authoritative evidence proves that the commit did not occur.
+
+- An operation-status record that is incomplete or lacks authoritative coverage does not establish non-commit.
+
+9.4 Revision Conflict and No-Save Outcome Verification
+
+- Revision conflict prevents the stale candidate from being committed.
+
+- Revision conflict requires a new baseline.
+
+- Revision conflict requires a new candidate.
+
+- Revision conflict requires a new Candidate ID and a new Operation ID.
+
+- The previous receipt cannot be reused against the new baseline.
+
+- A continued logical user request may retain its separate correlation identity while its new commit attempt receives new identities.
+
+- A separately initiated logical operation receives its own request-correlation identity where required and its own Operation ID.
+
+- Core rejection produces no durable document change.
+
+- Revision conflict produces no durable document change.
+
+- Final no-save outcomes use Request Result Delivery only.
+
+- Final no-save outcomes do not create History Publication for an uncommitted document state.
+
+- No-save outcome evidence remains recoverable after process interruption.
+
+- The Request Result Delivery identity for a no-save outcome remains stable across retries.
+
+- No-save delivery recovery does not depend on an assumed document-commit transaction.
+
+- NOT_COMMITTED remains queryable and retryable while its retry conditions remain valid.
+
+- Final outcome reporting does not occur while the commit remains indeterminate.
+
+- A definitive non-commit determination requires sufficient authoritative evidence.
+
+- A retry after a valid NOT_COMMITTED result does not silently change the original candidate or attempt identities.
+
+- A retry after a revision conflict uses the newly prepared candidate, new attempt identities, and new admission evidence.
+
+- No failed candidate is represented as a saved document state.
+
+- BLOCKED is not represented as a final rejection or a durable no-save result.
+
+- A final no-save outcome is not acknowledged while the commit outcome remains indeterminate.
+
+- An old Operation ID cannot be reused with the new candidate created after revision conflict.
+
+- A final no-save result creates a durable Request Result Delivery obligation.
+
+- A no-save result is not considered delivered merely because it was generated or sent.
+
+- Receiver acceptance of a no-save result is durable before its acknowledgement is issued.
+
+- Sender acknowledgement is durably recorded before the no-save delivery obligation is completed.
+
+- Repeated delivery of the same no-save result does not duplicate its authoritative or user-visible effect.
+
+- Loss of a no-save delivery acknowledgement does not erase the durable result obligation.
+
+- Recovery of a no-save result does not require or invent a document revision.
+
+- A retryable NOT_COMMITTED result is not prematurely acknowledged as a final user-facing failure.
+
+- The final no-save delivery identity remains distinct from any History Publication identity.
+
+- A no-save delivery obligation remains recoverable even when no document commit or History Publication exists.
+
+- A final no-save outcome is not produced from an unresolved commit outcome.
+
+9.5 Asset Lifecycle Verification
+
+- Required assets are staged before candidate acceptance.
+
+- Asset bytes are verified.
+
+- Asset metadata is verified.
+
+- Asset integrity is verified.
+
+- Required asset references are resolved.
+
+- Missing required assets reject or block admission according to the applicable contract.
+
+- Required asset bytes satisfy the applicable durability and resolvability requirements before the document commit is confirmed.
+
+- Durable asset-reference and asset-catalog state are committed consistently with the document state.
+
+- Asset finalization occurs only after authoritative confirmation of the durable document outcome, as required by E6.
+
+- Compensation occurs only after definitive non-commit and confirmation that no valid retry or dependency requires the assets.
+
+- No cleanup occurs while commit outcome remains indeterminate.
+
+- Cleanup preserves assets referenced by accepted documents.
+
+- Cleanup preserves assets required by retained history states or other valid references.
+
+- Retryable or unresolved operations prevent premature asset cleanup where they still depend on the assets.
+
+- Recovery reconciles outstanding asset obligations using authoritative operation evidence.
+
+- A committed document whose E6 finalization remains incomplete is not committed again merely to retry finalization.
+
+- E6 finalization can be recovered using the applicable Operation ID and authoritative commit evidence.
+
+- Independent-copy asset sharing or cloning follows E6's approved identity and lifecycle contract.
+
+- A collision involving the same AssetId and different bytes cannot overwrite or silently replace the existing asset.
+
+- Same-ID/same-content reuse is idempotent only where E6's approved registry policy permits it.
+
+- An ambiguous AssetId-to-content mapping is not treated as proven equivalence.
+
+- A required asset cannot become unavailable between successful E6 verification and the durable document commit.
+
+- Persistence does not commit a document state whose required asset-reference or catalog state is inconsistent.
+
+- Asset cleanup does not remove resources required by an unresolved delivery or retained state.
+
+- Asset recovery distinguishes a definitively uncommitted operation from a committed operation with incomplete E6 finalization.
+
+- Asset promotion timing follows the approved E6 and Persistence contracts rather than an assumed sequence introduced by this document.
+
+9.6 Command & History Verification
+
+- History Publication does not publish a candidate that has not satisfied the applicable authoritative document-state requirements.
+
+- The History Publication trigger follows the approved CH policy and its defined meaning of successful document acceptance.
+
+- Where History Publication requires a durable document revision, it uses the exact committed revision.
+
+- History Publication uses its stable delivery identity across retries.
+
+- Repeated delivery is idempotent at the receiver.
+
+- Receiver-side History acceptance and its effect are durable before acknowledgement.
+
+- Sender-side acknowledgement is durably recorded before completion or cursor advancement.
+
+- History transitions preserve the applicable authoritative DocumentRevision order.
+
+- A pending History Publication suspends subsequent mutations where the approved CH policy establishes that barrier.
+
+- Restore is suspended while the applicable History Publication barrier remains active.
+
+- Undo/Redo remains suspended while the applicable publication barrier remains active.
+
+- Reads remain available against authoritative committed state where permitted by the applicable contract.
+
+- Restart triggers reconciliation of outstanding delivery obligations before a new editable session begins where required by the approved policy.
+
+- A missing acknowledgement does not imply successful publication.
+
+- A repeated acknowledgement does not advance History incorrectly.
+
+- An acknowledgement for a later revision does not allow the cursor to skip an earlier unacknowledged revision where the approved cursor model requires contiguous ordering.
+
+- The History cursor represents the highest contiguous acknowledged revision where that cursor model is established by the approved contract.
+
+- A failed no-save operation does not create a History Publication for an uncommitted document state.
+
+- Request Result Delivery and History Publication are recovered as separate obligations.
+
+- A new session does not reuse the previous session's in-memory Undo/Redo stack as durable History.
+
+- Normal mutations do not resume before pending publication obligations have been reconciled where the approved barrier requires it.
+
+- Delivery retry does not repeat the document Commit.
+
+- An acknowledgement persisted before interruption but not yet reflected in the cursor is recovered idempotently without skipping a revision gap.
+
+- A receiver that accepted a delivery but whose acknowledgement was lost safely handles replay of the same Delivery ID without duplicating the History effect.
+
+- Undo/Redo cursor movement occurs only after the corresponding inverse/replay has achieved its required authoritative outcome and applicable History acceptance.
+
+- A Request Result Delivery acknowledgement does not complete or advance History Publication.
+
+- A History Publication acknowledgement does not complete Request Result Delivery.
+
+- The sender does not mark a delivery complete before durably recording its receiver acknowledgement.
+
+- Receiver acceptance without a returned acknowledgement is recovered without duplicate History effects.
+
+- Sender acknowledgement persistence followed by interruption before cursor advancement is recovered without losing the acknowledgement.
+
+- A later revision acknowledgement cannot advance the cursor over a missing earlier revision where contiguous ordering is required.
+
+- A pending History Publication remains a mutation barrier after process restart where the approved CH policy establishes that barrier.
+
+- An indeterminate document commit is reconciled before a dependent History transition is treated as committed.
+
+- The terminology of Core acceptance, durable document commitment, and History commitment is consistent across the governing contracts.
+
+9.7 Restore and Batch Verification
+
+- A single-document restore is assessed against its valid target baseline.
+
+- Conflict assessment occurs before committing the restore.
+
+- A single-document restore has an all-or-nothing durable outcome.
+
+- A failed single-document restore does not leave an undocumented partial document state.
+
+- A multi-document restore batch reports each document operation's actual outcome.
+
+- The default user-facing multi-document restore outcome follows the approved all-or-nothing policy.
+
+- The precise all-or-nothing semantics are consistent with CH-POL-12 and the applicable G5/Persistence contract.
+
+- A partial restore outcome is allowed only where an approved restore contract explicitly permits it.
+
+- Any permitted partial outcome is explicitly reported with per-document results.
+
+- Partial success is not concealed by a global success result.
+
+- Completed document operations are not committed again when another batch item fails or the workflow resumes.
+
+- Multi-document import follows its separate admission and partial-success semantics.
+
+- Independent import candidates are not incorrectly treated as one restore transaction.
+
+- Actual durable outcomes are reported accurately.
+
+- No global multi-document transaction is assumed without an approved contract.
+
+- A failure in one document operation does not silently leave an undocumented partial outcome for that document.
+
+- A completed restore advances the target document's durable revision.
+
+- Historical revision numbers are not reused.
+
+- The source document's identity is not substituted for the target document identity.
+
+- Independent-copy destination identities follow their respective ownership contracts.
+
+- Asset identity mapping follows E6's policy.
+
+- Provenance does not replace authoritative identity or revision evidence.
+
+- A resumed batch does not duplicate an already completed durable document operation.
+
+- Per-document operation identities are not interpreted as independent authorization for partial-success batch semantics.
+
+- Each constituent document operation has its own Candidate ID and Operation ID.
+
+- A batch correlation identity does not replace the individual document-operation identities.
+
+- A batch with an unresolved constituent operation is not reported as fully completed.
+
+- Batch progress accounting reconciles with the actual outcomes of its constituent document operations.
+
+- An interrupted batch resumes without repeating completed durable operations.
+
+- The default all-or-nothing user-facing policy is not silently replaced by import-style partial-success behavior.
+
+- Where an approved partial restore outcome applies, every affected document's result is explicitly reported.
+
+- A batch failure after one or more document operations have already committed does not cause the system to claim that those commits were rolled back without authoritative evidence.
+
+- The system does not invent a compensating transaction to conceal a partially committed batch.
+
+- A completed item remains independently queryable after another item fails.
+
+- A batch-level status does not overwrite the authoritative outcome of an individual document operation.
+
+- The batch outcome is not described as globally atomic unless an approved contract and implementation evidence establish that guarantee.
+
+9.8 Independent Copy and Relationship Verification
+
+- Independent copy creates a new destination Document ID.
+
+- Destination-owned identities are remapped according to their owning subsystem contracts.
+
+- Source-owned identities are not incorrectly treated as destination-owned identities.
+
+- Internal relationships remain valid after mapping.
+
+- No dangling references remain.
+
+- No duplicate destination-owned identities are introduced.
+
+- Required assets remain resolvable.
+
+- Asset sharing or cloning follows E6's approved policy.
+
+- AssetId mapping is not assumed to require unconditional cloning or remapping.
+
+- Provenance identifies the source document where applicable.
+
+- Provenance identifies the applicable commit-attempt Operation ID.
+
+- Provenance retains the applicable origin or source kind and operation timestamp.
+
+- Mapping and compatibility versions are retained.
+
+- Grade and mark allocations remain associated with their owning Question or Part.
+
+- Grade and mark value handling follows the applicable approved E7 copy/import policy and is not silently assumed by restore.
+
+- A failed identity or relationship resolution rejects the operation unless an approved alternative explicitly permits otherwise.
+
+- A same-Document-ID conflict is not silently resolved by overwrite or merge while its governing owner decision remains open.
+
+- Page placements and visual fragments are not substituted for semantic Question or Part identity.
+
+- A copy does not accidentally preserve source-owned identities as destination-owned identities where the applicable contract requires remapping.
+
+- A destination copy does not inherit the source document's authoritative DocumentRevision or generation as its own.
+
+- The identity mapping is complete before the destination candidate is committed.
+
+- Asset sharing or cloning does not create invalid cross-document ownership aliases.
+
+- A replacement operation, if later approved, preserves the destination Document ID according to its governing identity contract.
+
+- A copy operation does not silently resolve an open same-Document-ID conflict by creating an overwrite.
+
+9.9 PDF, Print, and Preview Snapshot Verification
+
+- PDF and Print consume one exact, stable snapshot eligible under the applicable output contract.
+
+- Output generation does not mix data from different candidate or document revisions.
+
+- Layout, projections, and resources are derived from the same exact snapshot used by the output.
+
+- A Core-accepted but not yet durably committed candidate may be used as an output snapshot only where permitted by the governing architecture.
+
+- Such an accepted but unsaved candidate is not misrepresented as durably saved.
+
+- An unaccepted candidate is not treated as an accepted output snapshot.
+
+- A revision change during output generation does not cause mixed-snapshot output.
+
+- Required assets and resources correspond to the same snapshot.
+
+- Output generation does not implicitly save the candidate or create a History transition.
+
+- Output generation during COMMIT_INDETERMINATE does not assume either commit success or non-commit without authoritative reconciliation.
+
+- Output verification preserves the distinction between accepted state and durable persistence state.
+
+- A candidate invalidated by revision conflict is not used as a valid accepted output snapshot.
+
+- Where applicable, preview output follows the same stable-snapshot and admission requirements.
+
+- A later accepted or durable change does not alter an output generation already bound to a different stable snapshot.
+
+- Output generation does not treat Core acceptance as proof of durable document commitment.
+
+- An output operation does not create an implicit Request Result Delivery or History Publication obligation for a document mutation that did not occur.
+
+9.10 Recovery and Failure Verification
+
+- Restart after candidate preparation but before admission.
+
+- Restart after Core admission but before durable commit.
+
+- Restart after durable commit but before Request Result Delivery.
+
+- Restart after durable commit but before History Publication acknowledgement.
+
+- Recovery distinguishes definitive non-commit from indeterminate commit.
+
+- Recovery does not infer non-commit solely from a missing record.
+
+- Recovery preserves stable delivery identities.
+
+- Recovery does not duplicate durable document revisions.
+
+- Recovery does not publish History for a non-committed document state.
+
+- Restart after durable commit but before E6 finalization.
+
+- Recovery finalizes or reconciles the outstanding E6 obligation without repeating the document commit.
+
+- Restart during compensation after definitive non-commit.
+
+- Recovery does not clean up assets still required by a valid retry or retained reference.
+
+- Recovery handles duplicate or delayed delivery acknowledgements idempotently.
+
+- Recovery preserves contiguous History cursor ordering where required by the approved model.
+
+- Recovery reconciles a pending History Publication before establishing a new editable session or resuming affected mutations where required by the approved policy.
+
+- Recovery of a multi-document restore batch does not recommit completed document operations.
+
+- Restore is not allowed to proceed on an unresolved COMMIT_INDETERMINATE operation affecting the same target document without first reconciling the relevant outcome.
+
+- Recovery after acknowledgement persistence but before cursor advancement reconstructs the correct contiguous cursor without duplicating the receiver effect.
+
+- Recovery after deletion and recreation rejects receipts and operation contexts from the previous document generation.
+
+- Repeated recovery interruptions converge without duplicate Commit, lost delivery obligations, cursor regression, or false success.
+
+- Recovery after receiver acceptance but before sender acknowledgement persistence safely replays the same delivery obligation.
+
+- Recovery after sender acknowledgement persistence but before delivery completion marking does not repeat the receiver effect.
+
+- Recovery of a final no-save outcome does not require a successful document commit.
+
+- Recovery preserves the stable Request Result Delivery identity of a final no-save result.
+
+- Recovery does not acknowledge a final no-save result while its related commit outcome remains indeterminate.
+
+- Recovery distinguishes a retryable NOT_COMMITTED attempt from a final no-save outcome.
+
+- Recovery of a no-save delivery obligation remains possible when no document revision or History Publication exists.
+
+- Recovery does not confuse the Request Result Delivery acknowledgement with the History Publication acknowledgement.
+
+- Recovery after a committed document with incomplete asset finalization does not repeat the document commit.
+
+- Recovery after an interruption during a multi-document batch preserves the actual result of each constituent document operation.
+
+- Repeated batch recovery does not silently convert the approved all-or-nothing user-facing outcome into partial-success reporting.
+
+- Recovery of a creation operation does not accept an old no-base context after another operation has created the target record.
+
+- Recovery preserves the distinction between an accepted in-memory candidate and a durably committed revision.
+
+- Recovery does not treat COMMIT_INDETERMINATE as a confirmed durable outcome.
+
+- Recovery does not classify an operation as NOT_COMMITTED without authoritative evidence.
+
+- Recovery of an indeterminate operation returns the original committed result if the original commit succeeded.
+
+- Recovery of an indeterminate operation does not duplicate a successful document commit.
+
+- Recovery of a confirmed non-commit preserves retry eligibility only while the original candidate and admission context remain valid.
+
+9.11 Concurrent Execution Verification
+
+- Two restore operations prepared against the same baseline cannot both commit as though neither changed the target.
+
+- A restore competing with a concurrent edit cannot bypass the authoritative baseline and persistence checks.
+
+- A restore competing with another restore cannot produce an invalid or silently overwritten durable state.
+
+- An asynchronous interleaving within one isolate between baseline assessment and commit cannot bypass the atomic persistence boundary.
+
+- Where independent isolates or execution contexts are used, concurrent operations across those contexts cannot bypass authoritative consistency checks.
+
+- A context-local in-memory guard is not treated as sufficient protection against operations executing independently in other contexts.
+
+- A newer accepted candidate or unresolved operation cannot be bypassed by an older restore candidate.
+
+- Concurrent operations cannot cause an older candidate to commit after its baseline has been invalidated by a newer accepted or committed state.
+
+- A concurrent creation cannot allow two candidates to commit against the same previously absent target record.
+
+- A concurrent deletion and recreation cannot cause an old-generation receipt to be accepted against the new generation.
+
+- Concurrent delivery retries cannot apply the same History effect more than once.
+
+- Concurrent acknowledgements cannot advance the History cursor beyond the highest contiguous acknowledged revision where contiguous ordering is required.
+
+- Concurrent Request Result Delivery and History Publication recovery cannot cause one obligation to be mistaken for the other.
+
+- Concurrent asset finalization and compensation cannot remove an asset required by a committed or retryable operation.
+
+- A concurrent document mutation cannot change the snapshot being consumed by an in-progress output operation.
+
+- A commit attempt cannot rely solely on an earlier baseline check if the authoritative state changes before the commit boundary.
+
+- Concurrent retries of the same Operation ID cannot produce duplicate durable mutations.
+
+- Concurrent use of the same Operation ID with different candidates is rejected.
+
+- Concurrent recovery cannot consume the same admission receipt for conflicting candidates.
+
+- Concurrent creation and restore operations cannot bypass the authoritative no-base condition.
+
+9.12 Architectural Boundary Verification
+
+- Every production document-writing path passes through the applicable Document Core admission boundary.
+
+- A raw-save or alternate producer path cannot commit a document state without valid Core-issued admission evidence.
+
+- Persistence rejects a producer assertion that substitutes for the required Core admission receipt.
+
+- Engine-level validation alone cannot establish complete-candidate acceptance.
+
+- E6 asset verification alone cannot establish complete-candidate acceptance.
+
+- Application-level coordination does not assume ownership of Core admission decisions.
+
+- Application-level coordination does not assume ownership of E6 asset identity or lifecycle semantics.
+
+- Command & History coordinates operation and History lifecycle without taking ownership of engine-specific domain semantics.
+
+- Persistence owns the applicable durable commit mechanisms without taking ownership of Core admission policy.
+
+- E6 owns asset identity and lifecycle semantics without independently accepting the complete document candidate.
+
+- The responsible engines retain ownership of the correctness of their respective domain data.
+
+- No scenario or implementation evidence is represented as proof of production conformance unless the applicable verification has actually been performed and recorded.
+
+- The distinction between Core acceptance, durable document commitment, History Publication, and delivery acknowledgement is maintained in the applicable contracts and implementation.
+
+- An implementation does not treat COMMIT_INDETERMINATE as a confirmed durable commit or confirmed non-commit.
+
+- The actual ownership and recovery boundaries for asset promotion, durable catalog state, and finalization are consistent with the approved E6 and Persistence contracts.
+
+- The all-or-nothing semantics for multi-document restore are consistent with the approved CH-POL-12 and G5/Persistence contracts.
+
+10. Architectural Status and Approval Boundaries
+
+This document consolidates behavioral requirements and verification scenarios for restore conflicts and concurrent changes.
+
+It does not independently:
+
+- Approve a concrete Persistence transaction protocol.
+
+- Establish a distributed or cross-store atomicity mechanism.
+
+- Finalize Core receipt schemas or interfaces beyond the requirements already approved by DAC.
+
+- Select or approve a canonicalization algorithm, fingerprint algorithm, or version not already approved by DAC.
+
+- Finalize operation-ledger storage or reconciliation implementation.
+
+- Approve E6 asset promotion, compensation, finalization, or crash-recovery implementation.
+
+- Approve a same-Document-ID restore-conflict resolution choice that remains open under DIR.
+
+- Settle the copy/import policy for grade and mark values where that policy remains open under DIR and E7.
+
+- Approve import, restore, copy, or identity-remapping implementation details beyond established contracts.
+
+- Establish implementation completion or production conformance.
+
+- Authorize work that remains deferred or not started in V4.9.2 or the comprehensive audit register.
+
+- Independently redefine the meaning of successful document acceptance or the trigger for History Publication where those matters remain governed by DAC and CH policies.
+
+- Establish a new global mutation-barrier policy beyond the behavior already approved by the applicable Command & History contract.
+
+- Establish a concrete storage mechanism for independently recoverable no-save Request Result Delivery obligations.
+
+- Establish global atomicity or a compensating rollback mechanism for multi-document restore batches.
+
+The requirements concerning durable asset-reference and catalog state define the required persistence outcome; they do not authorize a physical cross-store transaction design.
+
+The requirements concerning accepted but unsaved candidates define the necessary consistency behavior; they do not independently establish a new durable revision model or a specific synchronization primitive.
+
+The requirements concerning multi-document restore define the approved default user-facing all-or-nothing expectation to the extent established by CH-POL-12, and the conditions under which an explicitly approved partial outcome may be reported. They do not approve global atomicity across the batch or a compensating rollback mechanism.
+
+The requirements concerning final no-save outcomes establish the need for durable, independently recoverable Request Result Delivery obligations. They do not prescribe the physical storage location or implementation mechanism for those obligations.
+
+The requirements concerning operation identity preserve the distinction between a logical user request, an individual commit attempt, an immutable candidate, and its independent delivery obligations. They do not establish additional identity types beyond those required by the applicable governing contracts.
+
+The requirements concerning COMMIT_INDETERMINATE establish a reconciliation obligation. They do not create a third confirmed durable document outcome or authorize retry before the original operation's outcome has been established.
+
+The requirements concerning asset availability and lifecycle establish the necessary integrity and recovery outcomes. They do not independently select the timing or mechanism of asset promotion, finalization, or compensation.
+
+The requirements concerning History Publication and mutation coordination must remain consistent with the exact meanings and policies established by V4.9.2 and the applicable approved CH contracts. Where those contracts leave the trigger, barrier, cursor, or recovery behavior open, this document identifies the required architectural decision rather than silently finalizing it.
+
+Open technical obligations must remain open until their applicable contracts, implementation decisions, and verification evidence have been reviewed and approved through the governing architectural process.
