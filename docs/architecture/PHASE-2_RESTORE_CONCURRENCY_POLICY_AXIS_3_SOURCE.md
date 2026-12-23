@@ -1611,3 +1611,87 @@ Flutter-dependent text measurement mechanisms, including TextPainter, may be use
 No Flutter-specific types, objects, or lifecycle requirements may leak into E2's canonical text model or inward-facing contracts. The adapter must translate framework-specific inputs and outputs into the technology-neutral types and declared measurement units required by E2, and must manage the lifecycle and disposal of framework-owned resources internally.
 
 The use of Flutter's text-layout implementation does not transfer text-domain ownership to Infrastructure, nor does it establish PDF shaping or output fidelity. PDF & Print must continue to consume the canonical text semantics through its own output implementation and remain subject to the approved Flutter/PDF comparison requirements.
+
+13. Additional Architectural Boundary Requirement — Legacy Document Compatibility and Versioned Migration
+
+Legacy document compatibility and migration must preserve the meaning, identity, and integrity of existing user data. Compatibility must not rely on silent reinterpretation, unverified defaults, or destructive conversion.
+
+Version-domain separation
+
+Each version identifier must belong to one explicitly defined version domain and have a clearly assigned authority and compatibility meaning. These domains may include:
+
+- Database schema version.
+- Canonical document schema version.
+- Engine-owned or typed-payload schema version.
+- Backup or import container format version.
+- Canonicalization or serialization-contract version, where applicable.
+
+A version identifier from one domain must not be treated as the version identifier of another domain. A database migration does not, by itself, constitute a document-schema migration, and a document-schema migration does not, by itself, constitute a database migration.
+
+Supported legacy versions and compatibility
+
+The supported historical document versions and their compatibility requirements must be explicitly identified using verified source evidence and representative historical data.
+
+No historical version may be declared supported, and no migration path may be approved for it, until authentic, provenance-backed historical samples for each applicable source form have been inventoried, and the responsible domain and payload owners have provided the applicable compatibility declarations.
+
+For each supported legacy version, the applicable compatibility or migration path must be defined before that version is treated as safely convertible to the canonical document representation.
+
+The absence of a known migration path must not be interpreted as permission to load, rewrite, or normalize the document using current-schema assumptions.
+
+Compatibility handling must distinguish, as applicable, between:
+
+- A supported document that can be read without migration.
+- A supported document that requires an explicit versioned migration.
+- A document containing unsupported or unrecognized data requiring a defined compatibility decision.
+- An unsupported historical version for which safe conversion has not been established.
+- An unknown future version that must not be interpreted as an older supported version.
+
+Migration ownership and semantic preservation
+
+Persistence owns the technical detection and execution of database-schema migrations and the technical handling of the outer backup-container format, including its version detection and version-specific technical processing, within its established ownership. It must not determine document-schema compatibility or interpret or migrate engine-owned payload semantics.
+
+Document Core owns the document-envelope compatibility boundary, including the definition of document-schema compatibility requirements and the governance of document-level migration rules and adapter responsibilities. The exact historical document-version support boundary must be explicitly approved by the project owner, based on verified historical evidence and the applicable compatibility declarations from the responsible domain and payload owners. Document Core retains sole authority over final document-level integrity evaluation and acceptance of the resulting candidate document state. This responsibility does not prescribe a physical document representation or a specific migration mechanism.
+
+Each responsible engine retains ownership of the semantic interpretation, compatibility declarations, and migration rules for its own domain data and payloads. Where an engine-owned payload requires migration, that engine owns the corresponding semantic adapter and conversion rules. Persistence must not independently invent or redefine engine-owned semantics when transforming legacy data.
+
+Successful decoding, technical extraction, or migration does not, by itself, constitute document acceptance.
+
+Application-level workflows must use the required application contracts and preserve these ownership boundaries. No migration mechanism may create a competing document-acceptance authority.
+
+Non-destructive migration and source preservation
+
+A migration must preserve the original source data until the resulting representation has passed the applicable validation and acceptance requirements and the required recovery safeguards are established.
+
+Legacy values, identities, relationships, and domain meaning must not be discarded, reassigned, or silently normalized merely to fit a newer representation.
+
+Where a legacy representation is ambiguous, incomplete, or cannot be mapped without changing its meaning, the ambiguity must be surfaced for an explicit compatibility decision. The system must not fabricate a canonical value or silently select an interpretation.
+
+Unknown fields, unsupported payload types, and unrecognized version information must follow an explicitly defined compatibility policy. Their preservation, quarantine, rejection, or other handling must not be inferred from permissive deserialization behavior.
+
+Migration correctness and repeatability
+
+Every approved migration path must be versioned and traceable, identify its source and target versions, and make its outcome verifiable.
+
+Repeated opening, saving, or execution of an already completed migration must not duplicate data, shift positional associations, alter stable identities, or produce unintended semantic changes.
+
+Migration must occur only when an actual schema or data-compatibility change requires it. Merely opening a legacy document must not trigger an unnecessary or destructive rewrite.
+
+The previous valid source representation must remain recoverable until the migration outcome has satisfied the applicable integrity, acceptance, and recovery requirements.
+
+Verification requirements
+
+Compatibility and migration acceptance must be demonstrated using representative fixtures from each supported historical version and the relevant domain-specific legacy representations.
+
+Verification must cover, as applicable:
+
+- Reading and reopening supported legacy documents.
+- Preservation of document, page, question, and asset identities and relationships.
+- Preservation of legacy values and domain meaning.
+- Correct conversion into the approved canonical representation.
+- Repeated migration and open/save idempotency.
+- Explicit handling of ambiguous, malformed, unsupported, and unknown-version data.
+- Preservation of the original source when conversion or validation fails.
+- Document Core acceptance of the resulting candidate before it becomes canonical.
+
+The existence of a migration rule or adapter does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable compatibility and integrity requirements.
+
