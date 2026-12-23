@@ -56,7 +56,7 @@ The review proceeds through the gates below. A gate is complete only when its st
 3. **Internal architecture review:** examine every section and cross-section dependency.
 4. **Contractual traceability:** map each normative statement to the exact controlling source text.
 5. **Scenario and consequence review:** enumerate and inspect every verification scenario, including omissions, overlap, and contradictory expectations.
-6. **Mandatory Flutter framework review in every round:** inspect the official Flutter documentation and, where necessary, the corresponding Flutter source/API behavior for every issue or clause touched by that round. Use the Flutter version pinned by the project as the baseline; record the exact version, official source URLs, relevant APIs/behavior, and the architectural consequence. If the round's changes have no Flutter-dependent implications, record an explicit `NOT APPLICABLE` result with a reason rather than silently skipping this check. Do not infer framework guarantees from assumptions or from documentation for a different version.
+6. **Mandatory Flutter framework review in every round:** inspect the official Flutter documentation and, where necessary, the corresponding Flutter source/API behavior for every issue or clause touched by that round. Use the exact Flutter/Dart version pinned by the project when a pin exists. If the repository does not pin a version, use the exact version reported by the latest relevant successful build/run, explicitly record that no repository pin exists, and limit version-specific conclusions accordingly; a floating `stable` channel is not a version pin. If no exact version can be established, record the version-specific review as blocked rather than guessing. Record official source URLs, relevant APIs/behavior, and architectural consequences. If the round has no Flutter-dependent implications, record an explicit `NOT APPLICABLE` result with a reason rather than silently skipping this check.
 7. **Consolidated findings:** publish one deduplicated register with evidence, impact, classification, and proposed disposition.
 8. **Owner-approved correction:** change only wording explicitly approved by the project owner.
 9. **Post-correction review:** re-read the complete revised draft and re-check all affected contracts and scenarios.
@@ -109,15 +109,15 @@ These are review hypotheses pending source-level confirmation, not substitutes f
 
 | Gate | Description | Status | Exit evidence |
 |---|---|---|---|
-| G0 | Establish isolated review branch and tracker | Complete | This file created on the dedicated review branch |
-| G1 | Recover complete draft and controlling sources | Complete for the submitted revised draft; source versions remain subject to freshness/authority check | Verbatim draft received; recovered reference inventory recorded |
-| G2 | Fix review baseline and enumerate scenarios | In progress | Section map established (10 sections); 12 verification groups confirmed; individual scenario count and exact source-version baseline still to be checked |
-| G3 | Complete internal architecture review | Not started | Section-by-section review record |
-| G4 | Complete contractual traceability | Not started | Clause-to-source traceability matrix |
-| G5 | Complete scenario and consequence review | Not started | Scenario coverage and gap analysis |
-| G6 | Publish one consolidated findings register | Not started | Deduplicated evidence-backed findings |
-| G7 | Apply only owner-approved corrections | Not started | Approval references and change-to-finding mapping |
-| G8 | Complete whole-document post-correction review | Not started | Re-review checklist and results |
+| G0 | Establish isolated review branch and tracker | Complete | Dedicated review branch and persistent tracker established |
+| G1 | Recover complete draft and controlling sources | Complete for the submitted source set | Full Axis 3 source and primary architecture, audit, DAC, DIR, CH, Persistence, Core and integration references retrieved; exact SHAs recorded in Round 7 |
+| G2 | Fix review baseline and enumerate scenarios | Complete | Axis 3 source SHA fixed; 10 sections, 12 verification groups and 317 bullets independently counted |
+| G3 | Complete internal architecture review | Complete — first integrated pass | All ten sections and cross-section dependencies read; findings recorded below; post-correction review remains a later gate |
+| G4 | Complete contractual traceability | In progress | DAC, DIR, CH owner decisions, Persistence plan and audit register cross-checked; full clause-to-source matrix remains outstanding |
+| G5 | Complete scenario and consequence review | In progress | All 317 bullets inventoried; group counts verified; no exact duplicate bullets; full per-scenario traceability and consequence mapping remains outstanding |
+| G6 | Publish one consolidated findings register | In progress — first-pass findings recorded | RCP-001…RCP-007 below; classification and final disposition remain subject to complete traceability |
+| G7 | Apply only owner-approved corrections | Not started — awaiting explicit owner approval | No Axis 3 wording changed |
+| G8 | Complete whole-document post-correction review | Not started | Requires approved corrections and complete re-read of revised source |
 | G9 | Deliver final disposition for owner decision | Not started | Complete final package and explicit recommendation |
 
 A gate must not be marked complete solely because work has been attempted. Record partial completion and blockers explicitly.
@@ -140,13 +140,31 @@ The final register will use stable identifiers and these fields:
 
 The register must include accepted findings and rejected earlier hypotheses where doing so prevents their reappearance.
 
+### First-pass findings — Round 7
+
+| Finding ID | Draft location | Finding class | Evidence and analysis | Proposed disposition | Owner decision | Applied |
+|---|---|---|---|---|---|---|
+| RCP-001 | §3.1 (line 135) and §10 (line 1563) | **Proven status contradiction** | The draft says DIR leaves same-Document-ID conflict resolution open. DIR-DC-001 §12 decision 5 records approval: the outcome must explicitly be Replace Existing or Recover as an Independent Copy, with no silent overwrite, merge, or duplicate same-ID record. The approval does not select a universal default for every conflict, but the permitted outcome policy is not open. | Replace the “owner decision remains open” statement with the approved two-outcome rule. Preserve any still-open per-conflict UX/default selection without reopening the approved policy. | Pending | Not applied |
+| RCP-002 | §3.2 (lines 149–151) and §10 (line 1565) | **Contractual scope ambiguity** | The draft broadly says grade/mark copy values remain open. DIR-DC-001 §12 decision 4 approves mark copying for duplicate Question/document operations and defines the rule for importing into an existing document. However, DIR §8's same-ID restore-conflict row still labels the copy-value policy open. The draft does not distinguish these operation types. | Preserve the approved duplicate/import rules. If the value policy for the specific Recover-as-Independent-Copy conflict path remains open, identify that narrower scope explicitly rather than reopening all copy/import value policy. | Pending | Not applied |
+| RCP-003 | §3.2 (line 149) | **Contractual ambiguity / unresolved model boundary** | The draft says grade/mark allocations “are not independent grade-record identities.” DIR-DC-001 §7 leaves the separate Grade Record entity/ID representation optional pending E7/owner decision; if selected, a Grade Record has its own identity and exactly one Question-or-Part owner. The draft may be confusing a mark value with the optional entity that could own/store it. | Clarify that a mark allocation value is not itself an identity, without prohibiting a separately modeled Grade Record entity if that representation is later approved. Keep the Grade Record representation decision open. | Pending | Not applied |
+| RCP-004 | §3.4 (line 183) | **Contractual ambiguity / possible weakening** | The draft qualifies the entire provenance field list with “where applicable.” DIR-DC-001 §12 decision 7 approves provenance for restore/import/duplicate: source Document ID when present, Operation ID, origin/source kind, timestamp, and mapping/compatibility version. The wording could make mandatory fields optional. | State the required provenance fields for restore/import/duplicate explicitly; only Source Document ID is conditional on a source document existing. | Pending | Not applied |
+| RCP-005 | §5.4 (line 427), §7.1 (lines 681–690), §10 (line 1595) | **Proven under-specification of an approved policy** | The draft says History Publication intent is created “where required” and leaves the exact trigger to the applicable CH contract. CH execution plan G3 Rounds 36–37 and 42/50 approve two distinct durable obligations created atomically with a successful Commit; after confirmed Commit, History Publication follows DocumentRevision order. Terminal no-save outcomes create Request Result Delivery only. | State the approved trigger for a successful restore commit: create the durable History Publication obligation as part of the atomic Persistence commit, alongside Request Result Delivery. Keep terminal no-save behavior separate. Leave the physical outbox/inbox mechanism and proof open. | Pending | Not applied |
+| RCP-006 | §§7.3–7.5, §9.6 and §10 (line 1595) | **Proven under-specification of approved CH policy** | The draft repeatedly makes the contiguous cursor, live-session mutation barrier, and restart reconciliation conditional (“if”/“where”) and says the trigger/barrier/cursor/recovery policy may remain open. CH G3 Rounds 37, 41–42 and 49–50 approve: per-document DocumentRevision ordering; highest contiguous acknowledged cursor; sender acknowledgement persisted before cursor advance; while History is pending in the originating live session, reads remain available and new mutations plus Undo/Redo are suspended; after restart, reconcile outstanding obligations before enabling mutations, then begin a new empty session History stack. | State these approved behavioral rules directly. Distinguish the live-session barrier from restart sequencing. Keep technical storage, deduplication, acknowledgement and recovery implementation evidence open. | Pending | Not applied |
+| RCP-007 | §6.1 (lines 580–590) and §6.2 | **Terminology/sequence clarification; not yet a proven defect** | The wording calls staging a temporary state and says the precise promotion/registration point must be established, while the later approved G3 Round 37 policy says E6 durably stages and verifies bytes before the candidate relies on them, Persistence commits the document plus durable asset-reference/catalog state at Commit, and E6 finalizes/promotes after confirmed Commit. The current text could blur durable staging with post-commit finalization. | Clarify that “temporary” describes the staging lifecycle state, not non-durable bytes; state the approved high-level order and leave only the concrete cross-store recovery/promotion mechanism open. | Pending | Not applied |
+
+### Rejected provisional hypothesis
+
+- **Earlier provisional point concerning DocumentRevision = (generationId, sequence): REJECTED as a defect.** DAC-DC-001 OPEN-DAC-02 is explicitly “RESOLVED AT DESIGN LEVEL”; it defines the Persistence-owned generation/sequence model and atomic expected-base-revision comparison. The Axis 3 wording is consistent with that approved design. Physical schema/API and implementation proof remain open; the conceptual revision model does not.
+- The prior concern that independent no-save Request Result Delivery was unauthorized is also not sustained: CH G3 Round 40 and Bundle B Rounds 41–42 approve terminal no-save Request Result Delivery only, without History Publication.
+- The multi-document batch wording is not presently classified as a defect: CH-POL-12 approves the user-facing all-or-nothing default and explicit per-document reporting for any approved partial outcome, while technical global atomicity remains unapproved. Axis 3 explicitly avoids claiming global atomicity or rollback.
+
 ## 8. Round update protocol
 
 After each completed review round, update this same file and commit the update to this review branch. Each round entry must contain:
 
 - Round number and date.
 - Exact materials examined and their versions.
-- **Flutter review (mandatory):** pinned Flutter version; official documentation/source references checked; APIs or framework behavior assessed; findings and architectural impact, or an explicit `NOT APPLICABLE` rationale.
+- **Flutter review (mandatory):** exact Flutter/Dart version used and whether it is repository-pinned; official documentation/source references checked; APIs or framework behavior assessed; findings and architectural impact, or an explicit `NOT APPLICABLE` rationale. If no pin exists, record the latest relevant successful build version and the limitation.
 - Work completed.
 - Findings added, changed, merged, or rejected, with reasons.
 - Gate status changes and supporting evidence.
@@ -206,9 +224,9 @@ Do not create a new branch for each round. Do not update the master architecture
 
 ## 10. Final disposition
 
-**Current disposition:** Not reviewed to completion; no approval recommendation issued.
+**Current disposition:** First integrated review pass completed; Axis 3 is **not yet reviewed to final disposition and is not approved**. Seven first-pass findings are recorded in §7. Contractual traceability and per-scenario consequence review remain in progress. No correction recommendation is final until those gates close.
 
-This tracker is not evidence that Axis 3 is correct, complete, or approved. The final recommendation must be based on the completed gates and the exact source evidence recorded above.
+This tracker is not evidence that Axis 3 is correct, complete, or approved. No Axis 3 wording has been changed. The final recommendation must be based on completed traceability, scenario review, owner-approved corrections, and the post-correction review.
 
 
 ### Round 2 — receipt of revised draft and baseline update — 2026-12-23
@@ -312,3 +330,45 @@ The Axis 3 source now links the V4.9.2 reference as its **primary governing arch
 **Verification note:** GitHub accepted the new file and returned a commit. The repository file was re-fetched successfully. The connector's text extraction normalized/omitted some source line-ending/text bytes relative to the local attachment (repository copy: 155,732 characters / 2,440 split lines; local attachment inspection: 155,865 bytes / 2,442 lines), so byte-for-byte identity is **not claimed**. The uploaded copy is a text-preserved reference reconstruction, not a cryptographically verified byte-identical copy.
 
 **Change boundary:** only the new V4.9.2 reference copy, the Axis 3 source reference list, and this tracker were changed on the review branch. No master architecture source, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated. Axis 3 remains unapproved and under review.
+
+### Round 7 — integrated source, contract, scenario and Flutter review — 2026-12-23
+
+**Review baseline and exact source versions**
+- Axis 3 source: docs/architecture/PHASE-2_RESTORE_CONCURRENCY_POLICY_AXIS_3_SOURCE.md; blob SHA fb920769019c45c62a348a38042a734907cb16aa; 1,598 lines.
+- V4.9.2 independent architecture source: blob SHA f6fb899a4a5dd5a0cb095cf4425cb87b70342328.
+- Comprehensive seven-engine/five-system audit register: blob SHA 9b03b6507059254298ce3b4666e7192ed2a541d5.
+- DAC-DC-001: DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md; blob SHA 8962271faa5eb7332de4594c0f71b22a98dba146.
+- DIR-DC-001: DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md; blob SHA 127d3b605d0faeb9d73c650189ca73eb98a75fef.
+- CH policy matrix: PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md; blob SHA 9c3f1f7e7dc033f1f053250bb6b9e2abe21782d7.
+- CH detailed owner-decision/execution plan: PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md; blob SHA db6db7f8a40399b40111ffcc25c6653da4a7215c.
+- Persistence execution plan: PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md; blob SHA 0c05bbcf59b5ef512bd2175f55d78107f4e82e90.
+- Shared-system integration edge ledger: PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md; blob SHA e7564922567901170b08726b17c6cd1d90164941.
+- Document Core authority decision: PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md; blob SHA dc241c7732998dca1f04369a2f167cb8726c7e01.
+- Build/toolchain files inspected: pubspec.yaml blob 7e839baf2536f905bdb1296ec49e1943a3a81ea9; .github/workflows/flutter-ci.yml blob 6ac1c4294d3d011609c33ce10731be687ebbae3d.
+
+**Work completed**
+- Re-read the full Axis 3 source, all ten main sections, all twelve §9 verification groups, and the final approval-boundary section.
+- Independently counted 317 scenario bullets: §9.1 18; §9.2 20; §9.3 34; §9.4 34; §9.5 26; §9.6 34; §9.7 36; §9.8 24; §9.9 16; §9.10 39; §9.11 20; §9.12 16. A literal-string comparison found zero exact duplicate bullets. This does not claim that every bullet is an independently executable test.
+- Cross-checked the relevant DAC, DIR, CH owner decisions, Persistence plan, integration ledger, Core authority decision, V4.9.2 and the comprehensive audit register. Seven first-pass findings are recorded in §7.
+- Verified that the earlier provisional objection to the generation/sequence revision model is not a defect: DAC-DC-001 OPEN-DAC-02 resolves that conceptual model at design level. The physical schema, API and implementation evidence remain open.
+- Confirmed that the approved CH policy settles the post-commit dual-delivery origin, terminal no-save result-only delivery, History ordering/cursor, live-session mutation barrier and restart/new-session behavior. The draft currently makes parts of those settled rules conditional; see RCP-005 and RCP-006.
+- No Axis 3 policy text, V4.9.2 architecture text, application code, schema, tests, CI, APK, PR or Phase 3 artifact was changed.
+
+**Mandatory Flutter review**
+- Repository version pin check: no .fvmrc, .flutter-version, .tool-versions or tracked pubspec.lock was found in the inspected main-branch tree. pubspec.yaml constrains Dart only; the CI workflow selects channel: stable without an exact flutter-version. Therefore the repository does not pin an exact Flutter version. The project handoff identifies Flutter 3.50.3 as the last explicit baseline associated with successful run #1965 (run ID 49394369436, commit 7425b25df095cfb34194b814e96f3f6f410a9ac0); this is a reference baseline, not a repository pin.
+- Official Flutter architecture recommendations reviewed: https://docs.flutter.dev/app-architecture/recommendations — UI/data separation, repository pattern, unidirectional flow and immutable data are strongly recommended; a separate domain layer is conditional on complexity. These are guidance, not fixed rules.
+- Official Flutter data-layer guidance reviewed: https://docs.flutter.dev/app-architecture/case-study/data-layer — the data layer is the source of truth, updates are confined to it, and repositories manage data, retry and caching.
+- Official offline-first guidance reviewed: https://docs.flutter.dev/app-architecture/design-patterns/offline-first — repositories remain the single source of truth and local/remote strategy depends on application requirements.
+- Official Dart Isolate API reviewed: https://api.flutter.dev/flutter/dart-isolate/Isolate-class.html — isolates have separate memory and event loops and communicate through ports. This supports, rather than contradicts, §4.4's warning that an isolate-local in-memory guard cannot establish cross-isolate consistency.
+- Flutter review result: no Flutter-framework-specific API or implementation requirement conflicts with the technology-neutral Axis 3 contracts. Flutter documentation does not prescribe NOON's DocumentRevision/CAS, Core receipt, durable operation ledger, dual-delivery outbox, or cross-store asset recovery protocol; these remain NOON-owned contracts. The isolate statement is aligned with Dart's documented execution model. No Axis 3 correction is proposed on Flutter grounds in this round. Version-specific conclusions are limited by the absence of a repository-pinned Flutter version.
+
+**Gate changes**
+- G1 and G2: complete for the exact submitted source and references listed above.
+- G3: complete for the first integrated internal architecture pass.
+- G4: in progress; the main governing contracts and owner decisions have been reconciled, but the full clause-to-source traceability matrix remains.
+- G5: in progress; scenario inventory and exact-duplicate check are complete, but full per-scenario traceability/consequence mapping remains.
+- G6: in progress; first-pass findings RCP-001…RCP-007 recorded.
+- G7–G9: not started. No correction is applied without explicit owner approval.
+
+**Next bounded action:** finish the clause-to-source and per-scenario traceability pass, refine the findings register (including any findings rejected by evidence), and present the consolidated correction proposal for owner approval. Do not modify Axis 3 before that approval.
+
