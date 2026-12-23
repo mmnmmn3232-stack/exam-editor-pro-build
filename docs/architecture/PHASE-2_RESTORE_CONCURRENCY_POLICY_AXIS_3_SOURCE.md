@@ -1292,7 +1292,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Where an approved partial restore outcome applies, every affected document's result is explicitly reported.
 
-- A batch failure after one or more document operations have already committed does not cause the system to claim that those commits were rolled back without authoritative evidence.
+- A batch failure after one or more constituent document operations have already committed does not cause the system to claim that those commits were rolled back without authoritative evidence.
 
 - The system does not invent a compensating transaction to conceal a partially committed batch.
 
