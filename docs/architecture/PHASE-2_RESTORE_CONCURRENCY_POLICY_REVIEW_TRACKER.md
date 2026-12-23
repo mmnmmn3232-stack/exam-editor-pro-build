@@ -2,7 +2,7 @@
 
 **Document type:** Review-control record  
 **Review subject:** *Version Conflicts and Concurrent Changes During Restore* (Sixth Amendment, Axis 3)  
-**Status:** In progress — Round 13 source-governed corrections applied; independent post-correction proof review pending  
+**Status:** Review complete — Round 13 corrections rechecked; no material policy-text contradiction remains within the declared scope; explicit open decisions and technical proof obligations are retained  
 **Last updated:** 2026-12-23  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Review branch:** `review/restore-concurrency-policy-final-review`  
@@ -122,8 +122,8 @@ These are review hypotheses pending source-level confirmation, not substitutes f
 | G5 | Complete scenario and consequence review | Complete — Round 13 source-level review | All 318 bullets inventoried and mapped by group; exact duplicate count is zero; unresolved pre-commit restart expected outcome recorded as RCP-008 |
 | G6 | Publish one consolidated findings register | Complete — Round 13 consolidated register | RCP-001…RCP-011 recorded; RCP-001…RCP-007 and RCP-009…RCP-011 corrected/clarified; RCP-008 remains an explicit open decision |
 | G7 | Apply source-supported corrections | Complete — Round 13 | Source-supported corrections RCP-001…RCP-007 and RCP-009…RCP-011 applied directly; RCP-008 and other genuinely open design/technical items remain explicitly unresolved |
-| G8 | Complete whole-document post-correction review | Pending Round 13 verification | Re-read the complete corrected Axis 3, re-enumerate all 318 scenarios, and recheck affected V4.9.2, comprehensive-audit, DAC, DIR, CH, E6, Persistence and Flutter sources |
-| G9 | Close the independent technical proof review | Pending G8 completion | Close only when all source-supported findings are corrected or rejected with evidence, no material contradiction/weakening remains, and unresolved decisions are accurately bounded; no owner-adoption decision is required |
+| G8 | Complete whole-document post-correction review | Complete — Round 13 | Corrected Axis 3 re-fetched and reviewed; all ten sections and 318 scenarios re-enumerated; exact duplicate count zero; affected V4.9.2, audit, DAC, DIR, CH, E6, Persistence and Flutter sources rechecked |
+| G9 | Close the independent technical proof review | Complete — PASS WITH EXPLICIT OPEN ITEMS | RCP-001…RCP-007 and RCP-009…RCP-011 corrected/clarified; RCP-008 and other unsettled matters remain explicitly bounded; no material contradiction or weakening remains in the reviewed policy text; no owner-adoption decision is required |
 
 A gate must not be marked complete solely because work has been attempted. Record partial completion and blockers explicitly.
 
@@ -232,9 +232,9 @@ Do not create a new branch for each round. Do not update the master architecture
 
 ## 10. Final disposition
 
-**Current disposition:** The initial integrated review is superseded by Rounds 11–13. Round 13 applied three additional evidence-backed corrections/clarifications and expanded the scenario inventory to 318 bullets. The independent post-correction verification (G8) is the current gate; G9 is objective technical proof closure, not owner adoption.
+**Current disposition:** The initial integrated review is superseded by Rounds 11–13. Round 13 applied three additional evidence-backed corrections/clarifications, expanded the scenario inventory to 318 bullets, and completed G8/G9. The independent technical review result is **PASS WITH EXPLICIT OPEN ITEMS**: no material contradiction or weakening remains in the Axis 3 policy text within its declared scope; RCP-008, same-ID independent-copy mark handling, session-baseline lifetime, and technical implementation/evidence obligations remain explicitly open.
 
-This tracker is not itself proof that Axis 3 is correct. The proof must come from the recorded source versions, clause-to-source reconciliation, scenario review, post-correction verification, and explicit treatment of remaining open decisions.
+This conclusion is not implementation conformance or production acceptance. It is a source-backed finding about the policy text and its declared boundaries.
 
 
 ### Round 2 — receipt of revised draft and baseline update — 2026-12-23
@@ -605,7 +605,7 @@ The following wording changes are proposed for the project owner's explicit deci
 | Finding | Classification | Evidence and impact | Correction / disposition |
 |---|---|---|---|
 | RCP-009 — Asset promotion versus finalization | Material sequence ambiguity extending RCP-007 | DAC R1-DAC-05 requires E6 to stage/verify and promote/register required resources into durable managed storage before document Commit; E6 finalizes after confirmed Commit. CH G3 Bundle C likewise separates pre-acceptance durable staging from post-Commit finalization. The old Axis wording “finalizes/promotes” after Commit conflated pre-Commit promotion with post-Commit finalization. | Corrected §§6.1, 9.5 and §10. Pre-Commit promotion/registration and post-Commit finalization are now distinct. Physical promotion, registry and cross-store recovery mechanisms remain open. |
-| RCP-010 — Restore batch versus import partial-success policy | Cross-source scope ambiguity | CH-POL-12 approves all-or-nothing as the user-facing default for backup/legacy restore, with explicit per-document reporting for any permitted partial outcome. DAC-07 governs independent per-candidate partial-success for multi-document import. G5-CH-08 groups import and restore and describes independent per-document outcomes; that audit summary is not a separate owner-approved amendment to CH-POL-12. | Clarified §§8.2–8.3, §9.7 and §10. Restore retains the CH-POL-12 default; per-document identities support reconciliation and do not make partial restore the default. DAC-07 import semantics are not transferred to restore. The exact technical meaning/feasibility of all-or-nothing remains a G5/Persistence obligation. |
+| RCP-010 — Restore batch versus import partial-success policy | Cross-source scope ambiguity | CH-POL-12 approves all-or-nothing as the user-facing default for backup/legacy restore, with explicit per-document reporting for any permitted partial outcome. DAC-07 governs independent per-candidate partial-success for multi-document import. G5-CH-08 groups import and restore and describes independent per-document outcomes; that audit summary does not record a separate owner-approved amendment to CH-POL-12. | Clarified §§8.2–8.3, §9.7 and §10. Restore retains the CH-POL-12 default; per-document identities support reconciliation and do not make partial restore the default. DAC-07 import semantics are not transferred to restore. The exact technical meaning/feasibility of all-or-nothing remains a G5/Persistence obligation. |
 | RCP-011 — Output snapshot policy weakened by permissive wording | Proven weakening of approved output policy | CH-L2-20 and the approved CH output-snapshot policy require export/print to use the latest in-memory canonical candidate including unsaved edits; the comprehensive audit §18.3/§18.5 confirms a stable Core-accepted unsaved candidate may be used and durable revision is not a universal prerequisite. The old Axis wording “may permit” made this approved behavior appear optional. | Corrected §3.5, §9.9 and §10: export/print uses the latest stable Core-accepted in-memory candidate, including unsaved edits, without implicit save or History mutation. PDF preview remains under its separate contract. |
 
 **Round 13 scenario inventory and post-correction checks**
@@ -622,10 +622,10 @@ The following wording changes are proposed for the project owner's explicit deci
 
 **Round 13 disposition and remaining gates**
 - G7: **COMPLETE** — RCP-009…RCP-011 source-governed corrections applied; no item-by-item approval requested.
-- G8: **PENDING FINAL VERIFICATION** — corrected source re-fetched and affected sections/scenarios checked; final full-document verification is the next exit check.
-- G9: **PENDING OBJECTIVE TECHNICAL CLOSURE** — it is not an owner-adoption gate. It closes when G8 passes, all material findings are resolved or explicitly bounded by controlling sources, and no material contradiction or weakening remains.
+- G8: **COMPLETE** — corrected source re-fetched; all ten sections and 318 scenarios re-enumerated; no exact duplicate bullets; all affected clauses and source contracts rechecked.
+- G9: **COMPLETE — PASS WITH EXPLICIT OPEN ITEMS** — all material findings are corrected or explicitly bounded by the controlling sources; no material contradiction or weakening remains in the policy text within the reviewed scope. This is not an implementation or production-conformance claim.
 - RCP-008, same-ID independent-copy mark handling, session-baseline lifetime, physical cross-store mechanisms, and technical implementation/evidence remain open as bounded decisions/obligations. They do not authorize the draft to invent unsupported behavior.
 - No V4.9.2, comprehensive audit register, application code, schema, tests, CI, APK, PR, merge, implementation or Phase 3 artifact was changed or authorized.
 - Axis 3 correction commit: `56dc2618e8ee996df4370d3c9682dbec05f55423` (initial correction); final refinement commit: `9f8be56003c41a4017e1f6766406f8d791f650d9`; final Axis 3 blob: `8051cce2857365fbde4f8d6f719d109bed7fa863`.
 
-**Next bounded action:** complete the final G8 whole-document verification against the current Axis 3 blob and record the objective G9 technical disposition. Do not request owner adoption as a substitute for that proof.
+**Next bounded action:** no further Axis 3 policy-review action remains under the currently retrieved sources. Any later change to the unresolved pre-commit restart decision, same-ID copy-value rule, or session-baseline lifecycle requires its own controlling contract/decision and a new review round. Master-architecture incorporation, architecture-version issuance, and implementation remain separate and have not been started.
