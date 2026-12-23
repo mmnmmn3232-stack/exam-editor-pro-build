@@ -684,8 +684,6 @@ The approved trigger is the successful durable document Commit, not Core admissi
 
 Final no-save outcomes, including Core rejection and revision conflict, create Request Result Delivery only. They must not create History Publication for a document state that was not durably committed.
 
-Final no-save outcomes, including Core rejection and revision conflict, must not create History Publication obligations for document states that were not committed.
-
 Request Result Delivery and History Publication are independent obligations. The existence or completion of one must not be used as evidence that the other has completed.
 
 7.2 Delivery and Acknowledgement
@@ -732,9 +730,9 @@ The pending publication state must be preserved sufficiently to prevent mutation
 
 The system must not infer that a pending publication means the preceding document commit failed. The committed document remains saved if the authoritative commit succeeded, even when History Publication remains outstanding.
 
-The barrier's activation point, scope, release conditions, restart behavior, and failure-recovery behavior must be explicitly defined by the governing CH contract. A pending obligation must not produce an indefinite mutation lock without a defined reconciliation and recovery path.
+The approved behavioral boundary is defined above: the originating live session keeps reads available and suspends mutations plus Undo/Redo while History Publication remains pending; after restart, outstanding obligations are reconciled before a new editable session begins. The concrete representation of pending state, enforcement mechanism, retry/transport behavior, and recovery implementation remain technical obligations.
 
-This document does not independently establish a new global mutation-barrier policy, timeout, retry schedule, user-interface design, or manual recovery mechanism.
+This document does not independently establish a timeout, retry schedule, user-interface design, or manual recovery mechanism.
 
 7.5 Restart and Session Recovery
 
@@ -1580,6 +1578,6 @@ The requirements concerning COMMIT_INDETERMINATE establish a reconciliation obli
 
 The requirements concerning asset availability and lifecycle establish the necessary integrity and recovery outcomes. They do not independently select the timing or mechanism of asset promotion, finalization, or compensation.
 
-The requirements concerning History Publication and mutation coordination must remain consistent with the exact meanings and policies established by V4.9.2 and the applicable approved CH contracts. Where those contracts leave the trigger, barrier, cursor, or recovery behavior open, this document identifies the required architectural decision rather than silently finalizing it.
+The requirements concerning History Publication and mutation coordination implement the behavioral policies already approved by the applicable CH contracts: the successful durable Commit trigger, per-document DocumentRevision ordering, contiguous acknowledged cursor, originating-live-session mutation/Undo/Redo barrier, and restart reconciliation followed by a new empty session History stack. Their concrete mechanisms and executable proof remain open. The separate pre-commit restart disposition for prepared or admitted in-memory candidate state remains an explicit open decision as stated above.
 
 Open technical obligations must remain open until their applicable contracts, implementation decisions, and verification evidence have been reviewed and approved through the governing architectural process.
