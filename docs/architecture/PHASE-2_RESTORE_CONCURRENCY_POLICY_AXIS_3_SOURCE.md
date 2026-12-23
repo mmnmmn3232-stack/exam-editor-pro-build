@@ -688,6 +688,8 @@ Final no-save outcomes, including Core rejection and revision conflict, create R
 
 Request Result Delivery and History Publication are independent obligations. The existence or completion of one must not be used as evidence that the other has completed.
 
+History Publication is the distinct durable post-Commit delivery and acknowledgement obligation for the committed DocumentRevision. It does not replace, redefine, or by itself satisfy the command-acceptance or session-scoped History commitment described in V4.9.2 §§7 and 13. Those command and session lifecycle semantics remain governed by V4.9.2 and the applicable approved Command & History contracts; this section adds the separate durable publication, acknowledgement, and cursor-integrity obligations.
+
 7.2 Delivery and Acknowledgement
 
 History Publication must use its stable delivery identity across retries.
