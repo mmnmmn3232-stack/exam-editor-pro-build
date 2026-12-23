@@ -113,9 +113,9 @@ These are review hypotheses pending source-level confirmation, not substitutes f
 | G1 | Recover complete draft and controlling sources | Complete for the submitted source set | Full Axis 3 source and primary architecture, audit, DAC, DIR, CH, Persistence, Core and integration references retrieved; exact SHAs recorded in Round 7 |
 | G2 | Fix review baseline and enumerate scenarios | Complete | Axis 3 source SHA fixed; 10 sections, 12 verification groups and 317 bullets independently counted |
 | G3 | Complete internal architecture review | Complete — first integrated pass | All ten sections and cross-section dependencies read; findings recorded below; post-correction review remains a later gate |
-| G4 | Complete contractual traceability | In progress | DAC, DIR, CH owner decisions, Persistence plan and audit register cross-checked; full clause-to-source matrix remains outstanding |
-| G5 | Complete scenario and consequence review | In progress | All 317 bullets inventoried; group counts verified; no exact duplicate bullets; full per-scenario traceability and consequence mapping remains outstanding |
-| G6 | Publish one consolidated findings register | In progress — first-pass findings recorded | RCP-001…RCP-007 below; classification and final disposition remain subject to complete traceability |
+| G4 | Complete contractual traceability | Complete — policy/design level | Ten-section crosswalk and twelve scenario-group source mappings recorded in Round 8; technical implementation proof remains explicitly outside this policy review |
+| G5 | Complete scenario and consequence review | Complete — source-level review | All 317 bullets inventoried and mapped by group; exact duplicate count is zero; unresolved pre-commit restart expected outcome recorded as RCP-008 |
+| G6 | Publish one consolidated findings register | Complete — first-pass register | RCP-001…RCP-008 consolidated; owner disposition and corrections remain pending |
 | G7 | Apply only owner-approved corrections | Not started — awaiting explicit owner approval | No Axis 3 wording changed |
 | G8 | Complete whole-document post-correction review | Not started | Requires approved corrections and complete re-read of revised source |
 | G9 | Deliver final disposition for owner decision | Not started | Complete final package and explicit recommendation |
@@ -151,6 +151,7 @@ The register must include accepted findings and rejected earlier hypotheses wher
 | RCP-005 | §5.4 (line 427), §7.1 (lines 681–690), §10 (line 1595) | **Proven under-specification of an approved policy** | The draft says History Publication intent is created “where required” and leaves the exact trigger to the applicable CH contract. CH execution plan G3 Rounds 36–37 and 42/50 approve two distinct durable obligations created atomically with a successful Commit; after confirmed Commit, History Publication follows DocumentRevision order. Terminal no-save outcomes create Request Result Delivery only. | State the approved trigger for a successful restore commit: create the durable History Publication obligation as part of the atomic Persistence commit, alongside Request Result Delivery. Keep terminal no-save behavior separate. Leave the physical outbox/inbox mechanism and proof open. | Pending | Not applied |
 | RCP-006 | §§7.3–7.5, §9.6 and §10 (line 1595) | **Proven under-specification of approved CH policy** | The draft repeatedly makes the contiguous cursor, live-session mutation barrier, and restart reconciliation conditional (“if”/“where”) and says the trigger/barrier/cursor/recovery policy may remain open. CH G3 Rounds 37, 41–42 and 49–50 approve: per-document DocumentRevision ordering; highest contiguous acknowledged cursor; sender acknowledgement persisted before cursor advance; while History is pending in the originating live session, reads remain available and new mutations plus Undo/Redo are suspended; after restart, reconcile outstanding obligations before enabling mutations, then begin a new empty session History stack. | State these approved behavioral rules directly. Distinguish the live-session barrier from restart sequencing. Keep technical storage, deduplication, acknowledgement and recovery implementation evidence open. | Pending | Not applied |
 | RCP-007 | §6.1 (lines 580–590) and §6.2 | **Terminology/sequence clarification; not yet a proven defect** | The wording calls staging a temporary state and says the precise promotion/registration point must be established, while the later approved G3 Round 37 policy says E6 durably stages and verifies bytes before the candidate relies on them, Persistence commits the document plus durable asset-reference/catalog state at Commit, and E6 finalizes/promotes after confirmed Commit. The current text could blur durable staging with post-commit finalization. | Clarify that “temporary” describes the staging lifecycle state, not non-durable bytes; state the approved high-level order and leave only the concrete cross-store recovery/promotion mechanism open. | Pending | Not applied |
+| RCP-008 | §9.10 (lines 1391–1393) | **Unresolved recovery decision / insufficient expected outcome** | The first two recovery scenarios cover restart after candidate preparation but before admission, and after Core admission but before durable commit. The draft does not state whether the candidate/receipt is discarded, resumed, or re-admitted after restart. DAC and the approved G3 decisions define admission and commit outcomes but do not establish persistence/recovery of these pre-commit in-memory states across process restart. | Record the pre-commit restart behavior as an explicit open decision. Do not imply that a candidate or receipt is durably recoverable, that the commit is indeterminate, or that the prior admission remains valid after restart unless an approved contract establishes it. Define the expected outcome before treating these as executable acceptance tests. | Pending | Not applied |
 
 ### Rejected provisional hypothesis
 
@@ -371,4 +372,57 @@ The Axis 3 source now links the V4.9.2 reference as its **primary governing arch
 - G7–G9: not started. No correction is applied without explicit owner approval.
 
 **Next bounded action:** finish the clause-to-source and per-scenario traceability pass, refine the findings register (including any findings rejected by evidence), and present the consolidated correction proposal for owner approval. Do not modify Axis 3 before that approval.
+
+### Round 8 — clause traceability and full scenario-group review — 2026-12-23
+
+**Clause-to-source crosswalk**
+| Axis 3 section | Governing source(s) checked | Traceability result |
+|---|---|---|
+| §1 Purpose and scope | V4.9.2 §5.3; comprehensive seven-engine/five-system audit register; DC-ADM-001; DAC; DIR; CH owner decisions | Ownership and authority framing is consistent. The later, more-specific approved contracts govern where they refine V4.9.2. |
+| §2 Restore baseline/conflict | DAC §§5, 9.2 and OPEN-DAC-02; DIR §§3–5; CH G3 Rounds 37/48; Persistence P-02 | Revision generation/sequence and expected-base comparison are approved at design level. Session-bound baseline termination remains open and is correctly not imposed as a rule. |
+| §3 Identity/copy/provenance/output | DIR §§3, 7, 8 and 12; E6 audit §§9.3–9.5; Persistence §30 SYS-PERS-OUT | Same-record identity and output snapshot rules are aligned. RCP-001…RCP-004 cover stale/overbroad DIR status and wording. RCP-003 keeps the optional Grade Record model open. |
+| §4 Operation coordination/concurrency | DC-ADM-001 §§2–4; DAC §§5, 7 and 9; CH G3 Rounds 37/48; Dart Isolate API | Core admission, immutable candidate, Persistence commit boundary and cross-isolate caution are supported. No concrete synchronization mechanism is selected. |
+| §5 Operation identity/receipt/commit/outcomes | DAC §§5–9 and §14; CH G3 Rounds 36–42 and 48–50; Persistence P-01…P-05 | Identity separation, receipt binding, commit outcomes, atomic successful-commit obligations, no-save result-only delivery and indeterminate reconciliation are supported. RCP-005 addresses the draft's conditional History intent wording. |
+| §6 Asset lifecycle/recovery | CH G3 Round 37 item 7; Bundle C Rounds 44–45 and 51; E6 audit §§9.3–9.5; Persistence P-03 and PERS-E6 | Ownership and high-level lifecycle are approved; physical cross-store recovery and implementation proof remain open. RCP-007 is a terminology/sequence clarification, not a claim that cross-store atomicity is approved. |
+| §7 Command & History | CH G3 Rounds 36–37, 40–42 and 49–50; CH-POL-10; V4.9.2 §13 | Post-commit History, delivery identity/acknowledgement, cursor, live-session barrier and restart/session lifetime are approved at policy level. RCP-005 and RCP-006 address conditional wording that makes settled policy appear optional/open. |
+| §8 Batch semantics | CH-POL-12 approved decision in G4 matrix; DAC-07; Persistence P-03 and G5 integration findings | Default user-facing all-or-nothing and explicit per-document reporting for permitted partial outcomes are consistent. The draft does not claim global transaction or rollback. |
+| §9 Verification scenarios | Group crosswalk below | All twelve groups map to the relevant approved policy/ownership sources; RCP-008 records the remaining pre-commit restart expected-outcome gap. |
+| §10 Status/approval boundaries | V4.9.2 §§5.3, 13 and 23.2; DAC; DIR; CH G3 owner decisions; comprehensive audit register | Correctly withholds implementation and phase authorization, but stale DIR/CH open-status statements are addressed by RCP-001, RCP-002, RCP-005 and RCP-006. |
+
+**§9 scenario-group crosswalk**
+| Group | Count | Controlling trace | Review result |
+|---|---:|---|---|
+| §9.1 Baseline/conflict | 18 | DAC OPEN-DAC-02 and §9.2; DIR identity rules; CH G3 Rounds 37/48 | Aligned; session-bound baseline termination remains open as stated. |
+| §9.2 Candidate/admission | 20 | DC-ADM-001; DAC §§5–8 | Aligned; acceptance remains distinct from durable commit. |
+| §9.3 Operation identity/Persistence | 34 | DAC §§7–9; CH G3 Round 37 and Round 48 | Aligned with exact-candidate commit and reconciliation rules. |
+| §9.4 Revision conflict/no-save | 34 | DAC §9; CH G3 Round 40 and Bundle B Rounds 41–42 | Aligned with new-attempt rules and terminal no-save Request Result Delivery only. |
+| §9.5 Asset lifecycle | 26 | CH G3 Round 37 item 7; Bundle C Rounds 45/51; E6 audit | Aligned at policy level; technical cross-store proof remains open; see RCP-007. |
+| §9.6 Command & History | 34 | CH G3 Rounds 36–37, 41–42 and 49–50; CH-POL-10 | Mostly aligned; conditional cursor/barrier/restart wording requires correction under RCP-006. |
+| §9.7 Restore/batch | 36 | CH-POL-12; DAC-07; Persistence G5 | Aligned; no global atomicity or compensating rollback is inferred. |
+| §9.8 Independent copy/relationships | 24 | DIR §§3, 8 and 12; E6 asset ownership | RCP-001…RCP-003 cover the same-ID conflict, copy-value scope and Grade Record model boundaries. |
+| §9.9 PDF/Print/preview snapshot | 16 | Persistence §30 SYS-PERS-OUT; V4.9.2 output boundaries | Aligned: stable Core-accepted snapshot may be used before durable save under the approved output policy; no implicit save is inferred. |
+| §9.10 Recovery/failure | 39 | DAC §§9.3–9.5; CH G3 Bundles A/B; Bundle C | Most outcomes trace to approved rules; first two pre-commit restart cases lack a defined expected outcome, recorded as RCP-008. |
+| §9.11 Concurrent execution | 20 | DAC OPEN-DAC-02; DC-ADM-001 §3; Dart Isolate API | Aligned as technology-neutral obligations; no local in-memory guard is treated as cross-isolate consistency. |
+| §9.12 Architectural boundaries | 16 | DC-ADM-001; V4.9.2 §5.3; comprehensive audit register | Aligned with Core/Persistence/E6/CH and engine ownership. |
+
+**Scenario inventory result**
+- 317 bullets total; 0 exact duplicate strings.
+- Repeated concepts across groups are retained as cross-checks at different lifecycle boundaries; no scenario was removed solely for overlap.
+- The count is an inventory of verification obligations, not 317 claims of independently authored or executable tests.
+- RCP-008 is the only additional unresolved expected-outcome item identified in the scenario-group pass. Other deferred mechanisms remain explicitly deferred and are not converted into implementation requirements.
+
+**Round-8 Flutter review**
+- Re-opened the official Flutter Architecture Recommendations, Data Layer case study, and Dart Isolate API pages.
+- The current Flutter architecture recommendations page states that the documentation reflects Flutter 3.50 and distinguishes strongly recommended, recommended and conditional guidance. Repository version-pin status remains unchanged: CI uses floating stable; the last known successful project baseline remains 3.50.3, not a repository pin.
+- The recommendations continue to support data/UI separation, repositories as data boundary, immutable data and unidirectional flow; the data-layer guide identifies the data layer as the sole update/source-of-truth boundary and repositories as owners of retry/caching; the Isolate API confirms separate isolate memory/event loops.
+- No new Flutter-specific contradiction was found in the scenario groups. The technology-neutral revision/CAS, delivery, transaction and recovery policies remain NOON-owned contracts. The isolate-related verification remains supported by official Dart semantics.
+- Result: Flutter review completed for this round; no additional framework-specific finding. Version-specific assertions remain limited by the absent repository pin.
+
+**Round-8 disposition**
+- G4: complete at policy/design traceability level for the current draft.
+- G5: complete at source-level scenario inventory and group traceability level; RCP-008 remains an explicit open recovery decision.
+- G6: complete for the consolidated first-pass findings register RCP-001…RCP-008.
+- G7–G9 remain pending: no Axis 3 correction has been applied; owner approval is required before editing the source.
+
+**Next bounded action:** present the consolidated findings and precise proposed corrections to the project owner for approval. After approval, update only the authorized Axis 3 wording, then perform a full post-correction review of all sections, references and 317 verification obligations.
 
