@@ -223,3 +223,28 @@ These are review targets only. They are not yet classified as defects, and no co
 
 **Next bounded action**
 - Complete G2 by enumerating every verification scenario and fixing the exact review baseline; then perform the integrated section-by-section and cross-section review against the recovered governing texts. Do not publish a findings register until that review is complete.
+
+
+### Round 3 — verbatim source preserved in repository — 2026-12-23
+
+**Source file created**
+- Added `docs/architecture/PHASE-2_RESTORE_CONCURRENCY_POLICY_AXIS_3_SOURCE.md` on this review branch.
+- The file contains the complete Axis 3 text supplied by the project owner in the current conversation, from the title through §10.
+- Source-file creation commit: `e1703f081cac0c61baa923fb6d7c0b09a9565ec5`.
+- The source was saved as a standalone review artifact. It was not inserted into `NOON_MASTER_ARCHITECTURE_V4_9_2.md` and is not an approval or authorization to implement.
+
+**Structure confirmed from the submitted source**
+- Ten main sections are present.
+- Twelve verification groups (§9.1–§9.12) are present.
+- The individual scenario count has not yet been independently enumerated from the saved GitHub file. No total is asserted in this round.
+
+**Review status**
+- The prior source-availability blocker is cleared: the complete submitted source is now persisted on the review branch.
+- G1 is complete for this submitted version.
+- G2 remains in progress pending exact scenario enumeration and final baseline/authority reconciliation.
+- G3–G9 remain not started or blocked as shown above. No substantive review finding or approval recommendation is issued by this upload.
+
+**Change boundary**
+- This round created the standalone Axis 3 source file and updated this tracker only.
+- No master architecture, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated.
+- This upload is source preservation for review only. It does not approve Axis 3, incorporate it into the master architecture, issue V4.9.3, or authorize implementation.
