@@ -589,7 +589,7 @@ The following wording changes are proposed for the project owner's explicit deci
 - Master-architecture incorporation, architecture-version issuance, and implementation remain separate governance actions; none is performed by this round.
 
 **Mandatory sources re-opened and exact versions fixed**
-- Axis 3 before Round 13 corrections: blob SHA `c36aa3a116fa906037132633bff448a5a4087d76`; corrected and re-fetched after edits: blob SHA `8051cce2857365fbde4f8d6f719d109bed7fa863`; 1,583 lines; 99,764 characters.
+- Axis 3 before Round 13 corrections: blob SHA `c36aa3a116fa906037132633bff448a5a4087d76`; corrected and re-fetched after edits: blob SHA `0183287d7e713b0ce91d1e8b5a666a7bf12e1357`; 1,583 lines; 99,764 characters.
 - V4.9.2 independent source re-fetched through Axis 3 §1: blob SHA `f6fb899a4a5dd5a0cb095cf4425cb87b70342328`; 2,440 lines; 155,732 characters. Rechecked §§5.1–5.5, 6–7, 12–15, §23.2 and Appendix H against the affected clauses. No source-version change.
 - Comprehensive seven-engine/five-system audit register re-fetched through Axis 3 §1: blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`; 10,941 lines; 1,283,930 characters. Rechecked current status §3, the Core/CH/Persistence/E6 ownership and evidence records, §18.3, §18.5, CF-01…CF-12, and the CH G5-CH-08 audit disposition. No source-version change.
 - DAC-DC-001 re-fetched: blob SHA `8962271faa5eb7332de4594c0f71b22a98dba146`; 604 lines. Rechecked OPEN-DAC-02, R1-DAC-05 and the owner-approved design dispositions.
@@ -626,6 +626,6 @@ The following wording changes are proposed for the project owner's explicit deci
 - G9: **COMPLETE — PASS WITH EXPLICIT OPEN ITEMS** — all material findings are corrected or explicitly bounded by the controlling sources; no material contradiction or weakening remains in the policy text within the reviewed scope. This is not an implementation or production-conformance claim.
 - RCP-008, same-ID independent-copy mark handling, session-baseline lifetime, physical cross-store mechanisms, and technical implementation/evidence remain open as bounded decisions/obligations. They do not authorize the draft to invent unsupported behavior.
 - No V4.9.2, comprehensive audit register, application code, schema, tests, CI, APK, PR, merge, implementation or Phase 3 artifact was changed or authorized.
-- Axis 3 correction commit: `56dc2618e8ee996df4370d3c9682dbec05f55423` (initial correction); final refinement commit: `9f8be56003c41a4017e1f6766406f8d791f650d9`; final Axis 3 blob: `8051cce2857365fbde4f8d6f719d109bed7fa863`.
+- Axis 3 correction commits: `56dc2618e8ee996df4370d3c9682dbec05f55423` (initial correction), `9f8be56003c41a4017e1f6766406f8d791f650d9` (refinement), and `ef98f764918963780924ded26ac8555bc6d7dc66` (authority wording refinement); final Axis 3 blob: `0183287d7e713b0ce91d1e8b5a666a7bf12e1357`.
 
 **Next bounded action:** no further Axis 3 policy-review action remains under the currently retrieved sources. Any later change to the unresolved pre-commit restart decision, same-ID copy-value rule, or session-baseline lifecycle requires its own controlling contract/decision and a new review round. Master-architecture incorporation, architecture-version issuance, and implementation remain separate and have not been started.
