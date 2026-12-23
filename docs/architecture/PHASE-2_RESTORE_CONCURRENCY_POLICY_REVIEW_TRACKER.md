@@ -248,3 +248,28 @@ These are review targets only. They are not yet classified as defects, and no co
 - This round created the standalone Axis 3 source file and updated this tracker only.
 - No master architecture, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated.
 - This upload is source preservation for review only. It does not approve Axis 3, incorporate it into the master architecture, issue V4.9.3, or authorize implementation.
+
+
+### Round 3 verification supplement — scenario enumeration — 2026-12-23
+
+The saved source file was re-read from GitHub after creation. Its 12 verification groups contain **317 bullet-point scenarios** in total, counted directly from the saved §9.1–§9.12 text:
+
+| Verification group | Scenario bullets |
+|---|---:|
+| §9.1 | 18 |
+| §9.2 | 20 |
+| §9.3 | 34 |
+| §9.4 | 34 |
+| §9.5 | 26 |
+| §9.6 | 34 |
+| §9.7 | 36 |
+| §9.8 | 24 |
+| §9.9 | 16 |
+| §9.10 | 39 |
+| §9.11 | 20 |
+| §9.12 | 16 |
+| **Total** | **317** |
+
+This is a literal bullet count, not a claim that all bullets are independently executable tests. It supersedes the earlier unverified scenario estimates (including 202 and 214) for this submitted version.
+
+A transcription comparison during verification identified and corrected one omitted word in §9.7 ("constituent"). The corrected source was committed separately; its final content was then re-read and checked. The source remains a review artifact only.
