@@ -69,7 +69,7 @@ The following materials are required or potentially controlling. Their retrieval
 
 | Source | Required use | Retrieval status |
 |---|---|---|
-| Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Not yet recovered in this repository inspection |
+| Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Not found as a Library file; prior-conversation context confirms it was pasted, but its verbatim body is not retrievable in the current review context |
 | `NOON_MASTER_ARCHITECTURE_V4_9_2.md` | Current architecture baseline and ownership rules | Retrieved from Library; 2,442 lines. Relevant sections read: §5.3, §13, §23.2 |
 | Document Admission Contract (DAC), exact approved/current text | Admission receipt, candidate identity, acceptance boundary | Retrieved: `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1; owner-approved engineering baseline, design only |
 | DIR, exact approved/current text | Identity and relationship constraints | Retrieved: `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 v0.1; owner-approved design baseline |
