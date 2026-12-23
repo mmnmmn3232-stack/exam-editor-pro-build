@@ -578,11 +578,9 @@ The operation-status and reconciliation contract must define how the system esta
 
 6.1 Asset Preparation and Availability
 
-Required assets must be staged durably and verified by E6 before the candidate can be accepted as complete. Verification must cover the exact asset bytes, metadata, integrity, and required document references.
+Required assets must be durably staged, verified by E6, and promoted/registered into durable managed storage so they are resolvable before Core admission. Verification must cover the exact asset bytes, metadata, integrity, and required document references. The word "temporary" describes the staged asset's provisional lifecycle state; it does not mean that the staged bytes may be non-durable.
 
-The word "temporary" describes the staged asset's provisional lifecycle state; it does not mean that the staged bytes may be non-durable. E6 must durably stage the bytes and verify their metadata, integrity, and reference resolution before the candidate relies on them or Core admission is requested.
-
-Before Core admission, E6 must make every required asset durably available and resolvable under its approved asset-storage contract. For restore, DAC-DC-001 R1-DAC-05 establishes the high-level sequence: E6 durably stages and verifies the bytes, then promotes/registers the verified resources into durable managed storage before the document commit is attempted. This pre-commit promotion/registration is distinct from post-commit finalization.
+For restore, DAC-DC-001 R1-DAC-05 establishes the high-level sequence: E6 durably stages and verifies the bytes, then promotes/registers the verified resources into durable managed storage before the document commit is attempted. This pre-commit promotion/registration is distinct from post-commit finalization.
 
 At the Persistence Commit boundary, Persistence must commit the accepted document state and its required durable document-to-asset reference/catalog state consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and asset lifecycle semantics; Persistence owns the durable commit mechanism for the document and the required reference/catalog records. After confirmed Commit, E6 finalizes the same operation using its Operation ID. This post-commit finalization must not repeat the document commit. The exact physical staging/promotion, registry, and cross-store recovery mechanisms remain implementation obligations. This ordering does not imply one global transaction over external filesystem bytes or transfer E6 ownership to Persistence.
 
@@ -784,7 +782,7 @@ This statement does not independently redefine the precise meaning of all-or-not
 
 The batch boundary must not be misrepresented as proof that a concrete global atomic transaction across all documents or independent stores has been designed or implemented.
 
-The technical means of satisfying the approved batch outcome remains subject to the applicable G5 and Persistence contract. G5-CH-08 must be read consistently with CH-POL-12: independently identifiable per-document commits support accurate reconciliation; they do not, by themselves, authorize partial-success restore as the default.
+The technical means of satisfying the approved batch outcome remains subject to the applicable G5 and Persistence contract.
 
 Each document restoration within the batch must have its own independently identifiable durable operation and outcome so that its status can be reconciled accurately.
 
