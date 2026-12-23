@@ -594,7 +594,7 @@ Asset verification and promotion are not substitutes for Document Core admission
 
 6.2 Durable Asset State at Commit
 
-At the durable document commit boundary, Persistence must commit the applicable durable asset-reference and asset-catalog state required for the accepted document state, to the extent those records fall within its approved persistence responsibility.
+At the durable document Commit boundary, Persistence must commit the accepted document state and its required durable asset-reference and asset-catalog state consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and lifecycle semantics; Persistence owns the durable commit mechanism for the document and required catalog/reference state.
 
 The accepted document state must not become durable while its required asset references remain inconsistent or unresolved.
 
@@ -714,8 +714,6 @@ History transitions must be published and accepted in the order of their corresp
 
 The authoritative History cursor is the highest contiguous sequence of revisions for which the required receiver acknowledgements have been received and durably recorded. A later acknowledged revision must not permit the cursor to skip an earlier revision whose required acknowledgement remains outstanding.
 
-An acknowledgement for a later revision must not allow the cursor to skip an earlier revision whose required acknowledgement remains outstanding.
-
 Cursor reconstruction after interruption must preserve the same contiguous-ordering rule and must be idempotent.
 
 A persisted acknowledgement followed by interruption before cursor advancement must not cause the acknowledgement or History effect to be lost or duplicated.
@@ -730,7 +728,7 @@ The pending publication state must be preserved sufficiently to prevent mutation
 
 The system must not infer that a pending publication means the preceding document commit failed. The committed document remains saved if the authoritative commit succeeded, even when History Publication remains outstanding.
 
-The approved behavioral boundary is defined above: the originating live session keeps reads available and suspends mutations plus Undo/Redo while History Publication remains pending; after restart, outstanding obligations are reconciled before a new editable session begins. The concrete representation of pending state, enforcement mechanism, retry/transport behavior, and recovery implementation remain technical obligations.
+The concrete representation of pending state, enforcement mechanism, retry/transport behavior, and recovery implementation remain technical obligations.
 
 This document does not independently establish a timeout, retry schedule, user-interface design, or manual recovery mechanism.
 
@@ -778,7 +776,7 @@ The durable outcome for that document must be all-or-nothing in accordance with 
 
 A user-initiated restore involving multiple documents must be treated as one user-facing batch boundary for preflight, conflict assessment, progress reporting, and outcome presentation.
 
-The default expected outcome for the user-initiated restore batch is all-or-nothing, in accordance with the approved CH-POL-12 policy, to the extent that policy establishes this requirement.
+The approved default user-facing outcome for one user-initiated restore batch is all-or-nothing, as established by CH-POL-12. Any explicitly permitted partial outcome must be reported with the actual result for each affected document.
 
 This statement does not independently redefine the precise meaning of all-or-nothing under CH-POL-12. The governing policy and applicable G5/Persistence contracts must establish whether it means preflight rejection before any commit, coordinated commit, a recoverable batch outcome, or another explicitly approved behavior.
 
@@ -1090,7 +1088,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 9.5 Asset Lifecycle Verification
 
-- Required assets are staged before candidate acceptance.
+- Required assets are durably staged and verified by E6 before candidate acceptance.
 
 - Asset bytes are verified.
 
@@ -1158,7 +1156,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Sender-side acknowledgement is durably recorded before completion or cursor advancement.
 
-- History transitions preserve the applicable authoritative DocumentRevision order.
+- History transitions are accepted in per-document durable DocumentRevision order.
 
 - While History Publication is pending in the originating live session, new mutations to the affected document remain suspended until ordered History acceptance and durable acknowledgement are complete.
 
@@ -1184,7 +1182,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - A new session does not reuse the previous session's in-memory Undo/Redo stack as durable History.
 
-- Normal mutations do not resume before pending publication obligations have been reconciled where the approved barrier requires it.
+- In the originating live session, normal mutations do not resume until the pending History Publication has been accepted in order and its acknowledgement has been durably recorded; after restart, outstanding obligations are reconciled before a new editable session begins.
 
 - Delivery retry does not repeat the document Commit.
 
@@ -1332,9 +1330,9 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Asset sharing or cloning does not create invalid cross-document ownership aliases.
 
-- A replacement operation, if later approved, preserves the destination Document ID according to its governing identity contract.
+- A selected Replace Existing outcome preserves the destination Document ID according to the approved DIR identity contract; the detailed operation mechanism remains subject to its applicable contract.
 
-- A copy operation does not silently resolve an open same-Document-ID conflict by creating an overwrite.
+- Recover as an Independent Copy creates a new destination Document ID and does not overwrite or merge into the existing same-ID record.
 
 9.9 PDF, Print, and Preview Snapshot Verification
 
@@ -1402,9 +1400,9 @@ The expected recovery outcome for the first two pre-commit restart scenarios rem
 
 - Recovery handles duplicate or delayed delivery acknowledgements idempotently.
 
-- Recovery preserves contiguous History cursor ordering where required by the approved model.
+- Recovery preserves the highest-contiguous-acknowledged History cursor ordering and never skips an earlier unacknowledged revision.
 
-- Recovery reconciles a pending History Publication before establishing a new editable session or resuming affected mutations where required by the approved policy.
+- Recovery reconciles outstanding History Publication and other durable delivery obligations before establishing a new editable session; the new session begins with an empty session-scoped Undo/Redo stack.
 
 - Recovery of a multi-document restore batch does not recommit completed document operations.
 
@@ -1476,7 +1474,7 @@ The expected recovery outcome for the first two pre-commit restart scenarios rem
 
 - Concurrent delivery retries cannot apply the same History effect more than once.
 
-- Concurrent acknowledgements cannot advance the History cursor beyond the highest contiguous acknowledged revision where contiguous ordering is required.
+- Concurrent acknowledgements cannot advance the History cursor beyond the highest contiguous sequence whose required receiver acknowledgements have been durably recorded.
 
 - Concurrent Request Result Delivery and History Publication recovery cannot cause one obligation to be mistaken for the other.
 
@@ -1562,13 +1560,13 @@ It does not independently:
 
 - Establish the pre-commit restart recovery disposition for a prepared candidate or Core admission receipt: discard, resume, or re-admit. This remains open until an owner-approved recovery contract defines it.
 
-- Establish global atomicity or a compensating rollback mechanism for multi-document restore batches.
+- Approve or imply a global cross-document transaction or compensating rollback mechanism for multi-document restore batches. The approved user-facing all-or-nothing default remains binding; any broader technical atomicity or compensation guarantee requires a separate approved contract and evidence.
 
 The requirements concerning durable asset-reference and catalog state define the required persistence outcome; they do not authorize a physical cross-store transaction design.
 
 The requirements concerning accepted but unsaved candidates define the necessary consistency behavior; they do not independently establish a new durable revision model or a specific synchronization primitive.
 
-The requirements concerning multi-document restore define the approved default user-facing all-or-nothing expectation to the extent established by CH-POL-12, and the conditions under which an explicitly approved partial outcome may be reported. They do not approve global atomicity across the batch or a compensating rollback mechanism.
+The requirements concerning multi-document restore implement the approved CH-POL-12 default user-facing all-or-nothing outcome; any permitted partial outcome must be explicitly reported with per-document results. They do not approve global atomicity across the batch or a compensating rollback mechanism.
 
 The requirements concerning final no-save outcomes establish the need for durable, independently recoverable Request Result Delivery obligations. They do not prescribe the physical storage location or implementation mechanism for those obligations.
 
