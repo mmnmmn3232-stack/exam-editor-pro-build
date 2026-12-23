@@ -1594,3 +1594,7 @@ The requirements concerning asset availability and lifecycle establish the neces
 The requirements concerning History Publication and mutation coordination implement the behavioral policies already approved by the applicable CH contracts: the successful durable Commit trigger, per-document DocumentRevision ordering, contiguous acknowledged cursor, originating-live-session mutation/Undo/Redo barrier, and restart reconciliation followed by a new empty session History stack. Their concrete mechanisms and executable proof remain open. The separate pre-commit restart disposition for prepared or admitted in-memory candidate state remains an explicit open decision as stated above.
 
 Open technical obligations must remain open until their applicable contracts, implementation decisions, and verification evidence have been reviewed and approved through the governing architectural process.
+
+11. Additional Architectural Boundary Requirement — Data Access Contracts
+
+Data access must use the appropriate inward-defined contracts. Application workflows and protected operations must use their required Application-facing contracts. A ViewModel may invoke a read-only Repository contract directly only for a simple query that satisfies the narrow exception defined in §2.2 and the ownership and consumption controls in §2.5.4. Feature code must never access Infrastructure implementations or database details directly.
