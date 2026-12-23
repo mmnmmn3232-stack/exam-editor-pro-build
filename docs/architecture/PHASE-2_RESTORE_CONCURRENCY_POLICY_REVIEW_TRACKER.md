@@ -629,3 +629,28 @@ The following wording changes are proposed for the project owner's explicit deci
 - Axis 3 correction commits: `56dc2618e8ee996df4370d3c9682dbec05f55423` (initial correction), `9f8be56003c41a4017e1f6766406f8d791f650d9` (refinement), and `ef98f764918963780924ded26ac8555bc6d7dc66` (authority wording refinement); final Axis 3 blob: `0183287d7e713b0ce91d1e8b5a666a7bf12e1357`.
 
 **Next bounded action:** no further Axis 3 policy-review action remains under the currently retrieved sources. Any later change to the unresolved pre-commit restart decision, same-ID copy-value rule, or session-baseline lifecycle requires its own controlling contract/decision and a new review round. Master-architecture incorporation, architecture-version issuance, and implementation remain separate and have not been started.
+
+
+### Round 14 — final boundary clarification and status synchronization — 2026-12-24
+
+**Scope**
+- This round applies only the three bounded follow-ups from the independent review: clarify the two History lifecycle obligations in Axis 3 §7.1; synchronize the CH-POL-12 policy row with its already-approved G4 disposition; and update this tracker with the current source identities and scenario inventory.
+- No product-policy decision was reopened or invented.
+
+**Current source versions re-fetched after correction**
+- Axis 3 on `review/restore-concurrency-policy-final-review`: blob SHA `ebd954326b8cd983130e4e72019256344f41a4cc`; 1,597 lines. The latest Axis 3 correction commit is `ce9113d63d7467bb3de8a47f202972601bd02fcd`.
+- CH G4 mutation coverage matrix on `phase-2-engine-map`: blob SHA `ae35661ee291d3d56a33512287c01c7738d4e493`; 200 lines. The CH-POL-12 synchronization commit is `aa840c9237ff3f835b831c472c9efaf474b9590e`.
+- V4.9.2 remains unchanged at blob SHA `f6fb899a4a5dd5a0cb095cf4425cb87b70342328`.
+- Comprehensive seven-engine/five-system audit register remains unchanged at blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+
+**Corrections and verification**
+1. **History lifecycle distinction — Axis 3 §7.1:** explicitly states that History Publication is the separate durable post-Commit delivery/acknowledgement obligation for the committed DocumentRevision. It does not replace or redefine the command-acceptance or session-scoped History commitment in V4.9.2 §§7 and 13. The existing publication, acknowledgement and cursor-integrity rules remain intact.
+2. **CH-POL-12 status synchronization — G4 matrix:** replaced the stale “Open owner decision” label with the already-approved policy: one user-initiated backup/legacy restore is one batch boundary; all-or-nothing is the default; any permitted partial result must be explicitly reported per document. The G5 open item now concerns UX, conflict handling and technical feasibility/evidence—not whether the policy itself is approved.
+3. **Scenario inventory:** re-counted all twelve current §9 groups: 18, 21, 38, 34, 26, 34, 37, 24, 16, 39, 20 and 16; total **323**. Checked for exact duplicate bullets within each scenario group: **0**. The Round 13 count of 318 is historical and is superseded by this current inventory.
+
+**Disposition**
+- The three follow-ups are complete. No material architectural contradiction was found in the reviewed Axis 3 policy scope.
+- G9 remains **COMPLETE — PASS WITH EXPLICIT OPEN ITEMS**. This is a policy-text review result only, not proof of implementation or production conformance.
+- RCP-008, same-ID independent-copy mark handling, session-baseline lifetime, physical cross-store mechanisms and technical implementation evidence remain open as previously bounded. This round does not resolve or weaken them.
+- V4.9.2 and the comprehensive audit register were not modified. No application code, schema, tests, CI, APK, PR, merge, implementation or Phase 3 work was performed or authorized.
+- The CH matrix change updates an existing approved-policy status only; it does not close G4/G5 or assert implementation evidence.
