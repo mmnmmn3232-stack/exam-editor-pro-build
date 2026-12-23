@@ -64,6 +64,13 @@ The review proceeds through the gates below. A gate is complete only when its st
 No new finding is to be added merely because it is theoretically possible. Every finding must identify its source location and supporting evidence, or be explicitly classified as an unverified question.
 
 ## 4. Required source set
+## 4.1 Independent master-architecture source copy
+
+- **Document:** [NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md)
+- **Purpose:** standalone, independently addressable copy of the complete V4.9.2 master architecture for review and cross-reference.
+- **Integrity verification:** after upload, the saved GitHub content was compared programmatically with the retrieved source; exact content match confirmed (155,732 characters; 2,440 lines).
+- **Authority boundary:** this is a source copy only. It does not amend, supersede, or issue a new master-architecture version, and it does not imply policy approval or implementation authorization.
+
 
 The following materials are required or potentially controlling. Their retrieval status must be updated with exact file paths, refs, versions, and completeness.
 
