@@ -541,3 +541,41 @@ The following wording changes are proposed for the project owner's explicit deci
 - Axis 3 final update commit: b04d03df585d790dd17203a926cead96fc3abda3 (final blob c36aa3a116fa906037132633bff448a5a4087d76).
 - Round 11 tracker-entry commit: 7568ab00b77049d450970929de20d28917afc2b2; subsequent review-method numbering correction commit: 37d4fe36ebc0c4e28e50dc073076031579160f0d.
 - **Next bounded action:** owner review/adoption of the corrected Axis 3 text as a whole. Do not request separate approval of the eight corrections. Do not modify V4.9.2 or start implementation/Phase 3 without separate authorization.
+
+### Round 12 — final disposition package and G9 owner hand-off — 2026-12-23
+
+**Mandatory source re-open and current-version fixation**
+- Complete Axis 3 source re-fetched from the review branch: blob SHA `c36aa3a116fa906037132633bff448a5a4087d76`; 1,582 lines; 97,853 characters.
+- Complete V4.9.2 independent source re-fetched through the primary link in Axis 3 §1: blob SHA `f6fb899a4a5dd5a0cb095cf4425cb87b70342328`; 2,440 lines; 155,732 characters.
+- Complete seven-engine/five-system functional-audit register re-fetched through the primary link in Axis 3 §1: blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`; 10,941 lines; 1,283,930 characters.
+- Review tracker re-fetched before this update: blob SHA `cacbc0d827a88ed41e4cf59ee394952ae1195658`.
+- Toolchain files re-fetched from the review branch: `pubspec.yaml` blob `90cd5149b94b31d270a7475d94f574b289de20b6`; `.github/workflows/flutter-ci.yml` blob `e01a6e4d104a55bf5c8cb36830aaf1855f9abc95`. Dart constraint remains `>=3.4.0 <4.0.0`; CI selects floating `stable` without an exact Flutter version. No repository Flutter/Dart pin is established. Flutter 3.50.3 remains the latest exact successful-run version recorded in Round 11, not a project-wide pin; the inspected job log does not establish an exact Dart SDK release.
+
+**Round-specific full-source and scenario verification**
+- Re-read the complete current Axis 3 source, including all ten main sections, §10 approval boundaries and all twelve §9 scenario groups.
+- Independently recounted the current §9 bullets: 18, 20, 34, 34, 26, 34, 36, 24, 16, 39, 20 and 16 respectively; total **317**. The count matches the prior inventory; no scenario-count drift was found.
+- Re-opened the complete V4.9.2 source and checked the relevant governing boundaries, including §§5.1–5.5, 6–7, 12–15, §23.2 and Appendix H. The Axis 3 requirements preserve Document Core as sole final candidate-acceptance authority; Command & History's operation/history role; Persistence's durable storage/revision/recovery role; E6 asset identity/lifecycle ownership; and the separation of in-memory acceptance, durable commit, publication and acknowledgement. No conflict with V4.9.2 was found.
+- Re-opened the complete functional-audit register. Its current status summary continues to distinguish bounded functional-audit closure from technical/system closure: Document Core remains OPEN / NOT CLOSED; Command & History remains PHASE HOLD with IG-01…IG-08 open; Persistence production conformance remains NOT ESTABLISHED; E6 cross-store lifecycle/recovery evidence remains open; Page Flow and PDF & Print retain their stated implementation/evidence gaps. Axis 3 does not claim to close or authorize these items. The register's §18.5 settled/deferred boundary and CF-01…CF-12 carry-forward register remain consistent with the draft.
+- Re-reviewed the official Flutter architecture recommendations, data-layer guidance and Dart Isolate API:
+  - https://docs.flutter.dev/app-architecture/recommendations
+  - https://docs.flutter.dev/app-architecture/case-study/data-layer
+  - https://api.dart.dev/dart-isolate/Isolate-class.html
+  Flutter's UI/data separation, repository pattern, immutable-data and unidirectional-flow guidance is compatible with the stricter NOON contracts. Dart isolates have independent memory and event loops; an isolate-local in-memory guard cannot establish cross-isolate consistency. Flutter does not define NOON's DocumentRevision/CAS, Core receipt, durable operation ledger, dual-delivery publication or E6/Persistence recovery protocol. No Flutter-specific contradiction or correction was identified. Version-specific conclusions remain limited by the absence of a repository pin.
+
+**Final consolidated disposition**
+- RCP-001…RCP-007: source-resolved, applied to the working Axis 3 draft, and post-reviewed. These are not awaiting separate owner approvals.
+- RCP-008: the draft now accurately records the unresolved pre-commit restart recovery disposition. The controlling sources do not choose discard, resume or re-admit for a prepared candidate / Core receipt after restart. This must remain open; no in-memory durability or commit-indeterminate outcome is inferred.
+- The conceptual `DocumentRevision=(generationId, sequence)` model remains resolved at design level under DAC-DC-001 OPEN-DAC-02; physical schema, API, CAS enforcement and runtime proof remain technical obligations.
+- All 317 scenarios remain verification obligations, not evidence that tests have been authored, executed or passed.
+- The current comprehensive audit register confirms that the policy review does not establish implementation conformance or production acceptance. No claim is made that Core, Command & History, Persistence, E6, Page Flow or PDF & Print technical gates have closed.
+- No V4.9.2 or comprehensive-audit-register content was changed. No code, schema, tests, CI, APK, PR, merge, implementation, Phase 3 or architecture-version issuance was performed or authorized.
+
+**Recommendation to the Project Owner**
+- Adopt the corrected Axis 3 policy as a whole **with RCP-008 explicitly retained as an open decision**, rather than inventing a restart outcome unsupported by the governing sources.
+- If adopted, incorporation into the master architecture and issuance of a new architecture version remain separate approval/publication steps. Implementation and Phase 3 remain separately gated.
+- The owner may instead defer adoption or request a specific policy change; the review record must then capture that decision and its rationale.
+
+**G9 disposition**
+- The final disposition package and recommendation are now presented to the Project Owner.
+- G9 remains **PENDING OWNER ADOPTION**. It must not be marked complete until the owner records an explicit adopt / defer / reject decision for the corrected Axis 3 policy. Adoption may preserve RCP-008 as an open decision; it does not require an unsupported technical answer to be invented.
+- This Round 12 updates this tracker only. The Axis 3 source, V4.9.2, comprehensive audit register, application code and implementation state were not changed.
