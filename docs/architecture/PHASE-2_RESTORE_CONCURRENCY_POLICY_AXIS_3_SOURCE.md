@@ -1162,7 +1162,13 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - History transitions preserve the applicable authoritative DocumentRevision order.
 
-- While History Publication is pending in the originating live session, new mutations (including restore) and Undo/Redo are suspended; reads remain available against the committed document state.
+- While History Publication is pending in the originating live session, new mutations to the affected document remain suspended until ordered History acceptance and durable acknowledgement are complete.
+
+- Restore remains suspended while the originating live-session History Publication barrier is active.
+
+- Undo/Redo remains suspended while the originating live-session History Publication barrier is active.
+
+- Reads remain available against the committed document state while the originating live-session History Publication barrier is active.
 
 - After restart, outstanding durable obligations are reconciled before a new editable session is enabled; once reconciliation settles, the new session begins with an empty session-scoped Undo/Redo stack.
 
