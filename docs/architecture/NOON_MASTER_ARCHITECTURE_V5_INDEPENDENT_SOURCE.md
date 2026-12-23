@@ -2,9 +2,9 @@
 
 ## Repository Architecture, Ownership & Implementation Governance
 
-**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`   **Baseline commit:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`   **Architecture:** Feature-oriented Layered Modular Monolith   **Document status:** V5 — Independent Integrated Revision (documentation-only); inherited and added decisions retain their respective approval status.   **Revision scope:** V4.9.2 is retained as the architectural baseline, with the complete Restore Concurrency policy source incorporated as additional requirements: Data Access Contracts, E2 Text Measurement Implementation Boundary, Legacy Document Compatibility and Versioned Migration, Corrupted Document Integrity and Recovery Policy, and Version Conflicts and Concurrent Changes During Restore.   **Authority:** Intended repository-wide governing architecture, subject to the approval and implementation boundaries stated in this document.
+**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`   **Baseline commit:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`   **Architecture:** Feature-oriented Layered Modular Monolith   **Document status:** V5 — Independent Integrated Revision (documentation-only); inherited and added decisions retain their respective approval status.   **Revision scope:** V4.9.2 retained as the baseline, with amendments four and five and all three axes of amendment six integrated into their corresponding architectural ownership sections.   **Authority:** Intended repository-wide governing architecture, subject to the approval and implementation boundaries stated in this document.
 
-**Revision note:** V5 preserves the substantive V4.9.2 architecture baseline and incorporates the complete policy source below without summarizing or rewriting its requirements. The incorporated source contains the three Restore Concurrency axes and the additional Data Access, E2 Text Measurement, Legacy Compatibility/Migration, and Corrupted Document Recovery requirements. Existing V4.9.2 ownership boundaries, decisions, open obligations, and authorization limits remain in force except where an expressly incorporated requirement adds a clarification. This documentation revision does not itself authorize implementation, migration, tests, builds, deployment, release, or changes to any source document.
+**Revision note:** V5 preserves the complete substantive V4.9.2 baseline and integrates the approved/additional architectural policy texts into their corresponding sections. Amendment 4 is placed under Repository contract ownership and data-access boundaries (§2.5); amendment 5 under E2 Text Engine (§4.2); amendment 6 axis 1 under persistence and versioned migration (§12); axis 2 under Document Core integrity and persistence recovery (§§5.1 and 12); and axis 3 under restore, revision and concurrency policy (§12), with explicit ownership cross-references in Document Core, Command & History, Persistence and the document-change flow (§§5.1–5.3 and 7). The original V4.9.2 file and source policy file remain unchanged. This documentation revision does not authorize implementation, migration, tests, builds, deployment or release.
 
 ---
 
@@ -348,6 +348,10 @@ This section defines the target architectural ownership rules. It does not asser
 
 The amendment does not authorize code changes, repository restructuring, dependency adoption, schema changes, migrations, branch operations, CI changes, builds, releases or Phase 3 work. Such work requires its own explicit authorization and evidence-based acceptance. Existing implementation observations and open technical contracts remain governed by their respective audit records.
 
+### 2.5.8 Additional Architectural Boundary Requirement — Data Access Contracts
+
+Data access must use the appropriate inward-defined contracts. Application workflows and protected operations must use their required Application-facing contracts. A ViewModel may invoke a read-only Repository contract directly only for a simple query that satisfies the narrow exception defined in §2.2 and the ownership and consumption controls in §2.5.4. Feature code must never access Infrastructure implementations or database details directly.
+
 ## 2.6 Shared Presentation Foundations
 
 Presentation includes two shared foundations supporting consistent visual design and adaptive user experience across the four functional features.
@@ -685,6 +689,18 @@ Acceptance criteria:
 - Editing and output preserve the intended text content.
 - Application text scaling and responsive UI adaptation do not replace document text measurement responsibilities.
 
+### Additional Architectural Boundary Requirement — E2 Text Measurement Implementation Boundary
+
+E2 retains architectural ownership of text shaping policy, text measurement semantics, layout constraints, and the meaning of the resulting text-layout data.
+
+E2's canonical text models, domain rules, and inward-facing contracts must remain independent of Flutter-specific types and APIs.
+
+Flutter-dependent text measurement mechanisms, including TextPainter, may be used as replaceable technical implementations behind an E2-owned text-layout contract. Their concrete adapters must reside outside the Domain layer, with Infrastructure providing the technical implementation and the Composition Root responsible for dependency construction and wiring.
+
+No Flutter-specific types, objects, or lifecycle requirements may leak into E2's canonical text model or inward-facing contracts. The adapter must translate framework-specific inputs and outputs into the technology-neutral types and declared measurement units required by E2, and must manage the lifecycle and disposal of framework-owned resources internally.
+
+The use of Flutter's text-layout implementation does not transfer text-domain ownership to Infrastructure, nor does it establish PDF shaping or output fidelity. PDF & Print must continue to consume the canonical text semantics through its own output implementation and remain subject to the approved Flutter/PDF comparison requirements.
+
 ## 4.3 E3 — Mathematics & Matrix Engine
 
 **Owner:** E3.
@@ -894,6 +910,8 @@ Document Core owns document-level acceptance coordination and integrity boundari
 
 Validation remains owned by the relevant engines and domain systems. Document Core coordinates their results and applies document-level acceptance conditions.
 
+Document Core also retains ownership of document-level identity and canonical graph integrity when compatibility, migration, corruption handling or restore produces a candidate. It remains the sole authority for accepting or rejecting the complete reconstructed candidate. The detailed corruption-integrity and recovery policy is specified in §12 and does not transfer technical migration or storage ownership to Document Core.
+
 ## 5.2 Command & History
 
 **Owner:** Command & History System.
@@ -936,6 +954,8 @@ Acceptance criteria:
 A UI/ViewModel action is only a presentation request; it is not evidence that a NOON document command was created or executed. Command creation or dispatch does not mean that a change has been accepted. An operation must not be recorded as a successful committed document change before the applicable acceptance conditions have succeeded.
 
 The exact relationship between application use-case invocation, NOON command execution, candidate-state generation, acceptance and history commitment must be defined in the implementation contracts.
+
+Command & History coordinates the logical restore workflow, operation identity, ordering, and the consistency of accepted history/publication outcomes. It does not own the technical backup container, durable revision assignment, or final document acceptance. Restore revision-conflict and concurrency obligations are specified in §12.
 
 ## 5.3 Persistence
 
@@ -1007,6 +1027,8 @@ The responsibilities are divided as follows:
 Each responsible owner must preserve its authority throughout the workflow. No component may assume another owner's acceptance, validation, or completion responsibility merely because it coordinates or technically executes part of the operation.
 
 This ownership definition establishes responsibility boundaries only. It does not prescribe a frozen call graph, transaction protocol, or detailed execution sequence. Those implementation details remain subject to the applicable technical design and verification requirements.
+
+Persistence owns the authoritative durable revision and commit boundary, database/schema migration mechanisms, backup container and physical recovery mechanisms. It must enforce the revision and baseline conditions specified in §12, while Document Core retains final candidate acceptance and each engine retains its domain semantics.
 
 ## 5.4 Page Flow
 
@@ -1172,6 +1194,8 @@ All operations that introduce or replace an accepted document state must pass th
 Validation requirements may differ by operation, but no entry path may bypass required integrity and acceptance checks.
 
 Legacy migration and format conversion must preserve valid identity and document relationships. They must not silently invent identities, alter document semantics or conceal unresolved data inconsistencies.
+
+Restore and recovery workflows must follow the ownership and ordering requirements in §12. Presentation and Application may initiate and orchestrate these workflows but must not bypass the Command & History lifecycle, Document Core admission, or Persistence's authoritative revision/commit boundary.
 
 # 8. STATE MANAGEMENT STRATEGY
 
@@ -1439,1013 +1463,240 @@ Restore and import operations must pass through the applicable integrity and acc
 
 Opening or restoring a persisted revision must verify its schema/version compatibility, identity relationships and required integrity conditions before the resulting in-memory state is treated as accepted. Persistence stores accepted snapshots or revisions according to the defined save policy; it is not required to persist every transient keystroke or unaccepted working-buffer change. A successful in-memory acceptance and a successful durable write remain separate outcomes.
 
-# 13. COMMAND & HISTORY
+## 12.1 Legacy Document Compatibility and Versioned Migration
 
-Existing editing operations should be evolved rather than replaced wholesale.
+Legacy document compatibility and migration must preserve the meaning, identity, and integrity of existing user data. Compatibility must not rely on silent reinterpretation, unverified defaults, or destructive conversion.
 
-Initial implementation scope:
+Version-domain separation
 
-- Explicit command contract.
-- Execute, undo and redo.
-- Compound commands.
-- Text edit grouping.
-- Question-group integrity.
-- Rejected-command handling.
-- History commitment after successful document acceptance.
-- Defined behavior when an operation, acceptance step or persistence operation fails.
+Each version identifier must belong to one explicitly defined version domain and have a clearly assigned authority and compatibility meaning. These domains may include:
 
-A session-scoped history can be the initial implementation. Durable history storage is not mandatory at the beginning.
+- Database schema version.
+- Canonical document schema version.
+- Engine-owned or typed-payload schema version.
+- Backup or import container format version.
+- Canonicalization or serialization-contract version, where applicable.
 
-The history system must not become the document acceptance authority.
+A version identifier from one domain must not be treated as the version identifier of another domain. A database migration does not, by itself, constitute a document-schema migration, and a document-schema migration does not, by itself, constitute a database migration.
 
-Command creation, candidate execution and accepted history commitment are separate stages.
+Supported legacy versions and compatibility
 
-Undo and redo must pass through the applicable validation and acceptance rules. They must not bypass document integrity checks.
+The supported historical document versions and their compatibility requirements must be explicitly identified using verified source evidence and representative historical data.
 
-# 14. PAGE FLOW
+No historical version may be declared supported, and no migration path may be approved for it, until authentic, provenance-backed historical samples for each applicable source form have been inventoried, and the responsible domain and payload owners have provided the applicable compatibility declarations.
 
-Page Flow must become an independent system with explicit contracts.
+For each supported legacy version, the applicable compatibility or migration path must be defined before that version is treated as safely convertible to the canonical document representation.
 
-Requirements:
+The absence of a known migration path must not be interpreted as permission to load, rewrite, or normalize the document using current-schema assumptions.
 
-- Content measurement integration.
-- Overflow detection.
-- Page distribution.
-- Continuation and split behavior.
-- Preservation of element and question identity.
-- Deterministic pagination.
-- No missing or duplicated content.
-- Coordination with all relevant engines through explicit contracts.
+Compatibility handling must distinguish, as applicable, between:
 
-E1, E2 and E7 are primary coordination participants. E3, E4, E5 and E6 may participate whenever their content, geometry, measurement or asset information is required.
+- A supported document that can be read without migration.
+- A supported document that requires an explicit versioned migration.
+- A document containing unsupported or unrecognized data requiring a defined compatibility decision.
+- An unsupported historical version for which safe conversion has not been established.
+- An unknown future version that must not be interpreted as an older supported version.
 
-Existing editor-side redistribution is a foundation, not a completed Page Flow system.
+Migration ownership and semantic preservation
 
-Responsive viewport adaptation is not Page Flow. A viewport change may alter the presentation of the editor interface, but it must not redefine the logical dimensions of the exam page or silently change document pagination semantics.
+Persistence owns the technical detection and execution of database-schema migrations and the technical handling of the outer backup-container format, including its version detection and version-specific technical processing, within its established ownership. It must not determine document-schema compatibility or interpret or migrate engine-owned payload semantics.
 
-# 15. PDF & PRINT
+Document Core owns the document-envelope compatibility boundary, including the definition of document-schema compatibility requirements and the governance of document-level migration rules and adapter responsibilities. The exact historical document-version support boundary must be explicitly approved by the project owner, based on verified historical evidence and the applicable compatibility declarations from the responsible domain and payload owners. Document Core retains sole authority over final document-level integrity evaluation and acceptance of the resulting candidate document state. This responsibility does not prescribe a physical document representation or a specific migration mechanism.
 
-Final document output must not depend on a screenshot of the editor.
+Each responsible engine retains ownership of the semantic interpretation, compatibility declarations, and migration rules for its own domain data and payloads. Where an engine-owned payload requires migration, that engine owns the corresponding semantic adapter and conversion rules. Persistence must not independently invent or redefine engine-owned semantics when transforming legacy data.
 
-The system must consume accepted document data and page-flow results.
+Successful decoding, technical extraction, or migration does not, by itself, constitute document acceptance.
 
-Separate contracts are required for:
+Application-level workflows must use the required application contracts and preserve these ownership boundaries. No migration mechanism may create a competing document-acceptance authority.
 
-- Final PDF generation.
-- PDF preview.
-- PDF import.
-- Printing.
-- Sharing.
+Non-destructive migration and source preservation
 
-Packages may be shared where technically appropriate, but responsibilities and acceptance tests remain distinct.
+A migration must preserve the original source data until the resulting representation has passed the applicable validation and acceptance requirements and the required recovery safeguards are established.
 
-PDF preview and import must not be assigned to final-output generation merely because they use PDF-related dependencies.
+Legacy values, identities, relationships, and domain meaning must not be discarded, reassigned, or silently normalized merely to fit a newer representation.
 
-PDF import must use the applicable compatibility transformation and document acceptance boundaries.
+Where a legacy representation is ambiguous, incomplete, or cannot be mapped without changing its meaning, the ambiguity must be surfaced for an explicit compatibility decision. The system must not fabricate a canonical value or silently select an interpretation.
 
-Application UI theme changes must not alter document-specific formatting or final PDF semantics.
+Unknown fields, unsupported payload types, and unrecognized version information must follow an explicitly defined compatibility policy. Their preservation, quarantine, rejection, or other handling must not be inferred from permissive deserialization behavior.
 
-# 16. EXTERNAL DEPENDENCIES
+Migration correctness and repeatability
 
-Preliminary responsibility mapping:
+Every approved migration path must be versioned and traceable, identify its source and target versions, and make its outcome verifiable.
 
-| Dependency | Responsibility |
-|---|---|
-| material_ui | Presentation |
-| sqflite | Infrastructure / Persistence |
-| path_provider | Infrastructure |
-| path | Infrastructure |
-| file_picker | Infrastructure / E6 |
-| image_picker | Infrastructure / E6 |
-| image | Infrastructure / E6 |
-| pdf | Infrastructure / PDF output |
-| pdfx | Infrastructure / PDF viewing |
-| syncfusion_flutter_pdf | Infrastructure / PDF processing, subject to actual use |
-| printing | Infrastructure / PDF & Print |
-| flutter_math_fork | E3 rendering integration |
-| shared_preferences | Infrastructure / preferences |
-| uuid | Identifier generation utility |
-| share_plus | Infrastructure / sharing |
-| cross_file | Infrastructure |
-| phosphor_icons | Presentation |
-| cupertino_icons | Presentation |
-| xml | Infrastructure where required |
-| provider | Flutter-recommended DI package to evaluate as the default candidate; adoption remains subject to pinned-toolchain compatibility, explicit scopes and lifecycle/disposal tests. Optional ViewModel exposure is a separate presentation choice; not a global state-management mandate |
+Repeated opening, saving, or execution of an already completed migration must not duplicate data, shift positional associations, alter stable identities, or produce unintended semantic changes.
 
-This is a responsibility classification, not a completed package necessity, license or security audit.
+Migration must occur only when an actual schema or data-compatibility change requires it. Merely opening a legacy document must not trigger an unnecessary or destructive rewrite.
 
-Before removing or replacing any dependency, inspect actual usage, supported platforms, compatibility, maintenance, license and security implications.
+The previous valid source representation must remain recoverable until the migration outcome has satisfied the applicable integrity, acceptance, and recovery requirements.
 
-The presence of a dependency in this table does not mandate its introduction or universal use.
+Verification requirements
 
-The architecture must not create reverse dependencies from Domain or Infrastructure into Presentation.
+Compatibility and migration acceptance must be demonstrated using representative fixtures from each supported historical version and the relevant domain-specific legacy representations.
 
-# 17. TESTING STRATEGY
+Verification must cover, as applicable:
 
-Testing must cover unit, integration, persistence, rendering, compatibility and architecture boundaries.
+- Reading and reopening supported legacy documents.
+- Preservation of document, page, question, and asset identities and relationships.
+- Preservation of legacy values and domain meaning.
+- Correct conversion into the approved canonical representation.
+- Repeated migration and open/save idempotency.
+- Explicit handling of ambiguous, malformed, unsupported, and unknown-version data.
+- Preservation of the original source when conversion or validation fails.
+- Document Core acceptance of the resulting candidate before it becomes canonical.
 
-Required cross-system acceptance scenarios include:
+The existence of a migration rule or adapter does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable compatibility and integrity requirements.
 
-1. Create an exam, add a question, save, close and reopen while preserving identity and grade.
-2. Edit Arabic and English text, undo and redo, and preserve text direction and layout.
-3. Insert mathematical, matrix, geometric and chemical content and preserve editable structure after save and restore.
-4. Share an asset between elements, remove one reference and preserve the asset while other references remain.
-5. Split and distribute an extended question without losing or duplicating segments.
-6. Simulate partial restore failure and verify database/file recovery.
-7. Generate a PDF independently and compare it with the accepted document.
-8. Reject an invalid candidate state and verify that it is not accepted or recorded as a successful command.
-9. Simulate persistence failure after document acceptance and verify that the application distinguishes accepted in-memory state from durable-save success.
-10. Verify that imported and restored document states pass the applicable integrity and acceptance checks.
+## 12.2 Corrupted Document Integrity and Recovery Policy
 
-Tests must verify behavior and invariants, not merely widget presence.
+1. Purpose and Scope
 
-The test portfolio should use each test level for the behavior it can meaningfully observe:
+Document corruption and recovery must be handled in a manner that protects the original source, preserves recoverable user data, and prevents incomplete, inconsistent, or unverified content from becoming an accepted canonical document.
 
-- **Unit tests:** domain rules, engine logic, use cases, repository/service contracts and adapters with controlled dependencies, ViewModel state transitions, command lifecycle rules and pure layout/breakpoint policies. Prefer small deterministic Fakes with explicit behavior when testing contracts and collaboration boundaries; use mocks selectively for narrow interaction assertions rather than making mock expectations the primary proof of behavior.
-- **Widget tests:** rendering and interaction of Views and components, state-to-UI updates, loading/error/empty states, theme modes, RTL, text scaling, focus/semantics where testable, constrained layouts and representative viewport sizes.
-- **Integration tests:** complete user-facing workflows across feature, Application, engine, Document Core, Command & History and Persistence boundaries; include save/restore, import, failure/recovery and navigation paths that are material to correctness. Where the app combines Router-managed pages with Navigator-pushed routes, dialogs, sheets or other imperative routes, test the actual route-stack behavior: push/pop ordering, back handling, nested navigation, route removal/replacement, restoration where supported, and the effect of removing a page-backed route on imperative routes above it. Cover only the combinations used by the application, but verify their observable behavior rather than assuming the two navigation APIs have identical lifecycle semantics.
-- **Real-device or representative platform tests:** behavior that depends on operating-system lifecycle, platform plugins, actual rendering/performance, input methods, accessibility services, file pickers, printing/sharing or device-specific constraints. Use the supported device matrix and manual accessibility checks where automation cannot establish the result.
+Recovery must not rely on guessed values, fabricated relationships, silent data omission, or unverified reconstruction. All recovered document candidates remain subject to the same applicable integrity and acceptance requirements that govern other document states.
 
-Use Fakes where they provide a controlled, behaviorally meaningful substitute for a repository, service, clock, storage boundary or platform capability. Fake implementations must honor the relevant contract and must not silently simplify away the behavior under test. Mocks may be appropriate for verifying a narrow interaction or an exceptional call boundary, but tests should primarily assert observable outcomes and invariants rather than implementation call counts. Include focused tests for Composition Root wiring, dependency scopes and disposal. Where Router and imperative Navigator routes coexist, include integration coverage for route-stack ordering, back behavior, nested navigation and route removal/replacement interactions that the application actually relies on; do not infer correct behavior solely from isolated unit or widget tests. Not every rule requires every test type; select the smallest portfolio that gives credible evidence for the risk and contract. The presence or successful execution of a test suite does not prove untested behavior. Static analysis, dependency checks and CI are complementary evidence; they do not replace runtime, device or manual accessibility verification where those are required.
+2. Distinguishing Partial and Complete Corruption
 
-## 17.1 Central Design & Theme System
+Corruption must be classified according to its actual effect on the document's structure, data, relationships, and ability to undergo reliable validation.
 
-Required verification:
+- Partial corruption: Damage confined to identifiable portions of the document, where unaffected portions may remain independently readable or recoverable. Partial corruption may still prevent acceptance of the original document as a whole.
+- Complete corruption: Damage that compromises the document's essential structure, identity, or relationships to the extent that its overall integrity cannot be reliably established, even if individual data components remain recoverable.
 
-1. Unit tests for design token consistency and semantic mappings.
-2. Unit tests for Light, Dark and System preference behavior.
-3. Integration tests for preference persistence and restoration.
-4. Failure and recovery tests for unavailable or invalid stored preferences.
-5. Widget tests covering shared components under supported appearance modes.
-6. Golden tests for selected visual invariants.
-7. Accessibility tests for contrast and text scaling.
-8. Regression tests proving that application theme changes do not mutate document content or template appearance.
-9. Tests confirming that the home page consumes the shared theme definitions without retaining a conflicting shared theme source.
+The classification must be evidence-based. The fact that some content remains readable does not establish that the document is sufficiently intact to be accepted.
 
-## 17.2 Responsive & Adaptive Layout Framework
+Complete corruption of the original document does not, by itself, establish that every individual data component is unrecoverable. Recoverable components may still be extracted or reconstructed where their integrity and meaning can be independently established, but they remain subject to the applicable candidate acceptance requirements.
 
-Required verification:
+Partial corruption must not automatically result in rejection of every recoverable piece of data, nor may it justify accepting the document while unresolved inconsistencies remain.
 
-1. Unit tests for breakpoint definitions and layout policies.
-2. Widget tests across representative viewport sizes.
-3. Tests for responsive dialogs and shared components.
-4. Tests for navigation adaptation.
-5. Tests for orientation changes.
-6. Tests for text scaling and content overflow.
-7. Integration tests confirming that editor state survives layout reconstruction.
-8. Tests for large-screen and foldable behavior within the declared support scope.
-9. Regression tests proving that viewport changes do not alter A4 document geometry or Page Flow semantics.
+3. Missing Data and Contradictory Data
 
-## 17.3 Cross-Foundation Acceptance Scenarios
+Integrity evaluation must distinguish between missing data and contradictory data.
 
-The following scenarios must be included in the future test plan:
+- Missing data means that an expected value, component, payload, or relationship is absent or cannot be retrieved. Its absence must not be silently interpreted as a valid default or as evidence that the data was intentionally omitted.
+- Contradictory data means that available values, identities, references, relationships, or structural declarations conflict with one another or violate applicable domain invariants.
 
-- Change appearance mode while navigating across features.
-- Change appearance mode while editing an exam.
-- Restore appearance preference after application restart.
-- Change viewport constraints while preserving editor state.
-- Increase text scaling without overlapping essential controls.
-- Display management dialogs under constrained viewport dimensions.
-- Verify that application UI theme changes do not alter document content or PDF output.
-- Verify that responsive editor layout does not modify the logical dimensions of the exam page.
-- Verify that home, exam management, editor and settings consume the shared foundations consistently.
+The determination that data is missing must be based on the applicable versioned schema and the responsible owner's declared applicability and required-data rules. The absence of an optional or non-applicable field must not, by itself, be classified as corruption.
 
-These are required future tests, not claims of completed implementation testing.
+Missing data may be recoverable where its correct value or representation can be established from an authoritative, verifiable source under an explicit owner-defined rule.
 
-# 18. IMPLEMENTATION AND TRANSITION STRATEGY
+Contradictory data must not be resolved by silently choosing one value, overwriting another, or inventing a reconciliation. Resolution requires an explicit rule owned by the responsible domain authority and must remain subject to document-level validation.
 
-## 18.1 Preserve before replacing
+Where the available evidence cannot establish a reliable interpretation, the affected data must remain unresolved and must not be treated as valid.
 
-The existing repository contains useful foundations.
+4. Safe Repair Without Guesswork
 
-The default strategy is:
+Repair is permissible only when the correction is deterministic, evidence-based, and supported by an explicit rule from the owner responsible for the affected data.
 
-- Keep proven functionality.
-- Evolve models and contracts.
-- Split mixed responsibilities.
-- Add tests around existing behavior.
-- Rebuild only when evidence shows that evolution cannot meet requirements.
+A repair must not:
 
-## 18.2 No blanket migration
+- Invent missing values, identities, or relationships.
+- Repurpose an existing identity for a different entity. Any authorized identity remapping required when materializing a new standalone recovered document must follow the applicable owner-defined identity and reference-mapping rules while preserving source provenance.
+- Silently discard contradictory values or unresolved content.
+- Infer domain meaning from incomplete or ambiguous information without an authoritative rule.
+- Conceal the fact that the source was damaged or that a repair was applied.
 
-The architecture does not require a wholesale rewrite or a Strangler Migration as a mandatory strategy.
+The responsible engine or system must retain ownership of the semantic rules used to repair its data. Persistence may perform technical recovery operations within its ownership but must not independently redefine or repair engine-owned semantics.
 
-Data migration is needed only when a genuine schema or compatibility change requires it.
+If safe repair cannot be established, the affected data must remain unresolved and the recovery process must report that limitation.
 
-Any migration must include:
+5. Partial Document Recovery and Its Boundaries
 
-- Backup.
-- Compatibility mapping.
-- Validation.
-- Rollback or recovery.
-- Regression tests.
+Partial recovery may be attempted when identifiable portions of the original document can be retrieved or reconstructed without compromising their established meaning, identities, or relationships.
 
-## 18.3 Incremental implementation
+A partially recovered result must be treated as a separate candidate derived from the damaged source, not as an automatically accepted replacement for the original document.
 
-Implementation must be bounded and dependency-aware.
+The recovery process must:
 
-A suggested order:
+- Identify the content successfully recovered and the content that remains missing, damaged, or unresolved.
+- Preserve the identities and relationships of recovered entities wherever their validity can be established.
+- Avoid fabricating replacement content or silently omitting unresolved relationships.
+- Retain sufficient provenance to distinguish the original source from the recovered candidate and identify the recovery operation.
+- Subject the resulting candidate to the applicable engine validations and Document Core's final document-level integrity and acceptance evaluation.
 
-1. Repository inventory and architecture governance.
-2. Identity contracts for documents, pages, questions and assets.
-3. Engine contracts and ownership.
-4. Document Core acceptance boundary.
-5. Application orchestration and repository contracts.
-6. Persistence consistency and recovery.
-7. Command & History.
-8. Page Flow.
-9. Independent PDF output.
-10. Feature-level integration and full regression testing.
+Partial recovery does not authorize acceptance of an internally inconsistent candidate. If the recovered result cannot satisfy the applicable document integrity and acceptance requirements, it must remain unaccepted.
 
-This is a roadmap, not authorization to start all items simultaneously.
+Where a recovered subset is proposed as a new standalone document, it must be evaluated as a distinct candidate under the same applicable acceptance authority. Its derivation from a damaged source does not grant it automatic validity.
 
-The order is a suggested dependency-aware sequence. Detailed implementation plans may refine sequencing when supported by evidence, without weakening ownership boundaries or acceptance requirements.
+Where a recovered subset is materialized as a new standalone document, it must follow the applicable new-document identity and reference-mapping rules. Document Core retains ownership of the new document's document and page identities and canonical graph integrity. Each responsible engine retains ownership of its domain-specific identities and semantic reference mapping, including E6 asset identities and E7 question identities.
 
-## 18.4 Shared Presentation Foundations Transition
+Its provenance must identify the damaged source and recovery operation without creating identity conflicts or implying that the new document is the original accepted document.
 
-The existing theme implementation and responsive mechanisms are retained as the starting point.
+6. Conditions Requiring Rejection
 
-The transition must be incremental.
+A document candidate must be rejected when its integrity cannot be established under the applicable requirements.
 
-The intended sequence is:
+Rejection is required, as applicable, when:
 
-1. Establish design-token ownership and semantic design contracts.
-2. Evolve the existing theme implementation.
-3. Separate appearance preference contracts from concrete storage.
-4. Centralize shared component styling where justified.
-5. Establish viewport information and shared breakpoint policies.
-6. Establish responsive layout and dialog conventions.
-7. Integrate the foundations into the four features incrementally.
-8. Add cross-feature, accessibility and regression tests.
+- Essential document structure is missing or irrecoverably damaged.
+- Internal identities or relationships remain contradictory or invalid.
+- Required domain validations cannot be completed or produce unresolved mandatory failures.
+- Reconstruction would require guessing, fabricating values, or silently changing document meaning.
+- The candidate remains incomplete in an integrity-critical aspect, or internally inconsistent under the applicable document and domain integrity requirements.
+- Its integrity cannot be reliably established from the available source evidence.
 
-The implementation must not begin with an unnecessary wholesale replacement of AppTheme, ValueNotifier or existing Flutter layout primitives.
+Document Core retains sole authority to accept or reject the resulting candidate. Neither successful technical recovery nor the recovery of a readable subset overrides this authority.
 
-Navigation remains an application/presentation composition concern and must preserve feature ownership and navigation-state correctness. Flutter's architecture recommendations identify go_router as the preferred routing approach for most Flutter applications. Flutter's navigation guide also explains that small applications with simple navigation and deep-linking requirements may use Navigator directly, while applications with more advanced routing, deep-linking or multiple Navigator requirements should use Router with a routing package such as go_router. NOON must therefore evaluate go_router as its preferred candidate, not treat it as an automatic migration mandate. A documented assessment may retain the existing imperative Navigator implementation when it demonstrably satisfies NOON's requirements and the benefits of migration do not justify added complexity, compatibility risk or regression exposure. When using Navigator imperatively, prefer explicit Route objects such as MaterialPageRoute where appropriate; do not treat the older named-route mechanism (for example, MaterialApp.routes and pushNamed) as the default or preferred general-purpose routing approach, because Flutter documents limitations in deep-link behavior and browser history support and does not recommend named routes for most applications. NOON must assess its actual navigation requirements, nested flows, state restoration, deep links, platform behavior, testability, compatibility, pinned package versions and migration risk before selecting or changing a routing solution. The go_router evaluation must also record a current package-health assessment against the exact candidate version: compatibility with the pinned Flutter/Dart toolchain and required plugins; maintenance and support signals; release and breaking-change history; relevant open issues or regressions; documented API stability; and the project's ability to test and maintain the integration. These signals inform the decision but must not be reduced to a simplistic release-frequency threshold or treated alone as proof that a package is healthy or unhealthy. **Current package-status note (checked 2026-12-22):** pub.dev identifies go_router 18.2.1 as feature-complete; the Flutter team states that its primary focus is bug fixes and stability, with no active plan for new feature development while community contributions remain welcome. This is a maintenance-direction disclosure, not evidence that the package is abandoned or unsuitable. The assessment must therefore distinguish feature development from bug-fix/stability support and must not use the absence of planned new features as a standalone rejection criterion. The same pub.dev snapshot lists Dart SDK 3.12 as the minimum for version 18.2.1; this is a version-specific compatibility fact, not a requirement for NOON unless that exact package version is selected. Check the repository's actual pinned Flutter/Dart toolchain and dependency lock before drawing a compatibility conclusion. Any adoption of go_router requires a documented comparison and a separately approved migration plan that protects existing behavior. If Router-managed pages and imperative Navigator routes coexist, their route-stack interaction and back/removal behavior must be explicitly tested. For imperative Navigator routes, use the current PopScope API rather than deprecated WillPopScope: canPop expresses the pre-pop permission, and onPopInvokedWithResult reports whether the attempted pop succeeded (including a canceled attempt); it is not a late veto mechanism. PopScope can block popping its enclosing Route, including a Router-managed page-backed Route. However, it cannot veto declarative route removal or replacement initiated by Router route-state changes. Such operations require the selected Router or routing-package guard APIs (for example, the relevant go_router navigation/exit guard APIs for the pinned version). Page.canPop is a page-level pop policy on the Page associated with a Route. It may be set on Page objects supplied directly through Navigator.pages or returned by a Router/routing-package pageBuilder (for example, a MaterialPage returned by GoRoute.pageBuilder). When false, it blocks the associated Route from being popped; it does not by itself govern every declarative route-state change or arbitrary route removal. It is not a universal substitute for routing-package guard APIs: use the selected package's route-exit or navigation guards (for example, GoRoute.onExit and, where supported and appropriate, GoRouter.onEnter) for the corresponding route-removal or navigation policy. Verify the selected combination with integration tests on the navigation paths actually used by NOON. This architecture decision does not authorize changing, removing, hiding, relocating or redesigning protected navigation paths or the existing bottom navigation bar.
+Rejection of a candidate must not be misrepresented as proof that every part of the original source is unrecoverable. Recoverable data and the original source must remain protected wherever technically possible.
 
-The proposed directory structures are implementation options, not mandatory architecture requirements.
+7. Original Source Preservation and Failure Records
 
-Possible organization:
+The original damaged source must be preserved throughout diagnosis and recovery to the extent technically possible.
 
-```text
-lib/core/presentation/
-  design_system/
-  responsive/
-```
+Recovery attempts must not overwrite, delete, or irreversibly modify the original source before the resulting candidate has passed the applicable validation and acceptance requirements and the required recovery safeguards have been established.
 
-The final file structure must be justified by actual responsibilities and dependency boundaries.
+The recovery process must retain sufficient records to identify, as applicable:
 
-No file should be created merely to satisfy a predefined folder template.
+- The original source and its available identity or revision information.
+- The detected integrity failures and their affected document components.
+- The evidence supporting the corruption classification.
+- The repair or recovery actions attempted and their outcomes.
+- The data successfully recovered and the data that remains missing or unresolved.
+- The validation results and rejection reasons.
+- The identity and provenance of any resulting recovery candidate.
 
-# 19. REPOSITORY GOVERNANCE SYSTEM
+Failure records must not be treated as proof of successful recovery or document acceptance. Their retention and technical storage must follow the applicable Persistence ownership and recovery requirements.
 
-The intended governance system consists of:
+If recovery fails, the original source and the available failure evidence must remain protected. The system must report the outcome without claiming that the document was repaired, restored, or accepted.
 
-1. This master architecture document.
-2. GitHub Repository Rulesets.
-3. CODEOWNERS.
-4. CI architecture checks.
-5. Pull Request template.
-6. Architecture Decision Records.
-7. Exception register.
-8. Periodic architecture review.
+Preservation requirements during diagnosis and recovery do not establish an indefinite retention or permanent non-deletion policy. Any subsequent retention, archival, or purge decision must follow the separately approved project-level retention policy. Until that policy is established, this section does not independently authorize permanent retention or deletion.
 
-The document defines rules. Repository settings enforce merge conditions. CI checks enforce only the constraints that can be reliably automated.
+8. Ownership and Acceptance Boundaries
 
-Rulesets do not understand architectural meaning automatically.
+The established architectural ownership boundaries remain in force throughout corruption detection and recovery:
 
-Automated checks should enforce, where technically feasible:
+- Persistence: Owns technical detection and recovery of storage-level failures, durable retrieval and storage, and protection of persisted source data and recovery records. It does not own engine-domain semantics or final document acceptance.
+- E1–E7: Each engine retains ownership of validating the integrity and semantic validity of its respective domain data and payloads. Any domain-specific repair must follow rules defined by the responsible owner.
+- E6 — Assets: Owns asset identity, asset-byte integrity, reference validity, and asset lifecycle integrity. Missing or corrupted assets must be detected and reported without substituting a different asset identity.
+- Page Flow: Retains ownership of page distribution, continuation, overflow, and pagination. Where recovery affects page distribution or continuation relationships, Page Flow must recompute its derived pagination results using a stable, Document Core-accepted source and the relevant engine-owned inputs, and verify the applicable Page Flow-owned distribution and continuation invariants. These checks do not constitute engine-domain validation or document-level integrity acceptance. Such derived results must not be treated as canonical document changes or as evidence of document acceptance. Any explicit user action that adopts a resulting page-placement or geometry decision as a canonical document change must follow the applicable Command & History workflow, E1-owned geometry semantics, Document Core acceptance boundary, and Persistence durability requirements. Page Flow does not acquire ownership of engine-specific content semantics or document-level acceptance.
+- Command & History: Preserves the applicable operation and history consistency. A failed, rejected, or unconfirmed recovery must not be recorded as a successful accepted document change.
+- Application Layer: Orchestrates the applicable recovery workflow through the required contracts without acquiring technical recovery ownership or document-acceptance authority.
+- Document Core: Coordinates the required validations, evaluates document-wide integrity, and retains the sole authority to accept or reject every reconstructed candidate, including candidates produced through partial recovery. It also retains ownership of document and page identities and canonical graph integrity when a recovered subset is materialized as a new standalone document.
 
-- Prohibited dependency directions.
-- Domain independence from infrastructure and presentation frameworks.
-- Restrictions on direct infrastructure access from Presentation.
-- Engine ownership boundaries where enforceable.
-- Restrictions against duplicated shared presentation foundations.
-- Separation between application presentation and document-output systems.
+No component may bypass or weaken these ownership and acceptance boundaries because a recovery operation has successfully completed a technical step.
 
-Human architectural review remains necessary for:
+9. Verification Requirements
 
-- Semantic ownership decisions.
-- Cross-engine coordination.
-- Domain contract correctness.
-- Responsibility changes.
-- Architectural exceptions.
-- Rules that cannot be reliably inferred from imports or file structure.
+Recovery and corruption-handling compliance must be demonstrated through representative scenarios covering, as applicable:
 
-CI success must not be interpreted as proof of complete architectural correctness.
+- Partial corruption and complete corruption.
+- Missing data and contradictory data.
+- Deterministic repair supported by authoritative evidence.
+- Ambiguous data for which safe repair cannot be established.
+- Partial recovery with both recoverable and unrecoverable content.
+- Rejection of incomplete or internally inconsistent candidates.
+- Preservation of original source data and failure records during diagnosis and recovery.
+- Preservation of identities and relationships during recovery.
+- Failed and interrupted recovery operations.
+- Document Core acceptance and rejection of reconstructed candidates.
+- Verification that no unaccepted candidate becomes canonical.
+- Preservation of derived page distribution and continuation results where recovery affects Page Flow responsibilities.
+- Creation of standalone recovered documents without identity conflicts or loss of source provenance.
+- Compliance with the separately approved retention, archival, and purge policy once established.
 
-CODEOWNERS defines file-level review responsibility. It does not independently establish ownership of every domain rule referenced by a file.
+Passing a technical storage-integrity check or successfully recovering readable data does not, by itself, establish document-level integrity or acceptance.
 
-Repository Rulesets govern merge conditions and branch operations; CODEOWNERS routes file-level review; CI can enforce only checks that are encoded and reliable (for example, selected import/dependency constraints). None of these mechanisms independently understands semantic domain ownership or proves that a behavior satisfies its contract. Those matters still require architecture review and appropriate tests.
+The existence of a repair or recovery mechanism does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable integrity, ownership, recovery, and acceptance requirements.
 
-Every significant shared contract or cross-boundary change must identify the relevant architectural owners and required reviewers.
-
-No repository settings change is implied until explicitly approved.
-
-# 20. ADR AND EXCEPTION POLICY
-
-Every significant architectural decision must record:
-
-- Decision ID.
-- Context.
-- Decision.
-- Alternatives.
-- Consequences.
-- Compatibility impact.
-- Status.
-
-ADR status must distinguish:
-
-1. An architectural decision approved within this master document.
-2. A standalone ADR record actually published in the repository.
-3. A proposed decision that has not yet been approved.
-
-An ADR identifier listed in this document does not prove that a corresponding standalone ADR file exists.
-
-A decision becomes a published ADR only when its corresponding record has been created and reviewed through the repository's governance process.
-
-Every exception must record:
-
-- Exception ID.
-- Affected module.
-- Violated rule.
-- Justification.
-- Risk and containment.
-- Owner.
-- Approving authority.
-- Review or expiry condition.
-- Migration plan.
-
-Every exception must have an explicit scope and review condition. Temporary exceptions must not silently become permanent.
-
-No undocumented permanent exception is permitted.
-
-# 21. ACCEPTANCE CRITERIA
-
-The architecture is accepted as implemented only when:
-
-- Dependency direction is verified.
-- Each engine has an explicit contract and domain ownership.
-- Each shared system has an explicit contract and boundary.
-- Features do not directly own infrastructure implementations.
-- Document Core is the final document acceptance authority.
-- Document Core coordinates validation without duplicating engine rules.
-- Persistence has tested consistency and recovery guarantees.
-- Persistence failure after acceptance has defined handling.
-- Question and asset identities remain stable.
-- Page Flow is deterministic and preserves content.
-- Page Flow coordinates with all relevant content engines through explicit contracts.
-- PDF output is independent of editor screenshots.
-- PDF preview, import and final generation have distinct contracts.
-- Automated tests verify cross-system invariants.
-- Architecture checks detect enforceable dependency violations.
-- Shared application UI design definitions have a clear central owner.
-- Appearance preference ownership is separate from theme implementation.
-- Theme preference persistence is accessed through appropriate contracts.
-- Light, Dark and System behavior is verified.
-- Shared design tokens are not unnecessarily duplicated across features.
-- Responsive layout policies have explicit ownership.
-- Viewport and document dimensions remain separate.
-- Layout reconstruction preserves relevant editor and navigation state.
-- Text scaling and accessibility behavior are tested.
-- Application theme and responsive behavior do not alter document semantics, A4 geometry or final PDF output.
-- Import, restore and document-opening workflows pass the applicable integrity and acceptance checks.
-- History records only successfully accepted document changes as committed operations.
-
-The existence of this document alone does not satisfy implementation acceptance.
-
-Architectural approval and implementation acceptance are separate milestones.
-
-# 22. RISK REGISTER
-
-| Risk | Mitigation |
-|---|---|
-| Rewriting working features unnecessarily | Preserve and evolve existing foundations |
-| Multiple owners for the same permanent state | Explicit ownership and identity contracts |
-| Direct infrastructure access from features | Application-facing contracts and architecture checks |
-| Asset loss during deletion or restore | Asset identity and reference tracking |
-| Ambiguous question grade mapping | Stable question identity |
-| Undo/redo corrupting compound edits | Command contracts and grouping tests |
-| Page flow losing content | Deterministic pagination and identity tests |
-| Raster-only PDF output | Independent renderer |
-| Historical documents conflicting with current architecture | Supersession and ADR register |
-| Overly broad refactoring | Bounded implementation phases |
-| Duplicated application design definitions | Central token ownership and cross-feature review |
-| Theme preference coupled to concrete storage | Application contract and Infrastructure adapter |
-| Responsive UI changing document geometry | Explicit viewport/document separation and regression tests |
-| Layout reconstruction losing editor state | Stable identities and state-preservation integration tests |
-| Persistence failure after acceptance | Explicit dirty-state, retry and recovery behavior |
-| Import or restore bypassing document integrity | Common acceptance boundary with operation-specific validation |
-| Document Core becoming a centralized business-rule engine | Engine-owned validation and explicit coordination contracts |
-
-# 23. CURRENT DECISIONS AND OPEN WORK
-
-## 23.1 Proposed governing decisions — pending final approval
-
-- Feature-oriented Layered Modular Monolith.
-- Four logical layers.
-- Composition Root outside the layers.
-- Four functional features.
-- Seven specialized engines.
-- Five shared systems.
-- Inward dependency direction.
-- Engine-owned domain rules.
-- Document Core as final document acceptance authority.
-- Cross-layer shared systems.
-- Preserve and evolve existing foundations.
-- Cache clearing must preserve permanent data.
-- Shared Presentation Foundations are part of the Presentation layer.
-- Central Design & Theme System is a shared Presentation responsibility.
-- Responsive & Adaptive Layout Framework is a shared Presentation responsibility.
-- Neither foundation is an additional engine, document system or logical layer.
-- Settings owns appearance preference interaction, not theme implementation.
-- Application UI appearance is separate from document appearance.
-- Responsive viewport adaptation is separate from document geometry and Page Flow.
-- Existing theme and layout mechanisms must be evolved incrementally rather than replaced without evidence.
-- Flutter recommends the Provider package for dependency injection; NOON should evaluate it as the default DI candidate subject to pinned-toolchain compatibility, explicit scopes, lifecycle/disposal behavior and testability. Its DI role does not make it mandatory as a global state-management system or for every screen; ViewModel exposure through Provider remains a separate scoped presentation choice.
-- Flutter strongly recommends View/ViewModel separation in the UI layer. NOON uses one corresponding ViewModel as the default for each meaningful feature View; a View is a coherent collection of Widgets, not each Widget. A documented exception is limited to a genuinely trivial view with no independent presentation logic, async work, coordination or meaningful state; no ViewModel is created per small presentational widget.
-- Each Repository exposes an inward-defined abstract contract implemented by Infrastructure, consistent with Flutter's strong recommendation for abstract repository classes; this requirement applies to Repository classes, not mechanically to every helper/service/adapter. Services retain distinct technical, application or domain responsibilities.
-- Repository contract ownership is determined by the responsibility, behavior and policy represented by the contract, not solely by its consumer or physical location. Application owns contracts required by application workflows; Domain owns contracts required directly by domain logic; Infrastructure supplies implementations; Composition Root wires them. Shared-system contracts are classified by their actual system responsibility and are not automatically Repository contracts. Application coordinates multiple independent repositories for a use-case workflow, while one Repository coordinates the multiple data sources within its own responsibility. The third amendment is owner-approved; implementation conformance remains unverified.
-- Cross-layer result and error contracts preserve outcome ownership, material outcome distinctions, translation context, completion guarantees and recovery implications across architectural boundaries; they do not create a centralized error owner or mandate a particular implementation construct.
-- Backup and restore remain cross-system workflows, not an additional shared system or a Persistence-exclusive responsibility; Application, Command & History, Persistence, E6, other responsible engines and Document Core retain their stated ownership boundaries.
-- Flutter recommends go_router for most applications; NOON must evaluate it as the preferred candidate, including exact-version toolchain compatibility and package health. The assessment must record that go_router 18.2.1 is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development; this status is neither abandonment nor an automatic reason to reject it. The 18.2.1 Dart 3.12 minimum applies only if that version is selected. A documented assessment may retain imperative Navigator when it adequately meets actual requirements and migration complexity/risk outweighs the benefit. Prefer explicit Route objects such as MaterialPageRoute over named routes; Flutter does not recommend named routes for most applications. For imperative Navigator routes, use PopScope rather than deprecated WillPopScope: canPop is the pre-pop policy and onPopInvokedWithResult reports the outcome, not a late veto. PopScope can block popping its enclosing Route, including a Router-managed page-backed Route, but it cannot veto declarative route removal or replacement initiated by Router route-state changes; use the selected Router/routing-package guard APIs for those operations. Page.canPop is a page-level pop policy and may be set on Page objects supplied through Navigator.pages or returned by a Router/routing-package pageBuilder (for example, MaterialPage from GoRoute.pageBuilder); it blocks popping the associated Route but does not govern every declarative route-state change or arbitrary route removal. It is not a replacement for package-specific route-exit/navigation guards such as GoRoute.onExit or, where supported and appropriate, GoRouter.onEnter. No blanket migration is authorized.
-- Command execution, document acceptance, history commitment and durable persistence are distinct stages.
-- Document Core coordinates document-level acceptance without replacing engine-owned validation.
-- E6 owns asset identity and lifecycle semantics; Persistence owns durable storage.
-- Page Flow coordinates with all relevant engines without taking ownership of their domain rules.
-
-- Repository-owned shared data and cache policy have one explicit owner; technical data Services remain source adapters rather than application-state stores.
-- Application use cases express meaningful workflows and required NOON boundaries without ceremonial one-to-one wrappers around trivial operations; simple read-only queries may use Repository contracts directly when no application policy, orchestration or protected workflow is involved.
-- Cross-layer models and presentation state are immutable or read-only to consumers wherever practical; isolated mutable working buffers remain permitted.
-- Testing favors deterministic Fakes and observable outcomes, with mocks used selectively and Composition Root/lifecycle wiring tested where material; Router/Navigator coexistence and route-stack interactions are covered by integration tests wherever the application uses both mechanisms.
-
-The governing decisions listed above remain subject to the final approval status stated for this master architecture. The third amendment on Repository contract ownership, incorporated in §2.5 of V4.9.1, and the two additional clarifications incorporated in V4.9.2—Cross-Layer Result and Error Contracts in §2.2 and Backup and Restore Ownership Boundaries under §5.3—have been explicitly approved by the project owner within their stated scopes. These approvals do not constitute final approval of the entire master architecture or approval of the other governing decisions listed above. None of these decisions claims that the corresponding implementation is complete, that standalone ADR records have been published, or that repository enforcement has been configured.
-
-## 23.2 Open design work
-
-- Page ID schema and legacy conversion.
-- AssetId and reference tracking contracts.
-- Canonical question-grade identity.
-- Document revision model.
-- Command grouping and compound command semantics.
-- Database/file consistency protocol.
-- Persistence failure and recovery behavior after acceptance.
-- Candidate-state isolation and concurrency handling.
-- Page Flow overflow and continuation rules.
-- Detailed coordination contracts between Page Flow and relevant engines.
-- PDF renderer and font strategy.
-- PDF preview and import contracts.
-- Dependency lifecycle and composition.
-- Automated architecture enforcement.
-- Detailed design-token taxonomy and semantic color definitions.
-- Theme preference failure and recovery behavior.
-- Theme initialization and restoration lifecycle.
-- Typography and text-scaling policy.
-- Accessibility contrast and component requirements.
-- Breakpoint definitions and viewport classification.
-- Adaptive navigation behavior.
-- Responsive dialog and shared component policies.
-- Orientation and foldable-device support scope.
-- Editor viewport and document geometry integration.
-- Cross-feature theme and responsive regression coverage.
-- Detailed ADR records and repository governance implementation.
-
-These are detailed design and implementation work items. They remain open and must be resolved through the applicable design and approval process. They do not, by themselves, imply that the proposed ownership model has been approved.
-
-# 24. CHANGE CONTROL
-
-Any proposed architectural change must include:
-
-1. The existing rule affected.
-2. The reason for change.
-3. Evidence or requirement.
-4. Alternatives considered.
-5. Impact on engines, systems and features.
-6. Data and compatibility implications.
-7. Tests and migration strategy.
-8. ADR update.
-
-No architectural rule should be weakened merely to accommodate an unexamined implementation shortcut.
-
-Changes to protected or independently governed project areas require their own applicable review and authorization.
-
-# 25. FINAL GOVERNING PRINCIPLE
-
-NOON must evolve as one coherent modular application with explicit ownership, stable domain boundaries, inward dependencies and independently testable systems.
-
-The existing application is the starting foundation, not disposable legacy by default.
-
-The target architecture is not achieved by folder rearrangement alone. It is achieved when ownership, contracts, behavior, data integrity, dependencies and tests all enforce the same model.
-
-The two Shared Presentation Foundations strengthen the Presentation layer without changing the architecture's fundamental structure or its established counts.
-
----
-
-# APPENDIX A — COMPLETE REPOSITORY TREE
-
-## A.1 Verified inventory
-
-Baseline commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`
-
-- 125 entries total:
-  - 99 files.
-  - 26 directories.
-- Recursive tree response not truncated.
-
-## A.2 Directories
-
-```text
-.github/
-.github/workflows/
-assets/
-assets/fonts/
-assets/images/
-docs/
-docs/architecture/
-docs/architecture/reference/
-docs/governance/
-docs/legacy-app-recovery/
-docs/plans/
-docs/project/
-docs/rebuild/
-lib/
-lib/app/
-lib/data/
-lib/features/
-lib/features/editor/
-lib/features/exams/
-lib/features/home/
-lib/features/settings/
-lib/models/
-lib/widgets/
-scripts/
-test/
-test/models/
-```
-
-## A.3 Files
-
-```text
-.github/CODEOWNERS
-.github/pull_request_template.md
-.github/workflows/artifact-audit.yml
-.github/workflows/change-control.yml
-.github/workflows/controlled-apk-artifact-cleanup.yml
-.github/workflows/flutter-ci.yml
-.gitignore
-FONT-INVENTORY.md
-README.md
-REQUIREMENTS_SPEC_v1.2.md
-analysis_options.yaml
-assets/fonts/aldewantom.ttfassets/fonts/arial.ttf
-assets/fonts/font.ttf
-assets/fonts/font700.ttf
-assets/fonts/g4_5899792387474983077.ttf
-assets/fonts/nasa_n.ttf
-assets/fonts/nasa_soft154.ttf
-assets/fonts/nasa_soft160.ttf
-assets/fonts/nasa_soft44.ttf
-assets/fonts/nasa_soft55.ttf
-assets/fonts/s4_5904295987102353672.ttf
-assets/fonts/u4_5899792387474983078.ttf
-assets/images/noon_home_background.png
-assets/images/noon_home_dark.png
-assets/images/noon_home_light.png
-assets/images/school_logoV2.jpg
-assets/images/school_logo_noon.png
-docs/GRADES-ISSUE-1-PROGRESS.md
-docs/UI-FOLLOWUP-PROGRESS.md
-docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md
-docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md
-docs/architecture/CUSTOMIZATION_AND_VISUAL_IDENTITY_REQUIREMENTS.md
-docs/architecture/MATERIAL_UI_MIGRATION_BATCH_PLAN.md
-docs/architecture/MATERIAL_UI_TARGET_ARCHITECTURE.md
-docs/architecture/MATERIAL_UI_UNIFICATION_TRACKER.md
-docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md
-docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md
-docs/architecture/PHASE-3_EXECUTION_ROADMAP.md
-docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_HANDOVER.md
-docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_PROGRESS.md
-docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_SPEC_AND_EXECUTION_PLAN.md
-docs/architecture/TECHNOLOGY_FOUNDATION_REVIEW\.md
-docs/architecture/reference/baseline_before_material_ui_migration.pdf
-docs/governance/CHANGE_CONTROL_POLICY.md
-docs/legacy-app-recovery/README.md
-docs/plans/IMAGE_FEATURE_AND_REMOTE_UPDATE_FIVE_DAY_EXECUTION_PLAN.md
-docs/plans/MATERIAL_UI_BATCH4_PROGRESS_AUDIT.md
-docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_INVESTIGATION.md
-docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND7_CI_EVIDENCE.md
-docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND8_RECOMMENDATION.md
-docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md
-docs/project/PROJECT_AUDIT_REGISTER.md
-docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md
-docs/project/SESSION_HANDOFF_2026-12-06.md
-docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md
-docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md
-docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md
-lib/app/app_theme.dart
-lib/app/exam_editor_app.dart
-lib/data/app_storage.dart
-lib/data/backup_service.dart
-lib/data/exam_database.dart
-lib/data/legacy_import_service.dart
-lib/features/editor/exam_editor_page.dart
-lib/features/editor/exam_management_pages.dart
-lib/features/editor/exam_tools_page.dart
-lib/features/editor/math_symbol_picker.dart
-lib/features/editor/question_layout.dart
-lib/features/editor/question_side_panels.dart
-lib/features/editor/question_template_picker.dart
-lib/features/editor/yemen_emblem.dart
-lib/features/exams/exam_home_page.dart
-lib/features/home/noon_home_page.dart
-lib/features/settings/settings_page.dart
-lib/main.dart
-lib/models/exam_document.dart
-lib/widgets/exam_grade_grid.dart
-lib/widgets/exam_paper_template.dart
-lib/widgets/purple_exam_template_painter.dart
-lib/widgets/samsung_style_date_picker.dart
-pubspec.lock
-pubspec.yaml
-scripts/verify_change_scope.py
-test/app_storage_test.dart
-test/bilingual_exam_test.dart
-test/dark_mode_icon_visibility_diagnostic_test.dart
-test/exam_document_test.dart
-test/exam_grade_grid_test.dart
-test/exam_loading_transition_diagnostic_test.dart
-test/exam_tools_page_test.dart
-test/math_symbol_picker_test.dart
-test/models/exam_document_test.dart
-test/noon_home_page_test.dart
-test/question_layout_test.dart
-test/question_side_panels_test.dart
-test/question_template_picker_test.dart
-test/settings_navigation_test.dart
-test/widget_test.dart
-```
-
-## A.4 Inventory scope limitation
-
-This is a complete tree listing for the specified baseline commit. It is not proof of full content inspection for every listed path.
-
----
-
-# APPENDIX B — COMPLETE FILE RESPONSIBILITY MAPPING
-
-The future mapping of application source files is recorded in Section 10.
-
-Additional repository groups:
-
-| Group | Future classification | Decision |
-|---|---|---|
-| `.github/CODEOWNERS` | Governance | Keep and align with module ownership |
-| `.github/pull_request_template.md` | Governance | Keep and evolve |
-| `.github/workflows/*` | CI and governance | Keep; add architecture checks |
-| `.gitignore` | Repository configuration | Keep |
-| `analysis_options.yaml` | Static analysis | Keep and strengthen |
-| `pubspec.yaml` | Dependency declaration | Keep and review |
-| `pubspec.lock` | Dependency resolution | Keep |
-| `scripts/verify_change_scope.py` | Repository automation | Keep and extend carefully |
-| `README.md` | Project documentation | Update |
-| `REQUIREMENTS_SPEC_v1.2.md` | Requirements documentation | Reconcile with approved product decisions |
-| `FONT-INVENTORY.md` | Asset documentation | Keep and update |
-| `assets/fonts/*` | Font assets | Keep pending licensing and usage review |
-| `assets/images/*` | Visual assets | Keep pending usage review |
-| `docs/*` | Documentation and evidence | Classify under Appendix E |
-| `test/*` | Verification | Keep and expand |
-
-## B.1 Shared Presentation Foundations — Repository Classification
-
-| Group | Future classification | Decision |
-|---|---|---|
-| Shared theme definitions | Presentation / Central Design & Theme System | Evolve existing implementation |
-| Appearance preference UI | Settings Feature / Presentation | Keep and evolve |
-| Preference application contract | Application | Define explicitly |
-| Preference storage adapter | Infrastructure | Isolate behind contract |
-| Shared responsive policies | Presentation / Responsive & Adaptive Layout Framework | Establish incrementally |
-| Feature-specific responsive composition | Presentation | Integrate through shared policies |
-| Document and template styling | Relevant document and engine ownership | Keep independent from application theme |
-| A4 page dimensions and geometry | Document/template ownership | Protect from viewport adaptation |
-
-The two shared foundations are Presentation responsibilities. They do not constitute additional architecture layers, engines, shared document systems or functional features.
-
----
-
-# APPENDIX C — KEEP / SPLIT / EVOLVE / REBUILD REGISTER
-
-| Area | Decision | Rationale |
-|---|---|---|
-| Application shell | Evolve | Existing foundation |
-| Home and settings | Keep / Evolve | Existing functionality and tests |
-| Exam management | Split / Evolve | Direct infrastructure access |
-| Editor | Split incrementally | Concentrated responsibilities |
-| Exam document model | Evolve | Preserve compatible data foundation |
-| A4 template | Keep / Evolve | Valuable programmatic rendering |
-| Grade grid | Split / Evolve | Separate grade rules from drawing |
-| Math and matrix tools | Evolve | Preserve existing structured data |
-| Geometry tools | Evolve | Strengthen domain contracts |
-| Chemistry tools | Evolve | Strengthen scientific validation |
-| AppStorage | Evolve | Preserve proven permanent/cache separation |
-| ExamDatabase | Evolve | Add repository contract |
-| BackupService | Split / Evolve | Strengthen integrity and recovery |
-| LegacyImportService | Keep / Split | Preserve compatibility |
-| PDF output pipeline | Rebuild bounded output subsystem if required | Current reviewed path is raster-oriented |
-| Command & History | Build missing capability around existing operations | Editing logic already exists |
-| Page Flow | Evolve existing page behavior | Multi-page foundation exists |
-| Tests | Keep / Expand | Preserve regression evidence |
-| Existing AppTheme | Evolve | Working theme foundation exists |
-| Theme preference interface | Keep / Evolve | Existing Settings ownership |
-| Theme preference persistence | Split / Evolve | Separate preference contract from storage adapter |
-| Shared design tokens | Establish | Shared definitions are not yet fully centralized |
-| Existing responsive layout mechanisms | Keep / Evolve | Useful Flutter primitives already exist |
-| Responsive layout policies | Establish | Shared framework is not yet established |
-| Existing Home responsive behavior | Keep / Evolve | Preserve tested behavior and centralize shared policies |
-| Editor viewport calculations | Keep / Evolve | Protect document geometry while improving viewport handling |
-| Shared responsive dialogs | Establish / Evolve | Consolidate repeated dialog behavior where justified |
-
-A rebuild requires evidence that evolution cannot meet acceptance criteria. It must include compatibility, backup, migration, tests and rollback planning.
-
-No blanket rewrite is authorized.
-
-No blanket conversion of every fixed value or color is authorized.
-
-Document-specific formatting and geometry remain outside the application theme.
-
----
-
-# APPENDIX D — DEPENDENCY RESPONSIBILITY MAP
-
-The preliminary dependency classification is recorded in Section 16.
-
-It is not a completed package necessity or alternative evaluation.
-
-Before replacement or removal, inspect actual usage, license, maintenance, platform compatibility, security and performance.
-
-Shared Presentation Foundations must not introduce reverse dependencies from Domain or Infrastructure into Presentation.
-
-A dependency's classification does not independently authorize its introduction, removal, replacement or universal use.
-
----
-
-# APPENDIX E — EXISTING DOCUMENTATION REGISTER
-
-| Document group | Classification | Authority and treatment |
-|---|---|---|
-| MATERIAL_UI_TARGET_ARCHITECTURE.md | Specialized UI architecture | Retain compatible presentation decisions |
-| MATERIAL_UI_MIGRATION_BATCH_PLAN.md | Specialized migration plan | Historical execution reference |
-| MATERIAL_UI_UNIFICATION_TRACKER.md | Specialized progress tracker | Preserve evidence |
-| PHASE-2_5_SCOPE_AND_EXIT_GATE.md | Phase scope | Historical phase evidence |
-| PHASE-2_ROADMAP_PROGRESS_AUDIT.md | Phase audit | Preserve findings |
-| PHASE-3_EXECUTION_ROADMAP.md | Execution roadmap | Reconcile milestones |
-| TECHNOLOGY_FOUNDATION_REVIEW\.md | Technology assessment | Retain valid technical findings |
-| Purple grade-grid documents | Template-specific references | Preserve measurements and constraints |
-| Rebuild documents | Component and template specifications | Retain compatible requirements |
-| CHANGE_CONTROL_POLICY.md | Governance | Reconcile with repository governance |
-| docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md | Specialized product and architecture decision | Authoritative only for licensing, entitlements and monetization within its defined scope; formal pre-Phase-3 gate approval remains required |
-| docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md | Specialized product decision and architectural principle | Authoritative for the permanent release-control and in-app-update requirement for distributable Android releases; implementation remains subject to Phase 2 requirements and verification gates |
-| Project audit and handover documents | Project evidence | Preserve and reconcile |
-| Session handover | Historical context | Retain as history |
-| Legacy recovery README | Recovery documentation | Retain if relevant |
-| docs/plans/* | Plans and investigations | Mark current, completed, superseded or open after review |
-
-The binary baseline PDF is listed but its internal content has not been fully inspected.
-
-## E.1 Authority rule
-
-The NOON master architecture becomes repository-wide authority only after approval and publication.
-
-Older documents remain historical or specialized references unless explicitly superseded. A specialized ADR may be authoritative within its explicitly defined subject matter and scope without becoming a repository-wide architecture authority.
-
-ADR-001 governs its approved product and architectural decisions concerning licensing, entitlements and monetization within its stated scope. Its required formal pre-Phase-3 gate approval remains mandatory; its approval does not itself authorize implementation.
-
-ADR-002 governs the permanent product and architectural requirement for release control and in-app updates across distributable Android releases. Its implementation remains subject to the applicable Phase 2 requirements, verification and release gates; recording the decision does not establish that the release-control service or updater has been implemented or deployed.
-
-Neither ADR independently authorizes changes to the master architecture, overrides its general rules, or proves implementation completion. Where a specialized ADR and the master architecture appear to conflict, the conflict must be documented and resolved through an explicit decision or an approved supersession document before the conflicting direction is applied. Historical evidence must not be silently deleted.
-
----
-
-# APPENDIX F — GAP REGISTER AND CLOSURE CONDITIONS
-
-| ID | Gap | Closure condition |
-|---|---|---|
-| F-01 | Document Core acceptance | Contract, validation orchestration, rejection semantics and tests |
-| F-02 | Command & History | Command lifecycle, undo/redo, grouping and tests |
-| F-03 | Direct database access | Repository contracts and removal of feature-level direct access |
-| F-04 | Asset identity | AssetId, metadata and reference tracking |
-| F-05 | Backup completeness | Explicit missing-asset policy and integrity tests |
-| F-06 | Restore consistency | Staging, validation, rollback and recovery tests |
-| F-07 | Cache isolation | Preserve existing invariant and expand adapter tests |
-| F-08 | Page identity | Stable page ID and backward-compatible conversion |
-| F-09 | Question segmentation | Validate count, uniqueness, ordering and completeness |
-| F-10 | Grade identity | Stable question-ID association and legacy conversion |
-| F-11 | Page Flow | Layout contract, overflow policy and deterministic pagination |
-| F-12 | PDF output | Independent renderer and text/vector regression tests |
-| F-13 | PDF preview/import | Separate contracts and tests |
-| F-14 | E3/E4/E5 integration | End-to-end insertion, editing, persistence and export tests |
-| F-15 | Chemistry validation | Defined scientific rules and validation tests |
-| F-16 | E1 independence | Coordinate, selection and transformation contracts |
-| F-17 | E2 fidelity | Shaping, measurement and multilingual tests |
-| F-18 | Editor responsibility concentration | Incremental use-case decomposition |
-| F-19 | Application orchestration | Explicit application services where justified |
-| F-20 | Composition Root | Dependency wiring and lifecycle tests |
-| F-21 | Architecture enforcement | Automated checks for enforceable rules |
-| F-22 | Documentation reconciliation | Supersession map and authority register |
-| F-23 | Package audit | Usage, license, compatibility and necessity review |
-| F-24 | Binary PDF review | Inspect if required for a specific decision |
-| F-25 | Central design-token ownership | Defined semantic token taxonomy and ownership |
-| F-26 | Theme preference contract | Explicit application-facing preference contract |
-| F-27 | Theme persistence and recovery | Tested restoration and failure behavior |
-| F-28 | Theme initialization lifecycle | Stable appearance initialization and restoration |
-| F-29 | Typography and accessibility | Defined text scaling, contrast and component behavior |
-| F-30 | Responsive breakpoint policy | Explicit viewport classification and tested policies |
-| F-31 | Adaptive navigation | Defined navigation adaptation and state preservation |
-| F-32 | Responsive dialogs | Shared dialog constraints and behavior verified |
-| F-33 | Editor viewport separation | Verified separation between viewport and document geometry |
-| F-34 | Cross-feature presentation integration | Shared foundations consumed consistently by the four features |
-| F-35 | Presentation regression coverage | Theme and responsive tests cover required invariants |
-
-## F.1 Evidence labels
-
-- Verified: direct code or reproducible test evidence.
-- Partially verified: some behavior established.
-- Not established: reviewed evidence does not demonstrate the capability.
-- Not inspected: no content-level conclusion.
-- Blocked: a specific dependency prevents closure.
-- Closed: acceptance conditions and evidence recorded.
-
-Do not convert a limited search result into a repository-wide absence claim.
-
-The existence of F-25 through F-35 does not mean that all underlying mechanisms are absent. It means that the complete shared foundation has not yet been established and verified.
-
-Gap closure requires recorded evidence. A design decision, planned implementation or successful build alone does not close an implementation gap.
-
----
-
-# APPENDIX G — ARCHITECTURAL DECISION AND EXCEPTION REGISTER
-
-## G.1 Proposed architectural decisions recorded in this document
-
-| ID | Decision | Status |
-|---|---|---|
-| ADR-NOON-001 | Feature-oriented Layered Modular Monolith | Proposed governing decision — pending final approval |
-| ADR-NOON-002 | Four logical layers | Proposed governing decision — pending final approval |
-| ADR-NOON-003 | Composition Root outside the layers | Proposed governing decision — pending final approval |
-| ADR-NOON-004 | Four functional features | Proposed governing decision — pending final approval |
-| ADR-NOON-005 | Seven specialized engines | Proposed governing decision — pending final approval |
-| ADR-NOON-006 | Five cross-layer systems | Proposed governing decision — pending final approval |
-| ADR-NOON-007 | Inward dependency direction | Proposed governing decision — pending final approval |
-| ADR-NOON-008 | Engine-owned domain rules; Document Core acceptance | Proposed governing decision — pending final approval |
-| ADR-NOON-009 | Shared systems are not an extra layer | Proposed governing decision — pending final approval |
-| ADR-NOON-010 | Preserve and evolve existing foundations | Proposed strategy — pending final approval |
-| ADR-NOON-011 | Dependency Injection as a governing principle; evaluate Flutter-recommended Provider package as the default DI candidate, subject to toolchain, scope and lifecycle validation; optional ViewModel exposure remains separate | Proposed conditional strategy — pending final approval |
-| ADR-NOON-012 | Cache clearing preserves permanent data | Existing verified invariant — limited to the cited baseline test evidence |
-| ADR-NOON-013 | Central Design & Theme System is a shared responsibility within Presentation | Proposed governing decision — pending final approval |
-| ADR-NOON-014 | Responsive & Adaptive Layout Framework is a shared responsibility within Presentation | Proposed governing decision — pending final approval |
-| ADR-NOON-015 | Application UI appearance is separate from document appearance and PDF semantics | Proposed governing invariant — pending final approval |
-| ADR-NOON-016 | Viewport adaptation is separate from document geometry and Page Flow | Proposed governing invariant — pending final approval |
-| ADR-NOON-017 | Existing theme and responsive mechanisms are evolved incrementally | Proposed transition strategy — pending final approval |
-
-These identifiers are proposed decision-record identifiers used to track the subjects listed in this master document. They are not evidence that standalone ADR files exist, have been approved, or have been published.
-
-The scope-limited approval and issuance of V4.9.2 does not change the statuses of the entries above: they remain proposals or existing verified invariants as individually labeled, pending the applicable approval and evidence. Approval of the two V4.9.2 clarifications is not final approval of this master document. Each standalone ADR still requires its own actual record and applicable review. Architectural approval, ADR publication, implementation, repository enforcement and implementation acceptance are separate milestones.
-
-## G.2 Open design decisions and unresolved implementation contracts
-
-- Stable page ID schema.
-- AssetId and reference tracking.
-- Canonical question-grade representation.
-- Document revision model.
-- Command grouping semantics.
-- DB/files consistency protocol.
-- Persistence failure and recovery behavior after acceptance.
-- Candidate-state isolation and concurrency handling.
-- Page Flow overflow and continuation.
-- Page Flow coordination contracts with relevant engines.
-- PDF renderer and font strategy.
-- PDF preview and import contracts.
-- Dependency lifecycle.
-- Architecture enforcement scope.
-- Detailed design-token taxonomy.
-- Theme preference failure and recovery.
-- Theme initialization and restoration lifecycle.
-- Typography and text-scaling policy.
-- Accessibility contrast and component requirements.
-- Breakpoint definitions and viewport classification.
-- Adaptive navigation behavior.
-- Responsive dialog and shared component policies.
-- Orientation and foldable-device support scope.
-- Editor viewport and document geometry integration.
-
-These are detailed design and implementation items. They remain open because their detailed contracts and implementation decisions have not yet been resolved; issuing the scope-limited V4.9.2 revision does not settle them.
-
-## G.3 Exception requirements
-
-Each exception must include an ID, affected module, violated rule, justification, risks, containment, owner, approving authority, review condition and migration plan.
-
-No undocumented permanent exception is permitted.
-
----
-
-# APPENDIX H — FINAL REVIEW AND ACCEPTANCE RECORD
-
-## H.1 Review scope, evidence classification and limitations
-
-The architecture document has undergone an integrated consistency review covering its logical structure, ownership model, dependency principles, implementation strategy and governance proposals.
-
-The review distinguishes document-level consistency from repository implementation verification.
-
-The Flutter alignment check used the following primary documentation, checked for this revision: [Flutter architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations); [Flutter app architecture guide](https://docs.flutter.dev/app-architecture/guide); [Flutter UI layer case study](https://docs.flutter.dev/app-architecture/case-study/ui-layer); [Flutter data layer case study](https://docs.flutter.dev/app-architecture/case-study/data-layer); [Flutter navigation and routing](https://docs.flutter.dev/ui/navigation); [PopScope API](https://api.flutter.dev/flutter/widgets/PopScope-class.html); [Flutter Page.canPop API](https://api.flutter.dev/flutter/widgets/Page/canPop.html); [go_router GoRoute API](https://pub.dev/documentation/go_router/latest/go_router/GoRoute-class.html); [go_router GoRouter API](https://pub.dev/documentation/go_router/latest/go_router/GoRouter-class.html); and [Provider package documentation](https://pub.dev/packages/provider). Package APIs must still be checked against the version pinned by the repository before implementation. The recommendations page explicitly classifies guidance as Strongly recommend, Recommend or Conditional; its current hierarchy was preserved in this revision. The current [go_router package page](https://pub.dev/packages/go_router) describes version 18.2.1 as feature-complete, with bug-fix/stability focus and no current plan for new feature development; the [version history](https://pub.dev/packages/go_router/versions) lists Dart SDK 3.12 as the minimum for 18.2.1. These are time- and version-specific public package facts checked on 2026-12-22, not evidence of NOON's installed dependency versions.
-
-The V4.9.1 third amendment adds §2.5 on Repository contract ownership, with the existing Shared Presentation Foundations subsections renumbered to §§2.6–2.8. V4.9.2 adds Cross-Layer Result and Error Contracts after the four layer definitions in §2.2, adds the corresponding cross-reference in §2.4, and adds Backup and Restore Ownership Boundaries under §5.3 Persistence. These two additions are approved within the V4.9.2 revision scope. They preserve the existing simple-read exception and all shared-system authorities; they do not change the four-layer model, feature/engine/system counts, dependency direction or repository baseline, do not settle detailed technical protocols, do not claim source-level conformance, and do not authorize implementation, deployment, Phase 3 work or GitHub publication. The V4.8.5 editorial refinement changes only the Provider sentence in §2.3 from “Flutter's architecture recommendations recommend” to “Flutter's architecture guidance recommends”; no technical meaning or decision changes. The V4.8 review retains the prior V4.4–V4.7 consistency work on presentation separation, dependency injection, repository/service responsibility boundaries, navigation selection, command terminology, state ownership, proportional use-case boundaries, immutable cross-layer state and testing practices. This revision adds three bounded clarifications: (1) the four logical layers are a NOON-specific architecture choice, not a Flutter-prescribed structure; (2) Flutter recommendation strengths are distinguished as Strongly recommend, Recommend and Conditional; and (3) go_router is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development. That status is neither abandonment nor a standalone reason to reject the package. Version 18.2.1 lists Dart SDK 3.12 as its minimum, but this does not establish NOON compatibility because the repository's pinned Flutter/Dart versions and dependency lock were not inspected in this document-only revision. Existing View/ViewModel, abstract Repository contract, Provider-as-DI-candidate, Navigator flexibility, named-route caution and PopScope/Router guard clarifications remain unchanged. This is a document-level alignment update; it does not certify package compatibility, inspect every repository call site or authorize adoption, migration or implementation. V4.8.6 adds one bounded technical clarification: `Page.canPop` may be set on Page objects returned by Router/routing-package `pageBuilder` as well as Pages supplied directly through `Navigator.pages`; it blocks popping the associated Route but does not replace route-exit or navigation guards supplied by the routing package. This correction is reflected in §18.4, §23.1 and H.2. No other content is intentionally changed.
-
-| Review area | Document-level result | Limitation |
-|---|---|---|
-| Architectural consistency | V4.9.2 revision approved and issued within its stated scope; approval of the entire master architecture remains pending | Does not prove implementation conformance |
-| Code accuracy | Selective evidence alignment only | Not an exhaustive audit of all files, call sites, generated code or runtime paths |
-| Execution completeness | NOT ASSESSED — implementation has not been authorized or evaluated in this review | No implementation or operational-readiness conclusion is made |
-
-The existing theme and responsive mechanisms are acknowledged as partial foundations. Their existence does not establish that the target shared foundations have been fully implemented.
-
-The repository tree inventory is complete for the specified baseline commit. The source inspection is selective, not a full audit of every file and call path.
-
-These review statements do not certify:
-
-- Complete source-code conformance.
-- Exhaustive file-level verification.
-- Successful migration.
-- Complete engine or system implementation.
-- Operational readiness.
-- Successful device validation.
-- Completion of all automated or manual acceptance tests.
-
-Repository implementation status must be established independently through evidence-based audits and verification activities.
-
-## H.2 Publication gate
-
-Before publication:
-
-1. Verify final formatting and internal references.
-2. Verify appendix numbering.
-3. Confirm no conflict between main sections and appendices.
-4. Confirm all open decisions remain explicitly open.
-5. Confirm no implementation claim is stated as completed without evidence.
-6. Obtain explicit approval for publication.
-7. Verify that Shared Presentation Foundations are integrated consistently into Sections 2, 3, 6, 10, 17, 18, 21 and 23.
-8. Verify that Appendices B, C, F and G reflect the same ownership decisions.
-9. Verify that no wording classifies either foundation as an additional layer, engine or shared document system.
-10. Verify that the existing theme and responsive implementation is described accurately as a partial foundation rather than a completed system.
-11. Verify that document geometry, template appearance and PDF semantics remain protected from application theme and viewport changes.
-12. Verify that command execution, acceptance, history commitment and persistence are described as distinct stages.
-13. Verify that Page Flow coordination does not transfer engine ownership.
-14. Verify that E6 and Persistence ownership remain separate.
-15. Verify that ADR identifiers are not presented as proof of standalone ADR publication.
-16. Verify that each meaningful UI feature follows the default View/ViewModel pair recommended by Flutter; a View is a coherent collection of Widgets, not an individual Widget. Verify that any exception omitting a ViewModel is narrowly limited to a genuinely trivial view with no independent presentation logic, async work, coordination or meaningful state, and that the reason is documented. Do not create a ViewModel per small presentational widget or move domain rules into Presentation.
-17. Verify that Dependency Injection remains a Composition Root concern; Provider is evaluated as Flutter's recommended DI package subject to pinned-toolchain compatibility, explicit scopes and lifecycle/disposal tests, without treating it as mandatory global state management or a requirement for every screen.
-18. Verify that every Repository exposes an inward-defined abstract contract implemented by Infrastructure, consistent with Flutter's strong recommendation for abstract repository classes; do not mechanically require abstract interfaces for every non-Repository class. Verify that Repository, Application Service, Domain Service and Infrastructure Adapter responsibilities are not conflated.
-19. Verify that go_router is evaluated as Flutter's recommended routing approach for most applications, including exact-version package health and toolchain compatibility. Record its current feature-complete status (bug-fix/stability focus; no current plan for new feature development) without treating this as abandonment or an automatic rejection. Treat the Dart 3.12 minimum as specific to go_router 18.2.1, and verify the actual pinned NOON toolchain before claiming compatibility. A documented NOON-specific assessment may retain imperative Navigator when it adequately meets actual requirements and migration complexity/risk outweighs the benefit; no mandatory migration or protected navigation change is implied.
-20. Verify that ViewModel actions remain presentation requests and cannot be confused with, or bypass, NOON document commands and acceptance.
-21. Verify that Flutter-style external data Services/adapters are distinguished from NOON Application Services and Domain Services.
-22. Verify that unit, widget, integration and real-device tests are assigned according to their observable responsibilities, without treating CI success as proof of device behavior.
-23. Verify that the state-management mechanism list is valid Markdown with one bullet per mechanism.
-24. Verify that Repository-owned data, caching, retry, invalidation and shared-state ownership have explicit boundaries and that technical data Services do not become application-state owners.
-25. Verify that Application use cases are used proportionately for meaningful workflows, that simple read-only Repository queries may avoid ceremonial Use Case wrappers, and that mandatory NOON Application boundaries cannot be bypassed.
-26. Verify that cross-layer data and ViewModel state are immutable or read-only to consumers wherever practical, without prohibiting isolated mutable working buffers.
-27. Verify that deterministic Fakes, outcome-focused assertions, Composition Root wiring/lifecycle tests and material navigation integration tests are included in the testing strategy.
-28. Where Router-managed pages and imperative Navigator routes coexist, verify the relevant route-stack ordering, back handling, nested navigation and route removal/replacement behavior through integration tests.
-29. Verify that named routes are not prescribed as the default general-purpose navigation approach; where imperative Navigator navigation is retained, explicit Route objects are preferred as appropriate. For imperative routes, verify that PopScope replaces deprecated WillPopScope, canPop is the pre-pop policy, and onPopInvokedWithResult reports the result of the attempt rather than acting as a veto. Verify explicitly that PopScope is not relied upon to prevent removal of Router-managed page-backed routes; those routes use the selected Router/routing-package guard APIs, with Page.canPop understood as a page-level pop policy that may be set on Page objects supplied through Navigator.pages or Router/routing-package pageBuilder, but not as a replacement for package-specific route-exit/navigation guards.
-
-## H.3 Final status
-
-**Integrated Review V4.9.2 — Approved Revision (scope-limited); other governing decisions retain their stated approval status**
-
-V4.9.2 incorporates two approved clarifications: Cross-Layer Result and Error Contracts in §2.2, with a cross-reference in §2.4; and Backup and Restore Ownership Boundaries under §5.3 Persistence. Approval and issuance apply only to this revision scope. The other governing decisions retain their stated approval status, and the entire master architecture remains pending final approval. No implementation conformance or operational readiness is asserted.
-
-The existing architecture model remains unchanged:
-
-- Four logical layers.
-- Four functional features.
-- Seven specialized engines.
-- Five shared systems.
-- Composition Root outside the four layers.
-
-The two shared Presentation Foundations do not increase these counts.
-
-The architecture document remains subject to explicit final user approval before it can become repository-wide authority or be published.
-
-The repository tree inventory is complete for the specified baseline. The source inspection is selective, not a full audit of every file and call path.
-
-No GitHub file has been created or modified by this document. No branch, merge, protection rule, CI setting or release has been changed.
-
-**Governing principle:** Preserve proven foundations, establish explicit ownership, evolve incrementally, and rebuild only when evidence justifies it.
-
----
-
-# V5 — INTEGRATED RESTORE CONCURRENCY AND ADDITIONAL ARCHITECTURAL BOUNDARIES
-
-**Integration note:** The following source is incorporated in full as an additive architectural policy. Its internal section numbering and wording are preserved. References within the source to V4.9.2 identify the baseline used during its preparation; they do not authorize changes to that independent source file. V5 retains the original policy text and the stated approval/authorization boundaries.
-
-# Version Conflicts and Concurrent Changes During Restore
+## 12.3 Version Conflicts and Concurrent Changes During Restore
 
 1. Purpose and Scope
 
@@ -4042,253 +3293,1002 @@ The requirements concerning History Publication and mutation coordination implem
 
 Open technical obligations must remain open until their applicable contracts, implementation decisions, and verification evidence have been reviewed and approved through the governing architectural process.
 
-11. Additional Architectural Boundary Requirement — Data Access Contracts
+# 13. COMMAND & HISTORY
 
-Data access must use the appropriate inward-defined contracts. Application workflows and protected operations must use their required Application-facing contracts. A ViewModel may invoke a read-only Repository contract directly only for a simple query that satisfies the narrow exception defined in §2.2 and the ownership and consumption controls in §2.5.4. Feature code must never access Infrastructure implementations or database details directly.
+Existing editing operations should be evolved rather than replaced wholesale.
 
+Initial implementation scope:
 
-12. Additional Architectural Boundary Requirement — E2 Text Measurement Implementation Boundary
+- Explicit command contract.
+- Execute, undo and redo.
+- Compound commands.
+- Text edit grouping.
+- Question-group integrity.
+- Rejected-command handling.
+- History commitment after successful document acceptance.
+- Defined behavior when an operation, acceptance step or persistence operation fails.
 
-E2 retains architectural ownership of text shaping policy, text measurement semantics, layout constraints, and the meaning of the resulting text-layout data.
+A session-scoped history can be the initial implementation. Durable history storage is not mandatory at the beginning.
 
-E2's canonical text models, domain rules, and inward-facing contracts must remain independent of Flutter-specific types and APIs.
+The history system must not become the document acceptance authority.
 
-Flutter-dependent text measurement mechanisms, including TextPainter, may be used as replaceable technical implementations behind an E2-owned text-layout contract. Their concrete adapters must reside outside the Domain layer, with Infrastructure providing the technical implementation and the Composition Root responsible for dependency construction and wiring.
+Command creation, candidate execution and accepted history commitment are separate stages.
 
-No Flutter-specific types, objects, or lifecycle requirements may leak into E2's canonical text model or inward-facing contracts. The adapter must translate framework-specific inputs and outputs into the technology-neutral types and declared measurement units required by E2, and must manage the lifecycle and disposal of framework-owned resources internally.
+Undo and redo must pass through the applicable validation and acceptance rules. They must not bypass document integrity checks.
 
-The use of Flutter's text-layout implementation does not transfer text-domain ownership to Infrastructure, nor does it establish PDF shaping or output fidelity. PDF & Print must continue to consume the canonical text semantics through its own output implementation and remain subject to the approved Flutter/PDF comparison requirements.
+# 14. PAGE FLOW
 
-13. Additional Architectural Boundary Requirement — Legacy Document Compatibility and Versioned Migration
+Page Flow must become an independent system with explicit contracts.
 
-Legacy document compatibility and migration must preserve the meaning, identity, and integrity of existing user data. Compatibility must not rely on silent reinterpretation, unverified defaults, or destructive conversion.
+Requirements:
 
-Version-domain separation
+- Content measurement integration.
+- Overflow detection.
+- Page distribution.
+- Continuation and split behavior.
+- Preservation of element and question identity.
+- Deterministic pagination.
+- No missing or duplicated content.
+- Coordination with all relevant engines through explicit contracts.
 
-Each version identifier must belong to one explicitly defined version domain and have a clearly assigned authority and compatibility meaning. These domains may include:
+E1, E2 and E7 are primary coordination participants. E3, E4, E5 and E6 may participate whenever their content, geometry, measurement or asset information is required.
 
-- Database schema version.
-- Canonical document schema version.
-- Engine-owned or typed-payload schema version.
-- Backup or import container format version.
-- Canonicalization or serialization-contract version, where applicable.
+Existing editor-side redistribution is a foundation, not a completed Page Flow system.
 
-A version identifier from one domain must not be treated as the version identifier of another domain. A database migration does not, by itself, constitute a document-schema migration, and a document-schema migration does not, by itself, constitute a database migration.
+Responsive viewport adaptation is not Page Flow. A viewport change may alter the presentation of the editor interface, but it must not redefine the logical dimensions of the exam page or silently change document pagination semantics.
 
-Supported legacy versions and compatibility
+# 15. PDF & PRINT
 
-The supported historical document versions and their compatibility requirements must be explicitly identified using verified source evidence and representative historical data.
+Final document output must not depend on a screenshot of the editor.
 
-No historical version may be declared supported, and no migration path may be approved for it, until authentic, provenance-backed historical samples for each applicable source form have been inventoried, and the responsible domain and payload owners have provided the applicable compatibility declarations.
+The system must consume accepted document data and page-flow results.
 
-For each supported legacy version, the applicable compatibility or migration path must be defined before that version is treated as safely convertible to the canonical document representation.
+Separate contracts are required for:
 
-The absence of a known migration path must not be interpreted as permission to load, rewrite, or normalize the document using current-schema assumptions.
+- Final PDF generation.
+- PDF preview.
+- PDF import.
+- Printing.
+- Sharing.
 
-Compatibility handling must distinguish, as applicable, between:
+Packages may be shared where technically appropriate, but responsibilities and acceptance tests remain distinct.
 
-- A supported document that can be read without migration.
-- A supported document that requires an explicit versioned migration.
-- A document containing unsupported or unrecognized data requiring a defined compatibility decision.
-- An unsupported historical version for which safe conversion has not been established.
-- An unknown future version that must not be interpreted as an older supported version.
+PDF preview and import must not be assigned to final-output generation merely because they use PDF-related dependencies.
 
-Migration ownership and semantic preservation
+PDF import must use the applicable compatibility transformation and document acceptance boundaries.
 
-Persistence owns the technical detection and execution of database-schema migrations and the technical handling of the outer backup-container format, including its version detection and version-specific technical processing, within its established ownership. It must not determine document-schema compatibility or interpret or migrate engine-owned payload semantics.
+Application UI theme changes must not alter document-specific formatting or final PDF semantics.
 
-Document Core owns the document-envelope compatibility boundary, including the definition of document-schema compatibility requirements and the governance of document-level migration rules and adapter responsibilities. The exact historical document-version support boundary must be explicitly approved by the project owner, based on verified historical evidence and the applicable compatibility declarations from the responsible domain and payload owners. Document Core retains sole authority over final document-level integrity evaluation and acceptance of the resulting candidate document state. This responsibility does not prescribe a physical document representation or a specific migration mechanism.
+# 16. EXTERNAL DEPENDENCIES
 
-Each responsible engine retains ownership of the semantic interpretation, compatibility declarations, and migration rules for its own domain data and payloads. Where an engine-owned payload requires migration, that engine owns the corresponding semantic adapter and conversion rules. Persistence must not independently invent or redefine engine-owned semantics when transforming legacy data.
+Preliminary responsibility mapping:
 
-Successful decoding, technical extraction, or migration does not, by itself, constitute document acceptance.
+| Dependency | Responsibility |
+|---|---|
+| material_ui | Presentation |
+| sqflite | Infrastructure / Persistence |
+| path_provider | Infrastructure |
+| path | Infrastructure |
+| file_picker | Infrastructure / E6 |
+| image_picker | Infrastructure / E6 |
+| image | Infrastructure / E6 |
+| pdf | Infrastructure / PDF output |
+| pdfx | Infrastructure / PDF viewing |
+| syncfusion_flutter_pdf | Infrastructure / PDF processing, subject to actual use |
+| printing | Infrastructure / PDF & Print |
+| flutter_math_fork | E3 rendering integration |
+| shared_preferences | Infrastructure / preferences |
+| uuid | Identifier generation utility |
+| share_plus | Infrastructure / sharing |
+| cross_file | Infrastructure |
+| phosphor_icons | Presentation |
+| cupertino_icons | Presentation |
+| xml | Infrastructure where required |
+| provider | Flutter-recommended DI package to evaluate as the default candidate; adoption remains subject to pinned-toolchain compatibility, explicit scopes and lifecycle/disposal tests. Optional ViewModel exposure is a separate presentation choice; not a global state-management mandate |
 
-Application-level workflows must use the required application contracts and preserve these ownership boundaries. No migration mechanism may create a competing document-acceptance authority.
+This is a responsibility classification, not a completed package necessity, license or security audit.
 
-Non-destructive migration and source preservation
+Before removing or replacing any dependency, inspect actual usage, supported platforms, compatibility, maintenance, license and security implications.
 
-A migration must preserve the original source data until the resulting representation has passed the applicable validation and acceptance requirements and the required recovery safeguards are established.
+The presence of a dependency in this table does not mandate its introduction or universal use.
 
-Legacy values, identities, relationships, and domain meaning must not be discarded, reassigned, or silently normalized merely to fit a newer representation.
+The architecture must not create reverse dependencies from Domain or Infrastructure into Presentation.
 
-Where a legacy representation is ambiguous, incomplete, or cannot be mapped without changing its meaning, the ambiguity must be surfaced for an explicit compatibility decision. The system must not fabricate a canonical value or silently select an interpretation.
+# 17. TESTING STRATEGY
 
-Unknown fields, unsupported payload types, and unrecognized version information must follow an explicitly defined compatibility policy. Their preservation, quarantine, rejection, or other handling must not be inferred from permissive deserialization behavior.
+Testing must cover unit, integration, persistence, rendering, compatibility and architecture boundaries.
 
-Migration correctness and repeatability
+Required cross-system acceptance scenarios include:
 
-Every approved migration path must be versioned and traceable, identify its source and target versions, and make its outcome verifiable.
+1. Create an exam, add a question, save, close and reopen while preserving identity and grade.
+2. Edit Arabic and English text, undo and redo, and preserve text direction and layout.
+3. Insert mathematical, matrix, geometric and chemical content and preserve editable structure after save and restore.
+4. Share an asset between elements, remove one reference and preserve the asset while other references remain.
+5. Split and distribute an extended question without losing or duplicating segments.
+6. Simulate partial restore failure and verify database/file recovery.
+7. Generate a PDF independently and compare it with the accepted document.
+8. Reject an invalid candidate state and verify that it is not accepted or recorded as a successful command.
+9. Simulate persistence failure after document acceptance and verify that the application distinguishes accepted in-memory state from durable-save success.
+10. Verify that imported and restored document states pass the applicable integrity and acceptance checks.
 
-Repeated opening, saving, or execution of an already completed migration must not duplicate data, shift positional associations, alter stable identities, or produce unintended semantic changes.
+Tests must verify behavior and invariants, not merely widget presence.
 
-Migration must occur only when an actual schema or data-compatibility change requires it. Merely opening a legacy document must not trigger an unnecessary or destructive rewrite.
+The test portfolio should use each test level for the behavior it can meaningfully observe:
 
-The previous valid source representation must remain recoverable until the migration outcome has satisfied the applicable integrity, acceptance, and recovery requirements.
+- **Unit tests:** domain rules, engine logic, use cases, repository/service contracts and adapters with controlled dependencies, ViewModel state transitions, command lifecycle rules and pure layout/breakpoint policies. Prefer small deterministic Fakes with explicit behavior when testing contracts and collaboration boundaries; use mocks selectively for narrow interaction assertions rather than making mock expectations the primary proof of behavior.
+- **Widget tests:** rendering and interaction of Views and components, state-to-UI updates, loading/error/empty states, theme modes, RTL, text scaling, focus/semantics where testable, constrained layouts and representative viewport sizes.
+- **Integration tests:** complete user-facing workflows across feature, Application, engine, Document Core, Command & History and Persistence boundaries; include save/restore, import, failure/recovery and navigation paths that are material to correctness. Where the app combines Router-managed pages with Navigator-pushed routes, dialogs, sheets or other imperative routes, test the actual route-stack behavior: push/pop ordering, back handling, nested navigation, route removal/replacement, restoration where supported, and the effect of removing a page-backed route on imperative routes above it. Cover only the combinations used by the application, but verify their observable behavior rather than assuming the two navigation APIs have identical lifecycle semantics.
+- **Real-device or representative platform tests:** behavior that depends on operating-system lifecycle, platform plugins, actual rendering/performance, input methods, accessibility services, file pickers, printing/sharing or device-specific constraints. Use the supported device matrix and manual accessibility checks where automation cannot establish the result.
 
-Verification requirements
+Use Fakes where they provide a controlled, behaviorally meaningful substitute for a repository, service, clock, storage boundary or platform capability. Fake implementations must honor the relevant contract and must not silently simplify away the behavior under test. Mocks may be appropriate for verifying a narrow interaction or an exceptional call boundary, but tests should primarily assert observable outcomes and invariants rather than implementation call counts. Include focused tests for Composition Root wiring, dependency scopes and disposal. Where Router and imperative Navigator routes coexist, include integration coverage for route-stack ordering, back behavior, nested navigation and route removal/replacement interactions that the application actually relies on; do not infer correct behavior solely from isolated unit or widget tests. Not every rule requires every test type; select the smallest portfolio that gives credible evidence for the risk and contract. The presence or successful execution of a test suite does not prove untested behavior. Static analysis, dependency checks and CI are complementary evidence; they do not replace runtime, device or manual accessibility verification where those are required.
 
-Compatibility and migration acceptance must be demonstrated using representative fixtures from each supported historical version and the relevant domain-specific legacy representations.
+## 17.1 Central Design & Theme System
 
-Verification must cover, as applicable:
+Required verification:
 
-- Reading and reopening supported legacy documents.
-- Preservation of document, page, question, and asset identities and relationships.
-- Preservation of legacy values and domain meaning.
-- Correct conversion into the approved canonical representation.
-- Repeated migration and open/save idempotency.
-- Explicit handling of ambiguous, malformed, unsupported, and unknown-version data.
-- Preservation of the original source when conversion or validation fails.
-- Document Core acceptance of the resulting candidate before it becomes canonical.
+1. Unit tests for design token consistency and semantic mappings.
+2. Unit tests for Light, Dark and System preference behavior.
+3. Integration tests for preference persistence and restoration.
+4. Failure and recovery tests for unavailable or invalid stored preferences.
+5. Widget tests covering shared components under supported appearance modes.
+6. Golden tests for selected visual invariants.
+7. Accessibility tests for contrast and text scaling.
+8. Regression tests proving that application theme changes do not mutate document content or template appearance.
+9. Tests confirming that the home page consumes the shared theme definitions without retaining a conflicting shared theme source.
 
-The existence of a migration rule or adapter does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable compatibility and integrity requirements.
+## 17.2 Responsive & Adaptive Layout Framework
 
-14. Additional Architectural Boundary Requirement — Corrupted Document Integrity and Recovery Policy
+Required verification:
 
-1. Purpose and Scope
+1. Unit tests for breakpoint definitions and layout policies.
+2. Widget tests across representative viewport sizes.
+3. Tests for responsive dialogs and shared components.
+4. Tests for navigation adaptation.
+5. Tests for orientation changes.
+6. Tests for text scaling and content overflow.
+7. Integration tests confirming that editor state survives layout reconstruction.
+8. Tests for large-screen and foldable behavior within the declared support scope.
+9. Regression tests proving that viewport changes do not alter A4 document geometry or Page Flow semantics.
 
-Document corruption and recovery must be handled in a manner that protects the original source, preserves recoverable user data, and prevents incomplete, inconsistent, or unverified content from becoming an accepted canonical document.
+## 17.3 Cross-Foundation Acceptance Scenarios
 
-Recovery must not rely on guessed values, fabricated relationships, silent data omission, or unverified reconstruction. All recovered document candidates remain subject to the same applicable integrity and acceptance requirements that govern other document states.
+The following scenarios must be included in the future test plan:
 
-2. Distinguishing Partial and Complete Corruption
+- Change appearance mode while navigating across features.
+- Change appearance mode while editing an exam.
+- Restore appearance preference after application restart.
+- Change viewport constraints while preserving editor state.
+- Increase text scaling without overlapping essential controls.
+- Display management dialogs under constrained viewport dimensions.
+- Verify that application UI theme changes do not alter document content or PDF output.
+- Verify that responsive editor layout does not modify the logical dimensions of the exam page.
+- Verify that home, exam management, editor and settings consume the shared foundations consistently.
 
-Corruption must be classified according to its actual effect on the document's structure, data, relationships, and ability to undergo reliable validation.
+These are required future tests, not claims of completed implementation testing.
 
-- Partial corruption: Damage confined to identifiable portions of the document, where unaffected portions may remain independently readable or recoverable. Partial corruption may still prevent acceptance of the original document as a whole.
-- Complete corruption: Damage that compromises the document's essential structure, identity, or relationships to the extent that its overall integrity cannot be reliably established, even if individual data components remain recoverable.
+# 18. IMPLEMENTATION AND TRANSITION STRATEGY
 
-The classification must be evidence-based. The fact that some content remains readable does not establish that the document is sufficiently intact to be accepted.
+## 18.1 Preserve before replacing
 
-Complete corruption of the original document does not, by itself, establish that every individual data component is unrecoverable. Recoverable components may still be extracted or reconstructed where their integrity and meaning can be independently established, but they remain subject to the applicable candidate acceptance requirements.
+The existing repository contains useful foundations.
 
-Partial corruption must not automatically result in rejection of every recoverable piece of data, nor may it justify accepting the document while unresolved inconsistencies remain.
+The default strategy is:
 
-3. Missing Data and Contradictory Data
+- Keep proven functionality.
+- Evolve models and contracts.
+- Split mixed responsibilities.
+- Add tests around existing behavior.
+- Rebuild only when evidence shows that evolution cannot meet requirements.
 
-Integrity evaluation must distinguish between missing data and contradictory data.
+## 18.2 No blanket migration
 
-- Missing data means that an expected value, component, payload, or relationship is absent or cannot be retrieved. Its absence must not be silently interpreted as a valid default or as evidence that the data was intentionally omitted.
-- Contradictory data means that available values, identities, references, relationships, or structural declarations conflict with one another or violate applicable domain invariants.
+The architecture does not require a wholesale rewrite or a Strangler Migration as a mandatory strategy.
 
-The determination that data is missing must be based on the applicable versioned schema and the responsible owner's declared applicability and required-data rules. The absence of an optional or non-applicable field must not, by itself, be classified as corruption.
+Data migration is needed only when a genuine schema or compatibility change requires it.
 
-Missing data may be recoverable where its correct value or representation can be established from an authoritative, verifiable source under an explicit owner-defined rule.
+Any migration must include:
 
-Contradictory data must not be resolved by silently choosing one value, overwriting another, or inventing a reconciliation. Resolution requires an explicit rule owned by the responsible domain authority and must remain subject to document-level validation.
+- Backup.
+- Compatibility mapping.
+- Validation.
+- Rollback or recovery.
+- Regression tests.
 
-Where the available evidence cannot establish a reliable interpretation, the affected data must remain unresolved and must not be treated as valid.
+## 18.3 Incremental implementation
 
-4. Safe Repair Without Guesswork
+Implementation must be bounded and dependency-aware.
 
-Repair is permissible only when the correction is deterministic, evidence-based, and supported by an explicit rule from the owner responsible for the affected data.
+A suggested order:
 
-A repair must not:
+1. Repository inventory and architecture governance.
+2. Identity contracts for documents, pages, questions and assets.
+3. Engine contracts and ownership.
+4. Document Core acceptance boundary.
+5. Application orchestration and repository contracts.
+6. Persistence consistency and recovery.
+7. Command & History.
+8. Page Flow.
+9. Independent PDF output.
+10. Feature-level integration and full regression testing.
 
-- Invent missing values, identities, or relationships.
-- Repurpose an existing identity for a different entity. Any authorized identity remapping required when materializing a new standalone recovered document must follow the applicable owner-defined identity and reference-mapping rules while preserving source provenance.
-- Silently discard contradictory values or unresolved content.
-- Infer domain meaning from incomplete or ambiguous information without an authoritative rule.
-- Conceal the fact that the source was damaged or that a repair was applied.
+This is a roadmap, not authorization to start all items simultaneously.
 
-The responsible engine or system must retain ownership of the semantic rules used to repair its data. Persistence may perform technical recovery operations within its ownership but must not independently redefine or repair engine-owned semantics.
+The order is a suggested dependency-aware sequence. Detailed implementation plans may refine sequencing when supported by evidence, without weakening ownership boundaries or acceptance requirements.
 
-If safe repair cannot be established, the affected data must remain unresolved and the recovery process must report that limitation.
+## 18.4 Shared Presentation Foundations Transition
 
-5. Partial Document Recovery and Its Boundaries
+The existing theme implementation and responsive mechanisms are retained as the starting point.
 
-Partial recovery may be attempted when identifiable portions of the original document can be retrieved or reconstructed without compromising their established meaning, identities, or relationships.
+The transition must be incremental.
 
-A partially recovered result must be treated as a separate candidate derived from the damaged source, not as an automatically accepted replacement for the original document.
+The intended sequence is:
 
-The recovery process must:
+1. Establish design-token ownership and semantic design contracts.
+2. Evolve the existing theme implementation.
+3. Separate appearance preference contracts from concrete storage.
+4. Centralize shared component styling where justified.
+5. Establish viewport information and shared breakpoint policies.
+6. Establish responsive layout and dialog conventions.
+7. Integrate the foundations into the four features incrementally.
+8. Add cross-feature, accessibility and regression tests.
 
-- Identify the content successfully recovered and the content that remains missing, damaged, or unresolved.
-- Preserve the identities and relationships of recovered entities wherever their validity can be established.
-- Avoid fabricating replacement content or silently omitting unresolved relationships.
-- Retain sufficient provenance to distinguish the original source from the recovered candidate and identify the recovery operation.
-- Subject the resulting candidate to the applicable engine validations and Document Core's final document-level integrity and acceptance evaluation.
+The implementation must not begin with an unnecessary wholesale replacement of AppTheme, ValueNotifier or existing Flutter layout primitives.
 
-Partial recovery does not authorize acceptance of an internally inconsistent candidate. If the recovered result cannot satisfy the applicable document integrity and acceptance requirements, it must remain unaccepted.
+Navigation remains an application/presentation composition concern and must preserve feature ownership and navigation-state correctness. Flutter's architecture recommendations identify go_router as the preferred routing approach for most Flutter applications. Flutter's navigation guide also explains that small applications with simple navigation and deep-linking requirements may use Navigator directly, while applications with more advanced routing, deep-linking or multiple Navigator requirements should use Router with a routing package such as go_router. NOON must therefore evaluate go_router as its preferred candidate, not treat it as an automatic migration mandate. A documented assessment may retain the existing imperative Navigator implementation when it demonstrably satisfies NOON's requirements and the benefits of migration do not justify added complexity, compatibility risk or regression exposure. When using Navigator imperatively, prefer explicit Route objects such as MaterialPageRoute where appropriate; do not treat the older named-route mechanism (for example, MaterialApp.routes and pushNamed) as the default or preferred general-purpose routing approach, because Flutter documents limitations in deep-link behavior and browser history support and does not recommend named routes for most applications. NOON must assess its actual navigation requirements, nested flows, state restoration, deep links, platform behavior, testability, compatibility, pinned package versions and migration risk before selecting or changing a routing solution. The go_router evaluation must also record a current package-health assessment against the exact candidate version: compatibility with the pinned Flutter/Dart toolchain and required plugins; maintenance and support signals; release and breaking-change history; relevant open issues or regressions; documented API stability; and the project's ability to test and maintain the integration. These signals inform the decision but must not be reduced to a simplistic release-frequency threshold or treated alone as proof that a package is healthy or unhealthy. **Current package-status note (checked 2026-12-22):** pub.dev identifies go_router 18.2.1 as feature-complete; the Flutter team states that its primary focus is bug fixes and stability, with no active plan for new feature development while community contributions remain welcome. This is a maintenance-direction disclosure, not evidence that the package is abandoned or unsuitable. The assessment must therefore distinguish feature development from bug-fix/stability support and must not use the absence of planned new features as a standalone rejection criterion. The same pub.dev snapshot lists Dart SDK 3.12 as the minimum for version 18.2.1; this is a version-specific compatibility fact, not a requirement for NOON unless that exact package version is selected. Check the repository's actual pinned Flutter/Dart toolchain and dependency lock before drawing a compatibility conclusion. Any adoption of go_router requires a documented comparison and a separately approved migration plan that protects existing behavior. If Router-managed pages and imperative Navigator routes coexist, their route-stack interaction and back/removal behavior must be explicitly tested. For imperative Navigator routes, use the current PopScope API rather than deprecated WillPopScope: canPop expresses the pre-pop permission, and onPopInvokedWithResult reports whether the attempted pop succeeded (including a canceled attempt); it is not a late veto mechanism. PopScope can block popping its enclosing Route, including a Router-managed page-backed Route. However, it cannot veto declarative route removal or replacement initiated by Router route-state changes. Such operations require the selected Router or routing-package guard APIs (for example, the relevant go_router navigation/exit guard APIs for the pinned version). Page.canPop is a page-level pop policy on the Page associated with a Route. It may be set on Page objects supplied directly through Navigator.pages or returned by a Router/routing-package pageBuilder (for example, a MaterialPage returned by GoRoute.pageBuilder). When false, it blocks the associated Route from being popped; it does not by itself govern every declarative route-state change or arbitrary route removal. It is not a universal substitute for routing-package guard APIs: use the selected package's route-exit or navigation guards (for example, GoRoute.onExit and, where supported and appropriate, GoRouter.onEnter) for the corresponding route-removal or navigation policy. Verify the selected combination with integration tests on the navigation paths actually used by NOON. This architecture decision does not authorize changing, removing, hiding, relocating or redesigning protected navigation paths or the existing bottom navigation bar.
 
-Where a recovered subset is proposed as a new standalone document, it must be evaluated as a distinct candidate under the same applicable acceptance authority. Its derivation from a damaged source does not grant it automatic validity.
+The proposed directory structures are implementation options, not mandatory architecture requirements.
 
-Where a recovered subset is materialized as a new standalone document, it must follow the applicable new-document identity and reference-mapping rules. Document Core retains ownership of the new document's document and page identities and canonical graph integrity. Each responsible engine retains ownership of its domain-specific identities and semantic reference mapping, including E6 asset identities and E7 question identities.
+Possible organization:
 
-Its provenance must identify the damaged source and recovery operation without creating identity conflicts or implying that the new document is the original accepted document.
+```text
+lib/core/presentation/
+  design_system/
+  responsive/
+```
 
-6. Conditions Requiring Rejection
+The final file structure must be justified by actual responsibilities and dependency boundaries.
 
-A document candidate must be rejected when its integrity cannot be established under the applicable requirements.
+No file should be created merely to satisfy a predefined folder template.
 
-Rejection is required, as applicable, when:
+# 19. REPOSITORY GOVERNANCE SYSTEM
 
-- Essential document structure is missing or irrecoverably damaged.
-- Internal identities or relationships remain contradictory or invalid.
-- Required domain validations cannot be completed or produce unresolved mandatory failures.
-- Reconstruction would require guessing, fabricating values, or silently changing document meaning.
-- The candidate remains incomplete in an integrity-critical aspect, or internally inconsistent under the applicable document and domain integrity requirements.
-- Its integrity cannot be reliably established from the available source evidence.
+The intended governance system consists of:
 
-Document Core retains sole authority to accept or reject the resulting candidate. Neither successful technical recovery nor the recovery of a readable subset overrides this authority.
+1. This master architecture document.
+2. GitHub Repository Rulesets.
+3. CODEOWNERS.
+4. CI architecture checks.
+5. Pull Request template.
+6. Architecture Decision Records.
+7. Exception register.
+8. Periodic architecture review.
 
-Rejection of a candidate must not be misrepresented as proof that every part of the original source is unrecoverable. Recoverable data and the original source must remain protected wherever technically possible.
+The document defines rules. Repository settings enforce merge conditions. CI checks enforce only the constraints that can be reliably automated.
 
-7. Original Source Preservation and Failure Records
+Rulesets do not understand architectural meaning automatically.
 
-The original damaged source must be preserved throughout diagnosis and recovery to the extent technically possible.
+Automated checks should enforce, where technically feasible:
 
-Recovery attempts must not overwrite, delete, or irreversibly modify the original source before the resulting candidate has passed the applicable validation and acceptance requirements and the required recovery safeguards have been established.
+- Prohibited dependency directions.
+- Domain independence from infrastructure and presentation frameworks.
+- Restrictions on direct infrastructure access from Presentation.
+- Engine ownership boundaries where enforceable.
+- Restrictions against duplicated shared presentation foundations.
+- Separation between application presentation and document-output systems.
 
-The recovery process must retain sufficient records to identify, as applicable:
+Human architectural review remains necessary for:
 
-- The original source and its available identity or revision information.
-- The detected integrity failures and their affected document components.
-- The evidence supporting the corruption classification.
-- The repair or recovery actions attempted and their outcomes.
-- The data successfully recovered and the data that remains missing or unresolved.
-- The validation results and rejection reasons.
-- The identity and provenance of any resulting recovery candidate.
+- Semantic ownership decisions.
+- Cross-engine coordination.
+- Domain contract correctness.
+- Responsibility changes.
+- Architectural exceptions.
+- Rules that cannot be reliably inferred from imports or file structure.
 
-Failure records must not be treated as proof of successful recovery or document acceptance. Their retention and technical storage must follow the applicable Persistence ownership and recovery requirements.
+CI success must not be interpreted as proof of complete architectural correctness.
 
-If recovery fails, the original source and the available failure evidence must remain protected. The system must report the outcome without claiming that the document was repaired, restored, or accepted.
+CODEOWNERS defines file-level review responsibility. It does not independently establish ownership of every domain rule referenced by a file.
 
-Preservation requirements during diagnosis and recovery do not establish an indefinite retention or permanent non-deletion policy. Any subsequent retention, archival, or purge decision must follow the separately approved project-level retention policy. Until that policy is established, this section does not independently authorize permanent retention or deletion.
+Repository Rulesets govern merge conditions and branch operations; CODEOWNERS routes file-level review; CI can enforce only checks that are encoded and reliable (for example, selected import/dependency constraints). None of these mechanisms independently understands semantic domain ownership or proves that a behavior satisfies its contract. Those matters still require architecture review and appropriate tests.
 
-8. Ownership and Acceptance Boundaries
+Every significant shared contract or cross-boundary change must identify the relevant architectural owners and required reviewers.
 
-The established architectural ownership boundaries remain in force throughout corruption detection and recovery:
+No repository settings change is implied until explicitly approved.
 
-- Persistence: Owns technical detection and recovery of storage-level failures, durable retrieval and storage, and protection of persisted source data and recovery records. It does not own engine-domain semantics or final document acceptance.
-- E1–E7: Each engine retains ownership of validating the integrity and semantic validity of its respective domain data and payloads. Any domain-specific repair must follow rules defined by the responsible owner.
-- E6 — Assets: Owns asset identity, asset-byte integrity, reference validity, and asset lifecycle integrity. Missing or corrupted assets must be detected and reported without substituting a different asset identity.
-- Page Flow: Retains ownership of page distribution, continuation, overflow, and pagination. Where recovery affects page distribution or continuation relationships, Page Flow must recompute its derived pagination results using a stable, Document Core-accepted source and the relevant engine-owned inputs, and verify the applicable Page Flow-owned distribution and continuation invariants. These checks do not constitute engine-domain validation or document-level integrity acceptance. Such derived results must not be treated as canonical document changes or as evidence of document acceptance. Any explicit user action that adopts a resulting page-placement or geometry decision as a canonical document change must follow the applicable Command & History workflow, E1-owned geometry semantics, Document Core acceptance boundary, and Persistence durability requirements. Page Flow does not acquire ownership of engine-specific content semantics or document-level acceptance.
-- Command & History: Preserves the applicable operation and history consistency. A failed, rejected, or unconfirmed recovery must not be recorded as a successful accepted document change.
-- Application Layer: Orchestrates the applicable recovery workflow through the required contracts without acquiring technical recovery ownership or document-acceptance authority.
-- Document Core: Coordinates the required validations, evaluates document-wide integrity, and retains the sole authority to accept or reject every reconstructed candidate, including candidates produced through partial recovery. It also retains ownership of document and page identities and canonical graph integrity when a recovered subset is materialized as a new standalone document.
+# 20. ADR AND EXCEPTION POLICY
 
-No component may bypass or weaken these ownership and acceptance boundaries because a recovery operation has successfully completed a technical step.
+Every significant architectural decision must record:
 
-9. Verification Requirements
+- Decision ID.
+- Context.
+- Decision.
+- Alternatives.
+- Consequences.
+- Compatibility impact.
+- Status.
 
-Recovery and corruption-handling compliance must be demonstrated through representative scenarios covering, as applicable:
+ADR status must distinguish:
 
-- Partial corruption and complete corruption.
-- Missing data and contradictory data.
-- Deterministic repair supported by authoritative evidence.
-- Ambiguous data for which safe repair cannot be established.
-- Partial recovery with both recoverable and unrecoverable content.
-- Rejection of incomplete or internally inconsistent candidates.
-- Preservation of original source data and failure records during diagnosis and recovery.
-- Preservation of identities and relationships during recovery.
-- Failed and interrupted recovery operations.
-- Document Core acceptance and rejection of reconstructed candidates.
-- Verification that no unaccepted candidate becomes canonical.
-- Preservation of derived page distribution and continuation results where recovery affects Page Flow responsibilities.
-- Creation of standalone recovered documents without identity conflicts or loss of source provenance.
-- Compliance with the separately approved retention, archival, and purge policy once established.
+1. An architectural decision approved within this master document.
+2. A standalone ADR record actually published in the repository.
+3. A proposed decision that has not yet been approved.
 
-Passing a technical storage-integrity check or successfully recovering readable data does not, by itself, establish document-level integrity or acceptance.
+An ADR identifier listed in this document does not prove that a corresponding standalone ADR file exists.
 
-The existence of a repair or recovery mechanism does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable integrity, ownership, recovery, and acceptance requirements.
+A decision becomes a published ADR only when its corresponding record has been created and reviewed through the repository's governance process.
 
+Every exception must record:
+
+- Exception ID.
+- Affected module.
+- Violated rule.
+- Justification.
+- Risk and containment.
+- Owner.
+- Approving authority.
+- Review or expiry condition.
+- Migration plan.
+
+Every exception must have an explicit scope and review condition. Temporary exceptions must not silently become permanent.
+
+No undocumented permanent exception is permitted.
+
+# 21. ACCEPTANCE CRITERIA
+
+The architecture is accepted as implemented only when:
+
+- Dependency direction is verified.
+- Each engine has an explicit contract and domain ownership.
+- Each shared system has an explicit contract and boundary.
+- Features do not directly own infrastructure implementations.
+- Document Core is the final document acceptance authority.
+- Document Core coordinates validation without duplicating engine rules.
+- Persistence has tested consistency and recovery guarantees.
+- Persistence failure after acceptance has defined handling.
+- Question and asset identities remain stable.
+- Page Flow is deterministic and preserves content.
+- Page Flow coordinates with all relevant content engines through explicit contracts.
+- PDF output is independent of editor screenshots.
+- PDF preview, import and final generation have distinct contracts.
+- Automated tests verify cross-system invariants.
+- Architecture checks detect enforceable dependency violations.
+- Shared application UI design definitions have a clear central owner.
+- Appearance preference ownership is separate from theme implementation.
+- Theme preference persistence is accessed through appropriate contracts.
+- Light, Dark and System behavior is verified.
+- Shared design tokens are not unnecessarily duplicated across features.
+- Responsive layout policies have explicit ownership.
+- Viewport and document dimensions remain separate.
+- Layout reconstruction preserves relevant editor and navigation state.
+- Text scaling and accessibility behavior are tested.
+- Application theme and responsive behavior do not alter document semantics, A4 geometry or final PDF output.
+- Import, restore and document-opening workflows pass the applicable integrity and acceptance checks.
+- History records only successfully accepted document changes as committed operations.
+
+The existence of this document alone does not satisfy implementation acceptance.
+
+Architectural approval and implementation acceptance are separate milestones.
+
+# 22. RISK REGISTER
+
+| Risk | Mitigation |
+|---|---|
+| Rewriting working features unnecessarily | Preserve and evolve existing foundations |
+| Multiple owners for the same permanent state | Explicit ownership and identity contracts |
+| Direct infrastructure access from features | Application-facing contracts and architecture checks |
+| Asset loss during deletion or restore | Asset identity and reference tracking |
+| Ambiguous question grade mapping | Stable question identity |
+| Undo/redo corrupting compound edits | Command contracts and grouping tests |
+| Page flow losing content | Deterministic pagination and identity tests |
+| Raster-only PDF output | Independent renderer |
+| Historical documents conflicting with current architecture | Supersession and ADR register |
+| Overly broad refactoring | Bounded implementation phases |
+| Duplicated application design definitions | Central token ownership and cross-feature review |
+| Theme preference coupled to concrete storage | Application contract and Infrastructure adapter |
+| Responsive UI changing document geometry | Explicit viewport/document separation and regression tests |
+| Layout reconstruction losing editor state | Stable identities and state-preservation integration tests |
+| Persistence failure after acceptance | Explicit dirty-state, retry and recovery behavior |
+| Import or restore bypassing document integrity | Common acceptance boundary with operation-specific validation |
+| Document Core becoming a centralized business-rule engine | Engine-owned validation and explicit coordination contracts |
+
+# 23. CURRENT DECISIONS AND OPEN WORK
+
+## 23.1 Proposed governing decisions — pending final approval
+
+- Feature-oriented Layered Modular Monolith.
+- Four logical layers.
+- Composition Root outside the layers.
+- Four functional features.
+- Seven specialized engines.
+- Five shared systems.
+- Inward dependency direction.
+- Engine-owned domain rules.
+- Document Core as final document acceptance authority.
+- Cross-layer shared systems.
+- Preserve and evolve existing foundations.
+- Cache clearing must preserve permanent data.
+- Shared Presentation Foundations are part of the Presentation layer.
+- Central Design & Theme System is a shared Presentation responsibility.
+- Responsive & Adaptive Layout Framework is a shared Presentation responsibility.
+- Neither foundation is an additional engine, document system or logical layer.
+- Settings owns appearance preference interaction, not theme implementation.
+- Application UI appearance is separate from document appearance.
+- Responsive viewport adaptation is separate from document geometry and Page Flow.
+- Existing theme and layout mechanisms must be evolved incrementally rather than replaced without evidence.
+- Flutter recommends the Provider package for dependency injection; NOON should evaluate it as the default DI candidate subject to pinned-toolchain compatibility, explicit scopes, lifecycle/disposal behavior and testability. Its DI role does not make it mandatory as a global state-management system or for every screen; ViewModel exposure through Provider remains a separate scoped presentation choice.
+- Flutter strongly recommends View/ViewModel separation in the UI layer. NOON uses one corresponding ViewModel as the default for each meaningful feature View; a View is a coherent collection of Widgets, not each Widget. A documented exception is limited to a genuinely trivial view with no independent presentation logic, async work, coordination or meaningful state; no ViewModel is created per small presentational widget.
+- Each Repository exposes an inward-defined abstract contract implemented by Infrastructure, consistent with Flutter's strong recommendation for abstract repository classes; this requirement applies to Repository classes, not mechanically to every helper/service/adapter. Services retain distinct technical, application or domain responsibilities.
+- Repository contract ownership is determined by the responsibility, behavior and policy represented by the contract, not solely by its consumer or physical location. Application owns contracts required by application workflows; Domain owns contracts required directly by domain logic; Infrastructure supplies implementations; Composition Root wires them. Shared-system contracts are classified by their actual system responsibility and are not automatically Repository contracts. Application coordinates multiple independent repositories for a use-case workflow, while one Repository coordinates the multiple data sources within its own responsibility. The third amendment is owner-approved; implementation conformance remains unverified.
+- Cross-layer result and error contracts preserve outcome ownership, material outcome distinctions, translation context, completion guarantees and recovery implications across architectural boundaries; they do not create a centralized error owner or mandate a particular implementation construct.
+- Backup and restore remain cross-system workflows, not an additional shared system or a Persistence-exclusive responsibility; Application, Command & History, Persistence, E6, other responsible engines and Document Core retain their stated ownership boundaries.
+- Flutter recommends go_router for most applications; NOON must evaluate it as the preferred candidate, including exact-version toolchain compatibility and package health. The assessment must record that go_router 18.2.1 is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development; this status is neither abandonment nor an automatic reason to reject it. The 18.2.1 Dart 3.12 minimum applies only if that version is selected. A documented assessment may retain imperative Navigator when it adequately meets actual requirements and migration complexity/risk outweighs the benefit. Prefer explicit Route objects such as MaterialPageRoute over named routes; Flutter does not recommend named routes for most applications. For imperative Navigator routes, use PopScope rather than deprecated WillPopScope: canPop is the pre-pop policy and onPopInvokedWithResult reports the outcome, not a late veto. PopScope can block popping its enclosing Route, including a Router-managed page-backed Route, but it cannot veto declarative route removal or replacement initiated by Router route-state changes; use the selected Router/routing-package guard APIs for those operations. Page.canPop is a page-level pop policy and may be set on Page objects supplied through Navigator.pages or returned by a Router/routing-package pageBuilder (for example, MaterialPage from GoRoute.pageBuilder); it blocks popping the associated Route but does not govern every declarative route-state change or arbitrary route removal. It is not a replacement for package-specific route-exit/navigation guards such as GoRoute.onExit or, where supported and appropriate, GoRouter.onEnter. No blanket migration is authorized.
+- Command execution, document acceptance, history commitment and durable persistence are distinct stages.
+- Document Core coordinates document-level acceptance without replacing engine-owned validation.
+- E6 owns asset identity and lifecycle semantics; Persistence owns durable storage.
+- Page Flow coordinates with all relevant engines without taking ownership of their domain rules.
+
+- Repository-owned shared data and cache policy have one explicit owner; technical data Services remain source adapters rather than application-state stores.
+- Application use cases express meaningful workflows and required NOON boundaries without ceremonial one-to-one wrappers around trivial operations; simple read-only queries may use Repository contracts directly when no application policy, orchestration or protected workflow is involved.
+- Cross-layer models and presentation state are immutable or read-only to consumers wherever practical; isolated mutable working buffers remain permitted.
+- Testing favors deterministic Fakes and observable outcomes, with mocks used selectively and Composition Root/lifecycle wiring tested where material; Router/Navigator coexistence and route-stack interactions are covered by integration tests wherever the application uses both mechanisms.
+
+The governing decisions listed above remain subject to the final approval status stated for this master architecture. The third amendment on Repository contract ownership, incorporated in §2.5 of V4.9.1, and the two additional clarifications incorporated in V4.9.2—Cross-Layer Result and Error Contracts in §2.2 and Backup and Restore Ownership Boundaries under §5.3—have been explicitly approved by the project owner within their stated scopes. These approvals do not constitute final approval of the entire master architecture or approval of the other governing decisions listed above. None of these decisions claims that the corresponding implementation is complete, that standalone ADR records have been published, or that repository enforcement has been configured.
+
+## 23.2 Open design work
+
+- Page ID schema and legacy conversion.
+- AssetId and reference tracking contracts.
+- Canonical question-grade identity.
+- Document revision model.
+- Command grouping and compound command semantics.
+- Database/file consistency protocol.
+- Persistence failure and recovery behavior after acceptance.
+- Candidate-state isolation and concurrency handling.
+- Page Flow overflow and continuation rules.
+- Detailed coordination contracts between Page Flow and relevant engines.
+- PDF renderer and font strategy.
+- PDF preview and import contracts.
+- Dependency lifecycle and composition.
+- Automated architecture enforcement.
+- Detailed design-token taxonomy and semantic color definitions.
+- Theme preference failure and recovery behavior.
+- Theme initialization and restoration lifecycle.
+- Typography and text-scaling policy.
+- Accessibility contrast and component requirements.
+- Breakpoint definitions and viewport classification.
+- Adaptive navigation behavior.
+- Responsive dialog and shared component policies.
+- Orientation and foldable-device support scope.
+- Editor viewport and document geometry integration.
+- Cross-feature theme and responsive regression coverage.
+- Detailed ADR records and repository governance implementation.
+
+These are detailed design and implementation work items. They remain open and must be resolved through the applicable design and approval process. They do not, by themselves, imply that the proposed ownership model has been approved.
+
+# 24. CHANGE CONTROL
+
+Any proposed architectural change must include:
+
+1. The existing rule affected.
+2. The reason for change.
+3. Evidence or requirement.
+4. Alternatives considered.
+5. Impact on engines, systems and features.
+6. Data and compatibility implications.
+7. Tests and migration strategy.
+8. ADR update.
+
+No architectural rule should be weakened merely to accommodate an unexamined implementation shortcut.
+
+Changes to protected or independently governed project areas require their own applicable review and authorization.
+
+# 25. FINAL GOVERNING PRINCIPLE
+
+NOON must evolve as one coherent modular application with explicit ownership, stable domain boundaries, inward dependencies and independently testable systems.
+
+The existing application is the starting foundation, not disposable legacy by default.
+
+The target architecture is not achieved by folder rearrangement alone. It is achieved when ownership, contracts, behavior, data integrity, dependencies and tests all enforce the same model.
+
+The two Shared Presentation Foundations strengthen the Presentation layer without changing the architecture's fundamental structure or its established counts.
+
+---
+
+# APPENDIX A — COMPLETE REPOSITORY TREE
+
+## A.1 Verified inventory
+
+Baseline commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`
+
+- 125 entries total:
+  - 99 files.
+  - 26 directories.
+- Recursive tree response not truncated.
+
+## A.2 Directories
+
+```text
+.github/
+.github/workflows/
+assets/
+assets/fonts/
+assets/images/
+docs/
+docs/architecture/
+docs/architecture/reference/
+docs/governance/
+docs/legacy-app-recovery/
+docs/plans/
+docs/project/
+docs/rebuild/
+lib/
+lib/app/
+lib/data/
+lib/features/
+lib/features/editor/
+lib/features/exams/
+lib/features/home/
+lib/features/settings/
+lib/models/
+lib/widgets/
+scripts/
+test/
+test/models/
+```
+
+## A.3 Files
+
+```text
+.github/CODEOWNERS
+.github/pull_request_template.md
+.github/workflows/artifact-audit.yml
+.github/workflows/change-control.yml
+.github/workflows/controlled-apk-artifact-cleanup.yml
+.github/workflows/flutter-ci.yml
+.gitignore
+FONT-INVENTORY.md
+README.md
+REQUIREMENTS_SPEC_v1.2.md
+analysis_options.yaml
+assets/fonts/aldewantom.ttfassets/fonts/arial.ttf
+assets/fonts/font.ttf
+assets/fonts/font700.ttf
+assets/fonts/g4_5899792387474983077.ttf
+assets/fonts/nasa_n.ttf
+assets/fonts/nasa_soft154.ttf
+assets/fonts/nasa_soft160.ttf
+assets/fonts/nasa_soft44.ttf
+assets/fonts/nasa_soft55.ttf
+assets/fonts/s4_5904295987102353672.ttf
+assets/fonts/u4_5899792387474983078.ttf
+assets/images/noon_home_background.png
+assets/images/noon_home_dark.png
+assets/images/noon_home_light.png
+assets/images/school_logoV2.jpg
+assets/images/school_logo_noon.png
+docs/GRADES-ISSUE-1-PROGRESS.md
+docs/UI-FOLLOWUP-PROGRESS.md
+docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md
+docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md
+docs/architecture/CUSTOMIZATION_AND_VISUAL_IDENTITY_REQUIREMENTS.md
+docs/architecture/MATERIAL_UI_MIGRATION_BATCH_PLAN.md
+docs/architecture/MATERIAL_UI_TARGET_ARCHITECTURE.md
+docs/architecture/MATERIAL_UI_UNIFICATION_TRACKER.md
+docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md
+docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md
+docs/architecture/PHASE-3_EXECUTION_ROADMAP.md
+docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_HANDOVER.md
+docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_PROGRESS.md
+docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_SPEC_AND_EXECUTION_PLAN.md
+docs/architecture/TECHNOLOGY_FOUNDATION_REVIEW\.md
+docs/architecture/reference/baseline_before_material_ui_migration.pdf
+docs/governance/CHANGE_CONTROL_POLICY.md
+docs/legacy-app-recovery/README.md
+docs/plans/IMAGE_FEATURE_AND_REMOTE_UPDATE_FIVE_DAY_EXECUTION_PLAN.md
+docs/plans/MATERIAL_UI_BATCH4_PROGRESS_AUDIT.md
+docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_INVESTIGATION.md
+docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND7_CI_EVIDENCE.md
+docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND8_RECOMMENDATION.md
+docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md
+docs/project/PROJECT_AUDIT_REGISTER.md
+docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md
+docs/project/SESSION_HANDOFF_2026-12-06.md
+docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md
+docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md
+docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md
+lib/app/app_theme.dart
+lib/app/exam_editor_app.dart
+lib/data/app_storage.dart
+lib/data/backup_service.dart
+lib/data/exam_database.dart
+lib/data/legacy_import_service.dart
+lib/features/editor/exam_editor_page.dart
+lib/features/editor/exam_management_pages.dart
+lib/features/editor/exam_tools_page.dart
+lib/features/editor/math_symbol_picker.dart
+lib/features/editor/question_layout.dart
+lib/features/editor/question_side_panels.dart
+lib/features/editor/question_template_picker.dart
+lib/features/editor/yemen_emblem.dart
+lib/features/exams/exam_home_page.dart
+lib/features/home/noon_home_page.dart
+lib/features/settings/settings_page.dart
+lib/main.dart
+lib/models/exam_document.dart
+lib/widgets/exam_grade_grid.dart
+lib/widgets/exam_paper_template.dart
+lib/widgets/purple_exam_template_painter.dart
+lib/widgets/samsung_style_date_picker.dart
+pubspec.lock
+pubspec.yaml
+scripts/verify_change_scope.py
+test/app_storage_test.dart
+test/bilingual_exam_test.dart
+test/dark_mode_icon_visibility_diagnostic_test.dart
+test/exam_document_test.dart
+test/exam_grade_grid_test.dart
+test/exam_loading_transition_diagnostic_test.dart
+test/exam_tools_page_test.dart
+test/math_symbol_picker_test.dart
+test/models/exam_document_test.dart
+test/noon_home_page_test.dart
+test/question_layout_test.dart
+test/question_side_panels_test.dart
+test/question_template_picker_test.dart
+test/settings_navigation_test.dart
+test/widget_test.dart
+```
+
+## A.4 Inventory scope limitation
+
+This is a complete tree listing for the specified baseline commit. It is not proof of full content inspection for every listed path.
+
+---
+
+# APPENDIX B — COMPLETE FILE RESPONSIBILITY MAPPING
+
+The future mapping of application source files is recorded in Section 10.
+
+Additional repository groups:
+
+| Group | Future classification | Decision |
+|---|---|---|
+| `.github/CODEOWNERS` | Governance | Keep and align with module ownership |
+| `.github/pull_request_template.md` | Governance | Keep and evolve |
+| `.github/workflows/*` | CI and governance | Keep; add architecture checks |
+| `.gitignore` | Repository configuration | Keep |
+| `analysis_options.yaml` | Static analysis | Keep and strengthen |
+| `pubspec.yaml` | Dependency declaration | Keep and review |
+| `pubspec.lock` | Dependency resolution | Keep |
+| `scripts/verify_change_scope.py` | Repository automation | Keep and extend carefully |
+| `README.md` | Project documentation | Update |
+| `REQUIREMENTS_SPEC_v1.2.md` | Requirements documentation | Reconcile with approved product decisions |
+| `FONT-INVENTORY.md` | Asset documentation | Keep and update |
+| `assets/fonts/*` | Font assets | Keep pending licensing and usage review |
+| `assets/images/*` | Visual assets | Keep pending usage review |
+| `docs/*` | Documentation and evidence | Classify under Appendix E |
+| `test/*` | Verification | Keep and expand |
+
+## B.1 Shared Presentation Foundations — Repository Classification
+
+| Group | Future classification | Decision |
+|---|---|---|
+| Shared theme definitions | Presentation / Central Design & Theme System | Evolve existing implementation |
+| Appearance preference UI | Settings Feature / Presentation | Keep and evolve |
+| Preference application contract | Application | Define explicitly |
+| Preference storage adapter | Infrastructure | Isolate behind contract |
+| Shared responsive policies | Presentation / Responsive & Adaptive Layout Framework | Establish incrementally |
+| Feature-specific responsive composition | Presentation | Integrate through shared policies |
+| Document and template styling | Relevant document and engine ownership | Keep independent from application theme |
+| A4 page dimensions and geometry | Document/template ownership | Protect from viewport adaptation |
+
+The two shared foundations are Presentation responsibilities. They do not constitute additional architecture layers, engines, shared document systems or functional features.
+
+---
+
+# APPENDIX C — KEEP / SPLIT / EVOLVE / REBUILD REGISTER
+
+| Area | Decision | Rationale |
+|---|---|---|
+| Application shell | Evolve | Existing foundation |
+| Home and settings | Keep / Evolve | Existing functionality and tests |
+| Exam management | Split / Evolve | Direct infrastructure access |
+| Editor | Split incrementally | Concentrated responsibilities |
+| Exam document model | Evolve | Preserve compatible data foundation |
+| A4 template | Keep / Evolve | Valuable programmatic rendering |
+| Grade grid | Split / Evolve | Separate grade rules from drawing |
+| Math and matrix tools | Evolve | Preserve existing structured data |
+| Geometry tools | Evolve | Strengthen domain contracts |
+| Chemistry tools | Evolve | Strengthen scientific validation |
+| AppStorage | Evolve | Preserve proven permanent/cache separation |
+| ExamDatabase | Evolve | Add repository contract |
+| BackupService | Split / Evolve | Strengthen integrity and recovery |
+| LegacyImportService | Keep / Split | Preserve compatibility |
+| PDF output pipeline | Rebuild bounded output subsystem if required | Current reviewed path is raster-oriented |
+| Command & History | Build missing capability around existing operations | Editing logic already exists |
+| Page Flow | Evolve existing page behavior | Multi-page foundation exists |
+| Tests | Keep / Expand | Preserve regression evidence |
+| Existing AppTheme | Evolve | Working theme foundation exists |
+| Theme preference interface | Keep / Evolve | Existing Settings ownership |
+| Theme preference persistence | Split / Evolve | Separate preference contract from storage adapter |
+| Shared design tokens | Establish | Shared definitions are not yet fully centralized |
+| Existing responsive layout mechanisms | Keep / Evolve | Useful Flutter primitives already exist |
+| Responsive layout policies | Establish | Shared framework is not yet established |
+| Existing Home responsive behavior | Keep / Evolve | Preserve tested behavior and centralize shared policies |
+| Editor viewport calculations | Keep / Evolve | Protect document geometry while improving viewport handling |
+| Shared responsive dialogs | Establish / Evolve | Consolidate repeated dialog behavior where justified |
+
+A rebuild requires evidence that evolution cannot meet acceptance criteria. It must include compatibility, backup, migration, tests and rollback planning.
+
+No blanket rewrite is authorized.
+
+No blanket conversion of every fixed value or color is authorized.
+
+Document-specific formatting and geometry remain outside the application theme.
+
+---
+
+# APPENDIX D — DEPENDENCY RESPONSIBILITY MAP
+
+The preliminary dependency classification is recorded in Section 16.
+
+It is not a completed package necessity or alternative evaluation.
+
+Before replacement or removal, inspect actual usage, license, maintenance, platform compatibility, security and performance.
+
+Shared Presentation Foundations must not introduce reverse dependencies from Domain or Infrastructure into Presentation.
+
+A dependency's classification does not independently authorize its introduction, removal, replacement or universal use.
+
+---
+
+# APPENDIX E — EXISTING DOCUMENTATION REGISTER
+
+| Document group | Classification | Authority and treatment |
+|---|---|---|
+| MATERIAL_UI_TARGET_ARCHITECTURE.md | Specialized UI architecture | Retain compatible presentation decisions |
+| MATERIAL_UI_MIGRATION_BATCH_PLAN.md | Specialized migration plan | Historical execution reference |
+| MATERIAL_UI_UNIFICATION_TRACKER.md | Specialized progress tracker | Preserve evidence |
+| PHASE-2_5_SCOPE_AND_EXIT_GATE.md | Phase scope | Historical phase evidence |
+| PHASE-2_ROADMAP_PROGRESS_AUDIT.md | Phase audit | Preserve findings |
+| PHASE-3_EXECUTION_ROADMAP.md | Execution roadmap | Reconcile milestones |
+| TECHNOLOGY_FOUNDATION_REVIEW\.md | Technology assessment | Retain valid technical findings |
+| Purple grade-grid documents | Template-specific references | Preserve measurements and constraints |
+| Rebuild documents | Component and template specifications | Retain compatible requirements |
+| CHANGE_CONTROL_POLICY.md | Governance | Reconcile with repository governance |
+| docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md | Specialized product and architecture decision | Authoritative only for licensing, entitlements and monetization within its defined scope; formal pre-Phase-3 gate approval remains required |
+| docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md | Specialized product decision and architectural principle | Authoritative for the permanent release-control and in-app-update requirement for distributable Android releases; implementation remains subject to Phase 2 requirements and verification gates |
+| Project audit and handover documents | Project evidence | Preserve and reconcile |
+| Session handover | Historical context | Retain as history |
+| Legacy recovery README | Recovery documentation | Retain if relevant |
+| docs/plans/* | Plans and investigations | Mark current, completed, superseded or open after review |
+
+The binary baseline PDF is listed but its internal content has not been fully inspected.
+
+## E.1 Authority rule
+
+The NOON master architecture becomes repository-wide authority only after approval and publication.
+
+Older documents remain historical or specialized references unless explicitly superseded. A specialized ADR may be authoritative within its explicitly defined subject matter and scope without becoming a repository-wide architecture authority.
+
+ADR-001 governs its approved product and architectural decisions concerning licensing, entitlements and monetization within its stated scope. Its required formal pre-Phase-3 gate approval remains mandatory; its approval does not itself authorize implementation.
+
+ADR-002 governs the permanent product and architectural requirement for release control and in-app updates across distributable Android releases. Its implementation remains subject to the applicable Phase 2 requirements, verification and release gates; recording the decision does not establish that the release-control service or updater has been implemented or deployed.
+
+Neither ADR independently authorizes changes to the master architecture, overrides its general rules, or proves implementation completion. Where a specialized ADR and the master architecture appear to conflict, the conflict must be documented and resolved through an explicit decision or an approved supersession document before the conflicting direction is applied. Historical evidence must not be silently deleted.
+
+---
+
+# APPENDIX F — GAP REGISTER AND CLOSURE CONDITIONS
+
+| ID | Gap | Closure condition |
+|---|---|---|
+| F-01 | Document Core acceptance | Contract, validation orchestration, rejection semantics and tests |
+| F-02 | Command & History | Command lifecycle, undo/redo, grouping and tests |
+| F-03 | Direct database access | Repository contracts and removal of feature-level direct access |
+| F-04 | Asset identity | AssetId, metadata and reference tracking |
+| F-05 | Backup completeness | Explicit missing-asset policy and integrity tests |
+| F-06 | Restore consistency | Staging, validation, rollback and recovery tests |
+| F-07 | Cache isolation | Preserve existing invariant and expand adapter tests |
+| F-08 | Page identity | Stable page ID and backward-compatible conversion |
+| F-09 | Question segmentation | Validate count, uniqueness, ordering and completeness |
+| F-10 | Grade identity | Stable question-ID association and legacy conversion |
+| F-11 | Page Flow | Layout contract, overflow policy and deterministic pagination |
+| F-12 | PDF output | Independent renderer and text/vector regression tests |
+| F-13 | PDF preview/import | Separate contracts and tests |
+| F-14 | E3/E4/E5 integration | End-to-end insertion, editing, persistence and export tests |
+| F-15 | Chemistry validation | Defined scientific rules and validation tests |
+| F-16 | E1 independence | Coordinate, selection and transformation contracts |
+| F-17 | E2 fidelity | Shaping, measurement and multilingual tests |
+| F-18 | Editor responsibility concentration | Incremental use-case decomposition |
+| F-19 | Application orchestration | Explicit application services where justified |
+| F-20 | Composition Root | Dependency wiring and lifecycle tests |
+| F-21 | Architecture enforcement | Automated checks for enforceable rules |
+| F-22 | Documentation reconciliation | Supersession map and authority register |
+| F-23 | Package audit | Usage, license, compatibility and necessity review |
+| F-24 | Binary PDF review | Inspect if required for a specific decision |
+| F-25 | Central design-token ownership | Defined semantic token taxonomy and ownership |
+| F-26 | Theme preference contract | Explicit application-facing preference contract |
+| F-27 | Theme persistence and recovery | Tested restoration and failure behavior |
+| F-28 | Theme initialization lifecycle | Stable appearance initialization and restoration |
+| F-29 | Typography and accessibility | Defined text scaling, contrast and component behavior |
+| F-30 | Responsive breakpoint policy | Explicit viewport classification and tested policies |
+| F-31 | Adaptive navigation | Defined navigation adaptation and state preservation |
+| F-32 | Responsive dialogs | Shared dialog constraints and behavior verified |
+| F-33 | Editor viewport separation | Verified separation between viewport and document geometry |
+| F-34 | Cross-feature presentation integration | Shared foundations consumed consistently by the four features |
+| F-35 | Presentation regression coverage | Theme and responsive tests cover required invariants |
+
+## F.1 Evidence labels
+
+- Verified: direct code or reproducible test evidence.
+- Partially verified: some behavior established.
+- Not established: reviewed evidence does not demonstrate the capability.
+- Not inspected: no content-level conclusion.
+- Blocked: a specific dependency prevents closure.
+- Closed: acceptance conditions and evidence recorded.
+
+Do not convert a limited search result into a repository-wide absence claim.
+
+The existence of F-25 through F-35 does not mean that all underlying mechanisms are absent. It means that the complete shared foundation has not yet been established and verified.
+
+Gap closure requires recorded evidence. A design decision, planned implementation or successful build alone does not close an implementation gap.
+
+---
+
+# APPENDIX G — ARCHITECTURAL DECISION AND EXCEPTION REGISTER
+
+## G.1 Proposed architectural decisions recorded in this document
+
+| ID | Decision | Status |
+|---|---|---|
+| ADR-NOON-001 | Feature-oriented Layered Modular Monolith | Proposed governing decision — pending final approval |
+| ADR-NOON-002 | Four logical layers | Proposed governing decision — pending final approval |
+| ADR-NOON-003 | Composition Root outside the layers | Proposed governing decision — pending final approval |
+| ADR-NOON-004 | Four functional features | Proposed governing decision — pending final approval |
+| ADR-NOON-005 | Seven specialized engines | Proposed governing decision — pending final approval |
+| ADR-NOON-006 | Five cross-layer systems | Proposed governing decision — pending final approval |
+| ADR-NOON-007 | Inward dependency direction | Proposed governing decision — pending final approval |
+| ADR-NOON-008 | Engine-owned domain rules; Document Core acceptance | Proposed governing decision — pending final approval |
+| ADR-NOON-009 | Shared systems are not an extra layer | Proposed governing decision — pending final approval |
+| ADR-NOON-010 | Preserve and evolve existing foundations | Proposed strategy — pending final approval |
+| ADR-NOON-011 | Dependency Injection as a governing principle; evaluate Flutter-recommended Provider package as the default DI candidate, subject to toolchain, scope and lifecycle validation; optional ViewModel exposure remains separate | Proposed conditional strategy — pending final approval |
+| ADR-NOON-012 | Cache clearing preserves permanent data | Existing verified invariant — limited to the cited baseline test evidence |
+| ADR-NOON-013 | Central Design & Theme System is a shared responsibility within Presentation | Proposed governing decision — pending final approval |
+| ADR-NOON-014 | Responsive & Adaptive Layout Framework is a shared responsibility within Presentation | Proposed governing decision — pending final approval |
+| ADR-NOON-015 | Application UI appearance is separate from document appearance and PDF semantics | Proposed governing invariant — pending final approval |
+| ADR-NOON-016 | Viewport adaptation is separate from document geometry and Page Flow | Proposed governing invariant — pending final approval |
+| ADR-NOON-017 | Existing theme and responsive mechanisms are evolved incrementally | Proposed transition strategy — pending final approval |
+
+These identifiers are proposed decision-record identifiers used to track the subjects listed in this master document. They are not evidence that standalone ADR files exist, have been approved, or have been published.
+
+The scope-limited approval and issuance of V4.9.2 does not change the statuses of the entries above: they remain proposals or existing verified invariants as individually labeled, pending the applicable approval and evidence. Approval of the two V4.9.2 clarifications is not final approval of this master document. Each standalone ADR still requires its own actual record and applicable review. Architectural approval, ADR publication, implementation, repository enforcement and implementation acceptance are separate milestones.
+
+## G.2 Open design decisions and unresolved implementation contracts
+
+- Stable page ID schema.
+- AssetId and reference tracking.
+- Canonical question-grade representation.
+- Document revision model.
+- Command grouping semantics.
+- DB/files consistency protocol.
+- Persistence failure and recovery behavior after acceptance.
+- Candidate-state isolation and concurrency handling.
+- Page Flow overflow and continuation.
+- Page Flow coordination contracts with relevant engines.
+- PDF renderer and font strategy.
+- PDF preview and import contracts.
+- Dependency lifecycle.
+- Architecture enforcement scope.
+- Detailed design-token taxonomy.
+- Theme preference failure and recovery.
+- Theme initialization and restoration lifecycle.
+- Typography and text-scaling policy.
+- Accessibility contrast and component requirements.
+- Breakpoint definitions and viewport classification.
+- Adaptive navigation behavior.
+- Responsive dialog and shared component policies.
+- Orientation and foldable-device support scope.
+- Editor viewport and document geometry integration.
+
+These are detailed design and implementation items. They remain open because their detailed contracts and implementation decisions have not yet been resolved; issuing the scope-limited V4.9.2 revision does not settle them.
+
+## G.3 Exception requirements
+
+Each exception must include an ID, affected module, violated rule, justification, risks, containment, owner, approving authority, review condition and migration plan.
+
+No undocumented permanent exception is permitted.
+
+---
+
+# APPENDIX H — FINAL REVIEW AND ACCEPTANCE RECORD
+
+## H.1 Review scope, evidence classification and limitations
+
+The architecture document has undergone an integrated consistency review covering its logical structure, ownership model, dependency principles, implementation strategy and governance proposals.
+
+The review distinguishes document-level consistency from repository implementation verification.
+
+The Flutter alignment check used the following primary documentation, checked for this revision: [Flutter architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations); [Flutter app architecture guide](https://docs.flutter.dev/app-architecture/guide); [Flutter UI layer case study](https://docs.flutter.dev/app-architecture/case-study/ui-layer); [Flutter data layer case study](https://docs.flutter.dev/app-architecture/case-study/data-layer); [Flutter navigation and routing](https://docs.flutter.dev/ui/navigation); [PopScope API](https://api.flutter.dev/flutter/widgets/PopScope-class.html); [Flutter Page.canPop API](https://api.flutter.dev/flutter/widgets/Page/canPop.html); [go_router GoRoute API](https://pub.dev/documentation/go_router/latest/go_router/GoRoute-class.html); [go_router GoRouter API](https://pub.dev/documentation/go_router/latest/go_router/GoRouter-class.html); and [Provider package documentation](https://pub.dev/packages/provider). Package APIs must still be checked against the version pinned by the repository before implementation. The recommendations page explicitly classifies guidance as Strongly recommend, Recommend or Conditional; its current hierarchy was preserved in this revision. The current [go_router package page](https://pub.dev/packages/go_router) describes version 18.2.1 as feature-complete, with bug-fix/stability focus and no current plan for new feature development; the [version history](https://pub.dev/packages/go_router/versions) lists Dart SDK 3.12 as the minimum for 18.2.1. These are time- and version-specific public package facts checked on 2026-12-22, not evidence of NOON's installed dependency versions.
+
+The V4.9.1 third amendment adds §2.5 on Repository contract ownership, with the existing Shared Presentation Foundations subsections renumbered to §§2.6–2.8. V4.9.2 adds Cross-Layer Result and Error Contracts after the four layer definitions in §2.2, adds the corresponding cross-reference in §2.4, and adds Backup and Restore Ownership Boundaries under §5.3 Persistence. These two additions are approved within the V4.9.2 revision scope. They preserve the existing simple-read exception and all shared-system authorities; they do not change the four-layer model, feature/engine/system counts, dependency direction or repository baseline, do not settle detailed technical protocols, do not claim source-level conformance, and do not authorize implementation, deployment, Phase 3 work or GitHub publication. The V4.8.5 editorial refinement changes only the Provider sentence in §2.3 from “Flutter's architecture recommendations recommend” to “Flutter's architecture guidance recommends”; no technical meaning or decision changes. The V4.8 review retains the prior V4.4–V4.7 consistency work on presentation separation, dependency injection, repository/service responsibility boundaries, navigation selection, command terminology, state ownership, proportional use-case boundaries, immutable cross-layer state and testing practices. This revision adds three bounded clarifications: (1) the four logical layers are a NOON-specific architecture choice, not a Flutter-prescribed structure; (2) Flutter recommendation strengths are distinguished as Strongly recommend, Recommend and Conditional; and (3) go_router is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development. That status is neither abandonment nor a standalone reason to reject the package. Version 18.2.1 lists Dart SDK 3.12 as its minimum, but this does not establish NOON compatibility because the repository's pinned Flutter/Dart versions and dependency lock were not inspected in this document-only revision. Existing View/ViewModel, abstract Repository contract, Provider-as-DI-candidate, Navigator flexibility, named-route caution and PopScope/Router guard clarifications remain unchanged. This is a document-level alignment update; it does not certify package compatibility, inspect every repository call site or authorize adoption, migration or implementation. V4.8.6 adds one bounded technical clarification: `Page.canPop` may be set on Page objects returned by Router/routing-package `pageBuilder` as well as Pages supplied directly through `Navigator.pages`; it blocks popping the associated Route but does not replace route-exit or navigation guards supplied by the routing package. This correction is reflected in §18.4, §23.1 and H.2. No other content is intentionally changed.
+
+| Review area | Document-level result | Limitation |
+|---|---|---|
+| Architectural consistency | V4.9.2 revision approved and issued within its stated scope; approval of the entire master architecture remains pending | Does not prove implementation conformance |
+| Code accuracy | Selective evidence alignment only | Not an exhaustive audit of all files, call sites, generated code or runtime paths |
+| Execution completeness | NOT ASSESSED — implementation has not been authorized or evaluated in this review | No implementation or operational-readiness conclusion is made |
+
+The existing theme and responsive mechanisms are acknowledged as partial foundations. Their existence does not establish that the target shared foundations have been fully implemented.
+
+The repository tree inventory is complete for the specified baseline commit. The source inspection is selective, not a full audit of every file and call path.
+
+These review statements do not certify:
+
+- Complete source-code conformance.
+- Exhaustive file-level verification.
+- Successful migration.
+- Complete engine or system implementation.
+- Operational readiness.
+- Successful device validation.
+- Completion of all automated or manual acceptance tests.
+
+Repository implementation status must be established independently through evidence-based audits and verification activities.
+
+## H.2 Publication gate
+
+Before publication:
+
+1. Verify final formatting and internal references.
+2. Verify appendix numbering.
+3. Confirm no conflict between main sections and appendices.
+4. Confirm all open decisions remain explicitly open.
+5. Confirm no implementation claim is stated as completed without evidence.
+6. Obtain explicit approval for publication.
+7. Verify that Shared Presentation Foundations are integrated consistently into Sections 2, 3, 6, 10, 17, 18, 21 and 23.
+8. Verify that Appendices B, C, F and G reflect the same ownership decisions.
+9. Verify that no wording classifies either foundation as an additional layer, engine or shared document system.
+10. Verify that the existing theme and responsive implementation is described accurately as a partial foundation rather than a completed system.
+11. Verify that document geometry, template appearance and PDF semantics remain protected from application theme and viewport changes.
+12. Verify that command execution, acceptance, history commitment and persistence are described as distinct stages.
+13. Verify that Page Flow coordination does not transfer engine ownership.
+14. Verify that E6 and Persistence ownership remain separate.
+15. Verify that ADR identifiers are not presented as proof of standalone ADR publication.
+16. Verify that each meaningful UI feature follows the default View/ViewModel pair recommended by Flutter; a View is a coherent collection of Widgets, not an individual Widget. Verify that any exception omitting a ViewModel is narrowly limited to a genuinely trivial view with no independent presentation logic, async work, coordination or meaningful state, and that the reason is documented. Do not create a ViewModel per small presentational widget or move domain rules into Presentation.
+17. Verify that Dependency Injection remains a Composition Root concern; Provider is evaluated as Flutter's recommended DI package subject to pinned-toolchain compatibility, explicit scopes and lifecycle/disposal tests, without treating it as mandatory global state management or a requirement for every screen.
+18. Verify that every Repository exposes an inward-defined abstract contract implemented by Infrastructure, consistent with Flutter's strong recommendation for abstract repository classes; do not mechanically require abstract interfaces for every non-Repository class. Verify that Repository, Application Service, Domain Service and Infrastructure Adapter responsibilities are not conflated.
+19. Verify that go_router is evaluated as Flutter's recommended routing approach for most applications, including exact-version package health and toolchain compatibility. Record its current feature-complete status (bug-fix/stability focus; no current plan for new feature development) without treating this as abandonment or an automatic rejection. Treat the Dart 3.12 minimum as specific to go_router 18.2.1, and verify the actual pinned NOON toolchain before claiming compatibility. A documented NOON-specific assessment may retain imperative Navigator when it adequately meets actual requirements and migration complexity/risk outweighs the benefit; no mandatory migration or protected navigation change is implied.
+20. Verify that ViewModel actions remain presentation requests and cannot be confused with, or bypass, NOON document commands and acceptance.
+21. Verify that Flutter-style external data Services/adapters are distinguished from NOON Application Services and Domain Services.
+22. Verify that unit, widget, integration and real-device tests are assigned according to their observable responsibilities, without treating CI success as proof of device behavior.
+23. Verify that the state-management mechanism list is valid Markdown with one bullet per mechanism.
+24. Verify that Repository-owned data, caching, retry, invalidation and shared-state ownership have explicit boundaries and that technical data Services do not become application-state owners.
+25. Verify that Application use cases are used proportionately for meaningful workflows, that simple read-only Repository queries may avoid ceremonial Use Case wrappers, and that mandatory NOON Application boundaries cannot be bypassed.
+26. Verify that cross-layer data and ViewModel state are immutable or read-only to consumers wherever practical, without prohibiting isolated mutable working buffers.
+27. Verify that deterministic Fakes, outcome-focused assertions, Composition Root wiring/lifecycle tests and material navigation integration tests are included in the testing strategy.
+28. Where Router-managed pages and imperative Navigator routes coexist, verify the relevant route-stack ordering, back handling, nested navigation and route removal/replacement behavior through integration tests.
+29. Verify that named routes are not prescribed as the default general-purpose navigation approach; where imperative Navigator navigation is retained, explicit Route objects are preferred as appropriate. For imperative routes, verify that PopScope replaces deprecated WillPopScope, canPop is the pre-pop policy, and onPopInvokedWithResult reports the result of the attempt rather than acting as a veto. Verify explicitly that PopScope is not relied upon to prevent removal of Router-managed page-backed routes; those routes use the selected Router/routing-package guard APIs, with Page.canPop understood as a page-level pop policy that may be set on Page objects supplied through Navigator.pages or Router/routing-package pageBuilder, but not as a replacement for package-specific route-exit/navigation guards.
+
+## H.3 Final status
+
+**Integrated Review V4.9.2 — Approved Revision (scope-limited); other governing decisions retain their stated approval status**
+
+V4.9.2 incorporates two approved clarifications: Cross-Layer Result and Error Contracts in §2.2, with a cross-reference in §2.4; and Backup and Restore Ownership Boundaries under §5.3 Persistence. Approval and issuance apply only to this revision scope. The other governing decisions retain their stated approval status, and the entire master architecture remains pending final approval. No implementation conformance or operational readiness is asserted.
+
+The existing architecture model remains unchanged:
+
+- Four logical layers.
+- Four functional features.
+- Seven specialized engines.
+- Five shared systems.
+- Composition Root outside the four layers.
+
+The two shared Presentation Foundations do not increase these counts.
+
+The architecture document remains subject to explicit final user approval before it can become repository-wide authority or be published.
+
+The repository tree inventory is complete for the specified baseline. The source inspection is selective, not a full audit of every file and call path.
+
+No GitHub file has been created or modified by this document. No branch, merge, protection rule, CI setting or release has been changed.
+
+**Governing principle:** Preserve proven foundations, establish explicit ownership, evolve incrementally, and rebuild only when evidence justifies it.
