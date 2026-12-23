@@ -934,7 +934,9 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - An asset-prepared candidate is not treated as Core-accepted solely because E6 verification succeeded.
 
-- Core admission receipt includes decision identity, issuing authority, candidate/snapshot identity, validator-attestation references, decision timestamp, and trace/correlation identity.
+- Core admission receipt includes decision identity, issuing authority, candidate/snapshot identity, validator-attestation references, decision timestamp, and applicable trace or correlation metadata, where required by the governing contract.
+
+- The receipt binds the canonicalization identifier/version (exam-document-c14n-v1) together with the canonical candidate fingerprint, and Persistence verifies both against the exact canonical bytes/content at Commit.
 
 - A producer cannot construct or alter a valid Core admission receipt through the supported application contracts.
 
