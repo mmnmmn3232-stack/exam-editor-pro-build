@@ -159,6 +159,8 @@ Do not create a new branch for each round. Do not update the master architecture
 
 ### Round 1 — source recovery — 2026-12-23
 
+**Tracker update commits:** `18dc673e2169845866410924b2e5130d3a522c45` (round record) and `79016b41046ce6c24056334896ea8063af53aefe` (source-row correction).
+
 **Recovered sources**
 - Library file `NOON_MASTER_ARCHITECTURE_V4_9_2.md` (2,442 lines; file ID `file_000000000f5c92308b96c974709ff392`). Read the relevant portions:
   - §5.3, including Backup and Restore Ownership Boundaries: Application orchestrates; Command & History coordinates operation lifecycle; Persistence owns technical container/versioning, packaging/extraction, durable storage and recovery; E6 owns asset identity/semantics/lifecycle; other engines validate their payloads; Document Core alone accepts/rejects the reconstructed candidate. The section explicitly does not freeze a call graph, transaction protocol or detailed sequence.
