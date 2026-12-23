@@ -12,7 +12,7 @@ This document must be interpreted together with:
 
 - NOON MASTER ARCHITECTURE V4.9.2.
 
-- The comprehensive functional audit register for the seven engines and five shared systems.
+- **Primary Phase 2 functional-audit reference:** [PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) — the controlling consolidated register for the seven engines and five shared systems, including their audited responsibilities, maturity, dependencies, evidence boundaries, and owner decisions. Use it as the primary reference when assessing engine/system scope, ownership, audit status, and open obligations.
 
 - The applicable Document Admission Contract (DAC).
 
