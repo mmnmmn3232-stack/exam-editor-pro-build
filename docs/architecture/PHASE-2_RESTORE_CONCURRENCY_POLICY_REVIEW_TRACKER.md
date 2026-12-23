@@ -280,3 +280,18 @@ A transcription comparison during verification identified and corrected one omit
 The Axis 3 source document's reference list now links directly to the [Phase 2 Engines & Shared Systems Functional Audit Register](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) and identifies it as the primary functional-audit reference for the seven engines and five shared systems. Its role is to govern assessment of engine/system scope, ownership, audit status, dependencies, evidence boundaries, and open obligations. This designation does not supersede the master architecture or any more-specific governing contract, and does not convert proposals or open items into approved decisions.
 
 **Change boundary:** only the Axis 3 source reference list and this review-control record were updated. No master architecture, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated. Axis 3 remains unapproved and under review.
+
+
+### Round 5 — V4.9.2 architecture reference attached — 2026-12-23
+
+A separate reference copy of the supplied **NOON_MASTER_ARCHITECTURE_V4_9_2.md** was added beside the Axis 3 source in `docs/architecture/`:
+
+- [NOON_MASTER_ARCHITECTURE_V4_9_2_REFERENCE.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V4_9_2_REFERENCE.md)
+- Source attachment reported by the local file inspection: 2,442 lines, 155,865 bytes, SHA-256 `d91b79799c04641d0adc6bf3703ffdcdcee208919c96647efdad897a8180bd6f`.
+- The repository copy is a separate reference artifact; it does not replace or modify the master architecture, issue V4.9.3, or incorporate the four separately approved-but-not-yet-integrated clarifications.
+
+The Axis 3 source now links the V4.9.2 reference as its **primary governing architecture reference**. The [Phase 2 Engines & Shared Systems Functional Audit Register](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) remains the primary functional-audit reference for the seven engines and five shared systems. These references have distinct roles and neither makes Axis 3 approved.
+
+**Verification note:** GitHub accepted the new file and returned a commit. The repository file was re-fetched successfully. The connector's text extraction normalized/omitted some source line-ending/text bytes relative to the local attachment (repository copy: 155,732 characters / 2,440 split lines; local attachment inspection: 155,865 bytes / 2,442 lines), so byte-for-byte identity is **not claimed**. The uploaded copy is a text-preserved reference reconstruction, not a cryptographically verified byte-identical copy.
+
+**Change boundary:** only the new V4.9.2 reference copy, the Axis 3 source reference list, and this tracker were changed on the review branch. No master architecture source, application code, CI workflow, PR, merge, or Phase 3 artifact was changed or initiated. Axis 3 remains unapproved and under review.
