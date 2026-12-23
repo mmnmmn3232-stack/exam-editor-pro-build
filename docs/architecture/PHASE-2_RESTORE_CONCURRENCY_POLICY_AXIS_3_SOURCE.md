@@ -132,11 +132,11 @@ If a document is deleted and subsequently recreated, the new record must be prot
 
 A conflict involving an existing Document ID must never result in a silent overwrite or silent merge.
 
-DIR identifies explicit conflict resolution as an owner decision that remains open. Any proposed resolution, including Replace Existing or Recover as Independent Copy, must remain subject to that decision and its applicable identity-mapping contract.
+DIR-DC-001 §14, decision 5, establishes the permitted outcomes for a conflict involving an existing Document ID: the outcome must be selected explicitly as either Replace Existing or Recover as an Independent Copy. Silent overwrite, silent merge, and creation of a second record with the same Document ID are prohibited.
 
-This document does not select one of those alternatives or imply that either has already been approved.
+This document does not establish a universal default or automatic selection between the two outcomes. The applicable workflow must make the choice explicit before proceeding, and the selected outcome must follow the approved identity-mapping contract.
 
-Where an approved replacement operation is eventually defined, it must distinguish the identity of the destination document from the identities of its owned entities. It must not assume that replacing content authorizes replacing the destination Document ID.
+Where Replace Existing is selected, it must preserve the destination Document ID and distinguish that identity from the identities of its owned entities. Selecting replacement does not authorize replacing the destination Document ID.
 
 3.2 Independent Copy
 
@@ -146,9 +146,11 @@ Identities owned by the destination document's respective subsystems must be rem
 
 The copy operation must preserve valid internal relationships while ensuring that destination-owned identities do not incorrectly collide with or remain bound to the source document's owned entities.
 
-Grade and mark allocations are values owned by their corresponding Question or Part entities; they are not independent grade-record identities. A copied destination must preserve valid ownership relationships, but whether grade and mark values are copied, reset, or otherwise transformed remains subject to the applicable approved E7 copy/import policy.
+Mark allocations are values owned by their corresponding Question or Part entities; the mark value itself is not a separate identity. The approved DIR-DC-001 policy requires duplicate Question/document operations to copy mark allocations as initial assessment-design values while issuing new semantic IDs and never sharing grade-record identity. For import into an existing document, marks are preserved only when source-owner mapping is unambiguous; otherwise source values are preserved for review and must not be guessed. These approved rules govern those operation types and must not be generalized into an unresolved blanket copy/import policy.
 
-This document does not settle that open value policy.
+For the specific same-Document-ID conflict outcome Recover as an Independent Copy, the grade/mark value-handling rule remains open where DIR §8 leaves it unresolved; the approved duplicate/import defaults must not be silently extended to this distinct restore-conflict path.
+
+The approved default grade representation is an optional typed integer mark owned directly by its Question or Part; a separate Grade Record entity/ID is not introduced by default. If E7 and the project owner later select a separate Grade Record entity for a defined need, it must have its own identity and exactly one Question-or-Part owner. The mark value itself does not become an identity by virtue of allocation.
 
 Asset identity and lifecycle are governed by E6. E6 must determine whether an asset is shared or cloned and how AssetId and asset-reference mapping are handled. Independent-copy processing must not assume that every source AssetId is necessarily remapped.
 
@@ -180,11 +182,11 @@ Every copy/import operation that creates destination-owned entities must maintai
 
 Restore and independent-copy operations must retain the applicable provenance information needed to identify the source and nature of the operation.
 
-The provenance record must include, where applicable:
+The provenance record for every in-scope restore, import, or duplicate operation must include:
 
 - Source Document ID, when a source document exists.
 
-- The relevant commit-attempt Operation ID.
+- The Operation ID assigned to the applicable operation/commit attempt under the identity and retry rules in §§4.1 and 5.1.
 
 - Origin or source kind.
 
@@ -192,7 +194,7 @@ The provenance record must include, where applicable:
 
 - Identity-mapping or compatibility version.
 
-Where a logical user request spans multiple commit attempts, provenance must not confuse the logical request-correlation identity with the Operation ID of an individual commit attempt.
+These fields are mandatory. Source Document ID is conditional only on whether a source document exists. The Operation ID remains stable across eligible retries of the same attempt and changes when a revision-conflict recovery creates a new attempt. Where a logical user request spans attempts, its separate request-correlation identity, where required, must not be confused with or substituted for the Operation ID.
 
 These fields must be retained as provenance information rather than treated as substitutes for authoritative document identity, revision, or admission evidence.
 
@@ -424,7 +426,9 @@ For each successful durable document operation, the required durable commit must
 
 - The durable Request Result Delivery intent associated with the successful operation.
 
-- The durable History Publication intent, where required by the applicable approved Command & History contract.
+- The durable History Publication intent associated with the successful durable document commit.
+
+The approved Command & History policy requires both Request Result Delivery and History Publication intents for every successful durable document commit within its scope. Both intents are distinct and are created atomically with the committed document state and revision.
 
 The durable operation outcome must distinguish a confirmed commit from a confirmed non-commit. COMMIT_INDETERMINATE is not a third durable document outcome to be written as though the transaction itself had atomically completed in an unknown state. It describes the system's inability to establish which authoritative outcome occurred and must trigger reconciliation.
 
@@ -574,15 +578,11 @@ The operation-status and reconciliation contract must define how the system esta
 
 6.1 Asset Preparation and Availability
 
-Required assets must be staged and verified before the candidate can be accepted as complete.
+Required assets must be staged durably and verified by E6 before the candidate can be accepted as complete. Verification must cover the exact asset bytes, metadata, integrity, and required document references.
 
-Verification must cover the asset bytes, metadata, integrity, and required document references.
+The word "temporary" describes the staged asset's provisional lifecycle state; it does not mean that the staged bytes may be non-durable. E6 must durably stage the bytes and verify their metadata, integrity, and reference resolution before the candidate relies on them or Core admission is requested.
 
-Staging is a temporary preparation state and must not be confused with durable asset availability.
-
-Before a document commit can be confirmed, E6 must ensure that every AssetId referenced by the candidate is backed by asset bytes and metadata that satisfy the applicable durable storage, integrity, and resolvability requirements.
-
-The precise point at which verified assets are promoted or registered in durable managed storage, relative to Core admission and Persistence commit, must be established by the approved E6 and Persistence contracts. This document does not independently prescribe a promotion sequence or transfer E6 lifecycle ownership to Persistence.
+At the Persistence Commit boundary, the accepted document state and its required durable asset-reference/catalog state must be committed consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and lifecycle semantics. E6 finalizes/promotes the lifecycle state only after confirmed Commit. The physical promotion mechanism and cross-store recovery protocol remain implementation obligations; this document does not imply one global transaction over external filesystem bytes or transfer E6 ownership to Persistence.
 
 A candidate must not be accepted or committed on the assumption that a required asset will become durable or resolvable later if the applicable admission and commit contracts require it to be available at that point.
 
@@ -678,13 +678,11 @@ An asset must not be considered eligible for cleanup solely because it is absent
 
 History Publication must not publish a candidate that has merely passed engine validation or Core admission but has not satisfied the authoritative document-state requirements established by the governing Command & History and Persistence contracts.
 
-Where the approved contract requires History Publication to correspond to a durably committed document revision, publication must use that exact committed revision and must not precede its confirmed commit.
+After a successful durable document commit covered by the approved Command & History policy, History Publication must use that exact committed DocumentRevision and must not precede confirmed Commit.
 
-The terminology in V4.9.2 concerning successful document acceptance and History commitment must be interpreted consistently with the approved DAC and CH policies. This document does not independently redefine whether the governing term document acceptance refers to Core admission, durable acceptance, or another formally defined state.
+The approved trigger is the successful durable document Commit, not Core admission alone or an ambiguous use of the word "accepted". The same atomic Persistence commit must create both distinct durable obligations: Request Result Delivery and History Publication.
 
-The exact trigger for creating a History Publication obligation must therefore remain aligned with the applicable approved Command & History contract. It must not be inferred solely from the use of the word accepted.
-
-Where a successful durable document commit requires a History Publication, the corresponding durable intent must be preserved as part of the confirmed commit outcome, subject to the approved Persistence boundary.
+Final no-save outcomes, including Core rejection and revision conflict, create Request Result Delivery only. They must not create History Publication for a document state that was not durably committed.
 
 Final no-save outcomes, including Core rejection and revision conflict, must not create History Publication obligations for document states that were not committed.
 
@@ -714,11 +712,9 @@ Neither delivery retry may repeat the document commit.
 
 7.3 Ordering and Cursor Integrity
 
-Where the applicable History contract uses the durable DocumentRevision as its ordering basis, History transitions must preserve the order of their corresponding durable DocumentRevisions.
+History transitions must be published and accepted in the order of their corresponding durable DocumentRevisions for each document. The system must not publish or advance History in a way that contradicts the authoritative durable revision sequence.
 
-The system must not publish or advance History in a way that contradicts the authoritative durable revision sequence.
-
-The authoritative History cursor must represent the highest contiguous sequence of revisions for which the required durable acknowledgements have been received and durably recorded, if that cursor model is the one established by the approved CH contract.
+The authoritative History cursor is the highest contiguous sequence of revisions for which the required receiver acknowledgements have been received and durably recorded. A later acknowledged revision must not permit the cursor to skip an earlier revision whose required acknowledgement remains outstanding.
 
 An acknowledgement for a later revision must not allow the cursor to skip an earlier revision whose required acknowledgement remains outstanding.
 
@@ -730,15 +726,9 @@ The system must not infer that a revision has been published merely because a la
 
 7.4 Pending Publication and Mutation Coordination
 
-The effect of a pending History Publication on subsequent document mutations must follow the approved Command & History policy.
+While History Publication is pending in the originating live session, the document remains durably saved and reads remain available against the committed state. New mutations to that document, including restore and other document-changing operations, and Undo/Redo must remain suspended until the required ordered History acceptance and durable acknowledgement are complete.
 
-Where the approved policy establishes a mutation barrier, mutations to the affected document must remain suspended for as long as the conditions defined by that policy remain unsatisfied.
-
-If that barrier applies, its scope must include restore operations and other document-changing operations, as well as Undo and Redo, unless the governing contract explicitly defines a safe exception.
-
-Reads may remain available against the authoritative committed document state where permitted by the applicable contract.
-
-The pending publication state must be exposed or otherwise preserved sufficiently to prevent mutation processing from resuming prematurely when a barrier is required.
+The pending publication state must be preserved sufficiently to prevent mutation processing from resuming prematurely. A pending History Publication does not undo or invalidate the confirmed document Commit.
 
 The system must not infer that a pending publication means the preceding document commit failed. The committed document remains saved if the authoritative commit succeeded, even when History Publication remains outstanding.
 
@@ -748,13 +738,9 @@ This document does not independently establish a new global mutation-barrier pol
 
 7.5 Restart and Session Recovery
 
-After process restart, the system must reconcile outstanding durable operation and delivery obligations in accordance with the applicable Command & History and Persistence contracts before allowing operations that depend on their unresolved outcomes.
+After process restart, the system must reconcile outstanding durable operation, Request Result Delivery, and History Publication obligations before enabling a new editable session or mutations that depend on their outcomes.
 
-Where the approved policy requires History reconciliation before a new editable session, that reconciliation must occur before the session resumes normal mutation processing.
-
-A new editing session must not reconstruct or reuse the previous session's in-memory Undo/Redo stack as though it were a durable History record.
-
-Once outstanding obligations have been reconciled, the new session must establish its own session-scoped History context according to the approved CH policy.
+Once reconciliation settles, the new editing session must begin with an empty session-scoped Undo/Redo History stack. The previous session's in-memory stack must not be restored or represented as durable History.
 
 The reconciliation process must preserve durable revision ordering and must not infer successful History Publication from the absence of a pending in-memory notification.
 
@@ -1156,15 +1142,15 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Asset recovery distinguishes a definitively uncommitted operation from a committed operation with incomplete E6 finalization.
 
-- Asset promotion timing follows the approved E6 and Persistence contracts rather than an assumed sequence introduced by this document.
+- The approved high-level order is durable E6 staging and verification before candidate acceptance; Persistence commits the document plus required durable asset-reference/catalog state at Commit; E6 finalizes/promotes only after confirmed Commit. The physical promotion and cross-store recovery mechanisms remain open.
 
 9.6 Command & History Verification
 
 - History Publication does not publish a candidate that has not satisfied the applicable authoritative document-state requirements.
 
-- The History Publication trigger follows the approved CH policy and its defined meaning of successful document acceptance.
+- Every successful durable document Commit covered by the approved CH policy creates both distinct durable obligations atomically: Request Result Delivery and History Publication; final no-save outcomes create Request Result Delivery only.
 
-- Where History Publication requires a durable document revision, it uses the exact committed revision.
+- History Publication uses the exact committed DocumentRevision and follows per-document DocumentRevision order.
 
 - History Publication uses its stable delivery identity across retries.
 
@@ -1176,23 +1162,17 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - History transitions preserve the applicable authoritative DocumentRevision order.
 
-- A pending History Publication suspends subsequent mutations where the approved CH policy establishes that barrier.
+- While History Publication is pending in the originating live session, new mutations (including restore) and Undo/Redo are suspended; reads remain available against the committed document state.
 
-- Restore is suspended while the applicable History Publication barrier remains active.
-
-- Undo/Redo remains suspended while the applicable publication barrier remains active.
-
-- Reads remain available against authoritative committed state where permitted by the applicable contract.
-
-- Restart triggers reconciliation of outstanding delivery obligations before a new editable session begins where required by the approved policy.
+- After restart, outstanding durable obligations are reconciled before a new editable session is enabled; once reconciliation settles, the new session begins with an empty session-scoped Undo/Redo stack.
 
 - A missing acknowledgement does not imply successful publication.
 
 - A repeated acknowledgement does not advance History incorrectly.
 
-- An acknowledgement for a later revision does not allow the cursor to skip an earlier unacknowledged revision where the approved cursor model requires contiguous ordering.
+- An acknowledgement for a later revision does not allow the cursor to skip an earlier unacknowledged revision.
 
-- The History cursor represents the highest contiguous acknowledged revision where that cursor model is established by the approved contract.
+- The History cursor represents the highest contiguous sequence of revisions whose required receiver acknowledgements have been durably recorded.
 
 - A failed no-save operation does not create a History Publication for an uncommitted document state.
 
@@ -1222,7 +1202,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - A later revision acknowledgement cannot advance the cursor over a missing earlier revision where contiguous ordering is required.
 
-- A pending History Publication remains a mutation barrier after process restart where the approved CH policy establishes that barrier.
+- After restart, no new editable session or dependent mutation is enabled until outstanding durable obligations have been reconciled.
 
 - An indeterminate document commit is reconciled before a dependent History transition is treated as committed.
 
@@ -1332,11 +1312,11 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Grade and mark allocations remain associated with their owning Question or Part.
 
-- Grade and mark value handling follows the applicable approved E7 copy/import policy and is not silently assumed by restore.
+- Duplicate Question/document operations copy mark allocations as initial assessment-design values; import into an existing document preserves marks only when source-owner mapping is unambiguous and otherwise preserves source values for review without guessing. The mark value itself is not a separate identity; the approved default is a typed integer mark owned by its Question or Part, with no separate Grade Record entity/ID by default (any later E7/owner-approved separate entity must have its own identity and exactly one Question-or-Part owner). For Recover as an Independent Copy in a same-Document-ID conflict, grade/mark value handling remains open where DIR leaves that specific path unresolved.
 
 - A failed identity or relationship resolution rejects the operation unless an approved alternative explicitly permits otherwise.
 
-- A same-Document-ID conflict is not silently resolved by overwrite or merge while its governing owner decision remains open.
+- A same-Document-ID conflict is resolved only by an explicit choice between Replace Existing and Recover as an Independent Copy; silent overwrite, silent merge, and creation of a second record with the same Document ID are prohibited.
 
 - Page placements and visual fragments are not substituted for semantic Question or Part identity.
 
@@ -1387,6 +1367,8 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 - An output operation does not create an implicit Request Result Delivery or History Publication obligation for a document mutation that did not occur.
 
 9.10 Recovery and Failure Verification
+
+The expected recovery outcome for the first two pre-commit restart scenarios remains an explicit open contract decision. The governing sources do not establish whether a prepared candidate (before admission) or a Core-admitted candidate and receipt (before durable commit) must be discarded, resumed, or re-admitted after process restart. Do not infer that in-memory candidate or receipt state survives restart, that a receipt remains valid after restart, or that restart alone proves COMMIT_INDETERMINATE. The recovery contract must define the applicable disposition and authoritative commit-status check before the implementation can claim a deterministic outcome.
 
 - Restart after candidate preparation but before admission.
 
@@ -1558,11 +1540,11 @@ It does not independently:
 
 - Finalize operation-ledger storage or reconciliation implementation.
 
-- Approve E6 asset promotion, compensation, finalization, or crash-recovery implementation.
+- Approve the physical E6 promotion, compensation, finalization, or crash-recovery mechanisms. The approved high-level lifecycle order—durable staging and verification before candidate acceptance, Persistence commit of document plus durable asset-reference/catalog state, then E6 finalization after confirmed Commit—is binding and is not reopened here.
 
-- Approve a same-Document-ID restore-conflict resolution choice that remains open under DIR.
+- Reopen or redefine the approved same-Document-ID conflict outcomes. The permitted outcomes are already settled as an explicit choice between Replace Existing and Recover as an Independent Copy; no universal default is established.
 
-- Settle the copy/import policy for grade and mark values where that policy remains open under DIR and E7.
+- Reopen the approved duplicate Question/document and import-into-existing-document mark rules. Those rules are settled by DIR; only the mark-value handling for Recover as an Independent Copy in a same-Document-ID conflict remains open where DIR leaves it unresolved.
 
 - Approve import, restore, copy, or identity-remapping implementation details beyond established contracts.
 
@@ -1570,11 +1552,11 @@ It does not independently:
 
 - Authorize work that remains deferred or not started in V4.9.2 or the comprehensive audit register.
 
-- Independently redefine the meaning of successful document acceptance or the trigger for History Publication where those matters remain governed by DAC and CH policies.
-
-- Establish a new global mutation-barrier policy beyond the behavior already approved by the applicable Command & History contract.
+- Reopen or redefine the approved Command & History trigger for History Publication, per-document DocumentRevision ordering, contiguous acknowledged cursor, originating-live-session mutation/Undo/Redo barrier, or restart/new-session History behavior. These behavioral policies are settled; their technical mechanisms and executable proof remain open.
 
 - Establish a concrete storage mechanism for independently recoverable no-save Request Result Delivery obligations.
+
+- Establish the pre-commit restart recovery disposition for a prepared candidate or Core admission receipt: discard, resume, or re-admit. This remains open until an owner-approved recovery contract defines it.
 
 - Establish global atomicity or a compensating rollback mechanism for multi-document restore batches.
 
