@@ -56,10 +56,11 @@ The review proceeds through the gates below. A gate is complete only when its st
 3. **Internal architecture review:** examine every section and cross-section dependency.
 4. **Contractual traceability:** map each normative statement to the exact controlling source text.
 5. **Scenario and consequence review:** enumerate and inspect every verification scenario, including omissions, overlap, and contradictory expectations.
-6. **Consolidated findings:** publish one deduplicated register with evidence, impact, classification, and proposed disposition.
-7. **Owner-approved correction:** change only wording explicitly approved by the project owner.
-8. **Post-correction review:** re-read the complete revised draft and re-check all affected contracts and scenarios.
-9. **Final disposition:** present the complete corrected text, closed findings, remaining open decisions, evidence limits, and recommendation for owner approval.
+6. **Mandatory Flutter framework review in every round:** inspect the official Flutter documentation and, where necessary, the corresponding Flutter source/API behavior for every issue or clause touched by that round. Use the Flutter version pinned by the project as the baseline; record the exact version, official source URLs, relevant APIs/behavior, and the architectural consequence. If the round's changes have no Flutter-dependent implications, record an explicit `NOT APPLICABLE` result with a reason rather than silently skipping this check. Do not infer framework guarantees from assumptions or from documentation for a different version.
+7. **Consolidated findings:** publish one deduplicated register with evidence, impact, classification, and proposed disposition.
+8. **Owner-approved correction:** change only wording explicitly approved by the project owner.
+9. **Post-correction review:** re-read the complete revised draft and re-check all affected contracts and scenarios.
+10. **Final disposition:** present the complete corrected text, closed findings, remaining open decisions, evidence limits, and recommendation for owner approval.
 
 No new finding is to be added merely because it is theoretically possible. Every finding must identify its source location and supporting evidence, or be explicitly classified as an unverified question.
 
@@ -145,6 +146,7 @@ After each completed review round, update this same file and commit the update t
 
 - Round number and date.
 - Exact materials examined and their versions.
+- **Flutter review (mandatory):** pinned Flutter version; official documentation/source references checked; APIs or framework behavior assessed; findings and architectural impact, or an explicit `NOT APPLICABLE` rationale.
 - Work completed.
 - Findings added, changed, merged, or rejected, with reasons.
 - Gate status changes and supporting evidence.
@@ -154,6 +156,14 @@ After each completed review round, update this same file and commit the update t
 Do not create a new branch for each round. Do not update the master architecture as part of tracker maintenance. Do not claim that a review round is complete if its evidence or exit criteria are missing.
 
 ## 9. Round log
+
+### Round 6 — mandatory Flutter review requirement added — 2026-12-23
+
+- Added a mandatory Flutter framework review step to the review method for every round.
+- Each round must use the project's pinned Flutter version, consult relevant official Flutter documentation and source/API behavior where needed, and record exact references, version, findings, and architectural impact.
+- Where a round has no Flutter-dependent implications, it must explicitly record `NOT APPLICABLE` and justify why. Silent omission is not permitted.
+- This is a review-process requirement. It does not make Flutter-specific implementation details part of technology-neutral architecture contracts, and it does not authorize code changes or implementation.
+- No Axis 3 policy wording or master architecture content was changed by this tracker update.
 
 ### Setup — 2026-12-23
 
