@@ -53,10 +53,12 @@ The review proceeds through the gates below. A gate is complete only when its st
 
 1. **Source recovery:** retrieve the complete Axis 3 draft and all controlling references.
 2. **Baseline fixation:** identify exact versions, section boundaries, scenario inventory, and already-settled versus open decisions.
-3. **Internal architecture review:** examine every section and cross-section dependency.
-4. **Contractual traceability:** map each normative statement to the exact controlling source text.
-5. **Scenario and consequence review:** enumerate and inspect every verification scenario, including omissions, overlap, and contradictory expectations.
-6. **Mandatory Flutter framework review in every round:** inspect the official Flutter documentation and, where necessary, the corresponding Flutter source/API behavior for every issue or clause touched by that round. Use the exact Flutter/Dart version pinned by the project when a pin exists. If the repository does not pin a version, use the exact version reported by the latest relevant successful build/run, explicitly record that no repository pin exists, and limit version-specific conclusions accordingly; a floating `stable` channel is not a version pin. If no exact version can be established, record the version-specific review as blocked rather than guessing. Record official source URLs, relevant APIs/behavior, and architectural consequences. If the round has no Flutter-dependent implications, record an explicit `NOT APPLICABLE` result with a reason rather than silently skipping this check.
+3. **Mandatory V4.9.2 architecture review in every round:** follow the primary governing architecture link already present in the Axis 3 source, retrieve and read the current complete V4.9.2 independent source, record its exact commit/blob SHA, and compare every clause, issue, proposed correction, and affected scenario in the current round against the relevant architecture sections. Do not rely on a prior-round summary or cached conclusion; re-open the source in every round and record any changed version or relevant passage.
+4. **Mandatory comprehensive functional-audit review in every round:** follow the primary Phase 2 functional-audit link already present in the Axis 3 source, retrieve and read the current comprehensive seven-engine/five-system audit register, record its exact commit/blob SHA, and check the round's affected engine/system ownership, audit status, dependencies, evidence boundaries, and open obligations against it. Do not rely on a prior-round summary or cached conclusion; re-open the register in every round and record any changed version or relevant passage.
+5. **Internal architecture review:** examine every section and cross-section dependency.
+6. **Contractual traceability:** map each normative statement to the exact controlling source text.
+7. **Scenario and consequence review:** enumerate and inspect every verification scenario, including omissions, overlap, and contradictory expectations.
+8. **Mandatory Flutter framework review in every round:** inspect the official Flutter documentation and, where necessary, the corresponding Flutter source/API behavior for every issue or clause touched by that round. Use the exact Flutter/Dart version pinned by the project when a pin exists. If the repository does not pin a version, use the exact version reported by the latest relevant successful build/run, explicitly record that no repository pin exists, and limit version-specific conclusions accordingly; a floating `stable` channel is not a version pin. If no exact version can be established, record the version-specific review as blocked rather than guessing. Record official source URLs, relevant APIs/behavior, and architectural consequences. If the round has no Flutter-dependent implications, record an explicit `NOT APPLICABLE` result with a reason rather than silently skipping this check.
 7. **Consolidated findings:** publish one deduplicated register with evidence, impact, classification, and proposed disposition.
 8. **Owner-approved correction:** change only wording explicitly approved by the project owner.
 9. **Post-correction review:** re-read the complete revised draft and re-check all affected contracts and scenarios.
@@ -78,7 +80,8 @@ The following materials are required or potentially controlling. Their retrieval
 | Source | Required use | Retrieval status |
 |---|---|---|
 | Complete Axis 3 draft: *Version Conflicts and Concurrent Changes During Restore* | Primary text under review; all sections and scenarios | Received verbatim in the current conversation on 2026-12-23 as the revised review draft; ten main sections and twelve verification groups (§9.1–§9.12) are present. Individual scenario count remains to be independently enumerated |
-| `NOON_MASTER_ARCHITECTURE_V4_9_2.md` | Current architecture baseline and ownership rules | Retrieved from Library; 2,442 lines. Relevant sections read: §5.3, §13, §23.2 |
+| `NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md` (linked from Axis 3 §1) | **Mandatory full-source review in every round**; current architecture baseline, ownership rules, open design boundaries and approval limits | Must be re-fetched through the Axis 3 primary governing architecture link each round; record exact current commit/blob SHA, version/integrity status, relevant sections and round-specific comparison. Prior-round reading is not a substitute |
+| `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` (linked from Axis 3 §1) | **Mandatory full-source review in every round**; controlling seven-engine/five-system responsibilities, audit status, dependencies, evidence boundaries and open obligations | Must be re-fetched through the Axis 3 primary functional-audit link each round; record exact current commit/blob SHA, relevant sections and round-specific comparison. Prior-round reading is not a substitute |
 | Document Admission Contract (DAC), exact approved/current text | Admission receipt, candidate identity, acceptance boundary | Retrieved: `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1; owner-approved engineering baseline, design only |
 | DIR, exact approved/current text | Identity and relationship constraints | Retrieved: `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 v0.1; owner-approved design baseline |
 | CH-POL-10, exact approved/current text | Undo/Redo and History semantics | Retrieved in `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md`; cursor-safety constraint, binding/derived, implementation contract deferred |
@@ -165,6 +168,8 @@ After each completed review round, update this same file and commit the update t
 
 - Round number and date.
 - Exact materials examined and their versions.
+- **V4.9.2 architecture review (mandatory):** full current independent source re-opened via the Axis 3 source link; exact commit/blob SHA; relevant sections; comparison against every round-specific finding/correction/scenario; changed passages or explicit no-change result.
+- **Comprehensive functional-audit review (mandatory):** full current seven-engine/five-system audit register re-opened via the Axis 3 source link; exact commit/blob SHA; relevant engine/system entries; ownership, audit-state, dependency, evidence-boundary and open-obligation comparison; changed entries or explicit no-change result.
 - **Flutter review (mandatory):** exact Flutter/Dart version used and whether it is repository-pinned; official documentation/source references checked; APIs or framework behavior assessed; findings and architectural impact, or an explicit `NOT APPLICABLE` rationale. If no pin exists, record the latest relevant successful build version and the limitation.
 - Work completed.
 - Findings added, changed, merged, or rejected, with reasons.
@@ -425,4 +430,22 @@ The Axis 3 source now links the V4.9.2 reference as its **primary governing arch
 - G7–G9 remain pending: no Axis 3 correction has been applied; owner approval is required before editing the source.
 
 **Next bounded action:** present the consolidated findings and precise proposed corrections to the project owner for approval. After approval, update only the authorized Axis 3 wording, then perform a full post-correction review of all sections, references and 317 verification obligations.
+
+### Round 9 — mandatory per-round V4.9.2 and comprehensive-audit source checks — 2026-12-23
+
+The review method is strengthened with two additional mandatory source checks for **every** future round:
+
+1. Re-open and review the complete current V4.9.2 independent architecture source through the primary governing-architecture link in Axis 3 §1. Record the exact commit/blob SHA and compare the current round's clauses, findings, proposed corrections and affected scenarios against the relevant architecture sections. A previous round's reading, summary or citation is not sufficient.
+2. Re-open and review the complete current Phase 2 Engines & Shared Systems Functional Audit Register through the primary functional-audit link in Axis 3 §1. Record the exact commit/blob SHA and compare the current round's affected engine/system ownership, audit status, dependencies, evidence boundaries and open obligations. A previous round's reading, summary or citation is not sufficient.
+
+The links are intentionally maintained in the Axis 3 source as the single navigation point; this tracker requires reviewers to follow those links and verify the live source versions on every round. The two documents have distinct roles: V4.9.2 is the governing architecture baseline, while the comprehensive register is the controlling functional-audit reference for seven engines and five shared systems. Neither is replaced by the other, and neither grants approval to Axis 3.
+
+This requirement applies to review, correction, post-correction verification and final-disposition rounds. If either source cannot be retrieved or its current version cannot be established, the affected round is blocked from claiming complete architecture/functional-audit traceability. Any change since the preceding round must be recorded with its impact; if unchanged, record an explicit no-change result and the exact source SHA.
+
+**Round 9 source-link verification**
+- Re-opened Axis 3 §1 and verified that its primary governing architecture link resolves to the V4.9.2 independent source.
+- Re-opened Axis 3 §1 and verified that its primary functional-audit link resolves to the comprehensive seven-engine/five-system audit register.
+- Confirmed that the existing Round 7 and Round 8 records already contain both source identities and cross-checks; this amendment makes the repeat-every-round obligation explicit and enforceable rather than assuming that one prior review is sufficient.
+- No Axis 3 wording, V4.9.2 architecture content, comprehensive audit-register content, application code, tests, CI or implementation artifacts were changed.
+
 
