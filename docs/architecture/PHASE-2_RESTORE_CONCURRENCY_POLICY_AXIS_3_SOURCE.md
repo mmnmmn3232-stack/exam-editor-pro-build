@@ -1695,3 +1695,153 @@ Verification must cover, as applicable:
 
 The existence of a migration rule or adapter does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable compatibility and integrity requirements.
 
+14. Additional Architectural Boundary Requirement — Corrupted Document Integrity and Recovery Policy
+
+1. Purpose and Scope
+
+Document corruption and recovery must be handled in a manner that protects the original source, preserves recoverable user data, and prevents incomplete, inconsistent, or unverified content from becoming an accepted canonical document.
+
+Recovery must not rely on guessed values, fabricated relationships, silent data omission, or unverified reconstruction. All recovered document candidates remain subject to the same applicable integrity and acceptance requirements that govern other document states.
+
+2. Distinguishing Partial and Complete Corruption
+
+Corruption must be classified according to its actual effect on the document's structure, data, relationships, and ability to undergo reliable validation.
+
+- Partial corruption: Damage confined to identifiable portions of the document, where unaffected portions may remain independently readable or recoverable. Partial corruption may still prevent acceptance of the original document as a whole.
+- Complete corruption: Damage that compromises the document's essential structure, identity, or relationships to the extent that its overall integrity cannot be reliably established, even if individual data components remain recoverable.
+
+The classification must be evidence-based. The fact that some content remains readable does not establish that the document is sufficiently intact to be accepted.
+
+Complete corruption of the original document does not, by itself, establish that every individual data component is unrecoverable. Recoverable components may still be extracted or reconstructed where their integrity and meaning can be independently established, but they remain subject to the applicable candidate acceptance requirements.
+
+Partial corruption must not automatically result in rejection of every recoverable piece of data, nor may it justify accepting the document while unresolved inconsistencies remain.
+
+3. Missing Data and Contradictory Data
+
+Integrity evaluation must distinguish between missing data and contradictory data.
+
+- Missing data means that an expected value, component, payload, or relationship is absent or cannot be retrieved. Its absence must not be silently interpreted as a valid default or as evidence that the data was intentionally omitted.
+- Contradictory data means that available values, identities, references, relationships, or structural declarations conflict with one another or violate applicable domain invariants.
+
+The determination that data is missing must be based on the applicable versioned schema and the responsible owner's declared applicability and required-data rules. The absence of an optional or non-applicable field must not, by itself, be classified as corruption.
+
+Missing data may be recoverable where its correct value or representation can be established from an authoritative, verifiable source under an explicit owner-defined rule.
+
+Contradictory data must not be resolved by silently choosing one value, overwriting another, or inventing a reconciliation. Resolution requires an explicit rule owned by the responsible domain authority and must remain subject to document-level validation.
+
+Where the available evidence cannot establish a reliable interpretation, the affected data must remain unresolved and must not be treated as valid.
+
+4. Safe Repair Without Guesswork
+
+Repair is permissible only when the correction is deterministic, evidence-based, and supported by an explicit rule from the owner responsible for the affected data.
+
+A repair must not:
+
+- Invent missing values, identities, or relationships.
+- Repurpose an existing identity for a different entity. Any authorized identity remapping required when materializing a new standalone recovered document must follow the applicable owner-defined identity and reference-mapping rules while preserving source provenance.
+- Silently discard contradictory values or unresolved content.
+- Infer domain meaning from incomplete or ambiguous information without an authoritative rule.
+- Conceal the fact that the source was damaged or that a repair was applied.
+
+The responsible engine or system must retain ownership of the semantic rules used to repair its data. Persistence may perform technical recovery operations within its ownership but must not independently redefine or repair engine-owned semantics.
+
+If safe repair cannot be established, the affected data must remain unresolved and the recovery process must report that limitation.
+
+5. Partial Document Recovery and Its Boundaries
+
+Partial recovery may be attempted when identifiable portions of the original document can be retrieved or reconstructed without compromising their established meaning, identities, or relationships.
+
+A partially recovered result must be treated as a separate candidate derived from the damaged source, not as an automatically accepted replacement for the original document.
+
+The recovery process must:
+
+- Identify the content successfully recovered and the content that remains missing, damaged, or unresolved.
+- Preserve the identities and relationships of recovered entities wherever their validity can be established.
+- Avoid fabricating replacement content or silently omitting unresolved relationships.
+- Retain sufficient provenance to distinguish the original source from the recovered candidate and identify the recovery operation.
+- Subject the resulting candidate to the applicable engine validations and Document Core's final document-level integrity and acceptance evaluation.
+
+Partial recovery does not authorize acceptance of an internally inconsistent candidate. If the recovered result cannot satisfy the applicable document integrity and acceptance requirements, it must remain unaccepted.
+
+Where a recovered subset is proposed as a new standalone document, it must be evaluated as a distinct candidate under the same applicable acceptance authority. Its derivation from a damaged source does not grant it automatic validity.
+
+Where a recovered subset is materialized as a new standalone document, it must follow the applicable new-document identity and reference-mapping rules. Document Core retains ownership of the new document's document and page identities and canonical graph integrity. Each responsible engine retains ownership of its domain-specific identities and semantic reference mapping, including E6 asset identities and E7 question identities.
+
+Its provenance must identify the damaged source and recovery operation without creating identity conflicts or implying that the new document is the original accepted document.
+
+6. Conditions Requiring Rejection
+
+A document candidate must be rejected when its integrity cannot be established under the applicable requirements.
+
+Rejection is required, as applicable, when:
+
+- Essential document structure is missing or irrecoverably damaged.
+- Internal identities or relationships remain contradictory or invalid.
+- Required domain validations cannot be completed or produce unresolved mandatory failures.
+- Reconstruction would require guessing, fabricating values, or silently changing document meaning.
+- The candidate remains incomplete in an integrity-critical aspect, or internally inconsistent under the applicable document and domain integrity requirements.
+- Its integrity cannot be reliably established from the available source evidence.
+
+Document Core retains sole authority to accept or reject the resulting candidate. Neither successful technical recovery nor the recovery of a readable subset overrides this authority.
+
+Rejection of a candidate must not be misrepresented as proof that every part of the original source is unrecoverable. Recoverable data and the original source must remain protected wherever technically possible.
+
+7. Original Source Preservation and Failure Records
+
+The original damaged source must be preserved throughout diagnosis and recovery to the extent technically possible.
+
+Recovery attempts must not overwrite, delete, or irreversibly modify the original source before the resulting candidate has passed the applicable validation and acceptance requirements and the required recovery safeguards have been established.
+
+The recovery process must retain sufficient records to identify, as applicable:
+
+- The original source and its available identity or revision information.
+- The detected integrity failures and their affected document components.
+- The evidence supporting the corruption classification.
+- The repair or recovery actions attempted and their outcomes.
+- The data successfully recovered and the data that remains missing or unresolved.
+- The validation results and rejection reasons.
+- The identity and provenance of any resulting recovery candidate.
+
+Failure records must not be treated as proof of successful recovery or document acceptance. Their retention and technical storage must follow the applicable Persistence ownership and recovery requirements.
+
+If recovery fails, the original source and the available failure evidence must remain protected. The system must report the outcome without claiming that the document was repaired, restored, or accepted.
+
+Preservation requirements during diagnosis and recovery do not establish an indefinite retention or permanent non-deletion policy. Any subsequent retention, archival, or purge decision must follow the separately approved project-level retention policy. Until that policy is established, this section does not independently authorize permanent retention or deletion.
+
+8. Ownership and Acceptance Boundaries
+
+The established architectural ownership boundaries remain in force throughout corruption detection and recovery:
+
+- Persistence: Owns technical detection and recovery of storage-level failures, durable retrieval and storage, and protection of persisted source data and recovery records. It does not own engine-domain semantics or final document acceptance.
+- E1–E7: Each engine retains ownership of validating the integrity and semantic validity of its respective domain data and payloads. Any domain-specific repair must follow rules defined by the responsible owner.
+- E6 — Assets: Owns asset identity, asset-byte integrity, reference validity, and asset lifecycle integrity. Missing or corrupted assets must be detected and reported without substituting a different asset identity.
+- Page Flow: Retains ownership of page distribution, continuation, overflow, and pagination. Where recovery affects page distribution or continuation relationships, Page Flow must recompute its derived pagination results using a stable, Document Core-accepted source and the relevant engine-owned inputs, and verify the applicable Page Flow-owned distribution and continuation invariants. These checks do not constitute engine-domain validation or document-level integrity acceptance. Such derived results must not be treated as canonical document changes or as evidence of document acceptance. Any explicit user action that adopts a resulting page-placement or geometry decision as a canonical document change must follow the applicable Command & History workflow, E1-owned geometry semantics, Document Core acceptance boundary, and Persistence durability requirements. Page Flow does not acquire ownership of engine-specific content semantics or document-level acceptance.
+- Command & History: Preserves the applicable operation and history consistency. A failed, rejected, or unconfirmed recovery must not be recorded as a successful accepted document change.
+- Application Layer: Orchestrates the applicable recovery workflow through the required contracts without acquiring technical recovery ownership or document-acceptance authority.
+- Document Core: Coordinates the required validations, evaluates document-wide integrity, and retains the sole authority to accept or reject every reconstructed candidate, including candidates produced through partial recovery. It also retains ownership of document and page identities and canonical graph integrity when a recovered subset is materialized as a new standalone document.
+
+No component may bypass or weaken these ownership and acceptance boundaries because a recovery operation has successfully completed a technical step.
+
+9. Verification Requirements
+
+Recovery and corruption-handling compliance must be demonstrated through representative scenarios covering, as applicable:
+
+- Partial corruption and complete corruption.
+- Missing data and contradictory data.
+- Deterministic repair supported by authoritative evidence.
+- Ambiguous data for which safe repair cannot be established.
+- Partial recovery with both recoverable and unrecoverable content.
+- Rejection of incomplete or internally inconsistent candidates.
+- Preservation of original source data and failure records during diagnosis and recovery.
+- Preservation of identities and relationships during recovery.
+- Failed and interrupted recovery operations.
+- Document Core acceptance and rejection of reconstructed candidates.
+- Verification that no unaccepted candidate becomes canonical.
+- Preservation of derived page distribution and continuation results where recovery affects Page Flow responsibilities.
+- Creation of standalone recovered documents without identity conflicts or loss of source provenance.
+- Compliance with the separately approved retention, archival, and purge policy once established.
+
+Passing a technical storage-integrity check or successfully recovering readable data does not, by itself, establish document-level integrity or acceptance.
+
+The existence of a repair or recovery mechanism does not establish implementation compliance. Compliance requires source-level evidence and executed verification against the applicable integrity, ownership, recovery, and acceptance requirements.
+
