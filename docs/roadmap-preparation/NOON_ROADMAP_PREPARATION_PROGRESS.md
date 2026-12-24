@@ -1119,3 +1119,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. Neither handoff register, roadmap, inventory, E3/E5 specification, image workflow, source, tests, CI, methodology, V5, PR, branch ref, build, APK, device state nor frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** The 13 shared differing paths from Round 058 are now semantically reconciled, with no new source identifiers or requirements added. Proceed to the seven Build-main-only paths, beginning with .github/workflows/runner-diagnostic.yml, and reconcile each against existing workflow/diagnostic evidence without running it.
+
+
+## Round 074 — Build-main-only runner-diagnostic workflow reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one of the seven Build-main-only paths from Round 058.
+- **Exact source pin:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed; .github/workflows/runner-diagnostic.yml blob 971acdc5f802468957a2f63196684b46520ed184.
+- **Verified workflow scope:** The workflow is named Runner Diagnostic. It triggers on a push to main only when this workflow file changes, or by manual workflow_dispatch. It requests contents:read and runs a five-minute ubuntu-latest job that prints runner identity/environment and checks installed Git and Java versions. It does not check out the application, resolve Flutter dependencies, analyze/test/build the app, upload artifacts, or mutate repository contents.
+- **Existing crosswalk:** Earlier progress rounds already classify the diagnostic/image-lifecycle branch family as diagnostic/investigation evidence rather than product features or production implementation. No existing inventory source record was found for this exact runner-health workflow path.
+- **Disposition:** Build-only operational runner-capacity diagnostic; no product requirement, app implementation, test-suite result, release evidence or production acceptance. No new INV/SRC identifier is introduced by this preparation record.
+- **Evidence boundary:** Workflow source inspected only. No workflow was dispatched or run; no claim is made about current runner availability or a successful diagnostic result.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No workflow, source, tests, branch ref, PR, build, APK, device state, inventory, methodology, V5 or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Build-main-only path, assets/images/noon_home_background.png, by checking its exact blob/size and existing asset provenance records; do not modify or replace the asset.
