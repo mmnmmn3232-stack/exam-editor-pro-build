@@ -469,3 +469,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Remaining technical gaps:** source-PDF/derived-image identity/provenance, exact contracts, snapshot/revision binding, resource integrity, renderer, vector/semantic output and physical print acceptance remain open as recorded. The vector-export branch has no PR/CI and is not accepted.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §24; current blob SHA `926ea5c442a4e8d1f94f541f87e330377b677ef2`.
 - **Scope compliance:** read-only source/PR review; no architecture edit, branch/PR action, code, test, CI, build, APK, device, schema/API, migration, merge or production change.
+
+
+## Round 031 — Standalone audit-register supersession (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Standalone seven-engine register:** `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, blob `0d691edac9da4f7ffeaa2c4a5648328582fe5fa9`, is a 12-line pointer to the consolidated register; it is not a separate scope authority.
+- **Standalone shared-system register:** `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`, blob `0d290c77d80d9ec4a3adfb3affea30597d7f4d30`, is a preserved history copy. Its header/§2 say all five bounded audits are closed, while early §6.4 still says PDF & Print NOT OPENED. This is an internal historical snapshot inconsistency.
+- **Current controlling disposition:** consolidated register §18.1 says all five bounded audits closed; PDF & Print remains technically L1 PARTIAL / L2 NOT MET / NOT READY / NOT ACCEPTED. Do not use the old §6.4 wording to reopen the audit or erase its later closure.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §25; current blob SHA `5919ad738afe509d48fd796db45af59f2204a46c`.
+- **Scope compliance:** read-only source comparison; no audit register, source roadmap, V5, methodology, code, tests, CI, build, APK, device, merge or production change.
