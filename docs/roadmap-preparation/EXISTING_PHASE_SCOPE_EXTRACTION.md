@@ -708,3 +708,26 @@ Three issue records with overlapping numbers were inspected and kept distinct.
 - Legacy Issue #26 Gate B and Gate C map to the approved engine/shared-system and E3/E5 work packages, with superseded E5/JSME details excluded from current release-one scope.
 - Legacy Issue #26 Gate D maps to PDF & Print plus Remote Release & Update Gate; the release-control service/updater is not claimed implemented in the Phase 2 roadmap.
 - Legacy Issue #22 and Build Issue #26 are different issues in different repositories and must not be merged by numeric identifier.
+
+
+## 18. Round 021 addendum — bounded non-E1 branch-delta evidence (2026-12-24)
+
+A bounded sample of non-E1 Phase 2/Phase 3 branch families was compared read-only against current Build main and checked for PR/CI evidence. These are isolated branch snapshots, not current integrated production state.
+
+| Branch / work area | Current branch head | Main comparison | PR state | Latest observed CI evidence | Scope/status interpretation |
+|---|---|---|---|---|---|
+| phase-2/text-engine-v1.2 — E2 contract | 81f621169e7b6fc858f3e5a499a931a4a8501230 | 3 ahead / 214 behind; diverged | No PR | Run #5 / 45608019567 SUCCESS on exact head; Analyze, Test, Build APK and Upload APK succeeded | Draft contract/documentation evidence only; not production E2 implementation or owner API freeze. |
+| phase-2/shared-text-test-corpus — E2 corpus | dd5aeea7f1a57a8d3aea743135ff267071c3454b | 11 ahead / 214 behind; diverged | No PR | Run #4 / 45608012592 FAILURE on exact head; Analyze failed before Test | Test-corpus/specification candidate; not accepted CI evidence. |
+| feature/legacy-math-symbol-picker — E3 | ed99f6c96a3a1d46eff22ee25dc1f40072a1e1ab | 17 ahead / 284 behind; diverged | No PR | No Actions run found for branch | Source and tests exist on isolated branch; implementation unverified and not integrated. |
+| feature/automatic-question-pagination — Page Flow | 8a50efda6e4e71a52f0b81adca6710de35c10756 | 16 ahead / 286 behind; diverged | No PR | No Actions run found for branch | Pagination/layout code and tests exist on isolated branch; no CI/acceptance evidence. |
+| feature/vector-pdf-export — PDF & Print | 01fd5215a888fef56b6efc2a66475f04a97d3f13 | 22 ahead / 358 behind; diverged | No PR | No Actions run found for branch | Vector exporter, fonts and tests exist on isolated branch; no CI/print acceptance evidence. |
+| feature/legacy-data-import — E6/Persistence | a1d7677345a32cc3aba38f6004995c68a2740d40 | 31 ahead / 284 behind; diverged | No PR | No Actions run found for branch | Legacy import service and related model/database changes exist on isolated branch; no CI/restore acceptance evidence. |
+| fix/storage-separation-initial-release — Persistence/release control | e2f4c77fdc20e9d11c04d2295556e1aa822e2b38 | 1,642 ahead / 251 behind; diverged | PR #31 OPEN / DRAFT / UNMERGED; base is fix/question-reflow-grade-grid-drag-drop, not main | Latest Run #1537 / 47666841235 FAILURE on exact head; Analyze passed, Test failed. Earlier Run #1534 passed on a different commit. | Storage/release-control code and docs are not accepted or integrated; current head fails tests and branch is highly divergent. |
+| rebuild/feature-parity-audit — legacy parity | 7e94ede66545916d2e65cad24efe8141bec6ff1f | 14 ahead / 282 behind; diverged | No PR | No Actions run found for branch | Parity audit and import/template code exist on isolated branch; not current parity acceptance. |
+
+### 18.1 Non-E1 branch-delta conclusion
+
+- The branches show additional work candidates for E2 text contracts/corpus, E3 symbol selection, Page Flow pagination, PDF vector output, E6 legacy import, Persistence/storage separation and legacy parity.
+- None of the sampled branches is integrated into current main; most have no PR and no CI run. The two E2 branches have one successful and one failed exact-head CI result respectively. The storage-separation PR is draft/unmerged and its current head fails tests.
+- A branch's source presence, test files, draft contract or successful CI does not establish production acceptance. A failed Analyze/Test run must not be described as verified.
+- The branch sample is bounded, not the full Round 56 non-E1 inventory sweep. Remaining feature branches (question formatting/numbering, geometry/template, grade-grid, backup/restore, and UI foundations) still require classification against the 101-branch census and the cumulative inventory before the no-omission gate can pass.
