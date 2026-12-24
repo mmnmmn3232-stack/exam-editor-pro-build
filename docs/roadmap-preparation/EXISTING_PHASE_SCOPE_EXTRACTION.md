@@ -938,3 +938,16 @@ The owner-approved scope amendment and interaction contract explicitly state tha
 - Branches `feature/e1-camera-system-acceptance` and `feature/e1-safe-area-grades` are separate old variants, with no PR/CI found. Their source changes do not override the later owner-approved scope amendment or minimum-E1 boundary.
 
 **Disposition:** include the E1 Workspace as an owner-approved full-production E1 work package with explicit E1/E6/E7/PDF&Print boundaries. Keep it outside Phase 2 minimum delivery and paused under the current UI-first sequencing until the Central Theme work reaches its required gate. The approved requirement does not authorize implementation or merge now.
+
+
+### 20.7 User-directed Settings and bottom-navigation requirements
+
+The current UI-first workstream also carries the following user-directed Settings requirements; they are product/UI constraints, not new engine/system ownership or phase allocations:
+
+- Settings is a primary bottom-navigation destination, and the bottom navigation remains visible while Settings is open.
+- Complaints/feedback remains a bottom-navigation item between Home and Settings.
+- Do not duplicate controls in Settings when the authoritative control belongs to Paper Formatting, Question Management or the Editor; Settings should expose only settings-owned preferences and navigation to the owning feature where appropriate.
+- Future engine/shared-system settings may appear as clearly non-operative placeholders until their owner contracts and implementations are ready; a placeholder must not imply that the underlying capability is implemented.
+- One UI 8 is the stated design inspiration for application UI and Settings patterns. The existing Home screen remains the current NOON visual-identity reference under the approved Central Theme plan; the design should reconcile these constraints rather than replacing NOON's identity or redesigning protected exam-document/PDF/print surfaces.
+
+These requirements should be carried into the Central Theme UX/accessibility review and later UI package mapping. They do not authorize implementation before the approved Central Theme phase gate and explicit batch approval.
