@@ -951,3 +951,37 @@ The current UI-first workstream also carries the following user-directed Setting
 - One UI 8 is the stated design inspiration for application UI and Settings patterns. The existing Home screen remains the current NOON visual-identity reference under the approved Central Theme plan; the design should reconcile these constraints rather than replacing NOON's identity or redesigning protected exam-document/PDF/print surfaces.
 
 These requirements should be carried into the Central Theme UX/accessibility review and later UI package mapping. They do not authorize implementation before the approved Central Theme phase gate and explicit batch approval.
+
+
+## 29. Round 036 addendum — remaining non-E1 branch candidates: BiDi/TextPainter and PDF import navigation (2026-12-25)
+
+### 29.1 E2 / BiDi reproduction branch
+
+- Branch: `phase-2/production-bidi-wrap-reproduction`; current head `bea8f7cc15ccb48d904c3723009518712811ccc8`.
+- Branch comparison against Build `main`: 9 ahead / 164 behind; the only branch-specific file in the comparison is the added `test/engine_poc/production_bidi_wrap_reproduction_test.dart` (188 lines).
+- The fetched test blob is `b2abcd0dbf6f7412619b00ceb7b7ee6e7e09ee6d`. It constructs RTL mixed Arabic/English text fixtures and records RenderParagraph/TextPainter geometry and punctuation boxes. It is diagnostic test material, not a production Text Engine implementation.
+- No Build-repository PR was found for this branch, and no push-triggered Actions run was returned for its exact head. Therefore test execution/CI acceptance is **not established**.
+
+### 29.2 E2 / TextPainter parity investigation branch
+
+- Branch: `phase-2/textpainter-parity-isolation`; current head `baa5d809fca8b3485f2169b48f5b641d0010853f`.
+- Branch comparison against Build `main`: 199 ahead / 164 behind. The reported branch-specific files are investigation/project documentation, diagnostic tests and a workflow adjustment; no production application source file appears in the comparison.
+- The investigation document `docs/ROOT_CAUSE_INVESTIGATION.md` has blob `dc0cbc968e9f157812b7ba97746f916d4fee69d6`; the inspected production-mirror test has blob `4fcf989242eda4345875d6d45157de897e6a49d6`.
+- The investigation record explicitly keeps the root cause **UNCONFIRMED** and lists unresolved vertical geometry/BiDi issues. The exact-head Build push run #6 (ID `45608027618`) completed with conclusion **FAILURE**. No Build-repository PR was found.
+- Disposition: preserve this as historical diagnostic evidence and an incomplete E2 investigation candidate. It does not establish E2 implementation, parity, acceptance or a completed generic Test Infrastructure system.
+
+### 29.3 PDF import navigation branch
+
+- Branch: `fix/1596-pdf-import-navigation`; current head `96bf8ba6c5b2acaefe4dd1e9b2db25b57ea4396e`.
+- Compared against the frozen production baseline `feature/purple-template-programmatic` at `217a9cb4169d6d64522e8ecfdbcd16417408a039`: 12 ahead / 407 behind, diverged. The comparison lists eight changed paths across workflow, app routing, editor/home/settings, package configuration and an icon asset; it is therefore not a PDF-import-only delta.
+- The exact-head commit message is “Clarify the PDF import loading state”; its diff changes only the initial PDF-import loading presentation in `lib/features/editor/exam_editor_page.dart` by adding an Arabic progress label beneath the spinner. This is a UI loading-state adjustment, not evidence of PDF parser/rasterizer, asset-provenance, persistence or print-fidelity completion.
+- Exact-head push Run #1627 (ID `47850030039`) completed with conclusion **FAILURE**. No Build-repository PR was found.
+- Disposition: retain as an isolated historical candidate; do not infer PDF & Print acceptance or promote it to the frozen production baseline.
+
+### 29.4 Round 036 conclusion and boundary
+
+- These three branches add no accepted current-production capability. The BiDi branch contains an unexecuted diagnostic test; the TextPainter branch contains diagnostic/documentation work with a failed exact-head CI run and an explicitly unconfirmed root cause; the PDF-import branch is divergent and its exact-head CI run failed.
+- The two E2 branches concern overlapping text-layout/BiDi diagnostic territory; they must not be counted as two completed engine work packages or as proof of Text Engine production readiness.
+- The PDF-import branch does not alter the current ownership boundary: PDF selection/parsing/page extraction/rasterization remain PDF & Print responsibilities, while generated page-image lifecycle remains E6.
+- Stage C remains **IN PROGRESS**. This round does not satisfy the no-omission gate; the comprehensive inventory source review remains recorded at 85%, and other source/branch lineage still requires classification.
+- No code, tests, CI, build, APK, device, V5, source roadmap, base branch, merge, PR or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
