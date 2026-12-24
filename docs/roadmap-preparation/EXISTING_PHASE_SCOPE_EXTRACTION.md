@@ -225,7 +225,7 @@ This package is explicitly held for the first upcoming handset build; the owner 
 
 The current owner-approved 12-item matrix (2026-11-26) governs the score-grid behavior. It requires one grade input per actual logical question, stable Question ID/questionGroupId association, dynamic numbering/page distribution, whole-exam aggregation from current question IDs, persistence/migration and preservation of protected template geometry. It expressly prohibits sacrificing or replacing a real question slot for a total label.
 
-The matrix and its evidence are on fix/e1-grade-grid-12-requirements. PR #2 is OPEN, DRAFT and UNMERGED. Runs 45810285576, 45815007921 and 45819757231 were independently verified as completed-success on their exact commits. The matrix records the 12 acceptance items closed on that branch, but that does not establish merge, current-main integration, handset acceptance or physical print acceptance. The legacy Issue #22 body and Phase 2/Phase 3 roadmap clauses still contain older Q14/Q21 replacement wording; see §5.
+The matrix and its evidence are on fix/e1-grade-grid-12-requirements. PR #2 is OPEN, DRAFT and UNMERGED. Runs 45810285576, 45815007921 and 45819757231 were independently verified as completed-success on their recorded exact commits; they are not represented here as runs on the current PR head unless the head SHA matches. The matrix records the 12 acceptance items closed on that branch, but that does not establish merge, current-main integration, handset acceptance or physical print acceptance. The legacy Issue #22 body and Phase 2/Phase 3 roadmap clauses still contain older Q14/Q21 replacement wording; see §5.
 
 ### 4.9 License Center and commercialization
 
