@@ -666,3 +666,45 @@ A live compare was performed read-only between current Build main and feature/e1
 - No PR exists for feature/e1-minimum-core. No merge, cherry-pick or branch mutation was performed.
 
 This verifies scope contamination at file level, not the correctness of every changed hunk. A hunk-by-hunk review is a separate, owner-approved task and is not performed by this Phase C extraction.
+
+
+## 17. Round 019 addendum — Issue/PR gate and work-item crosswalk (2026-12-24)
+
+Three issue records with overlapping numbers were inspected and kept distinct.
+
+### 17.1 Legacy repository Issue #26 — cross-domain Gate A–D tracker
+
+- Repository: Xhdkxnnd/exam-editor-pro.
+- Title: [ROADMAP GATE] Track mandatory editor features, WebView integrations, and PDF/print delivery.
+- State: OPEN; last updated 2026-11-21; authored by Xhdkxnnd; zero comments.
+- Gate A: seven-engine specifications/contracts, E3/E5 specialist boundaries, data flow/offline/lifecycle/failure handling, PDF/Print independence and Phase 2 documentation/architecture readiness.
+- Gate B: native Flutter implementation and parity for question types, numbering, marks, versions, page composition, answer areas, geometry, assets, Arabic RTL, autosave/recovery, Undo/Redo, question library and pre-export validation.
+- Gate C: specialist E3/E5 editors. Its JSME/chemistry-structure wording is historical for current E5 release one; current C1–C4/F1–F4 and the 2026-11-30 E5 addendum govern. WebView remains an allowed boundary, not a mandatory adoption.
+- Gate D: offline A4 PDF, Arabic/BiDi, math/matrices/chemistry/geometry/SVG/images, pagination, answer areas, fonts, print preview, end-to-end and release verification.
+- Current reconciliation: retain the useful functional checklist as historical cross-domain scope evidence, but do not revive its Phase 2.5/Monetization-Ready entry gates. Current Phase 2 closure and current Phase 3 opening rules govern. Issue remains open; no gate completion is inferred.
+
+### 17.2 Legacy repository Issue #22 — grade-grid work item
+
+- Repository: Xhdkxnnd/exam-editor-pro.
+- Title: [البناء القادم] إضافة حقول درجات الأسئلة في صفحة التنسيق.
+- State: OPEN; last updated 2026-11-21; authored by Xhdkxnnd; zero comments.
+- Its older Q14/Q21 replacement behavior is superseded by the owner-approved 2026-11-26 12-item acceptance matrix on fix/e1-grade-grid-12-requirements. The matrix preserves every actual question slot and requires a separate total/aggregation treatment.
+- PR #2 is OPEN / DRAFT / UNMERGED. Three recorded exact-commit CI runs were independently fetched and confirmed success; no current-main integration, merge, handset acceptance or physical print acceptance is established.
+- The implementation package is held for the first upcoming handset build and explicit owner notice; do not schedule it early.
+
+### 17.3 Build repository Issue #26 — UI layout and Test/Exam creation
+
+- Repository: mmnmmn3232-stack/exam-editor-pro-build.
+- Title: Fix question editor and home action layout.
+- State: OPEN; last updated 2026-12-05; authored by Xhdkxnnd; zero comments.
+- It records approved layout details and Test/Exam creation behavior, including initial grades 1–9, subject filtering and explicit handling of existing same-type/grade/subject documents.
+- The frozen baseline feature/purple-template-programmatic contains the creation flow and Run #1967 succeeds on the exact branch head; issue text still records phone verification as pending at its last update. No newer phone result is recorded in its comments.
+- Its grade 1–9 statement conflicts with the owner-confirmed Unified Register §10.1.2 catalog through third secondary. Keep the narrower range as an unresolved scope discrepancy; the issue's existence and current code do not alone prove approval to change §10.1.
+- This issue is a current UI/source candidate and is not the Legacy Gate A–D tracker.
+
+### 17.4 Cross-reference and current gates
+
+- Legacy Issue #26 Gate A is not itself Phase 2 closure; the current Phase 2 Progress Audit and Final Closure Review remain controlling.
+- Legacy Issue #26 Gate B and Gate C map to the approved engine/shared-system and E3/E5 work packages, with superseded E5/JSME details excluded from current release-one scope.
+- Legacy Issue #26 Gate D maps to PDF & Print plus Remote Release & Update Gate; the release-control service/updater is not claimed implemented in the Phase 2 roadmap.
+- Legacy Issue #22 and Build Issue #26 are different issues in different repositories and must not be merged by numeric identifier.
