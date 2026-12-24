@@ -536,3 +536,19 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Disposition:** these branches add no accepted current-production capability. The two E2 branches are overlapping diagnostic evidence, not production Text Engine completion or test-infrastructure acceptance. The PDF branch does not change PDF & Print/E6 ownership and does not prove PDF import/output acceptance.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §29.
 - **Scope compliance:** read-only branch/compare/file/CI inspection; only the two preparation documents were updated. No source code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes.
+
+
+## Round 037 — template, pagination, legacy-import and layout branch variants (2026-12-25)
+
+- **Stage status:** C remains IN PROGRESS; no-omission gate remains open.
+- **Branches inspected read-only:**
+  - `feature/rebuild-template-text-layer`: head `044da47398b6f123cd5ca4604c619584af0aa043`; 6 ahead / 2,065 behind frozen baseline; template background plus editable text-layer implementation; no PR/CI.
+  - `feature/rebuild-template-text-layer-main`: head `248efa390a4cd5896d546529cebcd041082edf74`; 19 ahead / 2,065 behind; programmatic A4 template strategy and incomplete physical PDF/print fidelity; no PR/CI.
+  - `feature/v2-background-on-44305341359`: head `9b1b11dceb4bfc8635010bc27bd0bbc314d80061`; 28 ahead / 2,064 behind; V2 template artwork/emblem changes; exact Run #2 / `45607904681` SUCCESS, no PR or device/print acceptance.
+  - `fix/core-question-pagination`: head `d7515b4bfffd7d5d9c2c4464a8055a7bf83f3222`; 4 ahead / 2,064 behind; implements `splitToFit` and editor question segmentation with lossless-fragment test; no PR/CI.
+  - `fix/xml-dependency-resolution`: head `03f26582dcef8da3479080d2320f1f63b90a3e44`; 2 ahead / 2,065 behind; isolated legacy DB/XML importer and package changes; no PR/CI.
+  - `experiment/english-layout-and-purple-rules`: head `a165b0d6cd770ba29f3580477af1a9a0db004008`; 107 ahead / 2,034 behind; bilingual editor/template/grade-grid/side-panel code, tests and measurement docs; no PR/CI. Its documents are historical source/measurement evidence and overlap previously reviewed branch families.
+  - Stale/no-delta refs against frozen baseline: `feature/noon-phosphor-icons` (0 ahead / 322 behind), `fix/original-bottom-nav-settings-stage-2` (0 / 285), and `fix/question-editor-layout-and-home-actions` (0 / 474); no changed files.
+- **Disposition:** none of these candidates establishes accepted current production behavior. The V2 branch's green CI is isolated and does not approve template replacement. Pagination, XML import and side-panel work remain unaccepted candidates; no ownership or engine/system count changes.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §30.
+- **Scope compliance:** read-only branch/compare/source/CI inspection; only the two preparation documents were updated. No source code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes.
