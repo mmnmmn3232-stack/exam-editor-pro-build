@@ -1035,3 +1035,40 @@ These requirements should be carried into the Central Theme UX/accessibility rev
 - The current owner boundaries remain unchanged: E1 owns page/canvas behavior; Page Flow remains a shared-system responsibility; E6 owns managed asset lifecycle; PDF & Print owns PDF import/parsing/rasterization/output/print. No eighth engine or sixth shared system is created.
 - Stage C remains **IN PROGRESS**. The 85% comprehensive-inventory source-review status and remaining branch/source lineage prevent a no-omission declaration.
 - No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
+
+
+## 31. Round 038 addendum — E6 accepted contract authority and SQLite diagnostic branch (2026-12-25)
+
+### 31.1 Controlling E6 architecture/lifecycle contract
+
+- The accepted source is `docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on Build repository `main`, blob SHA `20eda9c1c6d928f11628b6cff5772b383fd17ff6` (14,024 characters). The same blob is present on `fix/ci-isolate-root-analysis-2026-12-01`; the current consolidated functional register explicitly identifies the `main` copy as the controlling E6 architecture source.
+- The consolidated functional register on `phase-2-engine-map`, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`, §9.11.9 (beginning at line 3338) records the owner's explicit 2026-11-30 approval of the E6 L1/L2/L3 allocation and its three binding safeguards. This is the approval evidence; the contract header alone is not used as proof of owner approval.
+- **Approved L1:** integrated asset foundation — immutable AssetId and metadata; import-by-copy from supported gallery/camera/file sources; validation and staged verified writes; durable app-managed storage; stable references; missing/corrupt resolution; safe mutation/lifecycle; trash/restore/manual permanent delete and 30-day retention; minimum real backup/restore round-trip for the supported document baseline; offline resolution.
+- **Approved L2:** complete release-one asset capability — all approved asset categories (question/page images, custom branding and PDF-derived page images); E7-governed multi-asset question references; approved-scope replacement/edit workflow while preserving originals; shared-reference and undo/redo safety; complete release-category portability; preview/PDF/print fidelity integration; offline lifecycle and separate CI/Android/backup/PDF/print evidence.
+- **Approved L3:** production maturity — scale/performance, fault recovery, compatibility, migration, integrity/repair, lifecycle concurrency, output maturity and supportability.
+- **Not approved:** L3-A optional candidates such as cloud sync/sharing, remote libraries, OCR, scanning/perspective correction, AI image processing and new media classes. Their listing is not a delivery commitment.
+- **Three binding safeguards:** (1) L1 backup/restore must round-trip managed bytes and stable IDs into a clean destination and verify integrity; database-only or manifest-only export is insufficient. (2) L2 image editing is limited to explicitly approved product scope; no professional editor or unapproved pixel operation is implied, and original-byte preservation remains binding. (3) PDF-derived page-image storage must define source-PDF/derived-resource relationship and avoid unjustified duplication; PDF & Print owns extraction/composition while E6 owns managed asset identity/lifecycle.
+- **Approval boundary:** this closes E6 architecture/specification decisions and the L1/L2/L3 allocation only. It does not approve schema/API/dependency details or production implementation, and does not close CI execution, Android/device, backup/restore, PDF/print or release acceptance. The accepted contract explicitly leaves detailed decisions open (including concrete ID/schema strategy, exact storage root, file limits/allowlist, EXIF/color policy, destructive edit rules, repair UX, branding-sharing semantics and source-PDF/derived-image identity). E7 owns question image cardinality/order.
+- **Phase interpretation:** E6 architecture/contract and its maturity allocation are approved specification-level work. L1/L2 production acceptance and the applicable engine gate remain subject to their required implementation and evidence; this does not open Phase 3 or authorize production changes.
+
+### 31.2 SQLite close/reopen diagnostic branch
+
+- Branch: `diagnostic/isolate-sqlite-close-reopen`, head `e0161e4bbcd1845bdf8e456e7a573be25edb1299`. It is 97 commits ahead of `feature/e1-minimum-core` at `fb91be3670de059308895f881663fa6d9fd0a69e`.
+- Its delta from the E1 minimum-core branch includes database changes, editor/management changes, a new `question_page_flow.dart`, grade-grid changes and integration tests. It is a broad diagnostic descendant, not an isolated one-file SQLite patch.
+- Its dedicated workflow `.github/workflows/diagnose-db-isolation.yml` (blob `c99340f49613c49ea404f81b409db22364d59e4c`) runs only `test/integration/exam_database_totals_integration_test.dart`. Exact-head Run #1 (ID `45775519415`) succeeded. This is evidence for that isolated SQLite close/reopen diagnostic only; it is not a full Flutter CI run or acceptance of the branch's other changes.
+- No Build-repository PR was found. Disposition: retain as an unmerged E1/Persistence/Page Flow candidate with narrow diagnostic evidence; do not infer Persistence conformance, Page Flow acceptance or current production integration.
+
+### 31.3 Remaining diagnostic/reference branches — scope exclusion
+
+- `diagnostic/letter-spacing-source-capture` adds a focused TextStyle/RenderParagraph diagnostic test but has no exact-head push run. It overlaps the already recorded E2 TextPainter/BiDi diagnostic family and does not add production Text Engine capability.
+- `investigation/image-lifecycle-circle-1-from-1965`, `investigation/image-stream-lifecycle-predictive-back`, `diagnostic/image-lifecycle-trace`, `diagnostic/image-stream-resume-trace` and `diagnostic/purple-template-lifecycle-trace` are image-cache/route-return diagnostic workstreams. Their scope is transient rendering/navigation behavior, not a new E6 managed-asset lifecycle contract or Phase 2/3 engine work package. Their diagnostic CI results, where present, are not production acceptance.
+- `fix/ci-isolate-root-analysis-2026-12-01` and PR #21 are a CI analysis-scope correction; PR #21 is OPEN/DRAFT/UNMERGED. The accepted E6 contract is independently present on `main` and explicitly referenced by the current functional register; PR #21 is not treated as its approval or adoption mechanism.
+- `fix/ci-trigger-release-prs` changes workflow trigger configuration only. `maintenance/artifact-audit-2026-11-24` is an artifact/CI audit branch, not a new engine/system capability.
+- Backup/reference/source-mirror refs are repository checkpoints, not independent work packages. UI-only design/material-UI branches remain within the separately approved Central Theme/UI-first stream and do not reassign the seven-engine/five-system scope.
+
+### 31.4 Round 038 conclusion
+
+- The E6 accepted contract and explicit owner-approved maturity allocation are now linked into the extraction with the correct source branch, blob and approval boundary. This corrects an omission in the earlier extraction record; it does not change the approved E6 scope.
+- The SQLite diagnostic branch adds a narrow successful test result but no accepted implementation evidence for its broader database/Page Flow changes.
+- Stage C remains **IN PROGRESS**. The 85% inventory-source review and remaining source-lineage reconciliation still prevent the no-omission gate.
+- No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
