@@ -681,3 +681,26 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Non-actions:** No application code, tests, CI dispatch, build, APK, device operation, PR action, merge, schema/API change, or production-baseline change. Run #1967 and its phone-tested APK remain the fixed production reference.
 - **Gate:** C remains IN PROGRESS; this reconciliation does not close the no-omission gate or authorize Stage D.
 - **Next permitted action:** Continue the remaining Stage C source/branch reconciliation from the next uncovered non-E1 source family; do not reopen the settled Core/Persistence or PDF/E6 ownership boundaries.
+
+
+
+## Round 046 — Non-E1 diagnostic branch and text-measurement provenance (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This is a bounded source/evidence reconciliation within the Round 56 work direction, not closure of the remaining branch census.
+- **Branch and source identity:**
+  - Build and Legacy `diagnostic/letter-spacing-source-capture` both contain `test/letter_spacing_source_diagnostic_test.dart` at exact blob `1a9038aeb000877d8b530f6392605f679d107bc8` (existing SRC-NEW-146 / SRC-OLD-047 lineage).
+  - The branch-head commit `712a1d8cc81817abcfd5b5f457e49cd8ee4af680` changes only two explanatory comments in that test; it does not change application source.
+  - `lib/features/editor/question_layout.dart` is blob `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29` on both this branch and the fixed Run #1967 production commit. Its `QuestionLayout.measureHeight` TextPainter style does not set `fontFamily` or `letterSpacing`.
+- **Exact-head evidence:**
+  - Legacy PR #28 is OPEN / DRAFT / UNMERGED, base `main`, with exact head `712a1d8...`.
+  - Legacy Run #817 / ID `45193839027` ran on that exact head. Analyze, Test and Build APK succeeded; 37 tests passed. The overall job/run failed at artifact upload because the repository's artifact-storage quota was exhausted.
+  - No matching Build-repository workflow run was returned for that exact head under either push or pull_request events. A Legacy-repository run is not Build-repository CI evidence.
+- **Diagnostic meaning and limitation:**
+  - The exact run log records inherited `DefaultTextStyle` and rendered `RenderParagraph` values with `fontFamily=Arial` and `letterSpacing=0.25`; the source-style mirror for the local TextPainter records both as null.
+  - This supports the already-recorded measurement/render typography discrepancy in INV-OLD-112. The test logs the values but does not assert parity or the exact letter-spacing values; its TextPainter object is a source mirror rather than the private production instance. It therefore does not establish that this mismatch caused the BiDi punctuation defect or close the root-cause investigation.
+  - INV-OLD-111 remains fixture-scoped with root cause unconfirmed; INV-OLD-112 remains a source-verified discrepancy, not a complete causal finding; INV-OLD-113 continues to govern evidence separation.
+- **Inventory disposition:** Existing source pins SRC-OLD-047 / SRC-NEW-146 and canonical items INV-OLD-111…113 are sufficient. No new source ID or canonical INV item is justified.
+- **Status map:** R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL; overall inventory remains 85% IN PROGRESS. This tranche does not justify recalculating percentages or closing a workstream.
+- **Change boundary:** Updated this progress log only. No source, test, workflow, contract, inventory, extraction document, V5, or other historical document was edited.
+- **Non-actions:** No test was dispatched or executed by this review; no CI rerun, build, APK, device operation, PR action, merge, schema/API change, or production-baseline change occurred.
+- **Next permitted action:** Continue the remaining non-E1 branch-specific source/commit reconciliation under the Round 56 scope, then reassess R0–R9 closure readiness from explicit exit evidence. Do not claim closure or begin Stage D while the no-omission gate remains open.
