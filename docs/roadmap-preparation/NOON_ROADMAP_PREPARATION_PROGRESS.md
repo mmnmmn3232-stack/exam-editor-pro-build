@@ -356,3 +356,18 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §18; current blob SHA `a228b280a3612312df7b35a1a5454473f3008e8c`.
 - **Remaining non-E1 sweep:** question formatting/numbering, geometry/template, grade-grid, backup/restore and UI foundations remain to be classified against the current 101-branch census and inventory before the no-omission gate can pass.
 - **Scope compliance:** read-only compare/PR/CI metadata; no new CI, build, APK, device, code change, PR, merge or production action.
+
+
+## Round 022 — Grade, numbering and template branch/PR status (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; remaining non-E1 branch families are not fully reconciled.
+- **Grade branch evidence:**
+  - PR #3 / fix/grades-language-fixed-total is MERGED to main (2026-11-26); exact Run #216 / 45846242134 passed. Scope is only grade-capsule wording, Arabic headings/ordinals and fixed final-page total-cell layout; it does not close the later 12-item grade-grid matrix.
+  - PR #24 / fix/arabic-grade-total-words is OPEN, non-draft, UNMERGED against release/initial-exam-ready-2026-12-03; branch is 1,341 ahead / 251 behind main. Run #1306 / 47209540860 passed on exact head; Run #1307 was cancelled. PR body says no merge authorized.
+  - PR #23 / fix/question-grade-persistence-from-216 is OPEN/DRAFT/UNMERGED; exact Run #1296 / 47175763879 passed Analyze/Test/Build APK despite stale PR text saying CI pending.
+  - PR #2 / fix/e1-grade-grid-12-requirements remains OPEN/DRAFT/UNMERGED; package remains held for first upcoming handset build and owner notice.
+  - fix/grade-grid-five-cases has no unique diff against current main (0 ahead / 61 behind), no PR/CI.
+- **Other branch deltas:** automatic numbering/side-dividers branch is 12 ahead / 229 behind with source/tests but no PR/CI; vector A4 template branch is 10 ahead / 282 behind with docs/source/tests but no PR/CI; exact official template branch is 12 ahead / 281 behind, no PR/CI; official template branch is 17 ahead / 322 behind, no PR/CI; question-formatting-controls is 0 ahead / 286 behind with no diff/PR/CI.
+- **Interpretation:** only the PR #3 sub-feature is merged. The other grade, numbering and template branches are isolated or unverified. Do not collapse them into a claim that grade grid, numbering or PDF/template work is complete.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §19; current blob SHA `beb88e553c1634bbb065b6f125290ca66d8d5258`.
+- **Scope compliance:** read-only branch/PR/CI inspection; no PR closure/merge, branch modification, new CI, build, APK, device test or production change.
