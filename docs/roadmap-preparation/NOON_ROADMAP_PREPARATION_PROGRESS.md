@@ -405,3 +405,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Approval/evidence distinction:** Material UI tracker records batches 1–5 as user-approved/closed and a user-reported 37/37 device checklist. This does not prove source integration into the current Central Theme branch. Central Theme Phase 2 remains audit-only; an explicit branch-level selection/integration map is still needed before claiming the settings implementation is part of the active UI workstream.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.6; current blob SHA `6ffa1a7467b2449f3c7a9f0ae2b2b84db86d5bd4`.
 - **Scope compliance:** read-only branch/CI/compare inspection; no merge, cherry-pick, code, workflow, test, build, APK, device or production change.
+
+
+## Round 026 — Settings branch lineage interpretation correction (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Correction to Round 025 interpretation:** a live compare of `feature/purple-template-programmatic` (frozen baseline 217a9cb) against `feature/settings-oneui8-batch-2` shows the settings branch is 8 commits ahead / 68 behind, with merge base `a989416598cef430f9240ae85f850f6f87bb2e42`. Its eight branch-only commits modify only `TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md`.
+- **Corrected conclusion:** the settings branch's application-source state is in the common ancestor and therefore already present in the frozen baseline and Central Theme branch. The previously stated app-source integration gap was not supported; the demonstrated branch-only delta is the investigation document. Run #1951 remains historical CI on the settings branch and does not replace current-baseline device acceptance.
+- **Current Central Theme relation:** 91 commits ahead / 0 behind the frozen baseline. The 159-ahead/8-behind compare against settings-batch2 includes the 68 frozen-baseline commits plus the 91 Central Theme commits; the eight settings-branch-only commits are documentation-only.
+- **Output corrected:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §§20.5–20.6; current blob SHA `b1f8bddebac77e744ce5b0e3c5054c458e58028f`.
+- **Scope compliance:** read-only compare; no branch, source, CI, PR, merge, build, APK, device or production action.
