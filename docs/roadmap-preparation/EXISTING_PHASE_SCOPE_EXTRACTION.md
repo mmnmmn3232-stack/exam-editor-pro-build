@@ -1156,3 +1156,20 @@ These branches concern image rendering/navigation and route snapshotting, not E6
 - This is a branch-name and branch-delta classification, not a claim that every historical diagnostic experiment was re-run or fully re-reviewed. No diagnostic tests were repeated.
 - Stage C remains **IN PROGRESS**. The full branch census is now cross-referenced by name, but the comprehensive inventory source review remains 85%; this is insufficient to pass the no-omission gate.
 - No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR action, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
+
+
+## 34. Owner decision — first-release long-question pagination (2026-12-25)
+
+The user's explicit first-release requirement governs this pagination behavior:
+
+1. If the complete question does not fit in the remaining printable area at the bottom of the current page, move the **whole question** to the next page. Do not split it merely to fill the remaining area.
+2. Split the question only if its total height exceeds the complete printable area of one page.
+3. When splitting is necessary, prefer a clean split at paragraph boundaries. If one paragraph itself exceeds a page's printable area, it may be split at a suitable line boundary.
+4. Preserve the original question identity and number, content order, and all content; no loss or duplication.
+
+**First-release scope:** This is a practical release requirement, not a demand for perfect pagination. Advanced typographic optimization and rare complex-element edge cases are not first-release prerequisites; post-release support reports may drive later improvements.
+
+**Candidate/implementation boundary:** The isolated `fix/core-question-pagination` branch recorded in §30.3 is an unaccepted implementation candidate. Its `splitToFit` behavior and lossless-fragment test do not establish owner acceptance, current production behavior, or conformance to this newly clarified rule. The rule also supersedes the exploratory suggestion to split a question whenever it fails to fit in the remaining area of the current page.
+
+**Authority and evidence:** This is an owner requirement explicitly stated by the user on 2026-12-25. It is not evidence that any implementation currently satisfies it. No source code, test, functional contract, V5, source roadmap, production branch or build was changed or authorized by this decision.
+
