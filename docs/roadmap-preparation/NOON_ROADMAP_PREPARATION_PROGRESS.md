@@ -641,3 +641,19 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Scope:** Updated this progress log only on `docs/roadmap-preparation-package`. No changes to source code, tests, CI, build, APK, device state, V5, source roadmaps, functional contracts, frozen production branch, or other branches.
 - **Stage gate:** C remains IN PROGRESS; this baseline instruction does not close C or authorize Stage D.
 - **Next permitted action:** Continue the approved Stage C source/inventory reconciliation while preserving Run #1967 and its tested APK as the fixed known-good production reference.
+
+
+## Round 044 — Owner-approved correction: Document Core and durable commit ownership (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. The no-omission gate remains open.
+- **Owner decision:** The user approved correcting the ambiguous historical principle recorded in the modular-editor architecture progress source: “Commit Coordinator: منسق واحد للاعتمادات النهائية داخل Document Core.”
+- **Corrected responsibility boundary (approved):**
+  1. **Document Core** is the sole authority to admit or reject a candidate state. Admission/rejection is not the durable database commit and does not make Core a transaction coordinator.
+  2. **Command & History (CH)** coordinates the command lifecycle, including command execution and undo/redo/history responsibilities.
+  3. **Persistence** performs the durable commit of the exact candidate admitted by Document Core and owns the durable revision.
+- **Reason and evidence:** The current functional audit register, DC-PLAN-07 (around line 8305 on `phase-2-engine-map`), explicitly separates producer candidate construction, Core admission/rejection, CH command coordination, and Persistence durable commit. The current Document Core final implementation definition matrix (around line 96) repeats that Core is not a transaction coordinator, operation dispatcher, asset manager, or history owner. The current inventory also records this boundary. The older “Commit Coordinator” wording is therefore ambiguous against the current responsibility model and must not be interpreted as assigning durable commit/transaction coordination to Core.
+- **Evidence classification:** The source wording and current functional-boundary statements were inspected in the ongoing Stage C review; the resolution above is an explicit owner-approved decision. This entry does not claim that any implementation or runtime behavior has been changed or verified.
+- **Scope and output:** Updated **this progress document only** on `docs/roadmap-preparation-package`. No other document was changed. In particular, no edits were made to the modular-editor architecture source, the functional audit register, the Document Core matrix, the inventory/extraction document, V5, or any roadmap/source contract.
+- **Unchanged boundaries:** No code, tests, CI, build, APK, device operation, merge, base-branch mutation, or production-baseline change. Run #1967 and its phone-tested APK remain the fixed production reference.
+- **Stage gate:** C remains IN PROGRESS; this decision resolves the specific ownership ambiguity only. It does not close C or authorize Stage D.
+- **Next permitted action:** Continue the already-approved Stage C reconciliation from its existing stop point, preserving all other scope and gate restrictions.
