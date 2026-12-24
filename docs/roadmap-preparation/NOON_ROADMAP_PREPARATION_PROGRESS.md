@@ -991,3 +991,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No inventory, requirement, source, test, workflow, architecture register, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Round 058 differing path, lib/models/exam_document.dart, after checking prior progress/inventory coverage and pinning both exact main-branch blobs.
+
+
+## Round 065 — Build/Legacy main exam_document.dart model reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one Round 058 shared model path against existing inventory records.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, blob 3f187ada91b1eeca2d02df80b0d4cf0d174358be; Legacy main commit c19c812240860829660ee26c32b1469bb970260c, blob 2a12f0a849f459bd6c351db05c94ed9747bc14a0.
+- **Verified content delta:** Build adds persisted settings fields lowerStripQuestionLabel and lowerStripGradeLabel, plus questionGrades as a positional List<int?>. The fields are included in toMap/fromMap; questionGrades values are normalized from integral numeric/string-compatible values to nullable integers. Legacy main has none of these three fields.
+- **Existing inventory crosswalk:** SRC-NEW-042 already pins the exact Build-main model blob. INV-NEW-108 records the current generic ExamElement/questionGroupId model gap against the approved typed E7 target. INV-NEW-128 records that positional questionGrades is not migrated to stable question identities. INV-NEW-132 records the lower-strip labels and their conflict with protected blank handwriting regions. These existing records cover the material additions and their unresolved acceptance/architecture implications.
+- **Disposition:** The positional integer list is not a typed canonical Question/Part mark model and does not establish stable identity association or migration. The two lower-strip label fields are persisted presentation settings, not proof of an approved template amendment. No new requirement or INV/SRC identifier is needed; no duplicate record is created.
+- **Evidence boundary:** Model source inspection only. No serialization round-trip test, migration test, CI, runtime, device, PDF or print verification was performed in this round.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No inventory, model, test, template, requirements document, audit register, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Round 058 differing source path, lib/widgets/exam_grade_grid.dart, after checking prior progress/inventory coverage and pinning both exact main-branch blobs.
