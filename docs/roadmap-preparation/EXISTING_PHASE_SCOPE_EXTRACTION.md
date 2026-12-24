@@ -344,3 +344,35 @@ The older 283-line variant demonstrates that detailed E1–E7/shared-system/PDF 
 - The Legacy Feature Parity cancellation claim is an unresolved owner-level scope conflict between the unapproved draft and the current Build Phase 3 roadmap.
 - The Phase 3 engine/shared-system execution crosswalk remains a traceability gap.
 - Current branch census/source coverage remains incomplete. Stage C remains IN PROGRESS; no Phase D work is authorized.
+
+
+## 10. Exact source-location index for extracted Phase 2/Phase 3 items
+
+The section and line ranges below are the precise source locations used for the extraction. They are supplied so each scope family can be traced without relying on file titles alone.
+
+| Extracted item / decision family | Exact source location |
+|---|---|
+| Phase 2 current schedule: YouTube preparation, E3/E5 WebView boundary, teacher features, multi-page total, Level 1/Level 2, grade-grid package | PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md §§ opening update–canonical package, lines 3–121 |
+| YouTube Source 01 Phase 2 preparation and E3/E5 technology gate | PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md update 2026-11-22, lines 122–146 |
+| E5 C1–C4/F1–F4 release-one scope, JSME disposition and technology-gate evidence | PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md E5 redesign addendum, lines 147–205 |
+| Phase 2 status, seven-engine scope, shared-system audit track and corrected working sequence | PHASE-2_ROADMAP_PROGRESS_AUDIT.md §§1–4, lines 1–77 |
+| Legacy Checkpoint Level 1 and three teacher-feature architecture preparation | PHASE-2_ROADMAP_PROGRESS_AUDIT.md update 2026-11-22, lines 78–98 |
+| GRADING_AND_MULTI_PAGE_TOTAL handset-build trigger | PHASE-2_ROADMAP_PROGRESS_AUDIT.md line 99 and Phase 2 schedule §§4–5, lines 30–40, 71–102 |
+| Phase 2 YouTube Source 01 preparation and WebView gate | PHASE-2_ROADMAP_PROGRESS_AUDIT.md lines 104–125 |
+| Phase 2 closure checklist and resume point | PHASE-2_ROADMAP_PROGRESS_AUDIT.md §§5–6, lines 126–151 |
+| Owner-approved Phase 2 baseline, minimum E1, E2–E7 Phase 3 assignment, change control and closure/release separation | PHASE-2_ROADMAP_PROGRESS_AUDIT.md owner-approved baseline, lines 352–409 |
+| Remote Release & Update Gate and free public pilot decision | PHASE-2_ROADMAP_PROGRESS_AUDIT.md owner decision, lines 336–351 |
+| Engine and shared-system source-audit status snapshots | PHASE-2_ROADMAP_PROGRESS_AUDIT.md lines 471–585 |
+| Document Core owner decision, eight-round closure result and open blockers | PHASE-2_ROADMAP_PROGRESS_AUDIT.md lines 569–685 |
+| Five-system architecture reconciliation, technical dispositions and register integration | PHASE-2_ROADMAP_PROGRESS_AUDIT.md lines 686–726 |
+| Future Expansion Without Core Rebuild and future-compatibility scope controls | PHASE-2_ROADMAP_PROGRESS_AUDIT.md lines 727–761; PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md §§1–9, lines 1–419 |
+| Phase 3 opening rule, Legacy Checkpoint Level 2, teacher features, Source 01, WebView/E5 scope, protected template, acceptance, deferrals | PHASE-3_EXECUTION_ROADMAP.md §§1–9, lines 1–114 |
+| YouTube Source 02 table/editor, edit-pencil confirmation, matching questions and Source 03 common controls/page workflow | PHASE-3_EXECUTION_ROADMAP.md §§10.1–10.7, lines 115–196 |
+| License Center, dashboard, commercialization and paid-launch acceptance | PHASE-3_EXECUTION_ROADMAP.md §11, lines 197–236 |
+| Method D, three separate taxonomies, owner-approved Phase 2/Phase 3 mapping, engine/shared-system allocation and final audit/planning closure | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md §§16–19 and §28, lines 425–636 and 1066–1118; final R7B, lines 1440–1519 |
+| Comprehensive inventory purpose, status vocabulary, dual-repository coverage, 322 INV / 294 SRC latest totals, open R0–R9 workstreams | PHASE-2_3_COMPREHENSIVE_DECISION_FEATURE_INVENTORY.md §§1–11, lines 1–248; Round 55, lines 3993–4111 |
+| 12-item owner-approved grade-grid acceptance matrix and exact CI/acceptance chronology | GRADE_GRID_12_ACCEPTANCE_MATRIX.md §§1–12, lines 1–321; PR #2 and exact run records independently checked |
+| Historical Phase 3 full E1–E7/shared/PDF workstreams and old Phase 2.5 entry gates | Legacy PHASE-3_EXECUTION_ROADMAP.md, lines 1–283; Legacy PHASE-2_5_SCOPE_AND_EXIT_GATE.md, lines 1–141 |
+| Unapproved V0.3 comprehensive roadmap candidate and its Legacy Feature Parity cancellation statement | NOON_PHASE_2_TO_4_COMPREHENSIVE_EXECUTION_ROADMAP.md §§1–10, lines 1–288; continuous controls/state, lines 446–475; Round 30, lines 2600–2660 |
+
+**Location-control note:** the source ranges above identify the exact scope sections; the detailed owner/technical acceptance matrices remain in their specialist records and are not duplicated here. This index does not promote historical or unapproved documents to governing authority.
