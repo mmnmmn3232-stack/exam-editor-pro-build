@@ -479,3 +479,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Current controlling disposition:** consolidated register §18.1 says all five bounded audits closed; PDF & Print remains technically L1 PARTIAL / L2 NOT MET / NOT READY / NOT ACCEPTED. Do not use the old §6.4 wording to reopen the audit or erase its later closure.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §25; current blob SHA `5919ad738afe509d48fd796db45af59f2204a46c`.
 - **Scope compliance:** read-only source comparison; no audit register, source roadmap, V5, methodology, code, tests, CI, build, APK, device, merge or production change.
+
+
+## Round 032 — Restore Concurrency Axis 3 review artifact classification (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Branch reviewed:** `review/restore-concurrency-policy-final-review`, 4 ahead / 229 behind main, no PR/CI; its only branch-specific change is the review tracker, not application code.
+- **Tracker:** `PHASE-2_RESTORE_CONCURRENCY_POLICY_REVIEW_TRACKER.md`, blob `faa4582bb4947c59e5b2d76139036d0767ed6458`, 657 lines; reports technical review complete with open items but explicitly separates owner adoption, architecture issuance and implementation.
+- **Axis 3 source:** `PHASE-2_RESTORE_CONCURRENCY_POLICY_AXIS_3_SOURCE.md`, blob `3649a408d08462f3b5a47855c6936b1238cdd172`, 1,848 lines; technology-neutral draft, no implementation authorization.
+- **Provenance mismatch:** tracker cites corrected source blob `0183287d7e713b0ce91d1e8b5a666a7bf12e1357` (1,583 lines), while the actual same-path file at the reviewed branch ref is blob `3649a408d08462f3b5a47855c6936b1238cdd172` (1,848 lines). This is a tracker/source mismatch.
+- **Authority mismatch:** tracker mandates V4.9.2 review, while current preparation is governed by user-approved V5. Axis 3 is not owner-adopted and does not close current Document Core/Command & History/Persistence gates.
+- **Disposition:** retain as a reviewed-but-unadopted policy draft, not current roadmap scope authority. Do not promote its normative statements or G9 review into Phase 2 closure. No V5 re-review/edit, policy adoption or implementation occurred.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §26; current blob SHA `caf70229e6ca2757dc2c827a77edbfc6d8c50d23`.
