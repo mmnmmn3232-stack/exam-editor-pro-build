@@ -32,11 +32,11 @@
 | Stage | Status | Notes |
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
-| B — Analysis of governing references | Paused at initial checkpoint — user direction required | A document-authority/status inconsistency was found: V5 still labels the architecture and multiple decision records as pending final approval, while the user has now approved V5. No architectural rule has been changed; see Round 005. |
+| B — Analysis of governing references | In progress — approval-status wording resolved by user direction | User directs that any wording inside V5 stating that it is not approved is historical and must not be treated as current; V5 is approved. Do not edit V5. Continue Phase B without repeating a comprehensive review. |
 | C–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
-**Phase A: approved for continuation by the user's instruction to continue from the recorded stop point; one environment exception remains explicit.** The governing source identities, exact refs, blob SHAs, and complete content retrieval are recorded in Round 003. A local `git fetch` was not performed and is not claimed. Phase B is now authorized under the user clarification recorded in Round 004.
+**Phase A: approved for continuation by the user's instruction to continue from the recorded stop point; one environment exception remains explicit.** The governing source identities, exact refs, blob SHAs, and complete content retrieval are recorded in Round 003. A local `git fetch` was not performed and is not claimed. Phase B is in progress under the user clarifications recorded in Rounds 004–006. V5 is user-approved; any wording inside V5 stating that it is pending approval or not approved is historical only and must not be treated as current. V5 must not be edited. Phase C remains blocked until the Phase B gate is completed and presented for user review.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -146,3 +146,14 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **User decision required:** Should the explicit approval you gave in this conversation supersede the stale pending-approval wording without editing V5, or do you want a narrowly scoped documentation correction to V5's approval-status labels/notes? No V5 edit will be made without your direction.
 - **Gate assessment:** **PAUSED — user direction required.** Phase B is not complete; Phase C remains blocked.
 - **Scope compliance:** No code, tests, CI, build, APK, device work, branch merge, base-branch change, or methodology edit. V5 was not modified.
+
+
+## Round 006 — User clarification: V5 approval-status wording is historical (2026-12-24)
+
+- **User direction:** Do not edit V5 now. Any statement or label inside V5 saying that V5/the architecture/its decisions are not approved, pending approval, or awaiting final approval must be treated as historical wording only, not as the current approval state.
+- **Controlling approval status:** V5 is approved by the user. The user's explicit approval in this conversation supersedes the stale pending/not-approved wording retained inside the historical document text for purposes of this preparation workflow.
+- **Document handling:** V5 remains unchanged. Do not edit, reformat, relabel, or otherwise alter V5 to reconcile its historical wording unless the user separately authorizes such an edit.
+- **Round 005 disposition:** The approval-status wording issue is resolved by this instruction; it is not a substantive architectural defect and does not require a V5 correction. The earlier pause is lifted for this issue only.
+- **Phase B continuation:** Resume the Architecture & Functional Reference Analysis from the Round 005 checkpoint. Do not repeat a comprehensive V5 review. Continue the remaining analysis required by the approved methodology, using V5 as the user-approved architecture and the functional audit register for functional maturity/evidence boundaries. If a different, specific decision is found to require correction, stop and present it to the user before proceeding or changing anything.
+- **Gate:** Phase B is IN PROGRESS, not complete. Phase C remains blocked until the Phase B analysis and its gate are complete and presented for user review.
+- **Scope compliance:** No V5 edit, methodology edit, code/test/CI/build/APK/device work, branch merge, or base-branch mutation.
