@@ -49,3 +49,32 @@ For every subsequent round, append a dated entry containing:
 8. User decision required and the next permitted action.
 
 Do not overwrite historical round entries. Append new entries and update the stage-status table only when supported by recorded evidence and the required user gate approval.
+
+
+## Round 001 — Phase A: Source & workspace verification (2026-12-24)
+
+- **Status: BLOCKED — Phase A is not complete.**
+- **Scope performed:** Read-only verification of the repository, the two named branch refs, the preparation documents, and the functional audit source. No code, tests, CI, build, APK, or device operations were performed.
+- **Repository:** `mmnmmn3232-stack/exam-editor-pro-build` (public repository; repository metadata retrieved successfully).
+- **Working branch:** `docs/roadmap-preparation-package`; observed HEAD: `eb2fc8aaf7aa144f0251ac5e6aa04dc45c3c577f`.
+- **Base branch:** `phase-2-engine-map`; observed HEAD: `aa840c9237ff3f835b831c472c9efaf474b9590e`.
+- **Branch relationship:** The working branch head's commit history shows the methodology commit and progress-log initialization commit above the observed base-branch head. No merge or base-branch mutation was performed.
+- **Fetch boundary:** The GitHub connection was used to query the live remote branch refs and repository tree read-only. This environment did not expose a local Git working copy or a Git `fetch` operation; therefore a local `git fetch` was not executed and no claim is made that local remote-tracking refs were updated.
+- **Preparation methodology:** `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md`; blob SHA `8d60c13f260fc53ca032660fd59e968f7aa42bbc`. Content retrieved and inspected. No modification made.
+- **Progress record before this round:** blob SHA `ae57de9863faa94ab0a2db75362953fbf95e5438`. Existing Round 000 and initial status were preserved.
+- **Functional governing source:** `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`; blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`; retrieved content length 1,283,930 bytes. Full content was retrieved; document structure and beginning/end were inspected.
+- **Architectural governing source:** `NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` — **NOT FOUND** in the complete recursive Git tree of either the working branch or the base branch. The repository tree was checked without changing either branch. No SHA or version can be recorded for this source.
+- **Source Register (Round 001):**
+
+| Source | Expected authority | Location on working branch | Blob SHA | Verification |
+|---|---|---|---|---|
+| NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md | Governing architectural source | Not present in the complete branch tree | Unavailable | Blocker — source missing |
+| PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md | Governing functional source | `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `9b03b6507059254298ce3b4666e7192ed2a541d5` | Retrieved; content inspected |
+| NOON_ROADMAP_PREPARATION.md | Immutable preparation methodology | `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` | `8d60c13f260fc53ca032660fd59e968f7aa42bbc` | Retrieved; no edits |
+| NOON_ROADMAP_PREPARATION_PROGRESS.md | Operational progress record | `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION_PROGRESS.md` | `ae57de9863faa94ab0a2db75362953fbf95e5438` (before this round) | Retrieved; historical entries preserved |
+
+- **Evidence boundary:** The absence finding is based on recursive tree inspection of both named branch heads; it does not establish whether the architectural source exists in another repository or an unreferenced location.
+- **Unresolved blocker:** The controlling architectural source is unavailable on both inspected branches. Phase A cannot pass its source verification/read requirement without the exact authoritative file.
+- **Gate assessment:** **BLOCKED**. Do not begin Phase B.
+- **User decision required:** Provide/identify the authoritative V5 source and its intended repository path/ref, or authorize another explicit source location to inspect. Also, if a literal local Git fetch is required, provide an approved environment/route where that operation can be performed.
+- **Next permitted action:** After the missing source is made available, verify its exact identity, SHA and complete content, reconcile the source register, then present Phase A for review. No Phase B work is authorized by this round.
