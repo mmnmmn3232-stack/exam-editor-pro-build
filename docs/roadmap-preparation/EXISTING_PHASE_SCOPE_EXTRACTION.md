@@ -1072,3 +1072,26 @@ These requirements should be carried into the Central Theme UX/accessibility rev
 - The SQLite diagnostic branch adds a narrow successful test result but no accepted implementation evidence for its broader database/Page Flow changes.
 - Stage C remains **IN PROGRESS**. The 85% inventory-source review and remaining source-lineage reconciliation still prevent the no-omission gate.
 - No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
+
+
+## 32. Round 039 addendum — historical UI/theme branches and current sequencing boundary (2026-12-25)
+
+### 32.1 UI/theme branch candidates
+
+- `experiment/replay-batch-1`, head `ffbe328ea75ae6e694e98bc85ce86e1821e69bab`, is 2 ahead / 193 behind the frozen production baseline. Its delta changes AppTheme, app root, Home, Settings, main and a Settings navigation test. No Build PR or exact-head push run was found. It is a historical UI/theme replay candidate, not current Central Theme acceptance.
+- `work/material-ui-batch-3`, head `ebf948e8103313d4dcf7b5708cf6e41557e94a53`, is 10 ahead / 151 behind the frozen baseline. Its delta is limited to small editor/tool/widget import or UI adjustments plus tests. No Build PR or exact-head push run was found. The approved Material UI batches 1–5 status remains governed by the separate user-approved Material UI tracker and Central Theme records; this old branch is not evidence of current-baseline acceptance and does not reopen the completed migration batches.
+- `prototype/initial-version-ui-fixes`, head `abda79c8818434d7e3f5a721c9c276866ea627a0`, is 243 ahead / 2,034 behind the frozen baseline and diverged, with broad historical app/UI, template, grade-grid, documentation and workflow changes. Its exact-head Run #1389 (ID `47386600088`) was CANCELLED; no PR was found. It is an old prototype snapshot, not current implementation or acceptance evidence.
+- `restore/exam-language-dialog-from-run-1306`, head `27f1f1d7ce37c3df0514c2401111b75723a67ed4`, changes only `exam_home_page.dart` relative to the frozen baseline. PR #27 was CLOSED with `merged_at: null` (unmerged); no exact-head Actions run was found. The restored language-selection dialog is therefore not accepted current-baseline behavior by virtue of that PR.
+- `design/noon-home-screen` is 0 ahead / 348 behind the frozen baseline with no changed files; it contributes no unique current delta.
+
+### 32.2 Sequencing disposition
+
+- These refs are UI/theme/navigation work, not additional engine or shared-system work packages. They remain within the separately approved UI-first/Central Theme stream and its explicit UX/accessibility gate and batch approvals.
+- Do not cherry-pick, merge or reintroduce old UI variants from these refs as part of Stage C. The user-approved Central Theme plan and frozen production baseline remain the governing references; the seven engines and five shared systems remain paused under the current sequencing direction.
+- No change is made to the Settings requirements already captured in §20.7 or to the One UI 8 inspiration / NOON identity boundary.
+
+### 32.3 Round 039 conclusion
+
+- The five UI/theme refs above are classified without changing formal Phase 2/Phase 3 allocations. Only the old prototype's cancelled run and the closed-unmerged status of PR #27 are CI/PR evidence; neither supports current acceptance.
+- Stage C remains **IN PROGRESS** because the no-omission gate depends on the full source inventory and remaining lineage reconciliation, not merely branch classification.
+- No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR action, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
