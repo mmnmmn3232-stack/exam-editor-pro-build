@@ -854,3 +854,20 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction document, methodology, V5, functional audit register, source, tests, workflows, PR, branch ref, build, APK, device state or frozen production baseline was changed.
 - **Gate:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. Run #1967 remains the fixed production reference.
 - **Next permitted action:** Continue C by resolving the first still-open R0/R1/R2 source-baseline gap with direct repository evidence, without repeating already settled branch reviews. Do not begin D or recalculate progress until its evidence criteria are met.
+
+## Round 056 — R0 default-branch, baseline-commit and source/main identity verification (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round resolves a bounded subset of R0's explicit exit gaps; it does not close R0 or Stage C.
+- **Default branches:** Repository metadata confirms `main` as the default branch of Build `mmnmmn3232-stack/exam-editor-pro-build` and Legacy `Xhdkxnnd/exam-editor-pro`.
+- **Exact current branch tips:** Read-only compare results and commit fetches establish:
+  - Build `main`: `87141e2c6b0577862641814f5d233117b529d7ed`.
+  - Legacy `main`: `c19c812240860829660ee26c32b1469bb970260c`.
+  - Build `phase-2-engine-map`: `aa840c9237ff3f835b831c472c9efaf474b9590e`.
+  - Legacy `phase-2-engine-map`: `27b93826711765e24bc46d777c784fb9f69f3b9f`.
+- **Build source/main relationship:** Build `source/main` points to the exact same commit SHA as Legacy `main`: `c19c812240860829660ee26c32b1469bb970260c`. Comparing Build `source/main` with Build `main` shows Build `main` is 74 commits ahead and zero behind. This establishes `source/main` as the exact Legacy-main commit snapshot, with subsequent Build-main history beyond it; it is not an independently diverged legacy history.
+- **Frozen production baseline identity:** Build `feature/purple-template-programmatic` currently points to `217a9cb4169d6d64522e8ecfdbcd16417408a039`. A direct comparison against that exact SHA returns IDENTICAL (0 ahead / 0 behind). This is the fixed Run #1967 production baseline and remains separate from Build `main` and `phase-2-engine-map`.
+- **R0 exit-gap disposition:** The default-branch/latest-tip identities and the exact `source/main` ↔ Legacy `main` relationship are now verified. The remaining R0 gaps are still open: complete file-tree/source-category census; full disposition of decision-bearing branches and refs beyond the name census; complete issue/PR history-source map; and final repository/source map. No R0 percentage is recalculated.
+- **Evidence boundary:** Branch comparisons establish exact ref tips, commit identity and ancestry counts. They do not constitute a complete semantic audit of all commits or a full file-tree census. No claim is made that every branch delta or issue/PR history has been inspected.
+- **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction document, methodology, V5, functional audit register, source, tests, workflows, PR, branch ref, build, APK, device state or production baseline was changed.
+- **Gate/status:** R0 remains IN PROGRESS at its carried-forward 91%; R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain unchanged. C remains IN PROGRESS; no-omission gate OPEN; D remains blocked.
+- **Next permitted action:** Continue the R0 exit review with the complete repository file-tree/source-category census. If the available GitHub read interface cannot return a complete recursive tree, record that limitation and stop rather than infer completeness from sampled files.
