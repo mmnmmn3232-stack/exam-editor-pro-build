@@ -810,3 +810,15 @@ The remaining inventory is divided according to the ten original workstreams R0â
 - **Production reference:** Run #1967 remains the fixed production reference: commit 217a9cb4169d6d64522e8ecfdbcd16417408a039; no later run or branch replaces it.
 - **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN; Phase D remains blocked.
 - **Next permitted action:** Resume the remaining Phase C non-E1 branch/commit semantic reconciliation and provenance checks from the existing stop point. Do not reopen the resolved template-authority question or make any implementation change for the possible future optional switch.
+
+
+## Round 053 â€” Source and CI provenance for the question-grade fallback candidate (2026-12-25)
+
+- **Branch/PR identity:** Build branch fix/question-grade-persistence-from-216; PR #23 is OPEN, DRAFT and UNMERGED, base main, exact head f39b2195630859c5b1c219e6bd9f1c51387e94f1. PR metadata reports one changed file, one addition and zero deletions.
+- **Verified source delta:** In lib/features/editor/exam_editor_page.dart, the candidate source copies result.sideLabelLeft into the reconstructed ExamElement in both the inserted and !inserted branches of _edit(). The frozen Run #1967 version of that file has no corresponding sideLabelLeft assignment in this method. This confirms a candidate change to the fallback path; it does not establish that the ordinary new-question flow reaches !inserted.
+- **Exact-head CI evidence:** Build Run #1296 / ID 47175763879 is a completed successful Flutter CI run for the exact PR head. The PR remains unmerged and draft; CI success is not merge approval, product acceptance, or proof of the ordinary creation-path behavior.
+- **Inventory disposition:** The underlying new-question grade omission and the uncertainty about the ordinary add path are already represented by INV-NEW-127 and related E7 records. This candidate is additional source/CI provenance for the fallback assignment, not a new independent feature or canonical defect; no new INV or SRC identifier is added.
+- **Status and evidence boundary:** This bounded review does not validate persistence after app restart, prove typed canonical mark ownership, or close the wider grade/mark architecture gaps. Do not merge or cherry-pick this branch without explicit owner approval.
+- **Change boundary:** Updated this progress log only on docs/roadmap-preparation-package. No source, tests, PR state, inventory, extraction document, methodology, V5, functional audit register, build, APK, device state, or frozen production baseline was changed.
+- **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN; Phase D remains blocked.
+- **Next permitted action:** Continue the remaining Phase C non-E1 branch/commit semantic reconciliation and source-provenance checks. Do not treat this candidate or its CI run as accepted implementation evidence.
