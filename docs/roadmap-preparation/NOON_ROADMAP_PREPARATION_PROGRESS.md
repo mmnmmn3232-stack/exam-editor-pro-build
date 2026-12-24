@@ -415,3 +415,16 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Current Central Theme relation:** 91 commits ahead / 0 behind the frozen baseline. The 159-ahead/8-behind compare against settings-batch2 includes the 68 frozen-baseline commits plus the 91 Central Theme commits; the eight settings-branch-only commits are documentation-only.
 - **Output corrected:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §§20.5–20.6; current blob SHA `b1f8bddebac77e744ce5b0e3c5054c458e58028f`.
 - **Scope compliance:** read-only compare; no branch, source, CI, PR, merge, build, APK, device or production action.
+
+
+## Round 027 — Storage isolation and backup-control branch states (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; Persistence/backup branch evidence is now recorded, but not accepted as integrated production work.
+- **Observed branch/PR states:**
+  - `fix/storage-isolation-layout`: 1,641 ahead / 251 behind main, no PR, Run #1529 / 47593476111 FAILURE; changes DB/management/test files.
+  - `merge/freeze-backup-controls-initial-release` / PR #30: PR closed/merged into `fix/question-reflow-grade-grid-drag-drop` on 2026-12-06, not main; Run #1531 / 47608513379 SUCCESS.
+  - `fix/disable-backup-in-initial-release` / PR #29: closed, not merged, base `fix/zoom-fit-bounds-centering`, no CI run.
+  - `fix/storage-separation-initial-release` / PR #31: open/draft/unmerged against a feature branch; current exact-head Run #1537 failed Test; prior Run #1534 passed on a different commit.
+- **Interpretation:** no branch proves current-main production acceptance. A PR merged into another feature branch is not a production merge. All remain isolated evidence candidates; current storage target remains Android/data for DB and Android/media for media/backups.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §21; current blob SHA `ede1644e346d701c0a0545423f25bbe1dc588bea`.
+- **Scope compliance:** read-only branch/PR/CI inspection; no branch changes, PR actions, code, tests, CI, build, APK, device or production changes.
