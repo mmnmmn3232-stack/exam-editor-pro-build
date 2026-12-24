@@ -657,3 +657,27 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Unchanged boundaries:** No code, tests, CI, build, APK, device operation, merge, base-branch mutation, or production-baseline change. Run #1967 and its phone-tested APK remain the fixed production reference.
 - **Stage gate:** C remains IN PROGRESS; this decision resolves the specific ownership ambiguity only. It does not close C or authorize Stage D.
 - **Next permitted action:** Continue the already-approved Stage C reconciliation from its existing stop point, preserving all other scope and gate restrictions.
+
+
+
+## Round 045 — Modular-editor roadmap and PDF responsibility source reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. The no-omission gate remains open.
+- **Scope reviewed:** Remaining files on `architecture/modular-editor-foundation` and the separate PDF responsibility-transfer draft:
+  - `docs/architecture/DOCUMENT_CORE_CONTRACT_ROADMAP.md` — blob `ca220006c25de755c3c451b0fcb9700210f86b9b`.
+  - `docs/architecture/PROJECT_HANDOFF.md` — blob `88a22905ef0f3bc3432f9905818379ff223de284`.
+  - `docs/architecture/PDF_RESPONSIBILITY_TRANSFER_DRAFT.md` on `docs/pdf-responsibility-transfer-draft` — blob `d90cb71ab564ef08036028bb85508c555b743cee`.
+- **Document Core wording reconciliation:**
+  - The older roadmap repeats the historical wording that Core controls Revision lifetime, creates the Revision, and contains the final-commit coordinator (§§3.10, 3.12 and 3.14).
+  - These statements are superseded by the explicit owner-approved Round 044 boundary: Core admits/rejects candidates only; Command & History coordinates command lifecycle and undo/redo/history; Persistence performs durable commit and owns/assigns `DocumentRevision`.
+  - The current functional audit register independently confirms the distinction: Core may bind the expected base revision into the admission context/receipt but must not mint or advance the durable revision; Persistence assigns it at commit. This is the same already-resolved ownership issue, not a new owner decision.
+  - `PROJECT_HANDOFF.md` is a continuation note and adds no independent ownership decision.
+- **PDF responsibility reconciliation:**
+  - The separate PDF responsibility-transfer document explicitly identifies itself as a draft, not approved. Its historical “PDF-import ownership gap” is superseded by the current functional audit boundary: PDF & Print owns PDF selection/import parsing, page extraction, rasterization, composition, page geometry, output and printing; E6 owns the identity/lifecycle of managed generated page-image assets.
+  - PDF remains outside the seven-engine count; this does not create an eighth engine or transfer PDF parsing to E6.
+  - The vector-PDF exporter remains a candidate-only PoC already represented by SRC-OLD-079/080 and INV-OLD-166; exact Build/Legacy source identity was reconfirmed. No production acceptance or new inventory item is inferred.
+- **Inventory disposition:** Existing canonical ownership and source records are sufficient for the reviewed material. No new canonical INV record or duplicate source pin is justified by this tranche.
+- **Change boundary:** Updated this progress log only. No edits to the reviewed historical documents, V5, functional audit register, inventory, extraction document, source contracts, or any other branch.
+- **Non-actions:** No application code, tests, CI dispatch, build, APK, device operation, PR action, merge, schema/API change, or production-baseline change. Run #1967 and its phone-tested APK remain the fixed production reference.
+- **Gate:** C remains IN PROGRESS; this reconciliation does not close the no-omission gate or authorize Stage D.
+- **Next permitted action:** Continue the remaining Stage C source/branch reconciliation from the next uncovered non-E1 source family; do not reopen the settled Core/Persistence or PDF/E6 ownership boundaries.
