@@ -15,7 +15,7 @@
 
 ## Authorization and boundaries
 - Methodology status: Approved.
-- Current authorization: Phase B analysis only, subject to the Round 004 V5 handling constraint. No roadmap construction, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
+- Current authorization: Phase B is complete. Phase C is not authorized until the user reviews and explicitly approves the Phase B gate. No roadmap construction, final phase distribution, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
 - No authorization is granted to build or edit the roadmap, assign final phase distribution, approve Phase 4, or begin implementation.
 - No code, tests, CI, build, APK, or device changes are permitted within this preparation workflow.
 - Do not merge branches or alter the base branch.
@@ -32,11 +32,11 @@
 | Stage | Status | Notes |
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
-| B — Analysis of governing references | In progress — approval-status wording resolved by user direction | User directs that any wording inside V5 stating that it is not approved is historical and must not be treated as current; V5 is approved. Do not edit V5. Continue Phase B without repeating a comprehensive review. |
+| B — Analysis of governing references | COMPLETE — Pass with documented open carry-forwards; awaiting user gate review | Architecture & Functional Reference Analysis created. Seven-engine/five-system ownership, maturity, dependency and evidence boundaries reconciled; no substantive V5 correction identified in this bounded analysis. See Round 007. |
 | C–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
-**Phase A: approved for continuation by the user's instruction to continue from the recorded stop point; one environment exception remains explicit.** The governing source identities, exact refs, blob SHAs, and complete content retrieval are recorded in Round 003. A local `git fetch` was not performed and is not claimed. Phase B is in progress under the user clarifications recorded in Rounds 004–006. V5 is user-approved; any wording inside V5 stating that it is pending approval or not approved is historical only and must not be treated as current. V5 must not be edited. Phase C remains blocked until the Phase B gate is completed and presented for user review.
+**Phase B is complete and awaiting the user's gate review.** Phase A remains approved for continuation with the documented environment exception: no local `git fetch` was performed or claimed. V5 is user-approved; any wording inside it stating that it is pending approval or not approved is historical only. V5 remains unchanged. The Phase B analysis artifact and findings are recorded in Round 007. Phase C is not authorized and remains blocked until the user reviews and explicitly approves the Phase B gate.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -157,3 +157,24 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Phase B continuation:** Resume the Architecture & Functional Reference Analysis from the Round 005 checkpoint. Do not repeat a comprehensive V5 review. Continue the remaining analysis required by the approved methodology, using V5 as the user-approved architecture and the functional audit register for functional maturity/evidence boundaries. If a different, specific decision is found to require correction, stop and present it to the user before proceeding or changing anything.
 - **Gate:** Phase B is IN PROGRESS, not complete. Phase C remains blocked until the Phase B analysis and its gate are complete and presented for user review.
 - **Scope compliance:** No V5 edit, methodology edit, code/test/CI/build/APK/device work, branch merge, or base-branch mutation.
+
+
+## Round 007 — Phase B: Architecture & Functional Reference Analysis (2026-12-24)
+
+- **Stage disposition:** COMPLETE — PASS WITH DOCUMENTED OPEN CARRY-FORWARDS. The result is presented for user gate review; Phase C has not started and is not authorized.
+- **Controlling sources revalidated:**
+  - V5: `fix/v5-master-architecture-review:docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md`; blob SHA `cabce9176060b4799c65f2238844fc544d2251cb`.
+  - Functional audit register: `phase-2-engine-map:docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`; blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+  - Preparation methodology: `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md`; blob SHA remains `8d60c13f260fc53ca032660fd59e968f7aa42bbc` and was not modified.
+- **User authority applied:** V5 is approved. Per Rounds 004 and 006, any V5 wording stating pending/not approved is historical only. V5 was not edited. Explicitly open technical/design items inside V5 and the functional register remain open; the approval wording instruction does not fabricate their missing technical decisions or evidence.
+- **Architecture crosswalk:** Confirmed four logical layers (Presentation, Application, Domain, Infrastructure), Composition Root outside the layers, four features (Home, Exam Management, Editor, Settings), seven engines (E1–E7), and five shared systems (Document Core, Command & History, Persistence, Page Flow, PDF & Print). The two Shared Presentation Foundations remain Presentation responsibilities, not extra engines/systems.
+- **Engine maturity reconciliation:** Current controlling status is E1–E4 READY as accepted specification baselines; E5–E7 CLOSED at functional/specification-audit level. For all seven engines, implementation, integration, executed tests/CI and Android/PDF/print acceptance remain separate evidence gates. Specific open items are captured in the analysis artifact.
+- **Shared-system maturity reconciliation:** Bounded audits are closed for all five systems, but technical states remain distinct: Document Core OPEN / L1-L2 NOT MET; Command & History PHASE HOLD with IG-01…IG-08 open; Persistence production conformance not established; Page Flow L1 PARTIAL/L2 NOT MET with PF-CF-01…09 open and PF-E6 provisional; PDF & Print L1 PARTIAL/L2 NOT MET and NOT READY / NOT ACCEPTED.
+- **Dependency/ownership crosswalk:** Confirmed Core as sole final candidate-admission authority; engines retain domain validation; Command & History coordinates logical mutation/history; Persistence owns exact admitted-candidate durable commit and outer backup container; E6 owns asset identity/lifecycle; Page Flow owns derived pagination/reflow; PDF & Print owns output composition and acceptance.
+- **History-ordering ambiguity investigated:** V5's session-scoped History commitment and its separate durable post-commit History Publication are explicitly distinguished in V5 §12.3. The functional register's owner-approved policy and §18.3 corroborate this. The apparent ordering difference is not a demonstrated conflict and does not require a V5 correction.
+- **Historical status handling:** Earlier E1–E4 status labels are superseded by functional-register §54; E7 by §55; E5 by §8.0/§8.14.9; E6 by §9.11; shared systems by §18.1. These are internal supersession rules, not active conflicts.
+- **Correction stop-rule result:** No specific substantive V5 architectural decision requiring correction was established within this bounded cross-reference. This is not a comprehensive V5 re-review or proof of implementation conformance. Any different specific decision found later to require correction must still be presented to the user before action.
+- **Output artifact created:** `docs/roadmap-preparation/ARCHITECTURE_FUNCTIONAL_REFERENCE_ANALYSIS.md`; content blob SHA `d9048508fa974769e773b4b4be48e59be73729a0`. It contains the source register, layer/feature/engine/system crosswalk, current maturity/evidence classifications, dependency/ownership map, historical wording/supersession treatment, open carry-forwards, supporting-source needs and Phase B gate assessment.
+- **Supporting-source needs recorded:** Specialist cross-boundary ledger, three-level audit plan, Document Core definition/adjudication records, Command & History/Persistence/Page Flow/PDF & Print execution plans, E6 source research and E2 research are identified for targeted later use where detailed traceability or evidence is required. Their contents were not inferred from filenames.
+- **Gate:** **PHASE B COMPLETE — PASS WITH DOCUMENTED OPEN CARRY-FORWARDS; AWAITING USER REVIEW.** Phase C remains blocked until explicit user approval.
+- **Scope compliance:** No V5 edit, functional-register edit, methodology edit, roadmap construction, phase distribution, code/test/CI/build/APK/device work, merge, or base-branch mutation.
