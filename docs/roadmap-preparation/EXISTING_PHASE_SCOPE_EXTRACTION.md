@@ -829,3 +829,12 @@ The Material UI tracker records batches 1–5 as user-approved/closed and a user
 | fix/storage-separation-initial-release / PR #31 | OPEN / DRAFT / UNMERGED; base feature branch, not main | 1,642 ahead / 251 behind main; exact-head Run #1537 failed Test; earlier Run #1534 passed on a different commit. | Not accepted; current head is test-failing and highly divergent. |
 
 These branch records do not supersede the current Persistence/backup contracts or the user's storage target (database under Android/data; media/backups under Android/media). They are evidence candidates only. Do not treat a PR merged into another feature branch as production integration, and do not reopen or merge any of these branches without explicit approval.
+
+
+## 22. Round 028 addendum — E2 test-corpus branches and test-infrastructure boundary (2026-12-24)
+
+- Branch phase-2/native-flutter-test-starter: head a099abbc64e9f02f8d4ed98f7f9fef8f48936c13; 4 ahead / 210 behind main; no PR and no Actions run. Changed files: PHASE-2_SHARED_TEXT_TEST_CORPUS.md, PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md and test/engine_poc/native_text_engine_corpus_test.dart.
+- Branch phase-2/native-flutter-test-starter-verify: head e282615785abcab664a15226419d1d388d8a1a8b; 9 ahead / 210 behind main; no PR and no Actions run. It changes the same three files.
+- Branch phase-2/shared-text-test-corpus (recorded in §18) has the same E2 corpus/contract direction but its exact-head Run #4 fails at Analyze. These branches are overlapping E2 text-corpus candidates, not three separate work packages.
+- The inspected files establish a shared text corpus and a draft text-engine contract; they do not establish a completed generic Flutter test-infrastructure system. Test Infrastructure is not a sixth shared system in the current owner-approved classification. The five shared systems remain Document Core, Command & History, Persistence, Page Flow, and PDF & Print.
+- **Disposition:** E2 text test-corpus and contract work remain partially prepared and unintegrated; no CI/PR evidence on the two native-starter branches, and a failed Analyze run on the shared-corpus branch. Do not claim test infrastructure or E2 acceptance complete.
