@@ -78,3 +78,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Gate assessment:** **BLOCKED**. Do not begin Phase B.
 - **User decision required:** Provide/identify the authoritative V5 source and its intended repository path/ref, or authorize another explicit source location to inspect. Also, if a literal local Git fetch is required, provide an approved environment/route where that operation can be performed.
 - **Next permitted action:** After the missing source is made available, verify its exact identity, SHA and complete content, reconcile the source register, then present Phase A for review. No Phase B work is authorized by this round.
+
+
+## Round 002 — Correction to Round 001 architectural-source location (2026-12-24)
+
+- **Purpose:** Correct the scope of the architectural-source availability finding without deleting or rewriting the historical Round 001 record.
+- **New evidence supplied:** The user identified the authoritative source location as `docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` on branch `fix/v5-master-architecture-review` in this same repository.
+- **Verified source identity:** The file was retrieved from that exact branch and path. Blob SHA: `cabce9176060b4799c65f2238844fc544d2251cb`. Retrieved UTF-8 content length: 288,059 characters.
+- **Correction to Round 001:** The statement that the source was not found is valid only for the two branch trees inspected in Round 001 (`docs/roadmap-preparation-package` and `phase-2-engine-map`). It must not be generalized to the repository as a whole. The source exists on the separately identified review branch.
+- **Revised Source Register entry:** `NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` — `fix/v5-master-architecture-review:docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` — blob SHA `cabce9176060b4799c65f2238844fc544d2251cb` — identity and content retrieval verified; complete content review and applicability to Phase A remain pending.
+- **Unchanged boundaries:** No branch was merged or modified other than this progress-log update; the base branch and methodology file remain untouched. No code, tests, CI, build, APK, or device work was performed.
+- **Gate assessment:** **BLOCKED — Phase A is not yet complete.** The architectural source has now been located and retrieved, but the required complete review and final source-register reconciliation must be completed before presenting Phase A for approval. Phase B remains unauthorized.
+- **Next permitted action:** Complete the V5 content review within Phase A, reconcile the source register and evidence limits, then present the Phase A result for user review.
