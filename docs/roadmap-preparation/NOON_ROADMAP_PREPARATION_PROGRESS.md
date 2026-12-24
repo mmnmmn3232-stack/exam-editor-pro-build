@@ -33,7 +33,7 @@
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
 | B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
-| C — Existing Phase Scope Extraction | IN PROGRESS — approved B; source and branch evidence crosswalk underway | Current Phase 2/3 roadmaps, 101 phase-tagged inventory lineage records, 101-branch census, UI-first plan, owner-approved E1 Workspace scope, engine/system branch evidence, issue/PR/CI states and supersessions mapped. No-omission gate remains open because inventory source review is 85% and branch review is bounded; see Rounds 009–035. |
+| C — Existing Phase Scope Extraction | IN PROGRESS — approved B; source and branch evidence crosswalk underway | Current Phase 2/3 roadmaps, 101 phase-tagged inventory lineage records, 101-branch census, UI-first plan, owner-approved E1 Workspace scope, engine/system branch evidence, issue/PR/CI states and supersessions mapped. Round 036 adds three non-E1 branch classifications. No-omission gate remains open because inventory source review is 85% and branch/source review is still bounded; see Rounds 009–036. |
 | D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
@@ -524,3 +524,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Boundary:** these are UI/product constraints for the Central Theme UX/accessibility review and later package mapping. They do not authorize implementation before the Central Theme gate and explicit batch approval; they do not change engine/system ownership or formal Phase 2/3 allocation.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.7; current blob SHA `edcebffcb14831f0b64f91c5be43775774246d27`.
 - **Scope compliance:** documentation-only; no source/UI/asset/font/CI/test/build/APK/device/merge or production change.
+
+
+## Round 036 — remaining non-E1 branch candidates: BiDi/TextPainter and PDF import navigation (2026-12-25)
+
+- **Stage status:** C remains IN PROGRESS; no-omission gate remains open.
+- **Branches inspected read-only:**
+  - `phase-2/production-bidi-wrap-reproduction`, head `bea8f7cc15ccb48d904c3723009518712811ccc8`; 9 ahead / 164 behind main. Its only branch-specific file is the 188-line diagnostic test `test/engine_poc/production_bidi_wrap_reproduction_test.dart`, blob `b2abcd0dbf6f7412619b00ceb7b7ee6e7e09ee6d`. No Build PR or exact-head push run found.
+  - `phase-2/textpainter-parity-isolation`, head `baa5d809fca8b3485f2169b48f5b641d0010853f`; 199 ahead / 164 behind main. Its changed files are investigation/project docs, diagnostic tests and a workflow adjustment; no production application source file appears in the compare. Investigation doc blob `dc0cbc968e9f157812b7ba97746f916d4fee69d6`; production-mirror test blob `4fcf989242eda4345875d6d45157de897e6a49d6`. Exact-head Run #6 / `45608027618` FAILURE; no Build PR found. The investigation explicitly records root cause UNCONFIRMED.
+  - `fix/1596-pdf-import-navigation`, head `96bf8ba6c5b2acaefe4dd1e9b2db25b57ea4396e`; compared with frozen baseline `217a9cb4169d6d64522e8ecfdbcd16417408a039`: 12 ahead / 407 behind. Eight changed paths span app/editor/home/settings/workflow/package/icon, so the branch is not PDF-only. Its latest commit changes only the PDF-import loading presentation in `exam_editor_page.dart`. Exact-head Run #1627 / `47850030039` FAILURE; no Build PR found.
+- **Disposition:** these branches add no accepted current-production capability. The two E2 branches are overlapping diagnostic evidence, not production Text Engine completion or test-infrastructure acceptance. The PDF branch does not change PDF & Print/E6 ownership and does not prove PDF import/output acceptance.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §29.
+- **Scope compliance:** read-only branch/compare/file/CI inspection; only the two preparation documents were updated. No source code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes.
