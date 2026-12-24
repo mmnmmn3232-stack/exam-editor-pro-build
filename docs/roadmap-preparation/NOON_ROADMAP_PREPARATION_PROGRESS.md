@@ -704,3 +704,21 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Change boundary:** Updated this progress log only. No source, test, workflow, contract, inventory, extraction document, V5, or other historical document was edited.
 - **Non-actions:** No test was dispatched or executed by this review; no CI rerun, build, APK, device operation, PR action, merge, schema/API change, or production-baseline change occurred.
 - **Next permitted action:** Continue the remaining non-E1 branch-specific source/commit reconciliation under the Round 56 scope, then reassess R0–R9 closure readiness from explicit exit evidence. Do not claim closure or begin Stage D while the no-omission gate remains open.
+
+
+
+## Round 047 — Classification of five previously unindexed image-diagnostic refs (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS.
+- **Discovery:** Reconciled the current Build branch endpoint (101 refs: 100 on page 1 and 1 on page 2) against the preparation progress log and cumulative inventory. Five branch names were absent from both:
+  - `diagnostic/image-lifecycle-trace` — head `3be88c77eadd464858cdba662a663ea073718d5f`; compare to frozen production baseline: 56 ahead / 68 behind. Paths include diagnostic workflows/probe, investigation document, and instrumentation touchpoints in app/editor/home/template.
+  - `diagnostic/image-stream-resume-trace` — head `e82db3179e804140e983c5804ce403f25bd788b6`; 29 ahead / 68 behind. Paths include diagnostic workflows/probe, investigation document and home/template touchpoints.
+  - `diagnostic/purple-template-lifecycle-trace` — head `756656832eaa9affede89f3b408c7d6e3b155e08`; 22 ahead / 83 behind. Paths include startup/database/template diagnostics and instrumentation touchpoints.
+  - `investigation/image-lifecycle-circle-1-from-1965` — head `9dd716a18035bfe24f591c13e47b90028654ac66`; 102 ahead / 2 behind. Paths are diagnostic investigation maps/progress/probe matrix, candidate patch files and a diagnostic entry-point change.
+  - `investigation/image-stream-lifecycle-predictive-back` — head `d981110ff53472f1235108ccd5dedbd7c6665187`; 111 ahead / 0 behind the frozen production baseline. Paths include the prior route-snapshotting investigation documents, route diagnostic probes, and app/editor/home/template touchpoints.
+- **Classification boundary:** Branch names, changed-path sets and tip-commit messages identify these as image-lifecycle/template/route diagnostic or investigation references. This review did not inspect their probe internals, re-evaluate root-cause claims, rerun tests, or infer a new product requirement from instrumentation paths. In particular, the predictive-back branch is recorded as a separate investigation ref only; the already-settled route-snapshotting investigation is not reopened.
+- **Inventory disposition:** No independent user-facing capability or owner-approved requirement was established by this bounded classification. Do not count these diagnostic refs as new product features or engine/system implementations. Their exact branch refs and classification are now recorded here to prevent omission or repeated investigation; no new canonical INV item is added.
+- **Status map:** The cumulative inventory still explicitly reports R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% IN PROGRESS. No workstream meets its recorded closure status on the evidence currently available.
+- **Change boundary:** Updated this progress log only. No diagnostic branch, frozen production branch, source document, inventory, extraction document, V5, functional audit register, or contract was modified.
+- **Non-actions:** No root-cause analysis, probe execution, test, CI dispatch, build, APK, device operation, PR action, merge, schema/API change or production-baseline change occurred.
+- **Next permitted action:** Reassess the explicit R0–R9 closure gaps and continue only those remaining source/decision reconciliations required by Stage C's no-omission gate. Do not close C or begin D while any required source or scope item remains unresolved.
