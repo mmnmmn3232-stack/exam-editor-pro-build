@@ -817,3 +817,15 @@ The previous Material UI/settings implementation is on separate branches and is 
 - feature/central-theme-system is 91 commits ahead / 0 behind the frozen production baseline 217a9cb. Compared with settings-oneui8-batch-2 it is 159 ahead / 8 behind from the same common ancestor; those 159 commits include the 68 commits already on the frozen production baseline plus the 91 Central Theme commits. The settings branch's eight unique commits are documentation-only.
 
 The Material UI tracker records batches 1–5 as user-approved/closed and a user-reported 37/37 phone checklist. The branch comparison shows the application-source state from the settings branch is already present in the common ancestor and therefore in the frozen baseline/Central Theme branch; the separately recorded settings branch CI remains historical and does not replace current-baseline verification. The approved Central Theme plan remains based on 217a9cb and its current Phase 2 is an audit-only workstream. No merge or cherry-pick is authorized or required by this branch relationship.
+
+
+## 21. Round 027 addendum — storage isolation and backup-control branch states (2026-12-24)
+
+| Branch / PR | Current state | Evidence | Interpretation |
+|---|---|---|---|
+| fix/storage-isolation-layout | Isolated branch; no PR; no merge | 1,641 ahead / 251 behind current main; Run #1529 / 47593476111 FAILURE on branch head. Changed exam_database.dart, exam_management_pages.dart and related tests. | Storage-isolation implementation candidate; current CI failure means not verified/accepted. |
+| merge/freeze-backup-controls-initial-release / PR #30 | PR CLOSED / MERGED into feature branch fix/question-reflow-grade-grid-drag-drop on 2026-12-06; not merged to main | Branch 1,627 ahead / 251 behind main; exact Run #1531 / 47608513379 SUCCESS. Changes settings, management pages, exam database and tests. | Successful feature-branch integration only; does not establish production/main acceptance. |
+| fix/disable-backup-in-initial-release / PR #29 | PR CLOSED, NOT MERGED; base fix/zoom-fit-bounds-centering | Branch 1,637 ahead / 251 behind main; no Actions run found. | Historical unverified backup-control candidate; not accepted. |
+| fix/storage-separation-initial-release / PR #31 | OPEN / DRAFT / UNMERGED; base feature branch, not main | 1,642 ahead / 251 behind main; exact-head Run #1537 failed Test; earlier Run #1534 passed on a different commit. | Not accepted; current head is test-failing and highly divergent. |
+
+These branch records do not supersede the current Persistence/backup contracts or the user's storage target (database under Android/data; media/backups under Android/media). They are evidence candidates only. Do not treat a PR merged into another feature branch as production integration, and do not reopen or merge any of these branches without explicit approval.
