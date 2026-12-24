@@ -61,6 +61,8 @@ The Phase 2 minimum E1 scope (Progress Audit § owner-approved baseline, lines 3
 
 Acceptance requires exact commit, CI run, test names/results, device/environment and observed behavior. A research document, authored test, compile, or unexecuted PoC is insufficient. Advanced canvas/design-surface capabilities and full E1 production lifecycle remain distinct later work.
 
+An isolated E1 minimum-core implementation candidate exists on feature/e1-minimum-core. The owner-approved E1 contract defines the minimum boundary, and the exact current branch head fb91be3670de059308895f881663fa6d9fd0a69e has a successful Flutter CI Run #34 (ID 45694447757). The branch has no PR and is not merged. The handoff requires PDF regression, physical Android interaction evidence and explicit E1→E2 interface approval; these are not established by the CI result. Therefore the implementation candidate is not an accepted Phase 2 deliverable, and E2 integration remains gated by the owner-approved handoff sequence.
+
 ### 3.3 E2–E7 Phase 2 preparation
 
 - **E2 Text:** research and contracts for canonical text source, Arabic/English/mixed BiDi, shaping, IME, selection, run/paragraph structure, deterministic measurement, migration and PDF semantics. The approved conceptual TextBlock + TextRun direction is retained; full production implementation is Phase 3.
@@ -273,7 +275,7 @@ The following statuses are based on the latest inspected documentation/source-au
 
 | Work area | Methodology implementation state | Evidence and limitation |
 |---|---|---|
-| E1 Page & Canvas | Partially Implemented | 2026-11-30 source audit found basic A4 scene/page navigation; production camera, selection, generic move/resize and shared commit lifecycle not evidenced. Minimum Phase 2 acceptance not established by that snapshot. |
+| E1 Page & Canvas | Partially Implemented | The 2026-11-30 audit describes the production baseline as a basic A4 scene/page navigation. A separate feature/e1-minimum-core branch implements the bounded camera/selection/move/resize core and has exact-head Run #34 success, but remains isolated/unmerged and lacks the handoff's PDF and physical Android acceptance. Do not conflate branch implementation with production integration. |
 | E2 Text | Partially Implemented | Plain-text RTL question editing and whole-question styles observed; canonical paragraphs/runs, inline formatting and semantic PDF parity absent/not established. |
 | E3 Mathematics & Matrix | Partially Implemented | Standalone TeX/matrix tools and generic render branches exist; main editor authoring integration not evidenced. |
 | E4 Geometry | Partially Implemented | Standalone basic-shape drawing/limited renderer exists; integrated semantic construction, measurement and constraints not evidenced. |
@@ -285,7 +287,7 @@ The following statuses are based on the latest inspected documentation/source-au
 | Persistence | Partially Implemented | SQLite CRUD and narrow v1→v2 migration exist; accepted-state/asset atomicity, revision/CAS and recovery are not established. |
 | Page Flow | Partially Implemented | Fixed question reflow exists, with one segment per question and an inspected three-page cap; approved fragmentation/continuation/reflow contracts remain open. |
 | PDF & Print | Partially Implemented | Raster PDF export and print hand-off exist; canonical semantic/vector renderer, stable snapshot binding and physical print acceptance are not established. |
-| Minimum E1 Phase 2 acceptance | Requires Correction or Completion | The source audit is insufficient to prove the required exact-commit tests and Android gesture/device acceptance. |
+| E1 minimum-core implementation candidate | Implemented but Unverified (isolated branch) | Contract blob 47db6d70f0b6a189b9fd30cee94b4138403ac159; handoff blob 1f195e8cee0761474b9b464de119825d08be98ef; branch feature/e1-minimum-core head fb91be3670de059308895f881663fa6d9fd0a69e; exact-head Run #34 / 45694447757 completed SUCCESS with Analyze, Test, Build APK and Upload APK steps successful. No PR exists; no artifact was listed by the current Actions artifacts API; physical Android/PDF acceptance and owner integration approval remain open. |\n| Minimum E1 Phase 2 acceptance | Requires Correction or Completion | The source audit is insufficient to prove the required exact-commit tests and Android gesture/device acceptance. |
 | Remote Release & Update Gate | Not Implemented (per Phase 2 roadmap record) | The owner decision defines the gate; the same roadmap update explicitly does not claim a release-control service/updater implemented. Source implementation was not re-inspected in this extraction. |
 | E3/E5 technology PoC gates | Requires Correction or Completion | Non-skippable gates are specified; the latest E5 schedule update still identifies the bounded evaluation as the next authorized activity. No current completion evidence was found in inspected roadmap sources. |
 | Three-Level/cross-boundary audit plan | Completed and Sufficiently Verified (audit scope only) | R7B reports the audit/planning deliverable complete with named owner/technical reservations; it does not close Phase 2 or any system technically. |
@@ -623,3 +625,29 @@ A broader lineage pass was run across the full 322-record cumulative inventory. 
 - A MATCH or provenance record is not a second implementation task. A PARTIAL/OPEN record remains a carry-forward. A HISTORICAL/SUPERSEDED record must not be revived as current scope.
 - The complete requirements and evidence remain in the source inventory; this crosswalk preserves IDs and line provenance so later package mapping can trace every known phase-tagged lineage record.
 - The inventory is still OPEN at 85% overall source/inventory progress as of Round 55 (2026-12-03). This 101-record lineage pass does not close the remaining source/branch/issue/PR omission sweep and cannot establish that no later scope-bearing record exists.
+
+
+## 16. Round 017 addendum — E1 minimum-core branch and acceptance evidence (2026-12-24)
+
+### 16.1 Controlling E1 scope documents
+
+- E1 minimum contract: docs/architecture/E1_MINIMUM_CORE_CONTRACT.md on feature/e1-minimum-core; blob SHA 47db6d70f0b6a189b9fd30cee94b4138403ac159. It defines the minimum E1 boundary: page-local coordinates, page/viewport transforms, transient camera, hit testing, single-element selection/move/resize and a stable host adapter. Schema v1 and legacy coordinates remain unchanged. It explicitly excludes document schema/persistence, text semantics, pagination, PDF generation and Undo/Redo ownership from E1.
+- E1 handoff: docs/project/E1_MINIMUM_CORE_HANDOFF.md on feature/e1-minimum-core; blob SHA 1f195e8cee0761474b9b464de119825d08be98ef. It states E1 minimum acceptance is NOT YET VERIFIED and requires automated evidence, PDF regression, physical Android interaction and explicit host/document adapter approval before E2 integration.
+- E1 execution checklist draft: docs/project/E1_MINIMUM_CORE_EXECUTION_CHECKLIST_DRAFT.md on docs/e1-minimum-core-review; blob SHA 6a321748e7f0ed449b7baa856ed909badb96374c. Its header says DRAFT — NOT APPROVED FOR EXECUTION. It is not an execution authorization and contains stale Phase 2.5/Monetization-Ready entry wording superseded by the current Build Phase 3 roadmap.
+
+### 16.2 Exact implementation and CI evidence
+
+- Branch feature/e1-minimum-core current head: fb91be3670de059308895f881663fa6d9fd0a69e, commit date 2026-11-25 20:23:08 UTC.
+- Exact-head Actions Run #34: ID 45694447757, created 2026-11-25 20:23:10 UTC, head SHA exactly fb91be3670de059308895f881663fa6d9fd0a69e, conclusion SUCCESS.
+- The exact run's verify job shows successful dependency resolution, Analyze, Test, Build APK and Upload APK steps.
+- No Pull Request was returned for feature/e1-minimum-core. The current Actions artifacts API returned no artifact for Run #34. No physical Android or PDF/print acceptance was found in the inspected E1 contract/handoff.
+
+### 16.3 Status reconciliation
+
+- The E1 minimum implementation exists on an isolated branch and has successful exact-head automated CI: **Implemented but Unverified**.
+- It is not merged and is not the current production baseline. The current production baseline feature/purple-template-programmatic is a separate branch.
+- The E1 handoff's E2 transition remains gated by PDF regression, physical Android interaction evidence and explicit interface approval. Run #34 does not satisfy those gates.
+- The E1 contract's acceptance-pending-CI wording and handoff's reference to Run #9 are stale relative to exact-head Run #34. They have not been edited.
+- The E1 execution checklist draft's old Phase 2.5 and Monetization-Ready Phase 3 entry conditions are historical/superseded; do not use them to reopen Phase 2.5.
+
+**Disposition:** minimum E1 implementation is present but not accepted as the Phase 2 deliverable. Phase 2 remains OPEN, and E2 integration must not be inferred from CI success alone. No branch merge, new CI run, build, APK, device test or source modification was performed in this stage.
