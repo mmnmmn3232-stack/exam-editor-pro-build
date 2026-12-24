@@ -1173,3 +1173,37 @@ The user's explicit first-release requirement governs this pagination behavior:
 
 **Authority and evidence:** This is an owner requirement explicitly stated by the user on 2026-12-25. It is not evidence that any implementation currently satisfies it. No source code, test, functional contract, V5, source roadmap, production branch or build was changed or authorized by this decision.
 
+
+
+## 35. Non-E1 branch delta and cross-repository source identity tranche — Round 042 (2026-12-25)
+
+Eight non-E1 branch families were compared against `phase-2-engine-map` in both repositories: `feature/automatic-question-pagination`, `feature/legacy-math-symbol-picker`, `feat/automatic-question-numbering-and-side-dividers`, `fix/dynamic-side-panels-audit`, `fix/preserve-side-panels-per-question`, `fix/xml-dependency-resolution`, `feature/rebuild-template-text-layer`, and `feature/vector-a4-template-engine`. For each branch name, the Build and Legacy compare results returned the same path-level changed-file set and the same ahead/behind counts relative to their respective comparison bases. This establishes branch-lineage/path similarity only.
+
+### 35.1 Exact cross-repository source identities
+
+| Branch / file | Exact blob SHA | Existing pin / disposition |
+|---|---|---|
+| `feature/automatic-question-pagination/lib/features/editor/question_layout.dart` | `7d6f41fdc2eb3576cd9f5d779e0270456dded05b` | SRC-OLD-078 |
+| `feature/legacy-math-symbol-picker/lib/features/editor/math_symbol_picker.dart` | `8c497d6ada084b97a12c49231e0fa29396b2f8e0` | SRC-OLD-076 |
+| `feature/legacy-math-symbol-picker/lib/features/editor/question_template_picker.dart` | `891b4b20fbca5de8e74844335e2255e0bed7a8d2` | SRC-OLD-077 |
+| `feat/automatic-question-numbering-and-side-dividers/lib/features/editor/question_side_panels.dart` | `798146c2ea7dd669c7f83c6d6044afe305d30a94` | SRC-OLD-088 |
+| `fix/dynamic-side-panels-audit/lib/features/editor/question_side_panels.dart` | `8330681ac8ccb951434d9dd87c9b72fb401d353f` | Branch-specific painter variant; not a new feature requirement |
+| `fix/dynamic-side-panels-audit/docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md` | `595cc0d673f254c92e747fd9305eb1b145a5dce6` | SRC-OLD-069 |
+| `fix/preserve-side-panels-per-question/lib/features/editor/question_side_panels.dart` | `f71e5f46da51e585d6515c2670a31dfd925fd55a` | Branch-specific fragment-aware painter variant |
+| `fix/preserve-side-panels-per-question/test/question_side_panels_test.dart` | `366bd46574b5f195f52247e1788eb55ef4c8d32e` | Authored tests; no test execution/acceptance inferred |
+| `fix/xml-dependency-resolution/lib/data/legacy_import_service.dart` | `d1f9eed90a67d7d2ba7394e17ee1c5b7ef3c30d9` | SRC-OLD-084 |
+| `feature/rebuild-template-text-layer/lib/widgets/exam_paper_template.dart` | `35cc5b7781766b120d93acf15cf0685675bd94bd` | Historical template text-layer variant |
+| `feature/vector-a4-template-engine/docs/rebuild/VECTOR_A4_TEMPLATE_ENGINE.md` | `05f196e3865ccb545ca4bfaaff7c3769ffb57e92` | SRC-OLD-081 |
+
+### 35.2 Semantic findings and bounded disposition
+
+- The branch named `feature/automatic-question-pagination` contains a `TextPainter` helper that measures question height using RTL text direction, width and basic typography. Its inspected source and tests cover measurement only; they do not implement page assignment, splitting or a complete pagination algorithm. The branch name must not be treated as evidence that pagination is implemented.
+- The `fix/preserve-side-panels-per-question` implementation groups already-existing fragments by `questionGroupId` and `segmentIndex` for visual side-panel rendering. Its tests cover display of fragment groups across pages. This is a presentation helper, not proof of a pagination producer or approval to split questions when they merely fail to fit the remaining area of a page. The controlling first-release behavior remains the owner decision recorded in §34.
+- The three side-panel painter revisions are distinct alternatives with different inputs/calibration/fragment grouping. They remain branch-only candidates; none is promoted to production acceptance.
+- The legacy math symbol and question-template pickers are UI insertion candidates. Their source presence does not establish integration into the current primary editor workflow or completion of E3.
+- The vector A4 template and editable text-layer branch are historical template/rendering alternatives. They do not replace the protected template, establish a new template authority, or prove PDF/print acceptance.
+- The XML dependency/import branch is a historical alternate importer revision; it does not change the already-recorded partial legacy-import scope or establish accepted migration behavior.
+
+No new canonical feature/decision item was justified. Existing source pins were reused where present; additional exact blob hashes above are retained as provenance observations in this preparation extraction only. No PR/merge, CI/test run, implementation, device/PDF/print acceptance, architecture-level allocation or phase transition is inferred.
+
+This is a bounded eight-family tranche, not a declaration that all remaining non-E1 branch/commit deltas have been semantically exhausted. Stage C remains **IN PROGRESS** and the no-omission gate remains open.
