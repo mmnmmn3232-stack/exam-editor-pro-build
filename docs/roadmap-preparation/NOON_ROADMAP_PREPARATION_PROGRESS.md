@@ -317,3 +317,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Correction to stale branch metadata:** the E1 checklist's 46-ahead/9-behind snapshot is stale; current compare is 65-ahead/79-behind. No PR exists for the branch. No hunk-level review, merge, cherry-pick or branch mutation was performed.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §16.4; current blob SHA `c8de368763b2a99f01ebef71a4bcd4ed4884c75b`.
 - **Scope compliance:** read-only compare only; no source file, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
+
+
+## Round 019 — Issue/PR gate and work-item crosswalk (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; issue/PR traceability has been extended, but source-coverage and no-omission gates remain open.
+- **Issue identity verified:**
+  - Legacy Issue #26 (Xhdkxnnd/exam-editor-pro): OPEN, last updated 2026-11-21, zero comments; historical Gate A–D cross-domain tracker. Gate C's JSME wording is superseded for current E5 release one; Phase 2.5/Monetization-Ready gates are not revived.
+  - Legacy Issue #22 (Xhdkxnnd/exam-editor-pro): OPEN, last updated 2026-11-21, zero comments; old Q14/Q21 rule superseded by the owner-approved 12-item matrix. PR #2 remains OPEN/DRAFT/UNMERGED; three exact-commit CI runs pass, but no current-main/handset/physical-print acceptance is established. Package remains held for first upcoming handset build and explicit owner notice.
+  - Build Issue #26 (mmnmmn3232-stack/exam-editor-pro-build): OPEN, last updated 2026-12-05, zero comments; distinct UI layout/Test/Exam creation task. Frozen baseline code and Run #1967 provide implementation/CI evidence; phone verification is still only listed as pending in the issue body, with no newer issue comment.
+- **Scope conflict retained:** Build Issue #26 and frozen code use basic grades 1–9; owner-confirmed Unified Register §10.1.2 covers first primary through third secondary. No explicit prior approval for narrowing was found; keep the wider approved catalog pending owner decision.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §17; current blob SHA `ac86477d99f3e1b4b12e9a31ea3dc155d4564d01`.
+- **Scope compliance:** issues/PRs were read-only; no issue closure, PR merge, branch change, new CI, build, APK, device test or production change occurred.
