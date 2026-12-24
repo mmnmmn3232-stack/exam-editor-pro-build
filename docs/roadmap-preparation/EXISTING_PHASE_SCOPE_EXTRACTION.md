@@ -205,6 +205,20 @@ The current Build roadmap adds:
 - Numeric aggregation only where its behavior is confirmed; ambiguous behavior remains unimplemented.
 - Universal edit-entry rule: tap selects; a pencil/edit affordance is shown; pressing it explicitly enters edit mode. Apply consistently across supported question types.
 
+### 4.6.1 Test/Exam creation workflow and project lifecycle — supersession correction
+
+The Phase 3 roadmap §10.3 (lines 141–144) still says the first creation screen requires only a PDF filename. That is HISTORICAL / SUPERSEDED by the owner-confirmed Unified Functional Audit Register §10.1 (2026-11-30, lines 3930–3974) and inventory INV-NEW-097.
+
+The current owner-confirmed flow is:
+- Create Exam presents two document types: Test and Exam.
+- Test collects grade, grade-filtered subject, month and year.
+- Exam collects grade, grade-filtered subject, semester and academic year.
+- A unique valid display name is required before creation; grade, subject and period are stored as independent metadata.
+- Each Test/Exam has a reopenable editable project; exported PDF is a separate deliverable and must not be conflated with the project.
+- Deleted-project retention and user-directed permanent deletion, plus independent retention of exported PDFs, are also recorded in Unified Register §10.1.
+
+The current Build Issue #26 says the initial release grades are basic 1–9 only, while Unified Register §10.1.2 says the catalog spans first primary through third secondary. The frozen baseline code uses grades 1–9. No explicit approval for narrowing the owner-confirmed catalog was found in retrieved prior user context; preserve this as PENDING DECISION rather than silently superseding §10.1.
+
 ### 4.7 YouTube Source 03 — common editor controls and page workflow
 
 The current Build roadmap includes:
@@ -249,6 +263,9 @@ Each package must prove applicable ownership/dependencies, content/format/relati
 | C-06 | Comprehensive Inventory §9 says Phase 2 = L1+L2 and Phase 3 = L3. | Three-Level Audit Plan §§16.3, 18.3 and 28.3 says phase mapping is a separate axis: E1 minimum implementation in Phase 2; E2–E7 research/contracts/PoCs in Phase 2 and full production in Phase 3. | Inventory §9 wording is stale/overbroad; do not use it to move work between phases. |
 | C-07 | Phase 2 Progress Audit latest note says the three-level audit was OPEN and next action was Round 2. | Three-Level Audit Plan latest update (2026-12-02 16:42) closes R7B and the audit/planning deliverable with named reservations. | Progress Audit status pointer is stale; Phase 2 itself remains OPEN. |
 | C-08 | Legacy Phase 3 roadmap enumerates broad E1–E7/shared/PDF workstreams and requires Phase 2.5. | Current Build Phase 3 roadmap is the canonical planning document; its own scope description is narrower and Phase 2.5 is abolished. The owner-approved Phase 2 baseline still assigns full E2–E7 production work to Phase 3. | Explicit crosswalk of engine/system production scope into future Phase 3 work packages remains a traceability gap; old Legacy roadmap is not current authority. |
+| C-09 | Phase 3 roadmap §10.3 says the first creation screen requires only a PDF filename. | Owner-confirmed Unified Functional Audit Register §10.1 (2026-11-30) specifies Test/Exam → grade → grade-filtered subject → period → unique name, with editable project and PDF as separate deliverables; inventory INV-NEW-097 marks filename-only as HISTORICAL / SUPERSEDED. | Use §10.1 as the current creation-flow requirement; Phase 3 §10.3 remains stale and needs later source reconciliation. |
+| C-10 | Build Issue #26 and frozen-baseline code limit the grade catalog to basic 1–9; Unified Register §10.1.2 specifies first primary through third secondary. | Build Issue #26 is owner-authored (Xhdkxnnd), OPEN, last updated 2026-12-05, with no comments; frozen branch code uses grades 1–9. Retrieved prior user context did not locate explicit approval for narrowing §10.1. | PENDING DECISION: do not silently replace §10.1's grade catalog. Keep the discrepancy visible for owner resolution. |
+| C-11 | Two repositories have an Issue #26 with different purposes: the Legacy Issue #26 is the Phase 2/3 Gate A–D tracker; Build Issue #26 is the question-editor/home-layout and Test/Exam creation task. | Both issues were fetched live on 2026-12-24; both are OPEN and have zero comments. | Keep issue identities/repositories distinct. The Legacy tracker is a historical gate checklist; the Build UI task is a supplementary current-scope candidate, not the Legacy roadmap gate. |
 
 ## 6. Evidence-based implementation status snapshot
 
@@ -275,7 +292,7 @@ The following statuses are based on the latest inspected documentation/source-au
 | Five-system architecture reconciliation | Completed and Sufficiently Verified (bounded audit scope only) | Three-round architecture reconciliation and integration into the shared-system register are recorded; all five technical dispositions remain open/partial as stated. |
 | Future Compatibility Matrix | Partially Implemented | Initial consolidated matrix authored; owner review, detailed requirement traceability and contract details remain open. |
 | Grade-grid 12-item package | Implemented but Unverified (branch-only) | Exact-head CI runs passed and the branch matrix records all 12 items closed; PR #2 remains open/draft/unmerged, no current-main integration or handset/physical-print acceptance. |
-| Three teacher features | Not Implemented | Phase 2 architecture preparation is assigned; Phase 3 is still closed and no production implementation evidence was found in inspected sources. |
+| Test/Exam creation flow and project lifecycle | Partially Implemented | Frozen baseline branch feature/purple-template-programmatic at 217a9cb contains Test/Exam selection, grade-filtered subject, month/semester/year and structured documentType/period metadata in exam_home_page.dart (blob 96ac3d113b2e975f2dd6fcf071e13aff91fab50d, lines 73–100 and 257–465). Exact-head Run #1967 / 49396762311 completed successfully. This does not prove the complete §10.1 lifecycle (30-day Deleted retention, permanent deletion, independent PDF retention), and the code's 1–9 grade list conflicts with §10.1's first-primary-through-third-secondary catalog. Build Issue #26 last lists phone verification as pending; no newer phone evidence is recorded in its comments. |\n| Three teacher features | Not Implemented | Phase 2 architecture preparation is assigned; Phase 3 is still closed and no production implementation evidence was found in inspected sources. |
 | YouTube Source 01/02/03 packages | Not Implemented | Phase 3 planning only; no Phase 3 opening or implementation acceptance evidence. |
 | License Center | Not Implemented | Assigned to Phase 3/free-pilot work; Phase 3 remains closed and no implementation evidence is claimed in the roadmap sources. |
 | Legacy Level 2 parity | Not Implemented | This is Phase 3 functional implementation/acceptance; no complete parity evidence is claimed by the inspected current roadmap. |
@@ -369,6 +386,7 @@ The section and line ranges below are the precise source locations used for the 
 | Phase 3 opening rule, Legacy Checkpoint Level 2, teacher features, Source 01, WebView/E5 scope, protected template, acceptance, deferrals | PHASE-3_EXECUTION_ROADMAP.md §§1–9, lines 1–114 |
 | YouTube Source 02 table/editor, edit-pencil confirmation, matching questions and Source 03 common controls/page workflow | PHASE-3_EXECUTION_ROADMAP.md §§10.1–10.7, lines 115–196 |
 | License Center, dashboard, commercialization and paid-launch acceptance | PHASE-3_EXECUTION_ROADMAP.md §11, lines 197–236 |
+| Owner-confirmed Test/Exam workflow and project lifecycle, including filename-only supersession: PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md §10.1, lines 3930–3974; current code snapshot: feature/purple-template-programmatic/lib/features/exams/exam_home_page.dart lines 73–100 and 257–465; branch head 217a9cb4169d6d64522e8ecfdbcd16417408a039; Run #1967 / 49396762311. |
 | Method D, three separate taxonomies, owner-approved Phase 2/Phase 3 mapping, engine/shared-system allocation and final audit/planning closure | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md §§16–19 and §28, lines 425–636 and 1066–1118; final R7B, lines 1440–1519 |
 | Comprehensive inventory purpose, status vocabulary, dual-repository coverage, 322 INV / 294 SRC latest totals, open R0–R9 workstreams | PHASE-2_3_COMPREHENSIVE_DECISION_FEATURE_INVENTORY.md §§1–11, lines 1–248; Round 55, lines 3993–4111 |
 | 12-item owner-approved grade-grid acceptance matrix and exact CI/acceptance chronology | GRADE_GRID_12_ACCEPTANCE_MATRIX.md §§1–12, lines 1–321; PR #2 and exact run records independently checked |
@@ -403,3 +421,37 @@ These records corroborate the Stage C extraction; they do not change the Phase 2
 - Phase 2 final closure checklist and not-closed decision: PHASE-2_FINAL_CLOSURE_REVIEW.md §§9–10, lines 154–180; Remote Release & Update Gate and owner-approved Phase 2 amendment, lines 291–325.
 - Five-system audit-versus-technical disposition and CF-01…CF-12: PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md §6, lines 118–128; §§13.4–13.7, lines 404–465.
 - G2 ownership/architecture closure scope and explicit exclusions: PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md §§3–6, lines 24–173.
+
+
+## 13. Round 014 addendum — Test/Exam creation-flow supersession and Issue #26 identity (2026-12-24)
+
+### 13.1 Supersession of the filename-only first screen
+
+The current Phase 3 roadmap §10.3 (lines 141–144) still states that the first creation screen requires only a PDF filename. This is superseded by the owner-confirmed Unified Functional Audit Register §10.1 (2026-11-30, lines 3930–3974) and the cumulative inventory's INV-NEW-097. The current requirement is the structured Test/Exam workflow: Test = grade + grade-filtered subject + month/year; Exam = grade + grade-filtered subject + semester + academic year; a unique valid name is required before creation; editable project and PDF are separate deliverables. This is a source-document supersession, not a new scope proposal.
+
+### 13.2 Frozen-baseline implementation evidence
+
+- Production branch: feature/purple-template-programmatic, exact head 217a9cb4169d6d64522e8ecfdbcd16417408a039, commit date 2026-12-14 21:25:50 UTC.
+- Source: lib/features/exams/exam_home_page.dart, blob SHA 96ac3d113b2e975f2dd6fcf071e13aff91fab50d.
+- Relevant source locations: grade catalog lines 73–100; Test/Exam creation flow lines 257–465.
+- The inspected source implements Test/Exam selection, grade/subject selection, month/semester and year, and structured documentType/testMonth/semester/academicYear fields. It generates a title and handles existing same-type/grade/subject documents through explicit rename/new/overwrite choices.
+- Exact-head GitHub Actions Run #1967 (ID 49396762311) was fetched: completed, conclusion SUCCESS, head SHA exactly 217a9cb4169d6d64522e8ecfdbcd16417408a039.
+- This supports **Partially Implemented**, not completed acceptance: the inspected flow does not itself establish the full §10.1 deleted-project retention/permanent-deletion/PDF-independent-retention lifecycle, and the current source's grade catalog is limited to basic grades 1–9.
+
+### 13.3 Grade-range discrepancy remains unresolved
+
+- Owner-confirmed Unified Register §10.1.2 says the built-in catalog covers first primary through third secondary and is extensible to post-secondary later.
+- Build repository Issue #26 says the initial release includes basic grades 1–9 only. The issue is authored by Xhdkxnnd, OPEN, created 2026-12-03 and last updated 2026-12-05; it has no comments.
+- The frozen baseline code's _subjectsByGrade catalog contains grades 1–9 only.
+- Retrieved prior user-conversation context did not locate an explicit approval to narrow the §10.1 catalog to grades 1–9. The 2026-12-14 release-baseline instruction identified only restoration of home-page images and transfer of the current fix as the two missing items; it did not approve a grade-range change.
+
+**Disposition:** keep the approved §10.1 grade range as the current controlling requirement and record the Build Issue #26/code scope as a pending discrepancy. Do not silently promote the issue or code behavior into a changed owner decision.
+
+### 13.4 Two distinct Issue #26 records
+
+- Legacy repository Xhdkxnnd/exam-editor-pro Issue #26: OPEN, last updated 2026-11-21, no comments; title “[ROADMAP GATE] Track mandatory editor features, WebView integrations, and PDF/print delivery”. It is the historical Gate A–D tracker described in INV-OLD-164. Its gate wording must be reconciled against current phase boundaries; it does not revive Phase 2.5 or override the current four-phase model.
+- Build repository mmnmmn3232-stack/exam-editor-pro-build Issue #26: OPEN, last updated 2026-12-05, no comments; title “Fix question editor and home action layout”. It records UI layout and Test/Exam creation scope, and its body says CI and phone verification were pending at that update. The later exact-head Run #1967 passes CI; no phone result is recorded in the issue comments. This issue is a supplementary UI/source item, not the Legacy roadmap gate tracker.
+
+### 13.5 Stage C effect
+
+The old filename-only creation-screen clause is recorded as superseded; Test/Exam creation is recorded as partially implemented on the frozen baseline with exact source and CI evidence; complete lifecycle acceptance remains open. The grade-range conflict is PENDING DECISION. Both Issue #26 records remain distinct. No Stage D work has started.
