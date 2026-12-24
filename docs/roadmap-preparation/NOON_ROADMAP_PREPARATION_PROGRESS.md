@@ -798,3 +798,15 @@ The remaining inventory is divided according to the ten original workstreams R0â
 - **Cumulative boundary:** The last recorded 85% / 322 INV / 294 SRC snapshot is preserved without recalculation or an inferred remaining-item count.
 - **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN; Phase D remains blocked.
 - **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction, methodology, V5, source roadmap, code, tests, CI, build, APK, device state, frozen production branch or Run #1967 was changed.
+
+
+## Round 052 â€” Owner confirmation of the intentional Run #1967 template baseline (2026-12-25)
+
+- **Owner decision:** Run #1967 is intentionally approved in its entirety, including the current programmatic exam-paper template. Its use is deliberate; it is not a temporary fallback or an unresolved deviation from the older official image template.
+- **Future option boundary:** The owner may consider adding an optional switch to the older image-based official template later. This is a possible future feature only; it is not part of the current scope, does not change the present template authority, and does not authorize source or asset changes now.
+- **Branch reconciliation:** feature/official-exam-template is classified as a historical implementation/reference for behavior that may inform a future optional template choice. It is not a required correction to Run #1967 and does not supersede the frozen production baseline. Its existing metadata/caption behavior remains represented by INV-OLD-139; no new canonical inventory item is inferred from this clarification.
+- **Evidence boundary:** This records the owner's explicit intent. It does not claim visual equivalence between the historical JPG and PNG assets, nor does it claim fresh runtime validation of the historical branch.
+- **Change boundary:** Updated this progress log only on docs/roadmap-preparation-package. No source, assets, tests, CI, build, APK, device state, inventory, extraction document, methodology, V5, functional audit register, historical contract, or production branch was changed.
+- **Production reference:** Run #1967 remains the fixed production reference: commit 217a9cb4169d6d64522e8ecfdbcd16417408a039; no later run or branch replaces it.
+- **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN; Phase D remains blocked.
+- **Next permitted action:** Resume the remaining Phase C non-E1 branch/commit semantic reconciliation and provenance checks from the existing stop point. Do not reopen the resolved template-authority question or make any implementation change for the possible future optional switch.
