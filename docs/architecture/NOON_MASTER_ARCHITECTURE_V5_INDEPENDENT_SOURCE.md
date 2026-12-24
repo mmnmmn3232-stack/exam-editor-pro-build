@@ -4,7 +4,7 @@
 
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`   **Baseline commit:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`   **Architecture:** Feature-oriented Layered Modular Monolith   **Document status:** V5 — Independent Integrated Revision (documentation-only); inherited and added decisions retain their respective approval status.   **Revision scope:** V4.9.2 retained as the baseline, with amendments four and five and all three axes of amendment six integrated into their corresponding architectural ownership sections.   **Authority:** Intended repository-wide governing architecture, subject to the approval and implementation boundaries stated in this document.
 
-**Revision note:** V5 preserves the complete substantive V4.9.2 baseline and integrates the approved/additional architectural policy texts into their corresponding sections. Amendment 4 is placed under Repository contract ownership and data-access boundaries (§2.5); amendment 5 under E2 Text Engine (§4.2); amendment 6 axis 1 under persistence and versioned migration (§12); axis 2 under Document Core integrity and persistence recovery (§§5.1 and 12); and axis 3 under restore, revision and concurrency policy (§12), with explicit ownership cross-references in Document Core, Command & History, Persistence and the document-change flow (§§5.1–5.3 and 7). The original V4.9.2 file and source policy file remain unchanged. This documentation revision does not authorize implementation, migration, tests, builds, deployment or release.
+**Revision note:** V5 preserves the complete substantive V4.9.2 baseline and integrates the approved/additional architectural policy texts into their corresponding sections. Amendment 3 (retained from V4.9.1) occupies §§2.5.1–2.5.7 on Repository contract ownership; amendment 4 is placed in §2.5.8 on Data Access Contracts; amendment 5 under E2 Text Engine (§4.2); amendment 6 axis 1 under persistence and versioned migration (§12); axis 2 under Document Core integrity and persistence recovery (§§5.1 and 12); and axis 3 under restore, revision and concurrency policy (§12), with explicit ownership cross-references in Document Core, Command & History, Persistence and the document-change flow (§§5.1–5.3 and 7). The original V4.9.2 file and source policy file remain unchanged. This documentation revision does not authorize implementation, migration, tests, builds, deployment or release.
 
 ---
 
@@ -34,7 +34,7 @@ No source rewrite, database migration, branch modification, merge, release or re
 
 Approval of the architecture establishes architectural direction. It does not automatically authorize implementation, migration, publication, repository configuration changes or release activities. Each such activity requires its own applicable authorization.
 
-For this V4.9.2 review document, statements must be read using the following evidence and decision labels:
+For this V5 review document, statements must be read using the following evidence and decision labels:
 - **Proposed governing decision — pending final approval:** a target architectural rule proposed by this document but not yet approved by the user.
 - **Existing verified invariant:** a current behavior supported by identified code or test evidence, limited to the inspected scope.
 - **Existing implementation observation:** a description of current code structure or behavior; it is not automatically a target decision or proof of repository-wide behavior.
@@ -346,7 +346,7 @@ In particular, Command & History is the owner of the command lifecycle and coord
 
 This section defines the target architectural ownership rules. It does not assert that every existing Repository, interface, service or call site has already been inspected or conforms to these rules. Actual conformance must be established through source-level tracing of contract definitions, consumers, implementations, dependency wiring and relevant tests.
 
-The amendment does not authorize code changes, repository restructuring, dependency adoption, schema changes, migrations, branch operations, CI changes, builds, releases or Phase 3 work. Such work requires its own explicit authorization and evidence-based acceptance. Existing implementation observations and open technical contracts remain governed by their respective audit records.
+The third amendment (incorporated in §§2.5.1–2.5.7 from V4.9.1) does not authorize code changes, repository restructuring, dependency adoption, schema changes, migrations, branch operations, CI changes, builds, releases or Phase 3 work. Such work requires its own explicit authorization and evidence-based acceptance. Existing implementation observations and open technical contracts remain governed by their respective audit records.
 
 ### 2.5.8 Additional Architectural Boundary Requirement — Data Access Contracts
 
@@ -487,8 +487,8 @@ Outputs:
 
 Acceptance criteria:
 
-- Home behavior works through application-facing contracts.
-- It does not access the database directly.
+- Home behavior works through application-facing contracts, except for simple read-only Repository queries explicitly permitted under §§2.2 and 2.5.4.
+- It does not access the database or Infrastructure implementations directly.
 - Navigation does not create duplicate ownership of exam state.
 - Home presentation can evolve without changing exam persistence.
 - Shared design definitions are consumed rather than unnecessarily duplicated.
@@ -522,7 +522,7 @@ Outputs:
 
 Acceptance criteria:
 
-- Data operations pass through application contracts.
+- Data operations pass through application contracts, except for simple read-only Repository queries explicitly permitted under §§2.2 and 2.5.4.
 - Feature code does not access database implementations directly.
 - Opening an exam restores its valid identity and content.
 - Deletion and restoration preserve the asset integrity rules.
@@ -1018,7 +1018,7 @@ The responsibilities are divided as follows:
 - **Command & History:** Coordinates the Backup and Restore operation workflow and lifecycle, preserving the applicable command, history, and operation/publication consistency requirements. This coordination does not make Command & History the owner of backup storage, technical container formats, or physical archive implementation.
 
 - **Persistence:** Owns the outer technical container format and its versioning, physical backup-package assembly and extraction, durable storage, retrieval, commit/recovery mechanisms, and the consistency of persisted database and file data. Persistence does not own asset-domain staging, identity, or semantic asset-manifest validation, and it does not determine final document acceptance.
-- **E6 — Assets Engine:** Owns asset identity, AssetId, asset-specific manifest entries, asset-domain metadata and references, asset bytes and their integrity, asset lifecycle, and the semantic definition and validation of the asset manifest. E6 does not own the physical packaging, extraction, or durable storage mechanisms for asset files.
+- **E6 — Assets Engine:** Owns asset identity, AssetId, asset-specific manifest entries, asset-domain metadata and references, semantic asset-byte integrity and content-equivalence rules, asset lifecycle, and the semantic definition and validation of the asset manifest. E6 does not own the physical packaging, extraction, or durable storage mechanisms for asset files.
 
 - **Other Responsible Engines:** Each engine responsible for a domain-specific payload retains ownership of validating that payload's semantic integrity and validity within its domain. Technical extraction or retrieval by Persistence does not replace this validation.
 
@@ -1467,7 +1467,7 @@ Opening or restoring a persisted revision must verify its schema/version compati
 
 Legacy document compatibility and migration must preserve the meaning, identity, and integrity of existing user data. Compatibility must not rely on silent reinterpretation, unverified defaults, or destructive conversion.
 
-Version-domain separation
+### Version-domain separation
 
 Each version identifier must belong to one explicitly defined version domain and have a clearly assigned authority and compatibility meaning. These domains may include:
 
@@ -1479,7 +1479,7 @@ Each version identifier must belong to one explicitly defined version domain and
 
 A version identifier from one domain must not be treated as the version identifier of another domain. A database migration does not, by itself, constitute a document-schema migration, and a document-schema migration does not, by itself, constitute a database migration.
 
-Supported legacy versions and compatibility
+### Supported legacy versions and compatibility
 
 The supported historical document versions and their compatibility requirements must be explicitly identified using verified source evidence and representative historical data.
 
@@ -1497,7 +1497,7 @@ Compatibility handling must distinguish, as applicable, between:
 - An unsupported historical version for which safe conversion has not been established.
 - An unknown future version that must not be interpreted as an older supported version.
 
-Migration ownership and semantic preservation
+### Migration ownership and semantic preservation
 
 Persistence owns the technical detection and execution of database-schema migrations and the technical handling of the outer backup-container format, including its version detection and version-specific technical processing, within its established ownership. It must not determine document-schema compatibility or interpret or migrate engine-owned payload semantics.
 
@@ -1509,7 +1509,7 @@ Successful decoding, technical extraction, or migration does not, by itself, con
 
 Application-level workflows must use the required application contracts and preserve these ownership boundaries. No migration mechanism may create a competing document-acceptance authority.
 
-Non-destructive migration and source preservation
+### Non-destructive migration and source preservation
 
 A migration must preserve the original source data until the resulting representation has passed the applicable validation and acceptance requirements and the required recovery safeguards are established.
 
@@ -1519,7 +1519,7 @@ Where a legacy representation is ambiguous, incomplete, or cannot be mapped with
 
 Unknown fields, unsupported payload types, and unrecognized version information must follow an explicitly defined compatibility policy. Their preservation, quarantine, rejection, or other handling must not be inferred from permissive deserialization behavior.
 
-Migration correctness and repeatability
+### Migration correctness and repeatability
 
 Every approved migration path must be versioned and traceable, identify its source and target versions, and make its outcome verifiable.
 
@@ -1529,7 +1529,7 @@ Migration must occur only when an actual schema or data-compatibility change req
 
 The previous valid source representation must remain recoverable until the migration outcome has satisfied the applicable integrity, acceptance, and recovery requirements.
 
-Verification requirements
+### Verification requirements
 
 Compatibility and migration acceptance must be demonstrated using representative fixtures from each supported historical version and the relevant domain-specific legacy representations.
 
@@ -1548,13 +1548,13 @@ The existence of a migration rule or adapter does not establish implementation c
 
 ## 12.2 Corrupted Document Integrity and Recovery Policy
 
-1. Purpose and Scope
+### 1. Purpose and Scope
 
 Document corruption and recovery must be handled in a manner that protects the original source, preserves recoverable user data, and prevents incomplete, inconsistent, or unverified content from becoming an accepted canonical document.
 
 Recovery must not rely on guessed values, fabricated relationships, silent data omission, or unverified reconstruction. All recovered document candidates remain subject to the same applicable integrity and acceptance requirements that govern other document states.
 
-2. Distinguishing Partial and Complete Corruption
+### 2. Distinguishing Partial and Complete Corruption
 
 Corruption must be classified according to its actual effect on the document's structure, data, relationships, and ability to undergo reliable validation.
 
@@ -1567,7 +1567,7 @@ Complete corruption of the original document does not, by itself, establish that
 
 Partial corruption must not automatically result in rejection of every recoverable piece of data, nor may it justify accepting the document while unresolved inconsistencies remain.
 
-3. Missing Data and Contradictory Data
+### 3. Missing Data and Contradictory Data
 
 Integrity evaluation must distinguish between missing data and contradictory data.
 
@@ -1582,7 +1582,7 @@ Contradictory data must not be resolved by silently choosing one value, overwrit
 
 Where the available evidence cannot establish a reliable interpretation, the affected data must remain unresolved and must not be treated as valid.
 
-4. Safe Repair Without Guesswork
+### 4. Safe Repair Without Guesswork
 
 Repair is permissible only when the correction is deterministic, evidence-based, and supported by an explicit rule from the owner responsible for the affected data.
 
@@ -1598,7 +1598,7 @@ The responsible engine or system must retain ownership of the semantic rules use
 
 If safe repair cannot be established, the affected data must remain unresolved and the recovery process must report that limitation.
 
-5. Partial Document Recovery and Its Boundaries
+### 5. Partial Document Recovery and Its Boundaries
 
 Partial recovery may be attempted when identifiable portions of the original document can be retrieved or reconstructed without compromising their established meaning, identities, or relationships.
 
@@ -1620,7 +1620,7 @@ Where a recovered subset is materialized as a new standalone document, it must f
 
 Its provenance must identify the damaged source and recovery operation without creating identity conflicts or implying that the new document is the original accepted document.
 
-6. Conditions Requiring Rejection
+### 6. Conditions Requiring Rejection
 
 A document candidate must be rejected when its integrity cannot be established under the applicable requirements.
 
@@ -1637,7 +1637,7 @@ Document Core retains sole authority to accept or reject the resulting candidate
 
 Rejection of a candidate must not be misrepresented as proof that every part of the original source is unrecoverable. Recoverable data and the original source must remain protected wherever technically possible.
 
-7. Original Source Preservation and Failure Records
+### 7. Original Source Preservation and Failure Records
 
 The original damaged source must be preserved throughout diagnosis and recovery to the extent technically possible.
 
@@ -1659,7 +1659,7 @@ If recovery fails, the original source and the available failure evidence must r
 
 Preservation requirements during diagnosis and recovery do not establish an indefinite retention or permanent non-deletion policy. Any subsequent retention, archival, or purge decision must follow the separately approved project-level retention policy. Until that policy is established, this section does not independently authorize permanent retention or deletion.
 
-8. Ownership and Acceptance Boundaries
+### 8. Ownership and Acceptance Boundaries
 
 The established architectural ownership boundaries remain in force throughout corruption detection and recovery:
 
@@ -1673,7 +1673,7 @@ The established architectural ownership boundaries remain in force throughout co
 
 No component may bypass or weaken these ownership and acceptance boundaries because a recovery operation has successfully completed a technical step.
 
-9. Verification Requirements
+### 9. Verification Requirements
 
 Recovery and corruption-handling compliance must be demonstrated through representative scenarios covering, as applicable:
 
@@ -1698,19 +1698,19 @@ The existence of a repair or recovery mechanism does not establish implementatio
 
 ## 12.3 Version Conflicts and Concurrent Changes During Restore
 
-1. Purpose and Scope
+### 1. Purpose and Scope
 
-This document defines architectural requirements governing version conflicts, concurrent changes, and recovery behavior during document restoration.
+This section (§12.3) defines architectural requirements governing version conflicts, concurrent changes, and recovery behavior during document restoration.
 
 Its purpose is to ensure that restoration preserves document identity, revision integrity, admission correctness, persistence guarantees, asset consistency, and Command & History coherence.
 
 The requirements apply across the seven engines and five shared systems. They define technology-neutral behavioral contracts and architectural obligations. They do not prescribe a concrete transaction protocol, storage implementation, synchronization primitive, or execution sequence beyond explicitly established ordering and consistency requirements.
 
-This document must be interpreted together with:
+This section (§12.3) must be interpreted together with:
 
-- **Primary governing architecture reference:** [NOON MASTER ARCHITECTURE V4.9.2 — Independent Source Copy](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md) — the complete V4.9.2 architecture document is preserved as a separate, read-only review reference alongside this Axis 3 source. It governs architectural interpretation within its approved scope; this link does not amend V4.9.2 or imply a new architecture revision.
+- **Pre-integration historical baseline:** [NOON MASTER ARCHITECTURE V4.9.2 — Independent Source Copy](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md) — preserved read-only as the pre-V5 baseline from which this integrated document was derived. This §12.3 integrates the Axis 3 restore-concurrency policy into V5 without altering the scope-limited approval status of V4.9.2.
 
-- **Primary Phase 2 functional-audit reference:** [PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) — the controlling consolidated register for the seven engines and five shared systems, including their audited responsibilities, maturity, dependencies, evidence boundaries, and owner decisions. Use it as the primary reference when assessing engine/system scope, ownership, audit status, and open obligations.
+- **Primary Phase 2 functional-audit reference:** [PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) — the controlling consolidated register for the seven engines and five shared systems, including their audited responsibilities, maturity, dependencies, evidence boundaries, and owner decisions. Use it as the primary reference when assessing engine/system scope, ownership, audit status, and open obligations. *(Note: a copy of this register also exists on `review/restore-concurrency-policy-final-review`; confirm which branch revision controls before closing an audit item.)*
 
 - The applicable Document Admission Contract (DAC).
 
@@ -1718,17 +1718,17 @@ This document must be interpreted together with:
 
 - The applicable Command & History policies, including CH-POL-10 and CH-POL-12.
 
-Where a requirement remains open or deferred in the governing architecture or audit register, this document must not be interpreted as independently approving or finalizing it.
+Where a requirement remains open or deferred in the governing architecture or audit register, this section (§12.3) must not be interpreted as independently approving or finalizing it.
 
-Where this document restates a requirement established by a more specific or later governing decision, that decision remains authoritative. Nothing in this document may weaken an established requirement merely because an earlier baseline document uses broader or less specific wording.
+Where this section (§12.3) restates a requirement established by a more specific or later governing decision, that decision remains authoritative. Nothing in this section (§12.3) may weaken an established requirement merely because an earlier baseline document uses broader or less specific wording.
 
-Where this document identifies a required behavioral outcome but the governing contracts have not yet established the mechanism or precise ownership boundary needed to achieve it, that mechanism or boundary remains an open architectural obligation. The behavioral requirement must not be treated as approval of an unreviewed implementation.
+Where this section (§12.3) identifies a required behavioral outcome but the governing contracts have not yet established the mechanism or precise ownership boundary needed to achieve it, that mechanism or boundary remains an open architectural obligation. The behavioral requirement must not be treated as approval of an unreviewed implementation.
 
 The terms accepted, durably committed, published, delivered, and acknowledged describe distinct states. They must not be used interchangeably unless an applicable governing contract explicitly defines their equivalence.
 
-2. Restore Baseline and Conflict Assessment
+### 2. Restore Baseline and Conflict Assessment
 
-2.1 Restore Baseline
+#### 2.1 Restore Baseline
 
 A restore operation must be evaluated against an explicitly identified target-document baseline.
 
@@ -1750,7 +1750,7 @@ A durable DocumentRevision is authoritative for durable revision ordering. Its c
 
 The absence of a previous durable revision must be represented explicitly when the applicable operation is creating a new document or performing an approved recreation flow. The system must not invent a previous DocumentRevision to represent that absence.
 
-A DocumentRevision has the conceptual form (generationId, sequence). Persistence assigns a fresh collision-resistant generationId when a document identity is first created. The initial sequence is 1, and each subsequent successful replacement of that document advances the sequence by exactly one. Creation must atomically verify that the target identity is absent and establish the new record and its initial generation/revision. Deletion followed by recreation must establish a fresh generation; a prior generationId or sequence must never be reused. Persistence alone owns generation and sequence assignment.
+A DocumentRevision has the conceptual form (generationId, sequence). Persistence assigns a fresh collision-resistant generationId when a document identity is first created. The initial sequence is 1, and each subsequent successful replacement of that document advances the sequence by exactly one. Creation must atomically verify that the target identity is absent and establish the new record and its initial generation/revision. Deletion followed by recreation must establish a fresh generation starting at sequence 1; a prior `generationId` or `(generationId, sequence)` pair must never be reused. (Guaranteeing `generationId` non-reuse after hard deletion relies on collision-resistant ID generation or a separately defined registry/tombstone mechanism; that technical contract remains open.) Persistence alone owns generation and sequence assignment.
 
 Checking the durable revision alone must not be treated as sufficient when another accepted candidate or an unresolved operation can affect the same target document.
 
@@ -1758,7 +1758,7 @@ A restore operation must not silently overwrite changes that occurred after its 
 
 The precise representation and lifecycle of the baseline, including whether it is session-bound or operation-bound, remain subject to the applicable approved consistency contract.
 
-2.2 Conflict Detection
+#### 2.2 Conflict Detection
 
 Before applying a restore operation, the system must assess whether the target document's current state remains compatible with the baseline on which the restore was prepared.
 
@@ -1776,7 +1776,7 @@ Where another operation has an indeterminate commit outcome, the system must rec
 
 A conflict assessment performed before the authoritative commit boundary does not, by itself, guarantee that the baseline remains valid at commit time. The applicable Persistence contract must protect the authoritative comparison and state transition against intervening changes.
 
-2.3 Session Context and Baseline Validity
+#### 2.3 Session Context and Baseline Validity
 
 The relationship between a restore baseline and the lifetime of an editing session requires an explicit approved consistency rule.
 
@@ -1788,7 +1788,7 @@ Regardless of session boundaries, the system must verify that the baseline remai
 
 A new editing session must not, by itself, make a stale candidate, receipt, or baseline valid again.
 
-2.4 Accepted but Not Yet Durably Committed Candidates
+#### 2.4 Accepted but Not Yet Durably Committed Candidates
 
 A candidate accepted by Document Core but not yet durably committed remains distinct from a durably persisted document revision.
 
@@ -1804,9 +1804,9 @@ An accepted in-memory candidate must not be represented as a new durable Documen
 
 This requirement does not prescribe a particular locking, queueing, cancellation, or synchronization mechanism.
 
-3. Document Identity and Restore Semantics
+### 3. Document Identity and Restore Semantics
 
-3.1 Restore into the Same Document
+#### 3.1 Restore into the Same Document
 
 Restoring an earlier historical state into the same document must preserve the identity of the target document.
 
@@ -1834,11 +1834,11 @@ A conflict involving an existing Document ID must never result in a silent overw
 
 DIR-DC-001 §14, decision 5, establishes the permitted outcomes for a conflict involving an existing Document ID: the outcome must be selected explicitly as either Replace Existing or Recover as an Independent Copy. Silent overwrite, silent merge, and creation of a second record with the same Document ID are prohibited.
 
-This document does not establish a universal default or automatic selection between the two outcomes. The applicable workflow must make the choice explicit before proceeding, and the selected outcome must follow the approved identity-mapping contract.
+This section (§12.3) does not establish a universal default or automatic selection between the two outcomes. The applicable workflow must make the choice explicit before proceeding, and the selected outcome must follow the approved identity-mapping contract.
 
 Where Replace Existing is selected, it must preserve the destination Document ID and distinguish that identity from the identities of its owned entities. Selecting replacement does not authorize replacing the destination Document ID.
 
-3.2 Independent Copy
+#### 3.2 Independent Copy
 
 Creating an independent copy must establish a destination document with its own Document ID and destination-owned identities.
 
@@ -1854,7 +1854,7 @@ The approved default grade representation is an optional typed integer mark owne
 
 Asset identity and lifecycle are governed by E6. E6 must determine whether an asset is shared or cloned and how AssetId and asset-reference mapping are handled. Independent-copy processing must not assume that every source AssetId is necessarily remapped.
 
-3.3 Identity and Relationship Integrity
+#### 3.3 Identity and Relationship Integrity
 
 The restore or copy operation must preserve valid references and relationships.
 
@@ -1878,7 +1878,7 @@ Questions and Parts remain E7-owned semantic entities. Pages and Document identi
 
 Every copy/import operation that creates destination-owned entities must maintain a complete and consistent identity mapping for the applicable owned entities and their references before the destination candidate is committed.
 
-3.4 Provenance
+#### 3.4 Provenance
 
 Restore and independent-copy operations must retain the applicable provenance information needed to identify the source and nature of the operation.
 
@@ -1886,7 +1886,7 @@ The provenance record for every in-scope restore, import, or duplicate operation
 
 - Source Document ID, when a source document exists.
 
-- The Operation ID assigned to the applicable logical document operation under the identity and retry rules in §§4.1 and 5.1.
+- The Operation ID assigned to the applicable logical document operation under the identity and retry rules in subsections 4.1 and 5.1 of §12.3.
 
 - Origin or source kind.
 
@@ -1900,7 +1900,7 @@ These fields must be retained as provenance information rather than treated as s
 
 Provenance must remain consistent with the applicable DIR ownership and identity contracts. It is audit metadata and must not, by itself, be treated as proof that source data is authentic or valid.
 
-3.5 Stable Snapshot for PDF, Print, and Applicable Preview Output
+#### 3.5 Stable Snapshot for PDF, Print, and Applicable Preview Output
 
 PDF and Print generation must consume one exact, stable document snapshot.
 
@@ -1910,7 +1910,7 @@ The output, layout, projections, and required resources must all correspond to t
 
 For the approved export/print workflow, the selected source must be the latest Core-accepted in-memory canonical candidate, including unsaved edits. It need not have a durable Persistence revision, provided it is a stable Core-accepted snapshot and all dependent layout, projections, and required resources are bound to that exact snapshot. Output generation must not implicitly save the candidate or create a History transition. PDF preview remains subject to its separate preview contract.
 
-The precise eligibility rule for accepted but unsaved candidates must remain consistent with the governing output and admission contracts. This document does not independently expand the set of candidates eligible for output.
+The precise eligibility rule for accepted but unsaved candidates must remain consistent with the governing output and admission contracts. This section (§12.3) does not independently expand the set of candidates eligible for output.
 
 An accepted but unsaved candidate must not be represented as a durably saved document state. Generating PDF, Print, or applicable preview output from it must not implicitly save the candidate, create a durable document revision, or publish a History transition.
 
@@ -1920,11 +1920,11 @@ A candidate accepted earlier but subsequently invalidated by a revision conflict
 
 The snapshot selected for output must remain stable throughout generation. A concurrent document change must not cause output generation to mix different states.
 
-A pending or indeterminate persistence operation must not cause output generation to infer that a candidate is durably saved or definitively unsaved. Output eligibility must be determined from the applicable accepted-snapshot contract, independently of an unsupported assumption about the unresolved commit outcome.
+A pending or indeterminate persistence operation must not cause output generation to infer that a candidate is durably saved or definitively unsaved. Output eligibility must be determined from the applicable accepted-snapshot contract, independently of an unsupported assumption about the unresolved commit outcome. *(Open contract detail: whether export/print may run against the latest Core-accepted in-memory candidate or must wait while `COMMIT_INDETERMINATE` is unresolved—and whether export/print reads the committed state per §12.3 subsection 7.4 or the latest Core-accepted in-memory snapshot per subsection 3.5 while an originating-session History Publication barrier is active—remains to be settled before implementation.)*
 
-4. Concurrent Changes and Operation Coordination
+### 4. Concurrent Changes and Operation Coordination
 
-4.1 Logical Operation Coordination
+#### 4.1 Logical Operation Coordination
 
 A user-initiated restore or other higher-level workflow may coordinate one or more logical document operations. Each logical document operation has its own Operation ID, issued by the shared change gateway when that operation begins.
 
@@ -1950,7 +1950,7 @@ For a multi-document restore batch, each constituent document operation must ret
 
 This coordination does not, by itself, establish a concrete cross-store transaction mechanism or global atomicity guarantee.
 
-4.2 Candidate Immutability
+#### 4.2 Candidate Immutability
 
 Each candidate submitted for admission must represent an immutable snapshot of the proposed document state.
 
@@ -1960,7 +1960,7 @@ A candidate admitted against one baseline must not be silently reused against a 
 
 A retry of the same immutable candidate is permitted only under the retry conditions established by the applicable admission and persistence contracts.
 
-4.3 Admission Authority and Producer Boundaries
+#### 4.3 Admission Authority and Producer Boundaries
 
 Document Core remains the sole authoritative admission boundary for the complete candidate.
 
@@ -1992,7 +1992,7 @@ Persistence must not accept a producer's assertion that a candidate has already 
 
 The same boundary must apply to alternate, recovery, batch, and background paths. A path does not become exempt merely because it is not initiated through the ordinary editor interface.
 
-4.4 Concurrent Execution Contexts
+#### 4.4 Concurrent Execution Contexts
 
 The architecture must ensure that concurrent operations cannot bypass the authoritative baseline, admission, or persistence checks.
 
@@ -2006,7 +2006,7 @@ The authoritative persistence boundary must protect the required comparison and 
 
 The concrete synchronization and concurrency-control mechanism remains an implementation decision and must not be inferred from this behavioral requirement alone.
 
-4.5 Ordering of Accepted Candidates and Durable Commit
+#### 4.5 Ordering of Accepted Candidates and Durable Commit
 
 The operation-coordination and persistence contracts must prevent an older candidate from committing after a newer accepted candidate or conflicting operation has invalidated its baseline.
 
@@ -2016,9 +2016,9 @@ The implementation must preserve the required consistency outcome without assumi
 
 An operation must not be considered safe to commit solely because its baseline check succeeded earlier. The applicable authoritative checks must still hold at the commit boundary.
 
-5. Operation Identity, Admission Evidence, and Persistence
+### 5. Operation Identity, Admission Evidence, and Persistence
 
-5.1 Operation and Candidate Identity
+#### 5.1 Operation and Candidate Identity
 
 The shared change gateway must issue an opaque Operation ID when each logical document operation begins.
 
@@ -2040,7 +2040,7 @@ Persistence must reject reuse of an Operation ID with a different candidate.
 
 A higher-level user-request or batch correlation identity is not mandatory unless required by an applicable approved contract. Where present, it must remain distinct from the Operation ID.
 
-5.2 Delivery Identities
+#### 5.2 Delivery Identities
 
 Request Result Delivery and History Publication must use separate stable delivery identities.
 
@@ -2052,7 +2052,7 @@ A batch correlation identity may be used where an approved contract requires it.
 
 The delivery identity must not be replaced merely because a delivery is retried, delayed, interrupted, or acknowledged more than once.
 
-5.3 Core Admission Receipt
+#### 5.3 Core Admission Receipt
 
 A successful Core admission receipt must bind the admitted candidate to the complete relevant admission context.
 
@@ -2090,7 +2090,7 @@ The binding must include, at minimum:
 
 The canonicalization identifier/version and canonical candidate fingerprint must be bound together in the Core admission receipt and verified against the exact canonical bytes/content at commit. The applicable DAC establishes `exam-document-c14n-v1`, RFC 8785 canonical JSON, and SHA-256 over the exact UTF-8 canonical bytes. A canonicalization-version change is an explicit contract/version change; an existing receipt must not be reinterpreted under a different canonicalization identifier/version. Canonicalization identity/version is distinct from schema identity/version.
 
-This document does not independently select or approve a different canonicalization algorithm, serialization standard, hash function, or fingerprint field set beyond the binding requirements established by DAC.
+This section (§12.3) does not independently select or approve a different canonicalization algorithm, serialization standard, hash function, or fingerprint field set beyond the binding requirements established by DAC.
 
 The fingerprint must cover the persisted semantic fields and references whose changes could affect validity, in accordance with that approved design.
 
@@ -2104,7 +2104,7 @@ Where a commit is definitively NOT_COMMITTED, the receipt remains unconsumed onl
 
 For a new-document creation or an approved recreation flow where no previous durable revision exists, the receipt and commit contract must represent the absence of an expected base revision explicitly. It must not invent a previous DocumentRevision.
 
-5.4 Persistence Commit Boundary
+#### 5.4 Persistence Commit Boundary
 
 Persistence must commit the exact candidate admitted by Document Core.
 
@@ -2140,19 +2140,19 @@ For creation or approved recreation where no prior durable revision exists, the 
 
 The document state must not become durably committed while its required durable asset references or catalog state remain inconsistent or unresolved.
 
-The physical asset bytes must satisfy the applicable E6 durability and resolvability requirements before the document commit is confirmed. This document does not imply that physical bytes in every external asset store participate in one global atomic transaction.
+The physical asset bytes must satisfy the applicable E6 durability and resolvability requirements before the document commit is confirmed. This section (§12.3) does not imply that physical bytes in every external asset store participate in one global atomic transaction.
 
 This requirement defines the required persistence outcome. It does not approve a particular database, transaction API, distributed transaction protocol, physical asset-storage transaction, or cross-store atomicity mechanism.
 
-5.5 Admission and Persistence Outcome Semantics
+#### 5.5 Admission and Persistence Outcome Semantics
 
 The following states must remain distinct and must preserve their applicable retry, identity, and recovery rules.
 
-ACCEPTED
+**`ACCEPTED`**
 
 Document Core has accepted the exact candidate and issued the applicable receipt. Acceptance alone is not durable commitment.
 
-BLOCKED
+**`BLOCKED`**
 
 The admission decision cannot yet be completed because required validation, decision context, or operational prerequisites are unavailable or incomplete.
 
@@ -2160,31 +2160,31 @@ BLOCKED is non-final, produces no admission receipt, and must not proceed to Per
 
 The same unchanged candidate and identities may resume only while the admission context remains valid.
 
-REJECTED
+**`REJECTED`**
 
 Document Core has made a definitive rejection.
 
 The candidate must not proceed to Persistence, and the rejected attempt's identities must not be reused for a different candidate or a new attempt.
 
-COMMITTED
+**`COMMITTED`**
 
 Persistence has durably committed the exact admitted candidate.
 
 Re-querying the same Operation ID must return the original committed outcome and DocumentRevision without repeating the mutation, even if later operations have changed the current document state.
 
-NOT_COMMITTED
+**`NOT_COMMITTED`**
 
 Persistence has authoritatively established that the relevant commit did not occur.
 
 It remains queryable and retryable with the same identities and unconsumed receipt only while the candidate, receipt, and context remain valid under the applicable retry contract.
 
-REVISION_CONFLICT
+**`REVISION_CONFLICT`**
 
 The expected base revision or other authoritative baseline condition is invalid.
 
 The old candidate cannot be committed or retried as though its baseline remained valid. A new attempt and new admission are required.
 
-COMMIT_INDETERMINATE
+**`COMMIT_INDETERMINATE`**
 
 The system cannot yet establish whether the durable commit occurred.
 
@@ -2194,7 +2194,7 @@ A final user-facing result must not collapse these distinct states into a generi
 
 The applicable contracts must define which states are authoritative operation outcomes, which are admission decisions, and which are temporary reconciliation states. They must not treat all of these terms as interchangeable values in one undifferentiated outcome field.
 
-5.6 Commit Indeterminacy and Revision Conflict
+#### 5.6 Commit Indeterminacy and Revision Conflict
 
 COMMIT_INDETERMINATE means that the system cannot yet determine whether the durable commit occurred.
 
@@ -2226,7 +2226,7 @@ A revision conflict must not be treated as NOT_COMMITTED retry eligibility for t
 
 Reconciliation of an indeterminate commit must not automatically create a new attempt. If reconciliation establishes COMMITTED, the original operation is complete. If it establishes NOT_COMMITTED, retry eligibility must be evaluated against the original candidate and admission context. If the baseline has become invalid, a new candidate and admission are required.
 
-5.7 Final No-Save Outcomes and Request Result Delivery
+#### 5.7 Final No-Save Outcomes and Request Result Delivery
 
 Final no-save outcomes, including Core rejection and revision conflict, must be recorded as durable Request Result Delivery obligations.
 
@@ -2252,9 +2252,9 @@ The durable recording and recovery of a no-save Request Result Delivery obligati
 
 The obligation must survive process interruption and must be recoverable without assuming that a document revision or History Publication exists.
 
-The storage and reconciliation mechanism for no-save outcomes must be explicitly established by the applicable contract. This document requires durable recoverability but does not prescribe where the evidence must be stored or require it to be written through the document-commit transaction.
+The storage and reconciliation mechanism for no-save outcomes must be explicitly established by the applicable contract. This section (§12.3) requires durable recoverability but does not prescribe where the evidence must be stored or require it to be written through the document-commit transaction.
 
-5.8 Storage Failure and Outcome Classification
+#### 5.8 Storage Failure and Outcome Classification
 
 Storage failure, definitive non-commit, and commit indeterminacy must remain distinct concepts.
 
@@ -2272,11 +2272,11 @@ No outcome classification may be inferred solely from a missing response, missin
 
 The absence of an operation record is not sufficient evidence of non-commit unless the applicable Persistence recovery and operation-status evidence establishes complete coverage for the relevant transaction and proves that the commit did not occur.
 
-The operation-status and reconciliation contract must define how the system establishes authoritative coverage, including the treatment of interrupted writes, incomplete status records, and recovered commits.
+The operation-status and reconciliation contract must define how the system establishes authoritative coverage, including the treatment of interrupted writes, incomplete status records, and recovered commits. *(Blocking open dependency: queryable, authoritative `NOT_COMMITTED` outcomes cannot be satisfied until this operation-status ledger and coverage contract is finalized; see subsection 10.)*
 
-6. Asset Lifecycle and Recovery
+### 6. Asset Lifecycle and Recovery
 
-6.1 Asset Preparation and Availability
+#### 6.1 Asset Preparation and Availability
 
 Required assets must be durably staged, verified by E6, and promoted/registered into durable managed storage so they are resolvable before Core admission. Verification must cover the exact asset bytes, metadata, integrity, and required document references. The word "temporary" describes the staged asset's provisional lifecycle state; it does not mean that the staged bytes may be non-durable.
 
@@ -2292,7 +2292,7 @@ A candidate must not be accepted if it depends on missing, invalid, colliding, o
 
 Asset verification and promotion are not substitutes for Document Core admission. E6's preparation, integrity, and reference-validation obligations must not be interpreted as independently accepting the complete document candidate.
 
-6.2 Durable Asset State at Commit
+#### 6.2 Durable Asset State at Commit
 
 At the durable document Commit boundary, Persistence must commit the accepted document state and its required durable asset-reference and asset-catalog state consistently. E6 retains ownership of AssetId, asset identity, reference meaning, and lifecycle semantics; Persistence owns the durable commit mechanism for the document and required catalog/reference state.
 
@@ -2308,7 +2308,7 @@ Neither ownership boundary may be interpreted as transferring the other's respon
 
 This obligation does not imply that the physical asset bytes and every external asset store participate in one global atomic transaction.
 
-6.3 Asset Identity Collisions
+#### 6.3 Asset Identity Collisions
 
 An existing AssetId must not be overwritten with different asset bytes or silently reassigned to a different asset identity.
 
@@ -2322,7 +2322,7 @@ Where content equivalence cannot be established reliably, the system must treat 
 
 Asset collision handling must preserve all valid existing owners and references.
 
-6.4 Finalization and Compensation
+#### 6.4 Finalization and Compensation
 
 E6 must finalize the relevant asset lifecycle operation in accordance with its approved contract after the system has authoritative evidence of the durable document outcome.
 
@@ -2352,7 +2352,7 @@ Recovery must be capable of distinguishing an uncommitted operation from a commi
 
 This section establishes lifecycle and recovery obligations. It does not approve a concrete promotion, compensation, rollback, or cross-store recovery protocol.
 
-6.5 Asset Integrity and Retention
+#### 6.5 Asset Integrity and Retention
 
 Asset cleanup must not remove an asset that remains referenced by an accepted document or another valid owner.
 
@@ -2372,9 +2372,9 @@ Asset sharing, cloning, identity mapping, reference accounting, and lifecycle be
 
 An asset must not be considered eligible for cleanup solely because it is absent from the latest visible document state if another valid retained state or outstanding obligation still depends on it.
 
-7. Command & History Coherence
+### 7. Command & History Coherence
 
-7.1 History Publication and Commit Relationship
+#### 7.1 History Publication and Commit Relationship
 
 History Publication must not publish a candidate that has merely passed engine validation or Core admission but has not satisfied the authoritative document-state requirements established by the governing Command & History and Persistence contracts.
 
@@ -2386,9 +2386,9 @@ Final no-save outcomes, including Core rejection and revision conflict, create R
 
 Request Result Delivery and History Publication are independent obligations. The existence or completion of one must not be used as evidence that the other has completed.
 
-History Publication is the distinct durable post-Commit delivery and acknowledgement obligation for the committed DocumentRevision. It does not replace, redefine, or by itself satisfy the command-acceptance or session-scoped History commitment described in V4.9.2 §§7 and 13. Those command and session lifecycle semantics remain governed by V4.9.2 and the applicable approved Command & History contracts; this section adds the separate durable publication, acknowledgement, and cursor-integrity obligations.
+History Publication is the distinct durable post-Commit delivery and acknowledgement obligation for the committed DocumentRevision. It does not replace, redefine, or by itself satisfy the command-acceptance or session-scoped History commitment described in §§7 and 13 of this master document (retained from the V4.9.2 baseline). Those command and session lifecycle semantics remain governed by those sections and the applicable approved Command & History contracts; this section adds the separate durable publication, acknowledgement, and cursor-integrity obligations.
 
-7.2 Delivery and Acknowledgement
+#### 7.2 Delivery and Acknowledgement
 
 History Publication must use its stable delivery identity across retries.
 
@@ -2410,7 +2410,7 @@ Each obligation must be recoverable independently. Failure or delay in one deliv
 
 Neither delivery retry may repeat the document commit.
 
-7.3 Ordering and Cursor Integrity
+#### 7.3 Ordering and Cursor Integrity
 
 History transitions must be published and accepted in the order of their corresponding durable DocumentRevisions for each document. The system must not publish or advance History in a way that contradicts the authoritative durable revision sequence.
 
@@ -2422,7 +2422,7 @@ A persisted acknowledgement followed by interruption before cursor advancement m
 
 The system must not infer that a revision has been published merely because a later revision has been acknowledged.
 
-7.4 Pending Publication and Mutation Coordination
+#### 7.4 Pending Publication and Mutation Coordination
 
 While History Publication is pending in the originating live session, the document remains durably saved and reads remain available against the committed state. New mutations to that document, including restore and other document-changing operations, and Undo/Redo must remain suspended until the required ordered History acceptance and durable acknowledgement are complete.
 
@@ -2432,9 +2432,9 @@ The system must not infer that a pending publication means the preceding documen
 
 The concrete representation of pending state, enforcement mechanism, retry/transport behavior, and recovery implementation remain technical obligations.
 
-This document does not independently establish a timeout, retry schedule, user-interface design, or manual recovery mechanism.
+This section (§12.3) does not independently establish a timeout, retry schedule, user-interface design, or manual recovery mechanism.
 
-7.5 Restart and Session Recovery
+#### 7.5 Restart and Session Recovery
 
 After process restart, the system must reconcile outstanding durable operation, Request Result Delivery, and History Publication obligations before enabling a new editable session or mutations that depend on their outcomes.
 
@@ -2446,7 +2446,7 @@ Recovery must be idempotent across repeated interruptions. It must not duplicate
 
 Where a Request Result Delivery obligation exists independently of a document commit, restart recovery must reconcile it independently and must not assume that the document-commit record contains the complete evidence for that no-save result.
 
-7.6 Undo and Redo Safety
+#### 7.6 Undo and Redo Safety
 
 Undo and Redo must follow the same applicable Document Core admission and Persistence commit boundaries as other canonical document mutations.
 
@@ -2462,9 +2462,9 @@ A new command after Undo must not discard the redo branch before the new command
 
 This subsection preserves the applicable CH-POL-10 and approved redo-branch policies; it does not define engine-specific inverse algorithms or independently settle any open redo-branch decision.
 
-8. Batch Semantics and Partial Outcomes
+### 8. Batch Semantics and Partial Outcomes
 
-8.1 Single-Document Restore
+#### 8.1 Single-Document Restore
 
 Restoration of one document must be atomic at the document-operation level.
 
@@ -2474,11 +2474,11 @@ A failed or rejected single-document restore must not leave an undocumented part
 
 The durable outcome for that document must be all-or-nothing in accordance with the applicable Persistence contract.
 
-8.2 Multi-Document Restore Batch
+#### 8.2 Multi-Document Restore Batch
 
 A user-initiated restore involving multiple documents must be treated as one user-facing batch boundary for preflight, conflict assessment, progress reporting, and outcome presentation.
 
-The approved default user-facing outcome for one user-initiated backup/legacy restore batch is all-or-nothing, as established by CH-POL-12. DAC-07's independent per-candidate partial-success policy governs multi-document import; it must not be transferred to backup/legacy restore. The G5-CH-08 audit summary groups import and restore together and describes independent per-document outcomes, but it does not record a separate owner-approved amendment to CH-POL-12. Per-document operation identities and independent reconciliation do not change the restore batch's all-or-nothing user-facing default. Any explicitly permitted partial restore outcome must be reported with the actual result for each affected document.
+The approved default user-facing outcome for one user-initiated backup/legacy restore batch is all-or-nothing, as established by CH-POL-12. DAC-07's independent per-candidate partial-success policy governs multi-document import; it must not be transferred to backup/legacy restore. The reconciliation note referencing the G5-CH-08 summary (recorded in `PHASE-2_RESTORE_CONCURRENCY_POLICY_REVIEW_TRACKER.md`, line 165; the identifier `G5-CH-08` does not appear under that label in `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` on the review branch) observes that grouping import and restore together to describe independent per-document outcomes does not record a separate owner-approved amendment to CH-POL-12. Per-document operation identities and independent reconciliation do not change the restore batch's all-or-nothing user-facing default. Any explicitly permitted partial restore outcome must be reported with the actual result for each affected document.
 
 This statement does not independently redefine the precise meaning of all-or-nothing under CH-POL-12. The governing policy and applicable G5/Persistence contracts must establish whether it means preflight rejection before any commit, coordinated commit, a recoverable batch outcome, or another explicitly approved behavior.
 
@@ -2520,11 +2520,11 @@ The batch workflow must preserve sufficient progress and outcome information to 
 
 Where the approved all-or-nothing user-facing outcome cannot be achieved after some constituent document operations have already committed, the system must not conceal the resulting condition or claim that a global rollback has occurred.
 
-The applicable approved batch and recovery contract must determine the permitted resolution and reporting behavior. This document does not invent a compensating transaction or rollback protocol.
+The applicable approved batch and recovery contract must determine the permitted resolution and reporting behavior. This section (§12.3) does not invent a compensating transaction or rollback protocol.
 
 No silent partial restoration is permitted.
 
-8.3 Import Distinction
+#### 8.3 Import Distinction
 
 Multi-document import must not be conflated with restoration of one document or with a multi-document restore batch.
 
@@ -2534,7 +2534,7 @@ Import and restore may share underlying admission or persistence obligations wit
 
 The partial-success policy for import must not be transferred to restore merely because both workflows process multiple candidates.
 
-8.4 Outcome Reporting
+#### 8.4 Outcome Reporting
 
 The system must report the actual durable outcome.
 
@@ -2550,7 +2550,7 @@ A batch-level status must not overwrite or obscure the authoritative status of a
 
 The batch's progress and outcome accounting must reconcile with the actual constituent operation results. A batch must not be reported as fully completed while any required item remains unresolved or has not achieved the approved outcome.
 
-8.5 Atomicity Scope
+#### 8.5 Atomicity Scope
 
 The all-or-nothing requirement for an individual durable document operation must not be misinterpreted as an approved global transaction spanning multiple documents or independent stores.
 
@@ -2558,7 +2558,7 @@ The approved default user-facing all-or-nothing restore-batch outcome must likew
 
 Any broader technical atomicity guarantee or explicitly permitted partial restore outcome requires its applicable approved contract.
 
-9. Verification Scenarios
+### 9. Verification Scenarios
 
 The following scenarios define behavioral verification obligations. They do not, by themselves, establish that the relevant implementation or production evidence already exists.
 
@@ -2568,7 +2568,7 @@ Where a scenario depends on a deferred implementation decision, its expected res
 
 Behavioral scenarios must be distinguished from architectural constraints that require static analysis, contract inspection, ownership review, or implementation evidence. A scenario listed here is not evidence that a test has been implemented, executed, or passed.
 
-9.1 Baseline and Conflict Verification
+#### 9.1 Baseline and Conflict Verification
 
 - Restore against an unchanged valid baseline.
 
@@ -2606,7 +2606,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Verify that reopening a document does not make an invalidated candidate or stale receipt valid again.
 
-9.2 Candidate and Admission Verification
+#### 9.2 Candidate and Admission Verification
 
 - Candidate immutability after preparation.
 
@@ -2650,7 +2650,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - The fingerprint and its verification follow the versioned canonicalization design approved by DAC without introducing an unapproved algorithm or version.
 
-9.3 Operation Identity and Persistence Verification
+#### 9.3 Operation Identity and Persistence Verification
 
 - The first successful creation establishes a fresh generationId and DocumentRevision sequence 1.
 
@@ -2728,7 +2728,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - An operation-status record that is incomplete or lacks authoritative coverage does not establish non-commit.
 
-9.4 Revision Conflict and No-Save Outcome Verification
+#### 9.4 Revision Conflict and No-Save Outcome Verification
 
 - Revision conflict prevents the stale candidate from being committed.
 
@@ -2798,7 +2798,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - A final no-save outcome is not produced from an unresolved commit outcome.
 
-9.5 Asset Lifecycle Verification
+#### 9.5 Asset Lifecycle Verification
 
 - Required assets are durably staged and verified by E6 before candidate acceptance.
 
@@ -2852,7 +2852,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - The approved high-level order distinguishes pre-commit availability from post-commit finalization: E6 durably stages and verifies required bytes and promotes/registers them into resolvable managed storage before Core admission/document Commit; Persistence commits the accepted document and required durable document-to-asset reference/catalog state; after confirmed Commit, E6 finalizes the operation by its Operation ID. Physical staging/promotion, registry and cross-store recovery mechanisms remain open.
 
-9.6 Command & History Verification
+#### 9.6 Command & History Verification
 
 - History Publication does not publish a candidate that has not satisfied the applicable authoritative document-state requirements.
 
@@ -2922,7 +2922,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - The terminology of Core acceptance, durable document commitment, and History commitment is consistent across the governing contracts.
 
-9.7 Restore and Batch Verification
+#### 9.7 Restore and Batch Verification
 
 - A single-document restore is assessed against its valid target baseline.
 
@@ -2997,7 +2997,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 - DAC-07 multi-document import partial-success rules are not transferred to backup/legacy restore; restore follows CH-POL-12's all-or-nothing user-facing default unless an applicable approved restore contract explicitly permits a partial outcome.
 - The batch outcome is not described as globally atomic unless an approved contract and implementation evidence establish that guarantee.
 
-9.8 Independent Copy and Relationship Verification
+#### 9.8 Independent Copy and Relationship Verification
 
 - Independent copy creates a new destination Document ID.
 
@@ -3047,7 +3047,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Recover as an Independent Copy creates a new destination Document ID and does not overwrite or merge into the existing same-ID record.
 
-9.9 PDF, Print, and Preview Snapshot Verification
+#### 9.9 PDF, Print, and Preview Snapshot Verification
 
 - PDF and Print consume one exact, stable snapshot eligible under the applicable output contract.
 
@@ -3067,7 +3067,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - Output generation does not implicitly save the candidate or create a History transition.
 
-- Output generation during COMMIT_INDETERMINATE does not assume either commit success or non-commit without authoritative reconciliation.
+- Output generation during COMMIT_INDETERMINATE does not assume either commit success or non-commit without authoritative reconciliation *(exact allow-vs-suspend eligibility during COMMIT_INDETERMINATE and during an active History Publication barrier remains an open contract detail per subsection 3.5)*.
 
 - Output verification preserves the distinction between accepted state and durable persistence state.
 
@@ -3081,7 +3081,7 @@ Behavioral scenarios must be distinguished from architectural constraints that r
 
 - An output operation does not create an implicit Request Result Delivery or History Publication obligation for a document mutation that did not occur.
 
-9.10 Recovery and Failure Verification
+#### 9.10 Recovery and Failure Verification
 
 The expected recovery outcome for the first two pre-commit restart scenarios remains an explicit open contract decision. The governing sources do not establish whether a prepared candidate (before admission) or a Core-admitted candidate and receipt (before durable commit) must be discarded, resumed, or re-admitted after process restart. Do not infer that in-memory candidate or receipt state survives restart, that a receipt remains valid after restart, or that restart alone proves COMMIT_INDETERMINATE. The recovery contract must define the applicable disposition and authoritative commit-status check before the implementation can claim a deterministic outcome.
 
@@ -3163,7 +3163,7 @@ The expected recovery outcome for the first two pre-commit restart scenarios rem
 
 - Recovery of a confirmed non-commit preserves retry eligibility only while the original candidate and admission context remain valid.
 
-9.11 Concurrent Execution Verification
+#### 9.11 Concurrent Execution Verification
 
 - Two restore operations prepared against the same baseline cannot both commit as though neither changed the target.
 
@@ -3205,7 +3205,7 @@ The expected recovery outcome for the first two pre-commit restart scenarios rem
 
 - Concurrent creation and restore operations cannot bypass the authoritative no-base condition.
 
-9.12 Architectural Boundary Verification
+#### 9.12 Architectural Boundary Verification
 
 - Every production document-writing path passes through the applicable Document Core admission boundary.
 
@@ -3239,9 +3239,9 @@ The expected recovery outcome for the first two pre-commit restart scenarios rem
 
 - The all-or-nothing semantics for multi-document restore are consistent with the approved CH-POL-12 and G5/Persistence contracts.
 
-10. Architectural Status and Approval Boundaries
+### 10. Architectural Status and Approval Boundaries
 
-This document consolidates behavioral requirements and verification scenarios for restore conflicts and concurrent changes.
+This section (§12.3) consolidates behavioral requirements and verification scenarios for restore conflicts and concurrent changes.
 
 It does not independently:
 
@@ -3265,7 +3265,7 @@ It does not independently:
 
 - Establish implementation completion or production conformance.
 
-- Authorize work that remains deferred or not started in V4.9.2 or the comprehensive audit register.
+- Authorize work that remains deferred or not started in the V4.9.2 baseline (retained in V5) or the comprehensive audit register.
 
 - Reopen or redefine the approved Command & History trigger for History Publication, per-document DocumentRevision ordering, contiguous acknowledged cursor, originating-live-session mutation/Undo/Redo barrier, or restart/new-session History behavior. These behavioral policies are settled; their technical mechanisms and executable proof remain open.
 
@@ -3308,7 +3308,9 @@ Initial implementation scope:
 - History commitment after successful document acceptance.
 - Defined behavior when an operation, acceptance step or persistence operation fails.
 
-A session-scoped history can be the initial implementation. Durable history storage is not mandatory at the beginning.
+A session-scoped Undo/Redo history stack can be the initial implementation, and durable storage of the interactive Undo/Redo stack is not mandatory at the beginning.
+
+**V5 integration reconciliation note:** Under the integrated Axis 3 policy (§12.3 subsection 7), interactive Undo/Redo stacks remain session-scoped and are discarded on restart (§12.3 subsection 7.5), whereas durable `History Publication` intents, receiver acknowledgements, and contiguous cursor integrity are required per committed `DocumentRevision` (§12.3 subsections 7.1–7.5). The exact durable effect persisted by the designated history receiver (for example, a durable revision-transition/publication log distinct from the non-durable Undo/Redo stack) must be explicitly defined in the Command & History implementation contract before implementation.
 
 The history system must not become the document acceptance authority.
 
@@ -3732,18 +3734,19 @@ Architectural approval and implementation acceptance are separate milestones.
 - Cross-layer models and presentation state are immutable or read-only to consumers wherever practical; isolated mutable working buffers remain permitted.
 - Testing favors deterministic Fakes and observable outcomes, with mocks used selectively and Composition Root/lifecycle wiring tested where material; Router/Navigator coexistence and route-stack interactions are covered by integration tests wherever the application uses both mechanisms.
 
-The governing decisions listed above remain subject to the final approval status stated for this master architecture. The third amendment on Repository contract ownership, incorporated in §2.5 of V4.9.1, and the two additional clarifications incorporated in V4.9.2—Cross-Layer Result and Error Contracts in §2.2 and Backup and Restore Ownership Boundaries under §5.3—have been explicitly approved by the project owner within their stated scopes. These approvals do not constitute final approval of the entire master architecture or approval of the other governing decisions listed above. None of these decisions claims that the corresponding implementation is complete, that standalone ADR records have been published, or that repository enforcement has been configured.
+The governing decisions listed above remain subject to the final approval status stated for this master architecture. The third amendment on Repository contract ownership, incorporated in §2.5 of V4.9.1, and the two additional clarifications incorporated in V4.9.2—Cross-Layer Result and Error Contracts in §2.2 and Backup and Restore Ownership Boundaries under §5.3—have been explicitly approved by the project owner within their stated scopes. In V5, Amendments 4 (§2.5.8 Data Access Contracts), 5 (§4.2 E2 Text Measurement Implementation Boundary), and 6 Axes 1–3 (§§12.1–12.3, with cross-references in §§5.1–5.3 and §7) are integrated into their owning sections while preserving each policy's underlying approval status. These approvals do not constitute final approval of the entire master architecture or approval of the other governing decisions listed above. None of these decisions claims that the corresponding implementation is complete, that standalone ADR records have been published, or that repository enforcement has been configured.
 
 ## 23.2 Open design work
 
 - Page ID schema and legacy conversion.
 - AssetId and reference tracking contracts.
-- Canonical question-grade identity.
-- Document revision model.
+- Canonical question-grade identity *(default optional integer mark owned by Question/Part defined by DIR-DC-001; separate Grade Record entity option and Recover-as-an-Independent-Copy mark rule remain open)*.
+- Document revision model *(conceptual `(generationId, sequence)` policy defined in §12.3 subsection 2.1; physical storage, hard-delete generation registry, and operation-status ledger/coverage contracts remain open)*.
 - Command grouping and compound command semantics.
-- Database/file consistency protocol.
-- Persistence failure and recovery behavior after acceptance.
-- Candidate-state isolation and concurrency handling.
+- Database/file consistency protocol *(high-level lifecycle ordering and commit-outcome semantics defined in §12.3; physical staging/promotion, cross-store recovery, and batch-atomicity protocols remain open)*.
+- Persistence failure and recovery behavior after acceptance *(behavioral rules defined in §12.3; pre-commit restart disposition—discard, resume, or re-admit—and concrete storage mechanisms remain open)*.
+- Candidate-state isolation and concurrency handling *(behavioral rules defined in §12.3; concrete synchronization/locking mechanisms and export/print eligibility during `COMMIT_INDETERMINATE` or active History Publication barriers remain open)*.
+- Durable effect schema of the designated History Publication receiver (reconciling §13 with §12.3 subsection 7).
 - Page Flow overflow and continuation rules.
 - Detailed coordination contracts between Page Flow and relevant engines.
 - PDF renderer and font strategy.
@@ -3850,7 +3853,8 @@ FONT-INVENTORY.md
 README.md
 REQUIREMENTS_SPEC_v1.2.md
 analysis_options.yaml
-assets/fonts/aldewantom.ttfassets/fonts/arial.ttf
+assets/fonts/aldewantom.ttf
+assets/fonts/arial.ttf
 assets/fonts/font.ttf
 assets/fonts/font700.ttf
 assets/fonts/g4_5899792387474983077.ttf
@@ -3880,7 +3884,7 @@ docs/architecture/PHASE-3_EXECUTION_ROADMAP.md
 docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_HANDOVER.md
 docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_PROGRESS.md
 docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_SPEC_AND_EXECUTION_PLAN.md
-docs/architecture/TECHNOLOGY_FOUNDATION_REVIEW\.md
+docs/architecture/TECHNOLOGY_FOUNDATION_REVIEW.md
 docs/architecture/reference/baseline_before_material_ui_migration.pdf
 docs/governance/CHANGE_CONTROL_POLICY.md
 docs/legacy-app-recovery/README.md
@@ -4052,7 +4056,7 @@ A dependency's classification does not independently authorize its introduction,
 | PHASE-2_5_SCOPE_AND_EXIT_GATE.md | Phase scope | Historical phase evidence |
 | PHASE-2_ROADMAP_PROGRESS_AUDIT.md | Phase audit | Preserve findings |
 | PHASE-3_EXECUTION_ROADMAP.md | Execution roadmap | Reconcile milestones |
-| TECHNOLOGY_FOUNDATION_REVIEW\.md | Technology assessment | Retain valid technical findings |
+| TECHNOLOGY_FOUNDATION_REVIEW.md | Technology assessment | Retain valid technical findings |
 | Purple grade-grid documents | Template-specific references | Preserve measurements and constraints |
 | Rebuild documents | Component and template specifications | Retain compatible requirements |
 | CHANGE_CONTROL_POLICY.md | Governance | Reconcile with repository governance |
@@ -4162,18 +4166,19 @@ Gap closure requires recorded evidence. A design decision, planned implementatio
 
 These identifiers are proposed decision-record identifiers used to track the subjects listed in this master document. They are not evidence that standalone ADR files exist, have been approved, or have been published.
 
-The scope-limited approval and issuance of V4.9.2 does not change the statuses of the entries above: they remain proposals or existing verified invariants as individually labeled, pending the applicable approval and evidence. Approval of the two V4.9.2 clarifications is not final approval of this master document. Each standalone ADR still requires its own actual record and applicable review. Architectural approval, ADR publication, implementation, repository enforcement and implementation acceptance are separate milestones.
+The scope-limited approval and issuance of V4.9.2—and the documentation-only integration creating V5—do not change the statuses of the entries above: they remain proposals or existing verified invariants as individually labeled, pending the applicable approval and evidence. Approval of the V4.9.2 clarifications or integrated amendments is not final approval of this master document. Each standalone ADR still requires its own actual record and applicable review. Architectural approval, ADR publication, implementation, repository enforcement and implementation acceptance are separate milestones.
 
 ## G.2 Open design decisions and unresolved implementation contracts
 
 - Stable page ID schema.
 - AssetId and reference tracking.
-- Canonical question-grade representation.
-- Document revision model.
+- Canonical question-grade representation *(default integer mark owned by Question/Part defined by DIR-DC-001; separate Grade Record option and Recover-as-an-Independent-Copy mark rule remain open)*.
+- Document revision model *(conceptual `(generationId, sequence)` policy defined in §12.3 subsection 2.1; physical storage, hard-delete generation registry, and operation-status ledger/coverage contracts remain open)*.
 - Command grouping semantics.
-- DB/files consistency protocol.
-- Persistence failure and recovery behavior after acceptance.
-- Candidate-state isolation and concurrency handling.
+- DB/files consistency protocol *(high-level ordering defined in §12.3; physical staging/promotion, cross-store recovery, and batch-atomicity protocols remain open)*.
+- Persistence failure and recovery behavior after acceptance *(pre-commit restart disposition and concrete storage mechanisms remain open)*.
+- Candidate-state isolation and concurrency handling *(concrete synchronization mechanisms and export/print eligibility during `COMMIT_INDETERMINATE` or active History Publication barriers remain open)*.
+- History Publication receiver durable-effect contract (reconciling §13 with §12.3 subsection 7).
 - Page Flow overflow and continuation.
 - Page Flow coordination contracts with relevant engines.
 - PDF renderer and font strategy.
@@ -4191,7 +4196,7 @@ The scope-limited approval and issuance of V4.9.2 does not change the statuses o
 - Orientation and foldable-device support scope.
 - Editor viewport and document geometry integration.
 
-These are detailed design and implementation items. They remain open because their detailed contracts and implementation decisions have not yet been resolved; issuing the scope-limited V4.9.2 revision does not settle them.
+These are detailed design and implementation items. They remain open because their detailed contracts and implementation decisions have not yet been resolved; issuing the scope-limited V4.9.2 revision or integrating V5 does not settle them.
 
 ## G.3 Exception requirements
 
@@ -4211,11 +4216,11 @@ The review distinguishes document-level consistency from repository implementati
 
 The Flutter alignment check used the following primary documentation, checked for this revision: [Flutter architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations); [Flutter app architecture guide](https://docs.flutter.dev/app-architecture/guide); [Flutter UI layer case study](https://docs.flutter.dev/app-architecture/case-study/ui-layer); [Flutter data layer case study](https://docs.flutter.dev/app-architecture/case-study/data-layer); [Flutter navigation and routing](https://docs.flutter.dev/ui/navigation); [PopScope API](https://api.flutter.dev/flutter/widgets/PopScope-class.html); [Flutter Page.canPop API](https://api.flutter.dev/flutter/widgets/Page/canPop.html); [go_router GoRoute API](https://pub.dev/documentation/go_router/latest/go_router/GoRoute-class.html); [go_router GoRouter API](https://pub.dev/documentation/go_router/latest/go_router/GoRouter-class.html); and [Provider package documentation](https://pub.dev/packages/provider). Package APIs must still be checked against the version pinned by the repository before implementation. The recommendations page explicitly classifies guidance as Strongly recommend, Recommend or Conditional; its current hierarchy was preserved in this revision. The current [go_router package page](https://pub.dev/packages/go_router) describes version 18.2.1 as feature-complete, with bug-fix/stability focus and no current plan for new feature development; the [version history](https://pub.dev/packages/go_router/versions) lists Dart SDK 3.12 as the minimum for 18.2.1. These are time- and version-specific public package facts checked on 2026-12-22, not evidence of NOON's installed dependency versions.
 
-The V4.9.1 third amendment adds §2.5 on Repository contract ownership, with the existing Shared Presentation Foundations subsections renumbered to §§2.6–2.8. V4.9.2 adds Cross-Layer Result and Error Contracts after the four layer definitions in §2.2, adds the corresponding cross-reference in §2.4, and adds Backup and Restore Ownership Boundaries under §5.3 Persistence. These two additions are approved within the V4.9.2 revision scope. They preserve the existing simple-read exception and all shared-system authorities; they do not change the four-layer model, feature/engine/system counts, dependency direction or repository baseline, do not settle detailed technical protocols, do not claim source-level conformance, and do not authorize implementation, deployment, Phase 3 work or GitHub publication. The V4.8.5 editorial refinement changes only the Provider sentence in §2.3 from “Flutter's architecture recommendations recommend” to “Flutter's architecture guidance recommends”; no technical meaning or decision changes. The V4.8 review retains the prior V4.4–V4.7 consistency work on presentation separation, dependency injection, repository/service responsibility boundaries, navigation selection, command terminology, state ownership, proportional use-case boundaries, immutable cross-layer state and testing practices. This revision adds three bounded clarifications: (1) the four logical layers are a NOON-specific architecture choice, not a Flutter-prescribed structure; (2) Flutter recommendation strengths are distinguished as Strongly recommend, Recommend and Conditional; and (3) go_router is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development. That status is neither abandonment nor a standalone reason to reject the package. Version 18.2.1 lists Dart SDK 3.12 as its minimum, but this does not establish NOON compatibility because the repository's pinned Flutter/Dart versions and dependency lock were not inspected in this document-only revision. Existing View/ViewModel, abstract Repository contract, Provider-as-DI-candidate, Navigator flexibility, named-route caution and PopScope/Router guard clarifications remain unchanged. This is a document-level alignment update; it does not certify package compatibility, inspect every repository call site or authorize adoption, migration or implementation. V4.8.6 adds one bounded technical clarification: `Page.canPop` may be set on Page objects returned by Router/routing-package `pageBuilder` as well as Pages supplied directly through `Navigator.pages`; it blocks popping the associated Route but does not replace route-exit or navigation guards supplied by the routing package. This correction is reflected in §18.4, §23.1 and H.2. No other content is intentionally changed.
+The V4.9.1 third amendment adds §2.5 on Repository contract ownership, with the existing Shared Presentation Foundations subsections renumbered to §§2.6–2.8. V4.9.2 adds Cross-Layer Result and Error Contracts after the four layer definitions in §2.2, adds the corresponding cross-reference in §2.4, and adds Backup and Restore Ownership Boundaries under §5.3 Persistence. These two additions are approved within the V4.9.2 revision scope. They preserve the existing simple-read exception and all shared-system authorities; they do not change the four-layer model, feature/engine/system counts, dependency direction or repository baseline, do not settle detailed technical protocols, do not claim source-level conformance, and do not authorize implementation, deployment, Phase 3 work or GitHub publication. The V4.8.5 editorial refinement changes only the Provider sentence in §2.3 from “Flutter's architecture recommendations recommend” to “Flutter's architecture guidance recommends”; no technical meaning or decision changes. The V4.8 review retains the prior V4.4–V4.7 consistency work on presentation separation, dependency injection, repository/service responsibility boundaries, navigation selection, command terminology, state ownership, proportional use-case boundaries, immutable cross-layer state and testing practices. This revision adds three bounded clarifications: (1) the four logical layers are a NOON-specific architecture choice, not a Flutter-prescribed structure; (2) Flutter recommendation strengths are distinguished as Strongly recommend, Recommend and Conditional; and (3) go_router is currently described by its publisher as feature-complete, with bug-fix/stability focus and no current plan for new feature development. That status is neither abandonment nor a standalone reason to reject the package. Version 18.2.1 lists Dart SDK 3.12 as its minimum, but this does not establish NOON compatibility because the repository's pinned Flutter/Dart versions and dependency lock were not inspected in that original document-only revision *(V5 review note: at baseline commit `217a9cb`, `pubspec.yaml` declares `environment.sdk: '>=3.14.0 <4.0.0'`, above `go_router 18.2.1`'s Dart `3.12` minimum; full plugin and lockfile compatibility still requires dedicated evaluation before any adoption)*. Existing View/ViewModel, abstract Repository contract, Provider-as-DI-candidate, Navigator flexibility, named-route caution and PopScope/Router guard clarifications remain unchanged. This is a document-level alignment update; it does not certify package compatibility, inspect every repository call site or authorize adoption, migration or implementation. V4.8.6 adds one bounded technical clarification: `Page.canPop` may be set on Page objects returned by Router/routing-package `pageBuilder` as well as Pages supplied directly through `Navigator.pages`; it blocks popping the associated Route but does not replace route-exit or navigation guards supplied by the routing package. This correction is reflected in §18.4, §23.1 and H.2. No other content is intentionally changed.
 
 | Review area | Document-level result | Limitation |
 |---|---|---|
-| Architectural consistency | V4.9.2 revision approved and issued within its stated scope; approval of the entire master architecture remains pending | Does not prove implementation conformance |
+| Architectural consistency | V4.9.2 approved within its stated scope; V5 integrates Amendments 4, 5, and 6 (Axes 1–3) as a documentation-only revision; approval of the entire master architecture remains pending | Does not prove implementation conformance |
 | Code accuracy | Selective evidence alignment only | Not an exhaustive audit of all files, call sites, generated code or runtime paths |
 | Execution completeness | NOT ASSESSED — implementation has not been authorized or evaluated in this review | No implementation or operational-readiness conclusion is made |
 
@@ -4271,9 +4276,9 @@ Before publication:
 
 ## H.3 Final status
 
-**Integrated Review V4.9.2 — Approved Revision (scope-limited); other governing decisions retain their stated approval status**
+**Integrated Revision V5 — Documentation-only integrated draft; retained V4.9.2 approvals remain scope-limited**
 
-V4.9.2 incorporates two approved clarifications: Cross-Layer Result and Error Contracts in §2.2, with a cross-reference in §2.4; and Backup and Restore Ownership Boundaries under §5.3 Persistence. Approval and issuance apply only to this revision scope. The other governing decisions retain their stated approval status, and the entire master architecture remains pending final approval. No implementation conformance or operational readiness is asserted.
+V4.9.2 incorporated two approved clarifications: Cross-Layer Result and Error Contracts in §2.2 (cross-referenced in §2.4) and Backup and Restore Ownership Boundaries under §5.3 Persistence. V5 retains that baseline (and V4.9.1's third amendment in §§2.5.1–2.5.7) and integrates Amendments 4 (§2.5.8), 5 (§4.2), and 6 Axes 1–3 (§§12.1–12.3, with cross-references in §§5.1–5.3 and §7), plus review reconciliation notes. Each underlying policy retains its own approval status, and the entire master architecture remains pending final approval. No implementation conformance or operational readiness is asserted.
 
 The existing architecture model remains unchanged:
 
@@ -4289,6 +4294,6 @@ The architecture document remains subject to explicit final user approval before
 
 The repository tree inventory is complete for the specified baseline. The source inspection is selective, not a full audit of every file and call path.
 
-No GitHub file has been created or modified by this document. No branch, merge, protection rule, CI setting or release has been changed.
+*(Historical baseline note: in the original pre-publication draft, no GitHub file had been created or modified. This V5 file is tracked as a documentation-only revision on the review branch; no application source code, merge, protection rule, CI setting or release has been changed.)*
 
 **Governing principle:** Preserve proven foundations, establish explicit ownership, evolve incrementally, and rebuild only when evidence justifies it.
