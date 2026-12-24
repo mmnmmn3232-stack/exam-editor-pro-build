@@ -731,3 +731,33 @@ A bounded sample of non-E1 Phase 2/Phase 3 branch families was compared read-onl
 - None of the sampled branches is integrated into current main; most have no PR and no CI run. The two E2 branches have one successful and one failed exact-head CI result respectively. The storage-separation PR is draft/unmerged and its current head fails tests.
 - A branch's source presence, test files, draft contract or successful CI does not establish production acceptance. A failed Analyze/Test run must not be described as verified.
 - The branch sample is bounded, not the full Round 56 non-E1 inventory sweep. Remaining feature branches (question formatting/numbering, geometry/template, grade-grid, backup/restore, and UI foundations) still require classification against the 101-branch census and the cumulative inventory before the no-omission gate can pass.
+
+
+## 19. Round 022 addendum — grade, numbering and template branch/PR status (2026-12-24)
+
+### 19.1 Grade-related changes and their separate acceptance states
+
+| Branch / PR | Current disposition | Evidence |
+|---|---|---|
+| fix/grades-language-fixed-total / PR #3 | MERGED into main 2026-11-26 | PR #3 scope is limited to Arabic/English grade-capsule wording, Arabic grid headings/ordinals and fixed final-page total-cell placement. Exact Run #216 / 45846242134 succeeded on the branch head. This is a completed sub-feature, not the later 12-item grade-grid matrix. |
+| fix/arabic-grade-total-words / PR #24 | OPEN, non-draft, UNMERGED; base is release/initial-exam-ready-2026-12-03, not main | 1,341 ahead / 251 behind main. Exact Run #1306 / 47209540860 succeeded on its head; Run #1307 / 47225474494 was cancelled. PR body still says CI/APK pending and explicitly says no merge authorized; the successful run updates the CI fact only. |
+| fix/question-grade-persistence-from-216 / PR #23 | OPEN / DRAFT / UNMERGED; base main | One branch-only commit, 1 ahead / 34 behind. Exact Run #1296 / 47175763879 succeeded (Analyze, Test and Build APK). PR body still says CI pending; that statement is stale for the recorded run. No merge or device acceptance is established. |
+| fix/e1-grade-grid-12-requirements / PR #2 | OPEN / DRAFT / UNMERGED | Owner-approved 12-item matrix; recorded exact-commit CI runs succeed, but do not establish current-main integration or handset/print acceptance. Package remains held for the first upcoming handset build and owner notice. |
+| fix/grade-grid-five-cases | No unique diff against current main; 0 ahead / 61 behind; no PR or CI | Historical branch state; do not treat as a current independent package. |
+
+These are separate layers of work: already-merged wording/layout behavior, later isolated Arabic-total changes, new-question grade persistence, and the owner-approved 12-item matrix. Their results must not be combined into one “grade grid complete” claim.
+
+### 19.2 Numbering and side-panel branch
+
+- Branch feat/automatic-question-numbering-and-side-dividers, head 5f7aeb9d3b14e57f467b3567dcc1191b9d400019, is 12 ahead / 229 behind current main and diverged.
+- It changes exam_editor_page.dart and question_side_panels.dart and adds test/question_side_panels_test.dart.
+- No PR and no Actions run were found. It remains an isolated, unverified candidate; no current integration or acceptance is established.
+
+### 19.3 Template branch variants
+
+- feature/vector-a4-template-engine: 10 ahead / 282 behind; changes VECTOR_A4_TEMPLATE_ENGINE.md, legacy_import_service.dart, exam_paper_template.dart, pubspec.yaml and widget tests; no PR/CI.
+- feature/exact-official-exam-template: 12 ahead / 281 behind; changes editor, Yemen emblem and paper template; no PR/CI.
+- feature/official-exam-template: 17 ahead / 322 behind; changes README, editor, exam model, paper template and tests; no PR/CI.
+- feature/question-formatting-controls: 0 ahead / 286 behind, no diff against current main, no PR/CI.
+
+These branch variants are evidence of historical implementation attempts, not accepted current template/PDF scope. Their exact source and visual/physical output acceptance remain unverified. Do not merge or promote them without a separate scope and ownership review.
