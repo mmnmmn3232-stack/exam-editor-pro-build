@@ -293,3 +293,17 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **New carry-forwards made explicit:** E3 symbol catalogue/search; multi-page footer/continuation labels; global precision/rounding thresholds; future PDF-point schema with frozen legacy v1; non-destructive legacy preservation; open question-kind inventory; E1 dedicated Workspace entry; legacy media/parity candidates; PDF current-baseline raster/editable payload distinction; and remote release control as a hard Phase 2 prerequisite.
 - **Inventory limit remains:** 101 is the phase-lineage count in the current 322-record inventory, not a complete project scope count. Round 55 still reports 85% overall source/inventory progress; R0/R1/R2 remain IN PROGRESS and R3–R9 PARTIAL. Later source/branch/issue/PR deltas may add or revise phase scope.
 - **Scope compliance:** read-only analysis of the inventory; no original source file was changed. No code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
+
+
+## Round 017 — E1 minimum-core branch and acceptance evidence (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; E1 evidence is reconciled, but Phase 2 closure and the Stage C no-omission gate remain open.
+- **Controlling E1 contract/handoff inspected:**
+  - `E1_MINIMUM_CORE_CONTRACT.md` on `feature/e1-minimum-core`, blob `47db6d70f0b6a189b9fd30cee94b4138403ac159`.
+  - `E1_MINIMUM_CORE_HANDOFF.md` on `feature/e1-minimum-core`, blob `1f195e8cee0761474b9b464de119825d08be98ef`.
+  - `E1_MINIMUM_CORE_EXECUTION_CHECKLIST_DRAFT.md` on `docs/e1-minimum-core-review`, blob `6a321748e7f0ed449b7baa856ed909badb96374c`; explicitly DRAFT / NOT APPROVED FOR EXECUTION.
+- **Current E1 implementation branch verified:** `feature/e1-minimum-core` head `fb91be3670de059308895f881663fa6d9fd0a69e`. Exact-head Run #34 / ID `45694447757` was fetched and its verify job completed SUCCESS, including dependency resolution, Analyze, Test, Build APK and Upload APK.
+- **Integration/acceptance state:** no PR exists for the branch; current Actions artifacts API returned no artifact for Run #34; the E1 handoff still requires PDF regression, physical Android interaction and explicit E1→E2 interface approval. Therefore classify the isolated implementation as IMPLEMENTED BUT UNVERIFIED, not accepted Phase 2 delivery. E2 integration remains gated.
+- **Stale E1 documents:** contract status text still says automated CI pending; handoff cites Run #9 as latest. Both are superseded by exact-head Run #34 for CI only. The E1 checklist draft refers to older head/run and retains Phase 2.5/Monetization-Ready Phase 3 gates; these are historical and not adopted.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §16 and E1 status table; current blob SHA `16edecd13158affa9edab8c6afa92111c5d85af0`.
+- **Scope compliance:** read-only source/CI inspection; no PR, merge, new CI run, build, APK, device test or source modification was performed.
