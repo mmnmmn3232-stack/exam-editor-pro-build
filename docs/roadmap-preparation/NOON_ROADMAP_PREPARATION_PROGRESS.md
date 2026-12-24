@@ -383,3 +383,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Visual boundary:** One UI 8 remains the user's UI/settings design inspiration; the approved Central Theme plan uses the existing Home screen as the visual identity reference and does not authorize redesigning Home or protected exam-document/PDF/print surfaces. Later stages must reconcile patterns and protected boundaries without assuming a redesign mandate.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20; current blob SHA `a0f6e6be5825a27fb7d88b37045cf3f51649a9a1`.
 - **Scope compliance:** read-only plan/register/branch/CI inspection; no UI source, test, asset, font, dependency, lockfile, workflow, build, APK, device test, merge or production change.
+
+
+## Round 024 — Central Theme baseline comparison correction (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Correction:** the earlier raw comparison of `feature/central-theme-system` against current main (2,125 ahead / 251 behind) is not the approved workstream baseline and is misleading for readiness. The Central Theme plan explicitly pins `feature/purple-template-programmatic` at `217a9cb4169d6d64522e8ecfdbcd16417408a039`.
+- **Controlling compare re-run:** `feature/central-theme-system` is 91 commits ahead / 0 behind the exact frozen baseline. Changed files relative to that baseline are Central Theme documentation and `.github/workflows/flutter-ci.yml` (2 additions / 2 deletions); no application source files changed.
+- **Branch relationship:** `feature/settings-oneui8-batch-2` and `feature/central-theme-system` diverge from an earlier common ancestor; the latter is not a descendant of the settings batch branch. Do not infer that all settings-batch changes are present in Central Theme until an explicit integration map exists.
+- **Output corrected:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.2 and §20.5; current blob SHA `2f71a6e436df0f1d0b237ee502599bca0c88e754`.
+- **Scope compliance:** read-only compare; no code, workflow, branch, PR, merge, CI run, build, APK, device or production change.
