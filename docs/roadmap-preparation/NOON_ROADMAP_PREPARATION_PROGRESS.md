@@ -502,3 +502,16 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Controlling status:** Core OPEN, L1/L2 NOT MET; Command & History PHASE HOLD; G3 NOT MET. The exceptional track is bounded and owner-authorized, but it is not implementation acceptance, Core closure, or Phase 3 authorization.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §27; current blob SHA `2da8d0da5ec0c751faad602aab1be2fd25ddd58f`.
 - **Scope compliance:** read-only branch/PR/CI/document review; no code, tests, CI, build, APK, device, PR action, merge or production change.
+
+
+## Round 034 — Owner-approved E1 Workspace production scope (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; E1 production scope is now cross-referenced separately from Phase 2 minimum E1.
+- **Owner-approved documents inspected:**
+  - `E1_WORKSPACE_SCOPE_AMENDMENT.md`, blob `f159aa22ac84b1359a9279a5dc287278f9673984`, header OWNER-APPROVED REQUIREMENTS; IMPLEMENTATION NOT STARTED.
+  - `E1_WORKSPACE_INTERACTION_CONTRACT.md`, blob `c94580fb2cea62d4e0e9f7a8b461e28f40a8d47`, header OWNER-APPROVED DESIGN CONTRACT; IMPLEMENTATION NOT STARTED.
+- **Scope captured:** dedicated Workspace entry; bounded camera; fixed question containers; inner-content-only interaction; atomic question reorder; immutable ownership; fixed header/grade-grid/footer; Android Photo Picker multi-image and separate camera flow; E6-managed assets; locked image/edit mode; E1/E6/E7/PDF&Print responsibility boundaries.
+- **Phase boundary:** the approved contracts explicitly place full Workspace and E6 production image lifecycle in Phase 3; they do not expand Phase 2 minimum E1 or move E6 production into Phase 2. Current UI-first sequencing keeps this production work paused until the Central Theme gate.
+- **Branch evidence:** `feature/e1-workspace-clean` head `1bd7f06536edd456a2bfc0148328fd9c1c8859bb`, no PR/CI; 230 ahead / 2,034 behind frozen baseline. `work/e1-three-tracks-clean` PR #1 merged to main and Run #15 passed, but branch is 186 ahead / 2,034 behind frozen baseline; it is historical, not current acceptance. Other E1 camera/safe-area variants have no PR/CI.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §28; current blob SHA `a546e102cb8ef6624d9237a10cfb34992a76bdcb`.
+- **Scope compliance:** read-only source/branch/PR/CI review; no implementation, branch merge, code, tests, CI run, build, APK, device, schema/API or production change.
