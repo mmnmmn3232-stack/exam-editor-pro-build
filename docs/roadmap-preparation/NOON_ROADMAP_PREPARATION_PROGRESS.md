@@ -33,7 +33,7 @@
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
 | B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
-| C — Existing Phase Scope Extraction | IN PROGRESS — approved B; source and branch evidence crosswalk underway | Current Phase 2/3 roadmaps, 101 phase-tagged inventory lineage records, 101-branch census, UI-first plan, owner-approved E1 Workspace scope, engine/system branch evidence, issue/PR/CI states and supersessions mapped. Round 036 adds three non-E1 branch classifications. No-omission gate remains open because inventory source review is 85% and branch/source review is still bounded; see Rounds 009–036. |
+| C — Existing Phase Scope Extraction | IN PROGRESS — approved B; source and branch evidence crosswalk underway | Inventory workstream: 85% recorded progress (322 unique INV records / 294 SRC identifiers at the last verified inventory snapshot); remaining not-yet-reached C inventory tranche: 0% — NOT STARTED. Other C reconciliation and no-omission gate remain open; see the detailed progress indicators below and Rounds 009 onward. |
 | D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
@@ -52,6 +52,19 @@ For every subsequent round, append a dated entry containing:
 
 Do not overwrite historical round entries. Append new entries and update the stage-status table only when supported by recorded evidence and the required user gate approval.
 
+
+
+## Visual progress indicators — Phase C (as of Round 050)
+
+| Phase C workstream | Progress | Status / interpretation |
+|---|---:|---|
+| C inventory work already covered | **85%** | `████████▌░` — recorded cumulative inventory progress at the last verified inventory snapshot: 322 unique INV records / 294 SRC identifiers. This is not a claim that Phase C as a whole is 85% complete. |
+| Remaining Phase C inventory not yet reached/reviewed | **0%** | `░░░░░░░░░░` — **لم يبدأ**. This explicitly marks the outstanding inventory tranche that has not yet been reached; it is not counted as completed work. |
+| Phase C no-omission gate | **OPEN** | Not passed. Phase C cannot close until all required source/scope coverage and reconciliation evidence is complete and presented for user approval. |
+| Phase D and later | **0%** | **لم يبدأ** — blocked pending the Phase C gate. |
+
+- **Percentage boundary:** The 85% figure is the last recorded cumulative inventory estimate, not a newly recalculated value in this round. The 0% / **لم يبدأ** indicator applies only to the remaining Phase C inventory tranche that has not yet been reached. It must not be read as the entire Phase C being at 0%, nor as a claim that the remaining work has been exhaustively enumerated.
+- **No-omission caution:** Do not derive an exact remaining item count by subtracting 85% from the recorded inventory totals; the percentage and totals are not a verified one-to-one denominator. Recalculate only after the inventory's complete source universe and counting rules are established.
 
 ## Round 001 — Phase A: Source & workspace verification (2026-12-24)
 
@@ -749,3 +762,12 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Output:** Updated this progress log only on `docs/roadmap-preparation-package`.
 - **Gate:** C remains IN PROGRESS; no-omission gate remains open. Phase D is not authorized.
 - **Next permitted action:** Continue the remaining non-E1 branch/commit semantic reconciliation and provenance checks required by Stage C, then reassess R0–R9 closure readiness from explicit evidence. Do not reopen settled investigations or begin Stage D.
+
+
+## Round 050 — Phase C inventory progress indicators clarified (2026-12-25)
+
+- **User clarification:** The requested 0% / “لم يبدأ” indicator refers specifically to the remaining Phase C inventory work that has not yet been reached or reviewed, not to Phase C as a whole and not to Phases D–J.
+- **Progress presentation:** Added visible progress bars and percentages distinguishing the previously covered inventory tranche (85%, using the last recorded snapshot) from the not-yet-reached remaining Phase C inventory tranche (0% — لم يبدأ).
+- **Evidence boundary:** The 85% figure and 322 unique INV / 294 SRC counts are carried forward from the last recorded inventory snapshot; this round did not recalculate them or claim a precise remaining item count. The 0% indicator means that the not-yet-reached tranche has not started, not that all remaining Phase C work has been fully enumerated.
+- **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN. Phase D remains not started and blocked.
+- **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction, methodology, V5, source, code, tests, CI, build, APK, device state, frozen production branch or Run #1967 was changed.
