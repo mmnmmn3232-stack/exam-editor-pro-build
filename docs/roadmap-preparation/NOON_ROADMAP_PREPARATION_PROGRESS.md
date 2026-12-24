@@ -735,3 +735,17 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Evidence boundary:** The Run #1967 source previously inspected contains `ThemeMode.system`, `ThemeMode.dark`, and `ThemeMode.light` modes and persists the selected mode. This round records the owner's intended behavior; it does not claim a fresh runtime/device test of all three selections.
 - **Change boundary:** Updated this progress log only. No application code, settings UI, theme implementation, historical architecture document, V5, inventory, or other branch was modified.
 - **Stage:** C remains IN PROGRESS. This decision resolves the specific theme-mode ambiguity found during source reconciliation; it does not close the Stage C no-omission gate or authorize Stage D.
+
+
+
+## Round 049 — Legacy rollback-ref identity and dual-repository branch-name census reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. The no-omission gate remains open.
+- **Current branch census:** Read-only GitHub branch enumeration returned 101 refs in the Build repository (100 on page 1 and 1 on page 2) and 35 refs in the Legacy repository.
+- **Previously unindexed Legacy ref:** `rollback/version-492` points to commit `f9262d223f78e7f15d7898201ce00cb87fce2b2b`. The Build repository's `reference/baseline-2026-11-20` points to the exact same commit SHA. This is the same Git commit object, not an independent branch-specific source delta.
+- **Census reconciliation:** All other current branch names from the two enumerations are already cross-referenced in the preparation extraction/progress record. The Legacy rollback alias is now classified as a historical baseline alias; it adds no independent feature, decision, source pin or implementation evidence.
+- **Evidence boundary:** This round reconciles current branch names and exact commit identity only. It does not claim semantic review of every commit/file delta, complete Legacy source coverage, or closure of any R0–R9 workstream. The cumulative inventory remains OPEN at its last recorded 322 INV records / 294 SRC identifiers / 85% overall; those dated inventory figures were not recomputed by this census.
+- **Scope and non-actions:** Read-only branch enumeration and commit-identity verification. No changes to source code, tests, CI, builds, APKs, device state, V5, methodology, source roadmaps, inventory, extraction document, base branch, PRs, merges or frozen production baseline. Run #1967 remains the fixed production reference.
+- **Output:** Updated this progress log only on `docs/roadmap-preparation-package`.
+- **Gate:** C remains IN PROGRESS; no-omission gate remains open. Phase D is not authorized.
+- **Next permitted action:** Continue the remaining non-E1 branch/commit semantic reconciliation and provenance checks required by Stage C, then reassess R0–R9 closure readiness from explicit evidence. Do not reopen settled investigations or begin Stage D.
