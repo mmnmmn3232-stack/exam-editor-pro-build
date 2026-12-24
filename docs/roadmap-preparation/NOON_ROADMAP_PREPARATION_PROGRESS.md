@@ -58,6 +58,8 @@ Do not overwrite historical round entries. Append new entries and update the sta
 
 The remaining inventory is divided according to the ten original workstreams R0–R9 defined in §6 and §10 of the Comprehensive Decision & Feature Inventory. Each group below states its scope, what remains, and the latest evidence-based progress status.
 
+**Overall inventory snapshot:** `████████▌░` **85% — IN PROGRESS** (last recorded cumulative figure; not recalculated in this round).
+
 | Group | Inventory workstream | Progress line | Recorded progress | Remaining work to close the group |
 |---|---|---|---:|---|
 | G1 | R0 — Repository identities, refs, baseline commits and source map | `█████████░` | **91%** | Close the remaining source/repository reconciliation: confirm any residual branch/tree/source coverage gaps and record inaccessible or unreviewed refs. The current 101 Build / 35 Legacy branch-name census is recorded, but census alone is not semantic review of every delta. |
