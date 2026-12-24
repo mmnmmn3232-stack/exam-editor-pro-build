@@ -338,3 +338,21 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Boundary:** this is a current owner sequencing/target constraint. It does not, by itself, reallocate formal Phase 2/Phase 3 scope or authorize Phase 4. The existing phase documents predate this instruction and must be reconciled during later roadmap stages.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §7.3; current blob SHA `8a71fc1e87e7f7e409439e0abea1c7d0ad5ef7a9`.
 - **Scope compliance:** documentation-only update to the Stage C extraction; no roadmap source, code, tests, CI, build, APK, device, schema/API, migration, merge or production change.
+
+
+## Round 021 — Bounded non-E1 branch-delta evidence (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; the non-E1 branch sweep is bounded and incomplete.
+- **Branches compared against current Build main:**
+  - E2 text contract `phase-2/text-engine-v1.2`: 3 ahead / 214 behind, no PR; exact-head Run #5 / 45608019567 SUCCESS. This is draft contract evidence, not production implementation.
+  - E2 shared text corpus `phase-2/shared-text-test-corpus`: 11 ahead / 214 behind, no PR; exact-head Run #4 / 45608012592 FAILURE at Analyze.
+  - E3 math symbol picker `feature/legacy-math-symbol-picker`: 17 ahead / 284 behind, no PR/CI.
+  - Page Flow pagination `feature/automatic-question-pagination`: 16 ahead / 286 behind, no PR/CI.
+  - PDF & Print vector export `feature/vector-pdf-export`: 22 ahead / 358 behind, no PR/CI.
+  - E6 legacy import `feature/legacy-data-import`: 31 ahead / 284 behind, no PR/CI.
+  - Persistence/storage `fix/storage-separation-initial-release`: 1,642 ahead / 251 behind; PR #31 OPEN/DRAFT/UNMERGED against a feature branch, not main; latest exact-head Run #1537 / 47666841235 FAILURE at Test (earlier Run #1534 success is on a different commit).
+  - Legacy parity `rebuild/feature-parity-audit`: 14 ahead / 282 behind, no PR/CI.
+- **Interpretation:** source/test files on isolated branches are implementation candidates only. No branch is integrated production evidence; failed or absent CI is not acceptance. The storage branch is highly divergent and its current head fails tests.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §18; current blob SHA `a228b280a3612312df7b35a1a5454473f3008e8c`.
+- **Remaining non-E1 sweep:** question formatting/numbering, geometry/template, grade-grid, backup/restore and UI foundations remain to be classified against the current 101-branch census and inventory before the no-omission gate can pass.
+- **Scope compliance:** read-only compare/PR/CI metadata; no new CI, build, APK, device, code change, PR, merge or production action.
