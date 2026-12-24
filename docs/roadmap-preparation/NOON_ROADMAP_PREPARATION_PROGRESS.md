@@ -31,11 +31,11 @@
 ## Preparation stage status
 | Stage | Status | Notes |
 |---|---|---|
-| A — Source & workspace verification | Not started | Must verify repository, branch, source identities, versions, and SHAs; Fetch boundaries remain in force. |
+| A — Source & workspace verification | Completed — Pass with documented exception; awaiting user gate review | Both governing sources identified and full content retrieved; exact refs/SHAs recorded. Live remote refs queried through GitHub; no local Git working copy was available for literal `git fetch`. |
 | B–J | Not started | Blocked until preceding stage gates are reviewed and approved. |
 
 ## Current gate
-**Phase A has not started.** Repository branch setup and document placement do not constitute execution of Phase A.
+**Phase A work is complete with one documented environment exception and is awaiting user review.** The governing source identities, exact refs, blob SHAs, complete content retrieval, and remote branch-head observations are recorded in Round 003. No Phase B work has started or is authorized.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -90,3 +90,30 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Unchanged boundaries:** No branch was merged or modified other than this progress-log update; the base branch and methodology file remain untouched. No code, tests, CI, build, APK, or device work was performed.
 - **Gate assessment:** **BLOCKED — Phase A is not yet complete.** The architectural source has now been located and retrieved, but the required complete review and final source-register reconciliation must be completed before presenting Phase A for approval. Phase B remains unauthorized.
 - **Next permitted action:** Complete the V5 content review within Phase A, reconcile the source register and evidence limits, then present the Phase A result for user review.
+
+
+## Round 003 — Phase A: Governing-source verification completed (2026-12-24)
+
+- **Status: PASS WITH DOCUMENTED EXCEPTION — submitted for user gate review.** Phase A source identity and content-access requirements are satisfied. The only exception is that a literal local `git fetch` could not be run because this environment has no local Git working copy; live remote branch refs were queried read-only through GitHub and the exact branch/file objects were fetched directly.
+- **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`.
+- **Working branch:** `docs/roadmap-preparation-package`; current observed head after this progress update: `a647492ac87086d0d1eff15823310ee483b786ff`.
+- **Base branch:** `phase-2-engine-map`; observed head: `aa840c9237ff3f835b831c472c9efaf474b9590e`. No base-branch change or merge was performed.
+- **Architecture source branch:** `fix/v5-master-architecture-review`; observed head: `8702f784c2b143f229979b432f995c4e0781d4de`.
+- **Governing architectural source:** `docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` on `fix/v5-master-architecture-review`; blob SHA `cabce9176060b4799c65f2238844fc544d2251cb`; complete UTF-8 content retrieved (4,299 lines; 288,059 characters). File identity, start/end content, and full section structure were checked. Its own authority statement describes it as the intended repository-wide governing reference, while its final status explicitly says the entire master architecture remains pending final user approval; proposed decisions must not be represented as already approved, and the document does not authorize implementation.
+- **Governing functional source:** `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`; blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`; complete UTF-8 content retrieved (10,941 lines; 1,283,930 characters). The blob SHA and content length were independently confirmed on both `phase-2-engine-map` and `docs/roadmap-preparation-package`. Its opening status distinguishes E1–E4 READY specification baselines, E5–E7 CLOSED functional/specification audits, and five bounded shared-system audits CLOSED from implementation, conformance, runtime evidence, and production acceptance, which remain separate.
+- **Immutable methodology:** `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` on `docs/roadmap-preparation-package`; blob SHA `8d60c13f260fc53ca032660fd59e968f7aa42bbc`; complete UTF-8 content retrieved (920 lines; 37,655 characters). It remains unchanged.
+- **Progress record before Round 003:** blob SHA `86484875551b23afe88b105c6228c2470643bc06`; Round 000–002 preserved.
+- **Source Register — Phase A:**
+
+| Source | Authoritative ref/path | Blob SHA | Verified identity/content |
+|---|---|---|---|
+| Architectural governing source | `fix/v5-master-architecture-review:docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` | `cabce9176060b4799c65f2238844fc544d2251cb` | Full content retrieved; 4,299 lines / 288,059 characters |
+| Functional governing source | `phase-2-engine-map:docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` (same blob independently confirmed on working branch) | `9b03b6507059254298ce3b4666e7192ed2a541d5` | Full content retrieved; 10,941 lines / 1,283,930 characters |
+| Immutable methodology | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` | `8d60c13f260fc53ca032660fd59e968f7aa42bbc` | Full content retrieved; 920 lines / 37,655 characters; unchanged |
+| Progress record | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION_PROGRESS.md` | `86484875551b23afe88b105c6228c2470643bc06` (before Round 003) | Prior rounds preserved; updated in this round |
+
+- **Evidence boundaries and exceptions:** GitHub live branch refs and file contents were queried read-only. This is not a local `git fetch`; no local remote-tracking refs were updated. No claim is made that local Fetch occurred. The architecture document's pending-final-approval status is recorded as a source authority boundary, not adjudicated in Phase A. No architectural/functional reconciliation or roadmap analysis was performed; those belong to Phase B.
+- **Scope compliance:** No code, tests, CI, build, APK, device, merge, branch switch, base-branch mutation, or methodology edit occurred. Only this progress record is updated by the current round.
+- **Gate assessment:** **PASS WITH DOCUMENTED EXCEPTION — Phase A submitted for user review.** The two governing references are located, their identities and SHAs are established, and their complete content is retrievable. The environment limitation on local Git Fetch is explicit and bounded.
+- **User decision required:** Review and accept the Phase A Source Register and its documented Fetch exception. Phase B remains blocked until explicit approval.
+- **Next permitted action:** Await the user's Phase A gate decision. Do not begin Phase B before approval.
