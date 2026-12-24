@@ -428,3 +428,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Interpretation:** no branch proves current-main production acceptance. A PR merged into another feature branch is not a production merge. All remain isolated evidence candidates; current storage target remains Android/data for DB and Android/media for media/backups.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §21; current blob SHA `ede1644e346d701c0a0545423f25bbe1dc588bea`.
 - **Scope compliance:** read-only branch/PR/CI inspection; no branch changes, PR actions, code, tests, CI, build, APK, device or production changes.
+
+
+## Round 028 — E2 text-corpus branches and test-infrastructure boundary (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Additional branch evidence:**
+  - `phase-2/native-flutter-test-starter`: 4 ahead / 210 behind main; no PR/CI; same text-corpus, draft contract and corpus test files.
+  - `phase-2/native-flutter-test-starter-verify`: 9 ahead / 210 behind main; no PR/CI; same three files.
+  - `phase-2/shared-text-test-corpus`: exact-head Run #4 fails at Analyze (Round 021).
+- **Disposition:** these are overlapping E2 text-corpus candidates, not separate work packages. They do not prove a generic Flutter test-infrastructure system is complete. Test Infrastructure is not a sixth shared system; the owner-approved five remain Document Core, Command & History, Persistence, Page Flow, PDF & Print.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §22; current blob SHA `d4ca4a603369dc73fbe98927f8ca7e492b8f200b`.
+- **Scope compliance:** read-only branch/PR/CI inspection; no new CI, code, test, build, APK, device, branch, merge or production change.
