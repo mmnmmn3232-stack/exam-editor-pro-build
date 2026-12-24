@@ -943,3 +943,22 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **No-change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No handoff/audit register, inventory, methodology, V5, functional audit register, source, tests, workflows, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue reconciling the next uncovered Round 058 differing path, lib/features/editor/exam_editor_page.dart, using exact Build-main and Legacy-main source pins. Preserve the unresolved non-E5 additions in this handoff file for a later bounded pass; do not describe this path as fully reconciled.
+
+
+## Round 062 — Build/Legacy main exam_editor_page.dart source-delta reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one source path from Round 058; it does not close the path's wider feature provenance or Stage C.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, blob 1a0fa172575f698df57c84d849b73b47224f68bd; Legacy main commit c19c812240860829660ee26c32b1469bb970260c, blob a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5.
+- **Verified content deltas:**
+  1. Build adds a document-wide question-count getter. It counts each non-empty questionGroupId once across all pages and counts each question without a group ID individually.
+  2. Build preserves questionGrades when reconstructing ExamSheetSettings in the two inspected logo-change/reset paths, and passes questionGrades from the returned settings result.
+  3. Build passes allPages and the document-wide questionCount into ExamPaperTemplate.
+  4. Build passes questionCount and pageCount into ExamSheetSettingsPage.
+  5. Build adds centerTitle and a forced RTL title wrapper with the Arabic fallback “اسم الامتحان”; Legacy used AppLocale.text with “امتحان” / “Exam”. This is a source-level localization/title behavior difference; no runtime regression is inferred.
+  6. Build wraps the bottom editor action row in SafeArea(top: false); Legacy used the Container/Row without that SafeArea wrapper.
+- **Bounded comparison method:** The two exact file versions contain 1,456 Build lines and 1,421 Legacy lines. A line-sequence diff identified the additions/removals above. The diff is source comparison only; no tests, compilation, runtime, device, PDF or print verification was performed.
+- **No-repeat boundary:** Earlier Round 053/related records discuss a distinct candidate-branch change that copies sideLabelLeft in an edit fallback path. That is not the same as this exact Build-main versus Legacy-main file delta and is not re-counted or re-adjudicated here. The progress log contains no earlier reconciliation of the questionCount/questionGrades/SafeArea/title delta as a whole.
+- **Disposition:** The Build-main source has a document-wide question-count path, grade-setting preservation additions, template/settings-page count inputs, a title/localization change and bottom SafeArea protection relative to Legacy main. Their intended product acceptance, full provenance, related model/widget/test coverage and current production relevance are not established by this file alone. Do not promote these differences to approved requirements or claim they are present in frozen Run #1967.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No source, test, workflow, inventory, architecture register, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Continue the Round 058 differing-path reconciliation with lib/features/editor/exam_management_pages.dart. First check prior progress/inventory coverage, then compare the exact Build-main and Legacy-main source pins; do not infer behavior from filenames or this file's call sites alone.
