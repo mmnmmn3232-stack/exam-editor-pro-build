@@ -297,3 +297,50 @@ The following statuses are based on the latest inspected documentation/source-au
 The Stage C gate is not yet met because the cumulative dual-repository inventory is still open, its final source/branch/issue/PR omission sweep is incomplete, current-head implementation evidence has not been refreshed, and the explicit engine/shared-system Phase 3 execution crosswalk remains a carry-forward.
 
 No Stage D work has started. No roadmap was built, no final phase distribution was produced, and no code, test, CI, build, APK, device, schema, API, migration, merge or production change was performed.
+
+
+## 9. Round 010 addendum — current branch census and unapproved V0.3 roadmap candidate (2026-12-24)
+
+### 9.1 Current branch census
+
+- Build repository branch API returned 101 branches (100 on page 1 and 1 on page 2).
+- Legacy repository branch API returned 35 branches.
+- The Comprehensive Inventory's latest Round 55 (2026-12-03) did not complete a new full Build branch census; it reviewed selected branch families and reports R0/R1/R2/R3–R9 still open/partial. Its earlier bounded branch census figures must not be represented as a current exhaustive census.
+- This is a source-coverage gap, not evidence that every one of the 101 Build branches contains new Phase 2/3 scope. A branch-specific scope-bearing review remains necessary to identify relevant deltas and avoid counting duplicated historical branches as new requirements.
+
+### 9.2 Additional unapproved comprehensive roadmap candidate
+
+A separate draft exists on Build branch docs/noon-dependency-priority-matrix-v0.3:
+
+- File: docs/architecture/NOON_PHASE_2_TO_4_COMPREHENSIVE_EXECUTION_ROADMAP.md
+- Blob SHA: cfbdb81fb72c0b5fad41e24df8d9c7a1ba39edb5
+- Branch head/commit: d55eb7ce03ce9c3b69510792cc3bd91ed30f81a7, dated 2026-12-24 17:34 UTC.
+- Explicit header state: cumulative draft V0.3, NOT APPROVED.
+- It proposes a comprehensive Phase 2–4 priority/vertical-slice roadmap and explicitly says it does not treat historical Phase 2/3 allocation as binding. It is therefore a relevant proposal to compare, not a governing roadmap or approved phase allocation.
+
+The draft contains statements that conflict with current controlling records and must not be silently adopted:
+
+1. Draft §6.2 says Legacy Feature Parity is cancelled, with no Level 1/Level 2 parity gates. The current Build Phase 3 roadmap on phase-2-engine-map explicitly retains Legacy Checkpoint Level 2 functional implementation/parity/teacher acceptance. No approval evidence was established in this extraction to supersede that current roadmap decision. Treat the draft statement as UNAPPROVED / CONFLICTING until the Project Owner decides.
+2. Draft §1.1 pins V5 to review/restore-concurrency-policy-final-review with a different commit/blob from the user-designated V5 source already fixed in this preparation (fix/v5-master-architecture-review; blob cabce9176060b4799c65f2238844fc544d2251cb). This preparation continues to use the user-designated source. The alternate pin is not adopted or re-reviewed here.
+3. Draft §9 still contains V4.9 pending-approval language despite its header/ Round 30 adopting V5 as current architecture. That internal draft inconsistency does not alter the user's explicit V5 approval or its historical-wording instruction.
+4. Draft §6.2/§7 and §12 also propose removing legacy parity, assigning Phase 4 integration and limiting future source review. None of those proposals is approved by the draft's own status; Phase 4 is not authorized by this preparation.
+5. Draft §12's instruction against additional repository/branch inventory is not binding on the approved A–J methodology or the current Stage C completeness requirement.
+
+The draft's proposed vertical slices VS-01/VS-02 and its priority order remain draft material only. They are not copied into the approved Phase 2/Phase 3 scope as decisions, and no new implementation sequence is adopted.
+
+### 9.3 Phase 3 roadmap variants found across branches
+
+| Branch | Phase 3 roadmap blob | Observed status / distinction |
+|---|---|---|
+| phase-2-engine-map | 2a0729819c912e8411d0473b2c5a0de59b67e438 | Current Build roadmap; 236 lines; Phase 2.5 abolished; no standalone monetization checkpoint; consolidates Legacy Level 2, teacher features and YouTube Source 01, with Source 02/03 and License Center additions. |
+| g3-closeout-work-2026-12-01; exception/document-core-g3-unblock-2026-12-02 | f780fa2a2b4250653e2c7bfd6b74eda3b85aba62 | 236-line earlier variant; still requires Phase 2.5 and a Monetization-Ready checkpoint. Historical/superseded gate text. |
+| feature/purple-template-programmatic; release/initial-exam-ready-2026-12-03 | 53bedbf6406302a4fa174cde322acffeb730f389 | 283-line earlier roadmap with explicit E1–E7, shared-system and PDF/Print workstreams; also retains Phase 2.5/monetization entry gates. Historical source, not the current canonical Build roadmap. |
+
+The older 283-line variant demonstrates that detailed E1–E7/shared-system/PDF workstreams existed in historical Phase 3 planning. The current canonical Build roadmap does not enumerate those same workstreams explicitly, while the approved Phase 2 baseline still assigns full E2–E7 production implementation to Phase 3. This strengthens the explicit execution-crosswalk gap already recorded in §4.2; it does not justify restoring the old workstream text or silently expanding the current Phase 3 document.
+
+### 9.4 Current disposition after Round 010
+
+- The unapproved V0.3 comprehensive roadmap is a candidate proposal only; it does not supersede the two governing references, the current Build Phase 2/Phase 3 source records, the approved methodology or the user's current instructions.
+- The Legacy Feature Parity cancellation claim is an unresolved owner-level scope conflict between the unapproved draft and the current Build Phase 3 roadmap.
+- The Phase 3 engine/shared-system execution crosswalk remains a traceability gap.
+- Current branch census/source coverage remains incomplete. Stage C remains IN PROGRESS; no Phase D work is authorized.
