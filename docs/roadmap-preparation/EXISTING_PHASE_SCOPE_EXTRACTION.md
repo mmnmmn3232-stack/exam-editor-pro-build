@@ -1095,3 +1095,64 @@ These requirements should be carried into the Central Theme UX/accessibility rev
 - The five UI/theme refs above are classified without changing formal Phase 2/Phase 3 allocations. Only the old prototype's cancelled run and the closed-unmerged status of PR #27 are CI/PR evidence; neither supports current acceptance.
 - Stage C remains **IN PROGRESS** because the no-omission gate depends on the full source inventory and remaining lineage reconciliation, not merely branch classification.
 - No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR action, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
+
+
+## 33. Round 040 addendum — classification of remaining snapshot, UI-diagnostic and route-return refs (2026-12-25)
+
+### 33.1 Historical snapshots and source/reference refs
+
+- `backup/last-known-good-run-216-2026-11-26`: 217 ahead / 2,034 behind frozen baseline; contains an older broad source/document snapshot.
+- `backup/main-before-grade-fix-2026-12-03`: 241 ahead / 2,034 behind; contains an older broad source/document snapshot, including historical grade-grid and E6 contract copies.
+- `reference/baseline-2026-11-20`: 25 ahead / 2,034 behind; historical template/editor/grade-grid reference snapshot.
+- `source/main`: 177 ahead / 2,034 behind; source mirror with older roadmap, project and application snapshots.
+- `recovery/base-1594-selective-1622-fixes`: 3 ahead / 292 behind; changes app root, Home, Settings and related UI tests. It is a historical UI recovery branch, not a current engine/system package or current-baseline integration.
+- These refs preserve historical state and provenance. Their divergence and file presence do not supersede the current approved roadmaps, current functional register or frozen production baseline.
+
+### 33.2 Material UI and root-isolation diagnostics
+
+The following refs are diagnostic experiments rather than product/engine work packages:
+
+| Branch | Main comparison | Changed area |
+|---|---:|---|
+| `diagnostic/ab-flutter-material` | 14 ahead / 68 behind | Flutter Material A/B workflow/docs, AppTheme, app root and Home |
+| `diagnostic/ab-material-ui` | 2 ahead / 68 behind | A/B diagnostic workflow and notes only |
+| `diagnostic/c-material-ui-gapless-artwork` | 5 ahead / 68 behind | C/gapless artwork workflow/docs and Home |
+| `diagnostic/isolate-material-app-root` | 2 ahead / 191 behind | workflow and app-root isolation |
+| `diagnostic/isolate-material-ui-bridge` | 3 ahead / 191 behind | workflow, app-root bridge and Settings navigation test |
+| `diagnostic/runtime-isolation-panel` | 21 ahead / 68 behind | diagnostics page, app root, Home/Settings and diagnostic notes |
+
+Their scope concerns framework/theme/root isolation and visual diagnostics. They do not define or complete E1–E7 or the five shared systems. They remain subordinate to the approved Central Theme/UI-first workstream and are not implementation authorization.
+
+### 33.3 Route-return and static-image diagnostics
+
+The following branch comparisons show route/image lifecycle probes, route configuration, or investigation documents—not a new managed-asset lifecycle contract:
+
+| Branch | Main comparison | Changed area |
+|---|---:|---|
+| `diagnostic/disable-route-snapshotting-test` | 65 ahead / 68 behind | route/image diagnostic workflows, probe, route/editor/Home/template source |
+| `diagnostic/home-artwork-ab` | 16 ahead / 68 behind | Home artwork diagnostic workflow, notes and Home |
+| `diagnostic/three-images-removed` | 0 ahead / 55 behind | no unique diff |
+| `fix/image-route-snapshotting-current` | 27 ahead / 68 behind | image lifecycle probe, route config, Home/template and investigation notes |
+| `fix/image-route-snapshotting-from-1965` | 3 ahead / 2 behind | route config, app root and exams route |
+| `fix/static-image-delay-route-snapshotting` | 7 ahead / 6 behind | route configuration, editor/exams routes, workflow and investigation/project records |
+| `investigation/noon-background-return-scope-correction` | 89 ahead / 0 behind | route-return evidence, diagnostics and app/editor/Home/template source |
+| `investigation/route-snapshotting-flutter-3.50.3` | 79 ahead / 0 behind | route-return investigation, diagnostics and app/editor/Home/template source |
+| `investigation/static-image-delay-root-cause` | 11 ahead / 108 behind | investigation documentation only |
+| `work/android-route-snapshotting-fix` | 79 ahead / 0 behind | route-return investigation, diagnostics and app/editor/Home/template source |
+| `work/android-route-snapshotting-release` | 2 ahead / 0 behind | workflow and AppTheme |
+| `work/snapshot-root-cause-1965-clean` | 1 ahead / 2 behind | workflow and AppTheme |
+
+These branches concern image rendering/navigation and route snapshotting, not E6 asset identity, managed storage, references, backup/restore or the approved E6 L1/L2/L3 contract. Their code/diagnostic evidence is not re-opened or re-tested in Stage C. The already-recorded user-approved UI sequencing and frozen baseline remain controlling; this section does not reopen the completed route investigation or authorize route changes.
+
+### 33.4 CI and artifact-maintenance refs
+
+- `fix/ci-trigger-release-prs` changes the Flutter CI workflow trigger configuration only (1 ahead / 721 behind frozen baseline).
+- `maintenance/artifact-audit-2026-11-24` is an artifact/CI audit branch with older copied project and application state; it is not a new engine/system capability.
+- The CI-isolation branch and its PR #21 are separately recorded in §31.3. The E6 contract authority remains the identical `main` blob cited by the consolidated functional register.
+
+### 33.5 Round 040 conclusion
+
+- The remaining 23 refs are now categorized as historical snapshots/source mirrors, UI/material diagnostics, route-return/image diagnostics, or CI/artifact maintenance. No new Phase 2/Phase 3 engine or shared-system work package was found in this remainder.
+- This is a branch-name and branch-delta classification, not a claim that every historical diagnostic experiment was re-run or fully re-reviewed. No diagnostic tests were repeated.
+- Stage C remains **IN PROGRESS**. The full branch census is now cross-referenced by name, but the comprehensive inventory source review remains 85%; this is insufficient to pass the no-omission gate.
+- No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR action, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
