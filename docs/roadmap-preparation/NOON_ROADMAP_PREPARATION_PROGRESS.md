@@ -629,3 +629,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Limits:** This is an eight-family bounded tranche, not a claim that every non-E1 branch/commit delta has now received full semantic review. No CI, tests, builds, APKs, device checks, PR actions, merges, implementation, level allocation, phase transition, Core closure or Command & History unhold occurred.
 - **Outputs:** Updated this progress log and `EXISTING_PHASE_SCOPE_EXTRACTION.md` §35 only on `docs/roadmap-preparation-package`.
 - **Next permitted action:** Continue the remaining non-E1 branch/commit semantic reconciliation and provenance checks within Stage C, without reopening settled investigations or expanding implementation scope.
+
+
+## Round 043 — Owner instruction: frozen production baseline and tested APK (2026-12-25)
+
+- **Owner instruction recorded:** The latest successful, owner-approved production run is Run #1967. Its resulting APK is the version the owner has tested on the phone.
+- **Frozen production reference:** branch `feature/purple-template-programmatic`; commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`; Run #1967.
+- **Mandatory continuity rule:** Treat this commit and its phone-tested APK as the fixed production baseline/reference when continuing project work, comparing candidate changes, or needing a known-good return point. Do not silently replace it with a later run, branch head, diagnostic build, or documentation-branch state.
+- **Change boundary:** Replacing/updating this production reference requires the owner's explicit approval. Stage C documentation work does not authorize a new build, APK, device test, source change, merge, or movement of the frozen branch.
+- **Evidence classification:** Owner-confirmed baseline and phone-test status. This entry records the owner's instruction; it does not independently revalidate the historical CI run or APK artifact in this round.
+- **Scope:** Updated this progress log only on `docs/roadmap-preparation-package`. No changes to source code, tests, CI, build, APK, device state, V5, source roadmaps, functional contracts, frozen production branch, or other branches.
+- **Stage gate:** C remains IN PROGRESS; this baseline instruction does not close C or authorize Stage D.
+- **Next permitted action:** Continue the approved Stage C source/inventory reconciliation while preserving Run #1967 and its tested APK as the fixed known-good production reference.
