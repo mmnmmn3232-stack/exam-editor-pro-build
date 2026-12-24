@@ -907,3 +907,34 @@ The functional register's source audit describes the current production import p
 - Branch `exception/document-core-g3-unblock-2026-12-02`: head `2d8031babb045acb15ce58fdf50975f7f4a4eba8`, 918 ahead / 251 behind main; PR #22 OPEN / DRAFT / UNMERGED with base `g3-closeout-work-2026-12-01`; no Actions run found. It contains the exceptional scope document and related Core evidence material, but no accepted implementation/closure evidence.
 
 **Disposition:** keep the exceptional G3 work as an explicitly bounded, owner-authorized Phase 2 blocker-resolution track. The successful Run #934 and open draft PR #22 do not close Core or G3. Do not treat a PR merged into another feature branch as current-main integration; do not start CH implementation or Phase 3 from these artifacts without the required Core closure evidence and separate authorization.
+
+
+## 28. Round 034 addendum — owner-approved E1 Workspace production scope and phase boundary (2026-12-24)
+
+### 28.1 Owner-approved scope documents
+
+- `E1_WORKSPACE_SCOPE_AMENDMENT.md` on `feature/e1-workspace-clean`, blob SHA `f159aa22ac84b1359a9279a5dc287278f9673984`, 207 lines; header status: OWNER-APPROVED REQUIREMENTS; IMPLEMENTATION NOT STARTED.
+- `E1_WORKSPACE_INTERACTION_CONTRACT.md` on the same branch, blob SHA `c94580fb2cea62d4e0e9f7a8b461e28f40a8d47`, 214 lines; header status: OWNER-APPROVED DESIGN CONTRACT; IMPLEMENTATION NOT STARTED. It explicitly supplements the scope amendment and does not supersede the Phase 2 minimum-E1 boundary or the approved Phase 2/Phase 3 roadmaps.
+- The scope amendment is a product/interaction requirement, not evidence of implementation or acceptance.
+
+### 28.2 Required production E1 Workspace scope
+
+- Add a third action on the exam home page between Question Management and Paper Formatting: Workspace. Preserve the existing outer/home page layout and visual identity; do not alter the official exam-paper template.
+- Workspace camera: zoom/pan, Fit to Page, Fit to Width, Reset, stable focal zoom, finite page bounds, explicit zoom limits and pan clamping. Camera state is transient and must not mutate canonical document geometry.
+- Question container is layout-managed and not manually draggable/resizable. Only eligible inner content elements may be moved/resized; each has immutable owning-question identity and must stay within the questions-region and owning-question boundaries with deterministic collision/non-overlap behavior.
+- Question reordering is a separate Question Management operation. A question moves atomically with text, attachments/images, matrices/tables, marks and metadata; numbering and totals are derived and must survive save/close/reopen.
+- Header, grade grid and footer are fixed, non-selectable regions. Inner content is restricted to the questions region and its owning question; preview and final commit both validate boundaries.
+- Gallery import uses Android Photo Picker with multi-select and no broad storage permission solely for import; camera capture is a separate flow. Each image is an independent question-owned image element referencing an E6-managed asset, initially locked, with explicit edit mode and confirm/cancel/re-lock behavior. No destructive editing of source bytes, crop/filter/annotation or composite grouping is authorized.
+- E1 owns workspace camera/presentation, element selection/hit-testing/gesture routing and validated placement/move/resize. E6 owns image acquisition adapters, asset IDs, validation, durable storage, metadata, references, backup/restore and cleanup. E7/question identity owns stable target-question and atomic question-reorder semantics. PDF & Print consumes managed asset references.
+
+### 28.3 Phase boundary
+
+The owner-approved scope amendment and interaction contract explicitly state that these are full production E1/E6 requirements. They do **not** expand the Phase 2 minimum-E1 implementation or move E6 production asset lifecycle into Phase 2. Phase 2 remains bounded by the minimum-E1 contract and E6 research/contracts/PoCs. Full workspace production interaction and gallery/camera asset lifecycle remain Phase 3 work after the approved prerequisites and phase gate.
+
+### 28.4 Branch and evidence state
+
+- Branch `feature/e1-workspace-clean`: head `1bd7f06536edd456a2bfc0148328fd9c1c8859bb`; no PR and no Actions run. It is 230 ahead / 2,034 behind the frozen production baseline 217a9cb. The branch contains the scope/interaction/coordinate/internal-element contracts and editor/home/template code changes, but the approved documents themselves say implementation is not started; no feature acceptance may be inferred.
+- Branch `work/e1-three-tracks-clean`: head `d6f0f6ce79f9c86ece6f0fc44f19d8103a290c43`; PR #1 is closed/merged into main (2026-11-26), exact Run #15 / 45679633373 SUCCESS. Relative to the frozen production baseline it is 186 ahead / 2,034 behind; this is an old branch/PR history, not evidence that the owner-approved full Workspace contract is implemented and accepted on the frozen baseline.
+- Branches `feature/e1-camera-system-acceptance` and `feature/e1-safe-area-grades` are separate old variants, with no PR/CI found. Their source changes do not override the later owner-approved scope amendment or minimum-E1 boundary.
+
+**Disposition:** include the E1 Workspace as an owner-approved full-production E1 work package with explicit E1/E6/E7/PDF&Print boundaries. Keep it outside Phase 2 minimum delivery and paused under the current UI-first sequencing until the Central Theme work reaches its required gate. The approved requirement does not authorize implementation or merge now.
