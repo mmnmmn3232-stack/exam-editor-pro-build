@@ -15,7 +15,7 @@
 
 ## Authorization and boundaries
 - Methodology status: Approved.
-- Current authorization: Phase A only.
+- Current authorization: Phase B analysis only, subject to the Round 004 V5 handling constraint. No roadmap construction, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
 - No authorization is granted to build or edit the roadmap, assign final phase distribution, approve Phase 4, or begin implementation.
 - No code, tests, CI, build, APK, or device changes are permitted within this preparation workflow.
 - Do not merge branches or alter the base branch.
