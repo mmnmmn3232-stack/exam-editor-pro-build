@@ -1103,3 +1103,19 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. Neither audit register, E3/E5 specification, inventory, image workflow, source, test, CI, methodology, V5, PR, branch ref, build, APK, device state nor frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Complete the remaining non-E5 content/provenance crosswalk for docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md. Its E5-specific entries were already adjudicated in Rounds 060–061; do not repeat that work.
+
+
+## Round 073 — Full semantic disposition of PROJECT_HANDOFF_AND_AUDIT_REGISTER.md Build/Legacy main delta (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round completes the remaining non-E5 semantic reconciliation for the second Round 058 shared documentation path.
+- **Exact source pins:** Build main blob 4ef505a95c973bac4e799b5fc04a46b5c02d6bba (1,019 lines); Legacy main blob 7d8e54fddf0ba63b907ce2897ce9527a557eb6fe (961 lines). Exact line-set comparison found 44 Build-only lines and one Legacy-only repository-identity line.
+- **Build-only content groups and crosswalk:**
+  1. The 2026-11-25 repository-authority/migration note states Build is the active working repository and Legacy is reference/backup only, and records a roadmap-copy hash. This aligns with the established repository guardrails and Round 056's verified Build source/main ↔ Legacy main identity; it does not authorize changes to Legacy or merge histories.
+  2. The 2026-11-29 E3 audit note records the mathematical editor, symbolic/linear-algebra core and rendering split; D levels; calculus deferral; CAS evaluation deferral; and Phase 2 versus Phase 3 boundaries. These are cross-referenced to existing INV-NEW-082/083/140 and the detailed E3 source section reconciled in Round 072.
+  3. The 2026-11-29 E5 six-domain scope and maturity-allocation notes are historical records of the former C1–C6 model. Round 060's current owner decision and INV-NEW-015 control current release-one planning at C1–C4/F1–F4.
+  4. The 2026-12-05 disabled image-action placeholder note is a branch-local status snapshot for fix/question-reflow-grade-grid-drag-drop. The branch family was already reviewed as an alternate historical branch; the note says the action is disabled and the cited CI run was still in progress at that time. It does not establish image insertion, current-main integration or Run #1967 acceptance.
+- **Disposition:** All 44 Build-only lines are accounted for within these four groups. The path is reconciled for the Build-main/Legacy-main delta. No new product requirement or duplicate INV/SRC identifier is introduced.
+- **Evidence boundary:** Documentation and existing crosswalk reconciliation only. No branch/commit/CI re-execution, image workflow test, build, APK, device, PDF or print verification was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. Neither handoff register, roadmap, inventory, E3/E5 specification, image workflow, source, tests, CI, methodology, V5, PR, branch ref, build, APK, device state nor frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** The 13 shared differing paths from Round 058 are now semantically reconciled, with no new source identifiers or requirements added. Proceed to the seven Build-main-only paths, beginning with .github/workflows/runner-diagnostic.yml, and reconcile each against existing workflow/diagnostic evidence without running it.
