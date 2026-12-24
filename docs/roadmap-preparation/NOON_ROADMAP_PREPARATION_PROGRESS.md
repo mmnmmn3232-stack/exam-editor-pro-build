@@ -901,3 +901,20 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction document, methodology, V5, functional audit register, source, tests, workflows, PR, branch ref, build, APK, device state or frozen production baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. Existing R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain unchanged pending denominator and remaining-source reconciliation.
 - **Next permitted action:** Reconcile the 13 shared differing paths and seven Build-only paths against the existing source/decision inventory, one bounded group at a time, without re-reviewing already settled content or treating path differences as new requirements.
+
+
+## Round 059 — Build/Legacy main Flutter CI workflow delta reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one bounded path from the Round 058 Build-main/Legacy-main differing-path list.
+- **Exact current file pins:**
+  - Build `main`, commit `87141e2c6b0577862641814f5d233117b529d7ed`: `.github/workflows/flutter-ci.yml`, blob `6ac1c4294d3d011609c33ce10731be687ebbae3d`.
+  - Legacy `main`, commit `c19c812240860829660ee26c32b1469bb970260c`: `.github/workflows/flutter-ci.yml`, blob `1aadb6703552af335dbb813f37ee58be86cdf75d`.
+- **Content reconciliation:** The workflow triggers, Flutter setup, Android scaffold/compile-SDK/display-name steps, dependency resolution, Analyze, Test and APK build are identical. The only content delta is the APK artifact-upload stanza:
+  - Legacy retains an `Upload APK` step guarded by `if: false`, with the comment that it is temporarily disabled.
+  - Build removes that step and replaces it with comments stating that artifact upload is intentionally disabled to prevent Actions storage growth and may be re-enabled only after explicit approval for a release APK.
+- **Provenance:** Build file history identifies commit `57975bf9dcd7a58d2402280b8b57c7348573c7c5` (message: `Disable automatic APK artifact upload`, parent `51ee6da91a6ca89da959ed16facb55f44c550aa8`) as the Build-side change. Its exact commit diff modifies only this workflow: two comment lines added and six upload-step lines removed. The Legacy file history does not contain this Build-only commit; its latest listed path change remains `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058`.
+- **Disposition:** Reconciled as a CI/artifact-retention policy delta, not a new editor feature or user-facing requirement. Both current main workflows have APK artifact upload disabled; Build expresses the restriction by removing the step and documenting explicit release approval as the re-enable condition. Existing inventory references SRC-NEW-158/159 cover related workflow variants, but this exact main-to-main provenance comparison creates no new INV/SRC item in this preparation round. No inference is made about successful CI execution or APK acceptance from this file comparison.
+- **No-repeat check:** Prior Round 024 and existing workflow source records already discuss Flutter CI changes on the Central Theme/working branches. This round adds only the exact Build-main versus Legacy-main content and commit-provenance reconciliation; it does not count the earlier branch review again.
+- **Change boundary:** This progress log only. No inventory, extraction document, methodology, V5, functional audit register, repository source/workflow, tests, PR, branch ref, build, APK, device state or frozen production baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Before selecting the next candidate, check whether `docs/project/PROJECT_AUDIT_REGISTER.md` has already been semantically reconciled in earlier rounds/inventory. If already covered, do not repeat it; move to the next uncovered Round 058 path. Continue one bounded path group at a time.
