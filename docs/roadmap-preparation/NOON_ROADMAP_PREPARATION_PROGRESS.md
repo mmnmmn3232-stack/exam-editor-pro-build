@@ -515,3 +515,12 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Branch evidence:** `feature/e1-workspace-clean` head `1bd7f06536edd456a2bfc0148328fd9c1c8859bb`, no PR/CI; 230 ahead / 2,034 behind frozen baseline. `work/e1-three-tracks-clean` PR #1 merged to main and Run #15 passed, but branch is 186 ahead / 2,034 behind frozen baseline; it is historical, not current acceptance. Other E1 camera/safe-area variants have no PR/CI.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §28; current blob SHA `a546e102cb8ef6624d9237a10cfb34992a76bdcb`.
 - **Scope compliance:** read-only source/branch/PR/CI review; no implementation, branch merge, code, tests, CI run, build, APK, device, schema/API or production change.
+
+
+## Round 035 — User-directed Settings and bottom-navigation constraints (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; UI requirements are captured as current product constraints without phase reassignment.
+- **Requirements recorded:** Settings is a primary bottom-navigation destination with nav bar visible; Complaints/Feedback remains between Home and Settings; Settings must not duplicate controls owned by Paper Formatting, Question Management or Editor; future engine/system settings may be non-operative placeholders without implying implementation; One UI 8 is the design inspiration while preserving NOON's current visual identity and protected exam/PDF/print surfaces.
+- **Boundary:** these are UI/product constraints for the Central Theme UX/accessibility review and later package mapping. They do not authorize implementation before the Central Theme gate and explicit batch approval; they do not change engine/system ownership or formal Phase 2/3 allocation.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.7; current blob SHA `edcebffcb14831f0b64f91c5be43775774246d27`.
+- **Scope compliance:** documentation-only; no source/UI/asset/font/CI/test/build/APK/device/merge or production change.
