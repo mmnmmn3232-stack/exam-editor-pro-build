@@ -32,7 +32,7 @@
 | Stage | Status | Notes |
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
-| B — Analysis of governing references | Authorized to begin | Use V5 as user-approved architecture; do not conduct a fresh end-to-end review. Flag any specific decision that demonstrably requires correction and stop for user direction before resolving or applying it. |
+| B — Analysis of governing references | Paused at initial checkpoint — user direction required | A document-authority/status inconsistency was found: V5 still labels the architecture and multiple decision records as pending final approval, while the user has now approved V5. No architectural rule has been changed; see Round 005. |
 | C–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
@@ -130,3 +130,19 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Phase B authorization:** Begin the Architecture & Functional Reference Analysis within the approved methodology and the constraints above. Do not proceed to Phase C until Phase B is complete and its gate is presented for user review.
 - **Scope unchanged:** No roadmap construction or final phase distribution; no implementation, code, tests, CI, build, APK, device operations, branch merge, base-branch change, or methodology edit.
 - **Next permitted action:** Conduct Phase B analysis using the approved V5 reference and the functional audit register. Stop and consult the user immediately if a specific V5 decision requiring correction is identified.
+
+
+## Round 005 — Phase B initial authority checkpoint (2026-12-24)
+
+- **Scope performed:** Began the Phase B reference analysis using the exact governing-source refs recorded in Round 003. This was a bounded initial checkpoint, not a comprehensive re-review of V5. No Phase C work was performed.
+- **Sources re-identified:**
+  - V5: `fix/v5-master-architecture-review:docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md`; blob SHA `cabce9176060b4799c65f2238844fc544d2251cb`.
+  - Functional audit register: `phase-2-engine-map:docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`; blob SHA `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+- **Verified functional baseline:** The functional register identifies E1–E4 as READY specification baselines, E5–E7 as CLOSED functional/specification audits, and all five shared-system bounded audits as CLOSED. It explicitly separates those states from implementation, technical conformance, runtime evidence and production acceptance. Its owner-approved classification defines exactly seven engines and five shared systems; Page Flow is one of the five shared systems, not an eighth engine.
+- **Initial cross-reference check:** V5's seven-engine/five-shared-system structure matches the owner-approved classification in functional-register §18. The functional register's audit status distinctions do not, by themselves, contradict V5's architecture ownership model; they describe audit/implementation maturity separately.
+- **Issue requiring user direction — approval-status wording, not yet a substantive architectural correction:** V5 still contains explicit pending-final-approval wording in §2 heading (line 46), §23.1 and its concluding paragraph (lines 3698–3739), Appendix G.1 decision statuses and status note (lines 4145–4170), and Appendix H.3 (lines 4277 onward). The user has now explicitly stated that V5 is approved. The file's status wording therefore conflicts with the user's current approval, even though the architecture document's substantive structure may still be used as approved by the user.
+- **Evidence boundary:** This is a verified document-status/provenance inconsistency. It is not yet evidence that any specific technical or architectural decision is wrong. No decision was silently changed, and no edit was made to V5.
+- **Stop rule applied:** Phase B is paused at this point. No further reconciliation or downstream inference will be made until the user determines how the V5 approval-status wording should be treated.
+- **User decision required:** Should the explicit approval you gave in this conversation supersede the stale pending-approval wording without editing V5, or do you want a narrowly scoped documentation correction to V5's approval-status labels/notes? No V5 edit will be made without your direction.
+- **Gate assessment:** **PAUSED — user direction required.** Phase B is not complete; Phase C remains blocked.
+- **Scope compliance:** No code, tests, CI, build, APK, device work, branch merge, base-branch change, or methodology edit. V5 was not modified.
