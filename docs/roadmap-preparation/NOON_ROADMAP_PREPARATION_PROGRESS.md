@@ -563,3 +563,12 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Other branch classification:** letter-spacing source capture is E2 diagnostic-only; image lifecycle/route-return branches are transient rendering/navigation diagnostics, not E6 managed-asset lifecycle scope; CI/artifact branches are workflow/maintenance work; UI-only refs remain in the separately approved Central Theme stream. PR #21 on the CI-isolation branch remains OPEN/DRAFT/UNMERGED and is not treated as E6 contract approval.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §31.
 - **Scope compliance:** read-only source/branch/PR/CI inspection; only the two preparation documents were updated. No code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR action, merge or production change.
+
+
+## Round 039 — historical UI/theme branches and current sequencing boundary (2026-12-25)
+
+- **Stage status:** C remains IN PROGRESS; no-omission gate remains open.
+- **UI/theme refs inspected:** `experiment/replay-batch-1` (2 ahead / 193 behind; Home/Settings/theme changes; no PR/CI); `work/material-ui-batch-3` (10 ahead / 151 behind; small UI/tool changes; no PR/CI); `prototype/initial-version-ui-fixes` (243 ahead / 2,034 behind; broad historical prototype; exact Run #1389 / `47386600088` CANCELLED; no PR); `restore/exam-language-dialog-from-run-1306` (one-file Home dialog change; PR #27 CLOSED / UNMERGED, no CI); and `design/noon-home-screen` (0 ahead / 348 behind; no diff).
+- **Disposition:** these are UI/theme/navigation candidates, not additional engine/shared-system work packages. Keep them inside the approved Central Theme/UI-first stream; do not merge or cherry-pick them during Stage C. The approved Material UI batches 1–5 remain governed by their separate tracker; this old branch does not reopen them.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §32.
+- **Scope compliance:** read-only branch/compare/PR/CI inspection; only the two preparation documents were updated. No code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR action, merge or production change.
