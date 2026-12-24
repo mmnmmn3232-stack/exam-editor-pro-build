@@ -15,7 +15,7 @@
 
 ## Authorization and boundaries
 - Methodology status: Approved.
-- Current authorization: Phase B is complete. Phase C is not authorized until the user reviews and explicitly approves the Phase B gate. No roadmap construction, final phase distribution, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
+- Current authorization: Phase B was explicitly approved by the user on 2026-12-24; Phase C is IN PROGRESS. Phase D–J remain blocked pending their preceding gates. No final roadmap construction or phase distribution, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
 - No authorization is granted to build or edit the roadmap, assign final phase distribution, approve Phase 4, or begin implementation.
 - No code, tests, CI, build, APK, or device changes are permitted within this preparation workflow.
 - Do not merge branches or alter the base branch.
@@ -32,11 +32,12 @@
 | Stage | Status | Notes |
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
-| B — Analysis of governing references | COMPLETE — Pass with documented open carry-forwards; awaiting user gate review | Architecture & Functional Reference Analysis created. Seven-engine/five-system ownership, maturity, dependency and evidence boundaries reconciled; no substantive V5 correction identified in this bounded analysis. See Round 007. |
-| C–J | Not started | Blocked until preceding stage gates are completed and approved. |
+| B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
+| C — Existing Phase Scope Extraction | IN PROGRESS — user approved B on 2026-12-24 | Extract all existing Phase 2 and Phase 3 work, gates, decisions, constraints and implementation states with exact source locations; preserve historical sequencing without treating it as binding. See Round 008. |
+| D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
-**Phase B is complete and awaiting the user's gate review.** Phase A remains approved for continuation with the documented environment exception: no local `git fetch` was performed or claimed. V5 is user-approved; any wording inside it stating that it is pending approval or not approved is historical only. V5 remains unchanged. The Phase B analysis artifact and findings are recorded in Round 007. Phase C is not authorized and remains blocked until the user reviews and explicitly approves the Phase B gate.
+**Phase B was explicitly approved by the user after presentation of Round 007. Phase C is now IN PROGRESS.** Phase A remains approved for continuation with the documented environment exception: no local `git fetch` was performed or claimed. V5 is user-approved; any wording inside it stating that it is pending approval or not approved is historical only. V5 remains unchanged. Phase C is limited to extracting and verifying the existing Phase 2 and Phase 3 scope under the approved methodology. Phase D and later stages remain blocked until the Phase C gate is completed and presented for user review.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -178,3 +179,19 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Supporting-source needs recorded:** Specialist cross-boundary ledger, three-level audit plan, Document Core definition/adjudication records, Command & History/Persistence/Page Flow/PDF & Print execution plans, E6 source research and E2 research are identified for targeted later use where detailed traceability or evidence is required. Their contents were not inferred from filenames.
 - **Gate:** **PHASE B COMPLETE — PASS WITH DOCUMENTED OPEN CARRY-FORWARDS; AWAITING USER REVIEW.** Phase C remains blocked until explicit user approval.
 - **Scope compliance:** No V5 edit, functional-register edit, methodology edit, roadmap construction, phase distribution, code/test/CI/build/APK/device work, merge, or base-branch mutation.
+
+
+## Round 008 — User approval of Phase B and opening Phase C (2026-12-24)
+
+- **User decision:** The user explicitly approved the Phase B Architecture & Functional Reference Analysis presented in Round 007.
+- **Phase B gate:** APPROVED. The documented result remains PASS WITH DOCUMENTED OPEN CARRY-FORWARDS; approval accepts the analysis and does not close the underlying technical/evidence gaps.
+- **Phase C authorization:** OPENED / IN PROGRESS under the approved methodology. No authorization is implied for Phase D or later stages.
+- **Phase C required work:** Read the existing Phase 2 and Phase 3 roadmap/scope sources; extract all work items, entry/exit/acceptance gates, decisions and constraints; identify duplicates, overlaps and gaps; record completed, blocked and unresolved items; preserve source history without treating old phase ordering as binding; cite exact source path and location; verify claimed implementation status against available evidence using the five methodology states.
+- **Initial controlling scope sources identified for inspection:**
+  - `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` on `phase-2-engine-map`, blob SHA `561d3886b851bf27df75300a8cf23fc81b6f763a`.
+  - `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` on `phase-2-engine-map`, blob SHA `2a0729819c912e8411d0473b2c5a0de59b67e438`.
+  - `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` on `phase-2-engine-map`, blob SHA `72104d7db78a3a85293ac8401b9063de4c817ab8`.
+  - `docs/architecture/PHASE-2_3_COMPREHENSIVE_DECISION_FEATURE_INVENTORY.md` on `phase-2-engine-map`, blob SHA `bd77d0f13f2d37a63444d23ced0c84528b096ec6`; this source labels itself OPEN / inventory in progress and explicitly requires both repositories, so its completeness cannot be presumed.
+- **Important source caveat:** The four sources above are an initial verified set, not yet a declaration that all historical Phase 2/3 scope sources have been found. Phase C must identify additional authoritative or supporting scope records and the inventory's stated legacy-repository coverage requirement before claiming completeness.
+- **Phase C status:** IN PROGRESS. No extraction artifact is declared complete yet. Phase D remains blocked.
+- **Scope compliance:** No V5, functional register, methodology, code, tests, CI, build, APK, device, merge, or base-branch changes. No final roadmap or phase redistribution was created.
