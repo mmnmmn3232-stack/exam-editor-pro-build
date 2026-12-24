@@ -54,17 +54,32 @@ Do not overwrite historical round entries. Append new entries and update the sta
 
 
 
-## Visual progress indicators — Phase C (as of Round 050)
+## Phase C — Remaining inventory grouped progress map (as of Round 051)
 
-| Phase C workstream | Progress | Status / interpretation |
-|---|---:|---|
-| C inventory work already covered | **85%** | `████████▌░` — recorded cumulative inventory progress at the last verified inventory snapshot: 322 unique INV records / 294 SRC identifiers. This is not a claim that Phase C as a whole is 85% complete. |
-| Remaining Phase C inventory not yet reached/reviewed | **0%** | `░░░░░░░░░░` — **لم يبدأ**. This explicitly marks the outstanding inventory tranche that has not yet been reached; it is not counted as completed work. |
-| Phase C no-omission gate | **OPEN** | Not passed. Phase C cannot close until all required source/scope coverage and reconciliation evidence is complete and presented for user approval. |
-| Phase D and later | **0%** | **لم يبدأ** — blocked pending the Phase C gate. |
+The remaining inventory is divided according to the ten original workstreams R0–R9 defined in §6 and §10 of the Comprehensive Decision & Feature Inventory. Each group below states its scope, what remains, and the latest evidence-based progress status.
 
-- **Percentage boundary:** The 85% figure is the last recorded cumulative inventory estimate, not a newly recalculated value in this round. The 0% / **لم يبدأ** indicator applies only to the remaining Phase C inventory tranche that has not yet been reached. It must not be read as the entire Phase C being at 0%, nor as a claim that the remaining work has been exhaustively enumerated.
-- **No-omission caution:** Do not derive an exact remaining item count by subtracting 85% from the recorded inventory totals; the percentage and totals are not a verified one-to-one denominator. Recalculate only after the inventory's complete source universe and counting rules are established.
+| Group | Inventory workstream | Progress line | Recorded progress | Remaining work to close the group |
+|---|---|---|---:|---|
+| G1 | R0 — Repository identities, refs, baseline commits and source map | `█████████░` | **91%** | Close the remaining source/repository reconciliation: confirm any residual branch/tree/source coverage gaps and record inaccessible or unreviewed refs. The current 101 Build / 35 Legacy branch-name census is recorded, but census alone is not semantic review of every delta. |
+| G2 | R1 — Legacy documentation and requirements | `█████████▉` | **99%** | Complete the final source-omission check and ensure every relevant legacy decision/requirement retains exact traceability and a disposition. |
+| G3 | R2 — Legacy implementation, assets, tests, history and branches | `█████████▉` | **99%** | Complete the remaining branch-tree/source-pin review and close any unresolved legacy implementation/evidence provenance gaps. |
+| G4 | R3 — Build-repository roadmap, requirements and global architecture | `PARTIAL — percentage not established` | **PARTIAL** | Finish cross-source reconciliation of current Phase 2/3 scope, roadmap variants, gates, owner decisions, and the explicit E1–E7/five-system Phase 3 traceability gap. |
+| G5 | R4 — E1–E7 engine specifications, research, decisions and PoCs | `PARTIAL — percentage not established` | **PARTIAL** | Finish the remaining engine-source and branch-evidence checks; ensure each engine item is traceable to its controlling specification/decision and that PoC, authored-test, executed-test and acceptance evidence remain distinct. |
+| G6 | R5 — Five shared systems and cross-boundary/integration records | `PARTIAL — percentage not established` | **PARTIAL** | Complete remaining source and cross-boundary reconciliation for Document Core, Command & History, Persistence, Page Flow and PDF & Print; preserve the already-settled ownership boundaries and technical evidence gaps. |
+| G7 | R6 — Feature requests, reference-derived capabilities, UI/template, curriculum, PDF/print, migration and deferred packages | `PARTIAL — percentage not established` | **PARTIAL** | Finish the remaining feature/source omission sweep and reconcile each relevant package, deferred item, migration requirement and owner decision to its canonical inventory disposition. |
+| G8 | R7 — Build-repository source, tests, workflows, branches, commits and implementation evidence | `PARTIAL — percentage not established` | **PARTIAL** | Continue the remaining non-E1 branch/commit semantic review and exact-source provenance checks. The completed bounded branch families and diagnostic classifications are not evidence that every remaining delta has been reviewed. |
+| G9 | R8 — Duplicate, supersession, conflict, omission and phase-assignment reconciliation | `PARTIAL — percentage not established` | **PARTIAL** | Complete final semantic adjudication across the full inventory: duplicates, superseded records, unresolved conflicts, unexplained omissions and incorrect/unresolved phase relations. |
+| G10 | R9 — Dual-repository and all-known-decision-record completeness verdict | `PARTIAL — percentage not established` | **PARTIAL** | Perform the final completeness check against both repositories and all known project decision records; issue the no-omission verdict only when the evidence supports it. |
+
+### How to read these progress lines
+
+- R0 = 91%, R1 = 99% and R2 = 99% are the latest explicit numerical values in the inventory. They are carried forward, not recalculated in Round 051.
+- R3–R9 have documented substantive audit work but are marked PARTIAL. Their source does not provide defensible numerical percentages; no percentage is invented here.
+- A PARTIAL group is **not** “لم يبدأ”. It means work/evidence exists, but the group's stated closure checks remain outstanding.
+- The remaining tasks listed above are the outstanding work packages within Phase C. They are not a claim that every individual source or remaining item has already been enumerated.
+- The 85% overall figure and 322 unique INV / 294 SRC identifiers remain the last recorded cumulative snapshot. They are not converted into a remaining-item count because the inventory does not establish a verified denominator linking that percentage to those totals.
+- Phase C remains IN PROGRESS and its no-omission gate remains OPEN. Phase D is not authorized.
+
 
 ## Round 001 — Phase A: Source & workspace verification (2026-12-24)
 
@@ -771,3 +786,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Evidence boundary:** The 85% figure and 322 unique INV / 294 SRC counts are carried forward from the last recorded inventory snapshot; this round did not recalculate them or claim a precise remaining item count. The 0% indicator means that the not-yet-reached tranche has not started, not that all remaining Phase C work has been fully enumerated.
 - **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN. Phase D remains not started and blocked.
 - **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction, methodology, V5, source, code, tests, CI, build, APK, device state, frozen production branch or Run #1967 was changed.
+
+
+## Round 051 — Phase C remaining inventory grouped into R0–R9 workstreams (2026-12-25)
+
+- **User request:** Divide the remaining Phase C inventory into groups and show a progress line for each group.
+- **Grouping basis:** Used the inventory's original ten workstreams R0–R9 (§6 and §10), not a newly invented domain taxonomy. The map identifies each workstream's remaining closure work.
+- **Numerical progress:** Retained only the explicitly recorded R0 91%, R1 99% and R2 99%. R3–R9 remain PARTIAL with no defensible numeric percentages in the source; they are deliberately shown as PARTIAL rather than assigned fabricated values or mislabeled 0% / “لم يبدأ”.
+- **Cumulative boundary:** The last recorded 85% / 322 INV / 294 SRC snapshot is preserved without recalculation or an inferred remaining-item count.
+- **Gate:** Phase C remains IN PROGRESS; the no-omission gate remains OPEN; Phase D remains blocked.
+- **Change boundary:** Updated this progress log only on `docs/roadmap-preparation-package`. No inventory, extraction, methodology, V5, source roadmap, code, tests, CI, build, APK, device state, frozen production branch or Run #1967 was changed.
