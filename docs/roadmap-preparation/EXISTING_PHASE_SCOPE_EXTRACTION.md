@@ -376,3 +376,13 @@ The section and line ranges below are the precise source locations used for the 
 | Unapproved V0.3 comprehensive roadmap candidate and its Legacy Feature Parity cancellation statement | NOON_PHASE_2_TO_4_COMPREHENSIVE_EXECUTION_ROADMAP.md §§1–10, lines 1–288; continuous controls/state, lines 446–475; Round 30, lines 2600–2660 |
 
 **Location-control note:** the source ranges above identify the exact scope sections; the detailed owner/technical acceptance matrices remain in their specialist records and are not duplicated here. This index does not promote historical or unapproved documents to governing authority.
+
+
+## 11. Round 012 addendum — Legacy Feature Parity approval-status check (2026-12-24)
+
+The apparent conflict between the current Build Phase 3 roadmap (which retains Legacy Checkpoint Level 2 parity/teacher acceptance) and the unapproved V0.3 draft (which says Legacy Feature Parity is cancelled) was checked against available prior user-conversation context.
+
+- No explicit Project Owner approval to cancel Legacy Feature Parity was found in the retrieved prior context.
+- The retrieved prior context identifies the 2026-12-14 approval as a Route Snapshotting rollback/production-fix decision, not a Phase 3 or Legacy Feature Parity scope decision.
+- Therefore the V0.3 cancellation statement remains unapproved and does not supersede the current Build Phase 3 roadmap. Legacy Checkpoint Level 2 remains in the extracted current Phase 3 scope unless the Project Owner explicitly changes it.
+- This is a bounded retrieval result, not proof that no such decision could exist anywhere outside the retrieved context. If the Project Owner later supplies an explicit contrary decision, record its exact date and wording before changing the scope status.
