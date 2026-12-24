@@ -1049,3 +1049,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No test, implementation, inventory, requirement, audit register, workflow, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Round 058 differing test path, test/models/exam_document_test.dart, after checking prior progress/inventory coverage and pinning both exact main-branch test blobs.
+
+
+## Round 069 — Build/Legacy main exam_document_test.dart reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one Round 058 shared test path; it records authored test assertions, not execution.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, blob de912cea9bd18df5e72d4fa8e003cd02f5c8e30d; Legacy main commit c19c812240860829660ee26c32b1469bb970260c, blob 9e6694d9c2a3bb12cae648a00c33d8c16da1cce7.
+- **Verified content delta:** Build adds four lines to the model serialization test: it initializes lowerStripQuestionLabel and lowerStripGradeLabel with non-default Arabic values and asserts both survive ExamDocument serialization/deserialization. No other line-set additions/removals were found.
+- **Existing inventory crosswalk:** SRC-NEW-042 pins the Build-main model that introduced these persisted settings fields; INV-NEW-132 records their current-main presentation use and unresolved conflict with protected blank handwriting regions. The test adds authored round-trip coverage for those two fields only; it does not establish migration from earlier schemas, template authorization, editor workflow acceptance or broader question-grade identity integrity.
+- **Disposition:** This is narrow authored serialization coverage for two settings strings. It does not close the known migration/typed-mark/template conflicts and does not create a new product requirement. No duplicate INV/SRC identifier is introduced.
+- **Evidence boundary:** Test-source inspection only. No test execution, CI, build, APK, runtime, Android, PDF or print verification was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No test, model, inventory, requirements document, audit register, workflow, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Round 058 differing test path, test/question_side_panels_test.dart, after checking prior progress/inventory coverage and pinning both exact main-branch test blobs.
