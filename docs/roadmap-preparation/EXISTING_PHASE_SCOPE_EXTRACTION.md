@@ -853,3 +853,26 @@ These branch records do not supersede the current Persistence/backup contracts o
 | fix/zoom-fit-bounds-centering / PR #28 | PR CLOSED / MERGED into fix/question-reflow-grade-grid-drag-drop on 2026-12-06, not main | Exact-head Runs #1527/#1528 SUCCESS; branch is 1,636 ahead / 251 behind main | Feature-branch-only merge; no current-main integration. |
 
 These branch snapshots add no accepted current-main capability. They remain historical or isolated evidence for bilingual layout, side-panel persistence, header alignment, reflow and zoom-fit. Their source/test presence and any feature-branch CI result must not be promoted to current production acceptance.
+
+
+## 24. Round 030 addendum — PDF import ownership resolved by current functional register (2026-12-24)
+
+### 24.1 Older proposal/source variants
+
+- `architecture/modular-editor-foundation` contains the older MODULAR_EDITOR_ARCHITECTURE.md (blob 024d5a8e7ab9ab6956e44bee5862ec9f3bbc8b07), which listed a standalone PDF module and a separate Export/Print module. It is historical relative to user-approved V5 and the current seven-engine/five-system classification.
+- `docs/pdf-responsibility-transfer-draft` contains PDF_RESPONSIBILITY_TRANSFER_DRAFT.md (blob d90cb71ab564ef08036028bb85508c555b743cee, 345 lines, prepared 2026-11-28). Its own header says “Draft for architectural review — not approved”; it says the PDF-import adapter/capability is unassigned and awaits architectural review. No PR exists for either branch.
+- The draft also relies on PHASE-2_ENGINE_MAP_RESEARCH.md, which identifies itself as a draft research baseline. Neither draft changes the approved V5 taxonomy or the current functional audit register.
+
+### 24.2 Current controlling ownership evidence
+
+The later Unified Functional Audit Register explicitly resolves the import/output boundary:
+
+- §9.2.3, lines 2940–2943: the implemented imported-PDF path copies the source PDF, rasterizes pages to PNG and stores page-image paths in pdf_background elements; PDF selection, parsing, page extraction and rasterization remain PDF & Print responsibilities; the resulting page-image resources are E6-managed; the legacy three-page limit is not an E6 limit.
+- §9.3.1 and §9.3.4, lines 2991–3049: E6 owns stable asset identity/lifecycle and supplies resolved resources; PDF & Print owns PDF import/parsing/rasterization, composition, page geometry, output and printing.
+- §9.11.6 and later PDF & Print reconciliation (including §18.1): technical interface, source-PDF/derived-image relationship, snapshot/revision, resource integrity, renderer and output acceptance remain open where explicitly listed, but the top-level ownership boundary is assigned.
+
+**Current disposition:** PDF import, parsing, page extraction and rasterization are owned by the shared PDF & Print system; E6 owns the lifecycle of generated page-image assets. PDF output/print is also PDF & Print. This does not add an eighth engine and does not leave the top-level import owner unassigned. The unresolved items are detailed contracts, asset provenance/identity, lifecycle, renderer and acceptance evidence—not the top-level owner.
+
+### 24.3 Status and evidence boundary
+
+The functional register's source audit describes the current production import path as source-PDF copy + PNG page rasterization + path-based pdf_background elements. It also records the current export path as raster page captures on fixed A4 with an embedded editable-project attachment; semantic/vector text output, source-page box preservation and physical print fidelity remain unimplemented or unverified. The separate vector-export branch has no PR/CI and is not accepted. The PDF responsibility-transfer draft is not an active authority or a reason to reopen the owner allocation.
