@@ -585,3 +585,20 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Disposition:** no new engine/shared-system work package was found. These refs are historical snapshots, UI diagnostics, route/image diagnostics or CI/artifact maintenance; no diagnostic tests were repeated and no route investigation was reopened.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §33.
 - **Scope compliance:** read-only branch compare/source classification; only the two preparation documents were updated. No code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR action, merge or production change.
+
+
+## Round 041 — Owner decision: first-release long-question pagination (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS.
+- **User decision recorded:** The first release uses the following bounded pagination rule:
+  1. If a question does not fit in the remaining printable area at the bottom of the current page, move the **entire question** to the next page. Do not split it merely to consume the remaining space.
+  2. Split a question only when its full height exceeds the complete printable area of one page.
+  3. When such a split is necessary, make a clean split that respects paragraph boundaries where possible. If an individual paragraph itself exceeds the available page area, split it at a suitable line boundary.
+  4. Preserve the question's identity/number and content order; do not lose or duplicate content.
+- **Release-scope boundary:** This is the practical first-release requirement. Perfection-oriented pagination, rare complex-element cases and advanced typographic optimization are not prerequisites for the first release. Post-release support reports may inform later improvements.
+- **Conflict resolution:** This owner decision supersedes the exploratory recommendation in the preceding discussion to use the remaining space by splitting any question that does not fit there. It also clarifies the required behavior against the unaccepted `fix/core-question-pagination` candidate: that branch's existence and lossless-fragment test do not establish owner acceptance or current production behavior.
+- **Evidence classification:** Owner requirement — confirmed by the user's explicit instruction in this conversation. Implementation status — not verified by this round. No claim is made that the current production code or the isolated candidate implements the complete rule.
+- **Scope:** Record the requirement only. Do not modify V5, functional contracts, source roadmaps, application code, tests, CI, build, APK, device state, branches other than this documentation branch, or production baseline. No implementation or merge is authorized.
+- **Outputs:** Updated this progress log and `EXISTING_PHASE_SCOPE_EXTRACTION.md` §34 on `docs/roadmap-preparation-package`.
+- **Gate:** C remains IN PROGRESS; no-omission gate remains open. This decision resolves the pagination requirement conflict only; it does not close Stage C or authorize Stage D.
+- **Next permitted action:** Continue the already-approved Stage C source/inventory reconciliation without expanding pagination scope or reopening settled investigations.
