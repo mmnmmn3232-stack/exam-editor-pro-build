@@ -1062,3 +1062,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No test, model, inventory, requirements document, audit register, workflow, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Round 058 differing test path, test/question_side_panels_test.dart, after checking prior progress/inventory coverage and pinning both exact main-branch test blobs.
+
+
+## Round 070 — Build/Legacy main question_side_panels_test.dart reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one Round 058 shared test path; authored assertions are not represented as executed evidence.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, blob 30d64c1ee4d366acf7c7a722844b97d2e1415b1a; Legacy main commit c19c812240860829660ee26c32b1469bb970260c, blob 73d799642a3cdfccc665b0af4fe0642fe24a9189.
+- **Verified content delta:** Build adds one test covering grade-capsule wording for Arabic singular, dual and plural values, English singular/plural values, and empty input. The rest of the 230-line Build test file matches the 219-line Legacy test content apart from that added test.
+- **Existing inventory crosswalk:** INV-NEW-126 records the current free-form sideLabelLeft grade source and formatting/total-parsing limitation. INV-NEW-132 and INV-OLD-053 preserve the unresolved protected blank-handwriting-region conflict. SRC-OLD-100 pins a separate Legacy branch test blob; it is not the Build-main test blob reviewed here.
+- **Disposition:** The added test is authored presentation-format coverage for the grade capsule. It does not establish a typed canonical mark model, integer-only input enforcement, protected-template authorization, execution, CI or production acceptance. The main test blob is pinned in this progress record; no new INV identifier is required.
+- **Evidence boundary:** Static test-source comparison only. No test execution, CI, build, APK, device, PDF or print verification was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No test, implementation, inventory, requirement, audit register, workflow, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the remaining Round 058 shared test path, test/widget_test.dart, after checking prior progress/inventory coverage and pinning both exact main-branch test blobs.
