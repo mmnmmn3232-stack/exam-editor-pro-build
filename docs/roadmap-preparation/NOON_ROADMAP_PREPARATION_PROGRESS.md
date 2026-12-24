@@ -602,3 +602,30 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Outputs:** Updated this progress log and `EXISTING_PHASE_SCOPE_EXTRACTION.md` §34 on `docs/roadmap-preparation-package`.
 - **Gate:** C remains IN PROGRESS; no-omission gate remains open. This decision resolves the pagination requirement conflict only; it does not close Stage C or authorize Stage D.
 - **Next permitted action:** Continue the already-approved Stage C source/inventory reconciliation without expanding pagination scope or reopening settled investigations.
+
+
+## Round 042 — non-E1 branch delta and cross-repository source identity tranche (2026-12-25)
+
+- **Stage:** C remains IN PROGRESS; no-omission gate remains open.
+- **Scope:** Eight non-E1 branch families were compared against `phase-2-engine-map` in both Build and Legacy repositories: `feature/automatic-question-pagination`, `feature/legacy-math-symbol-picker`, `feat/automatic-question-numbering-and-side-dividers`, `fix/dynamic-side-panels-audit`, `fix/preserve-side-panels-per-question`, `fix/xml-dependency-resolution`, `feature/rebuild-template-text-layer`, and `feature/vector-a4-template-engine`.
+- **Branch-delta fact:** For each of the eight names, Build and Legacy returned the same path-level changed-file set and the same ahead/behind counts relative to their respective `phase-2-engine-map` refs. These are branch-lineage/path comparisons, not merge or acceptance evidence.
+- **Exact source identity checks:** The following inspected source blobs matched exactly across both repositories:
+  - `feature/automatic-question-pagination/lib/features/editor/question_layout.dart` — `7d6f41fdc2eb3576cd9f5d779e0270456dded05b` (existing SRC-OLD-078).
+  - `feature/legacy-math-symbol-picker/lib/features/editor/math_symbol_picker.dart` — `8c497d6ada084b97a12c49231e0fa29396b2f8e0` (existing SRC-OLD-076); its question-template picker is `891b4b20fbca5de8e74844335e2255e0bed7a8d2` (existing SRC-OLD-077).
+  - `feat/automatic-question-numbering-and-side-dividers/lib/features/editor/question_side_panels.dart` — `798146c2ea7dd669c7f83c6d6044afe305d30a94` (existing SRC-OLD-088).
+  - `fix/dynamic-side-panels-audit/lib/features/editor/question_side_panels.dart` — `8330681ac8ccb951434d9dd87c9b72fb401d353f`; audit document — `595cc0d673f254c92e747fd9305eb1b145a5dce6` (existing SRC-OLD-069 for the document).
+  - `fix/preserve-side-panels-per-question/lib/features/editor/question_side_panels.dart` — `f71e5f46da51e585d6515c2670a31dfd925fd55a`; its test — `366bd46574b5f195f52247e1788eb55ef4c8d32e`.
+  - `fix/xml-dependency-resolution/lib/data/legacy_import_service.dart` — `d1f9eed90a67d7d2ba7394e17ee1c5b7ef3c30d9` (existing SRC-OLD-084).
+  - `feature/rebuild-template-text-layer/lib/widgets/exam_paper_template.dart` — `35cc5b7781766b120d93acf15cf0685675bd94bd`.
+  - `feature/vector-a4-template-engine/docs/rebuild/VECTOR_A4_TEMPLATE_ENGINE.md` — `05f196e3865ccb545ca4bfaaff7c3769ffb57e92` (existing SRC-OLD-081).
+- **Semantic disposition:**
+  - The branch called `automatic-question-pagination` contains a `TextPainter` question-height measurement helper and tests for measurement only; the inspected file does not implement page assignment or question fragmentation. It is not evidence that the approved first-release pagination rule is implemented.
+  - The `fix/preserve-side-panels-per-question` painter coalesces existing visual fragments by `questionGroupId` for side-panel rendering and has tests for fragment display across pages. This is a branch-local presentation helper, not a verified pagination producer and not owner acceptance of arbitrary question splitting.
+  - The other side-panel variants are alternative painters/calibration approaches; they do not establish a production merge or acceptance.
+  - The legacy math symbol/template pickers are UI insertion candidates, not evidence of a production-integrated math engine.
+  - The vector A4 and editable template text-layer branches are competing template/rendering candidates, not approved replacements for the protected template or proof of PDF/print acceptance.
+  - The XML branch is an alternate historical importer dependency/source revision; it does not change the partial-migration classification or establish accepted migration behavior.
+- **Inventory reconciliation:** Existing canonical records/pins were reused where present. No new feature requirement or INV record was justified by this tranche. Newly observed exact blob identities are recorded here as branch provenance only; they are not silently promoted to canonical inventory records or acceptance evidence.
+- **Limits:** This is an eight-family bounded tranche, not a claim that every non-E1 branch/commit delta has now received full semantic review. No CI, tests, builds, APKs, device checks, PR actions, merges, implementation, level allocation, phase transition, Core closure or Command & History unhold occurred.
+- **Outputs:** Updated this progress log and `EXISTING_PHASE_SCOPE_EXTRACTION.md` §35 only on `docs/roadmap-preparation-package`.
+- **Next permitted action:** Continue the remaining non-E1 branch/commit semantic reconciliation and provenance checks within Stage C, without reopening settled investigations or expanding implementation scope.
