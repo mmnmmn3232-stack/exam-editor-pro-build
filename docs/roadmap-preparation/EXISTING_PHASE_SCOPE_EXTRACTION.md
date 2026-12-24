@@ -761,3 +761,41 @@ These are separate layers of work: already-merged wording/layout behavior, later
 - feature/question-formatting-controls: 0 ahead / 286 behind, no diff against current main, no PR/CI.
 
 These branch variants are evidence of historical implementation attempts, not accepted current template/PDF scope. Their exact source and visual/physical output acceptance remain unverified. Do not merge or promote them without a separate scope and ownership review.
+
+
+## 20. Round 023 addendum — approved UI-first workstream and project-phase boundary (2026-12-24)
+
+The later user direction to prioritize UI first is supported by a separate, user-approved Central Theme System workstream. This workstream is current project sequencing context; it is not a reallocation of the historical Phase 2/Phase 3 engine roadmap.
+
+### 20.1 Approved Central Theme System plan
+
+- Plan: docs/architecture/CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md on feature/central-theme-system; blob SHA f22d36f8fa55da938ebc12154ae558eb11572916.
+- Approval/update date: 2026-12-19; plan status says APPROVED FINAL.
+- Reference baseline: commit 217a9cb4169d6d64522e8ecfdbcd16417408a039 / Run #1967.
+- Progress register: docs/architecture/CENTRAL_THEME_SYSTEM_PROGRESS.md; blob SHA 3d67d767c7770b143c6508b751f493a5a3b607a7; 1,073 lines; last updated 2026-12-19.
+- Current status in that register: Central Theme Phase 1 technical audit formally CLOSED on 2026-12-19; Central Theme Phase 2 UX/accessibility audit is IN PROGRESS. Phase 2 includes screen/layout, Arabic/RTL/English, text scaling, SafeArea/insets, system bars/gestures, touch targets, loading/error/focus states, contrast/accessibility and responsive/adaptive behavior.
+- The approved plan's internal Phases 0–8 belong only to the Central Theme workstream. They are not Project Phase 2/Phase 3 labels and must not be conflated with the seven-engine/five-system roadmap.
+- The plan explicitly freezes the seven engines and five shared systems during this work, protects the original bottom navigation, exam template/document layout, printing/PDF, logo/watermark, storage/database and document contracts, and preserves the six allowSnapshotting:false safeguards. It requires explicit user approval before any source-code implementation and before each phase/batch transition.
+- The progress register records 30/30 pages across four supplied PDFs (A-Light, A-Dark, B-Font, C-Display). B-Font has two confirmed P1 UI locations: home hero/card text collision/truncation and cancel-confirmation dialog action-row overflow. Other contrast, reachability, TalkBack/Semantics, hit-target and interactive checks remain open. User-reported device evidence is distinguished from independent measurements.
+
+### 20.2 Current branch and verification evidence
+
+- Work branch: feature/central-theme-system, head 30eea9982a026980f4d8dc1d2cd5e16caf60fe23 (2026-12-19 14:47:27 UTC); no PR found.
+- Its latest commit changed only docs/architecture/CENTRAL_THEME_SYSTEM_PROGRESS.md (Round 024 visual-audit evidence). It did not modify application source.
+- Exact-head Run #2176 / ID 50500855867 completed SUCCESS; Analyze, Test, Build APK and Upload release APK succeeded. Because the head commit is documentation-only, this run is baseline branch CI evidence, not proof that the Central Theme Phase 2 audit findings have been fixed or that a new UI implementation was accepted.
+- The branch is highly divergent from current main (2,125 ahead / 251 behind). No merge or integration is authorized by the approved plan.
+
+### 20.3 Previous Material UI / One UI 8 preparation
+
+- MATERIAL_UI_TARGET_ARCHITECTURE.md on feature/settings-oneui8-batch-2; blob SHA 66623a57d7fe894cda515193c80f2ed41fe7f7ff; user-approved 2026-12-09. It centralizes AppTheme/ExamEditorApp/MaterialApp ownership, theme mode, localization and UI/PDF separation, but explicitly says approval of the design does not itself authorize code changes.
+- MATERIAL_UI_UNIFICATION_TRACKER.md; blob SHA 5a23f83ec280338da4651263d613e10eeae65394; records batches 1–5 closed by user approval on 2026-12-12, successful Run #1884 and user-reported 37/37 phone checklist. The delayed home-image/template appearance remained a separate deferred issue and was not declared fixed by Batch 5.
+- feature/settings-oneui8-batch-2 head d98f8fc9d8e41d1e9e8654ecf70ef4cb1586aa9f has exact-head Run #1951 / ID 49227768136 SUCCESS; no PR found. This is a separate branch-level verification record, not a merge into current main.
+
+### 20.4 Visual-design boundary to preserve
+
+The user's One UI 8 design-inspiration direction and the approved Central Theme plan must be applied together without silently overriding either:
+- One UI 8 is the stated design inspiration for application UI/settings patterns.
+- The approved Central Theme plan identifies the existing Home screen as the visual reference for extracting NOON's current identity, while the central theme remains the sole technical source of truth. It does not authorize redesigning Home or changing protected exam-document/A4/PDF/print surfaces.
+- The practical reconciliation is not to assume that One UI 8 inspiration authorizes replacing the existing NOON visual identity. The exact settings/navigation changes and their fit within the approved protected boundaries remain to be cross-referenced in later preparation stages.
+
+**Disposition:** the current execution priority is UI/central-theme work first; the seven engines and five shared systems remain paused until the approved UI work reaches its required gate. This does not change their formal Phase 2/Phase 3 assignment, does not open Project Phase 3, and does not authorize Phase 4.
