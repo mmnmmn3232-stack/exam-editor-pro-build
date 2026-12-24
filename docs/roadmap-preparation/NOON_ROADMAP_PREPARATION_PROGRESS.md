@@ -31,11 +31,12 @@
 ## Preparation stage status
 | Stage | Status | Notes |
 |---|---|---|
-| A — Source & workspace verification | Completed — Pass with documented exception; awaiting user gate review | Both governing sources identified and full content retrieved; exact refs/SHAs recorded. Live remote refs queried through GitHub; no local Git working copy was available for literal `git fetch`. |
-| B–J | Not started | Blocked until preceding stage gates are reviewed and approved. |
+| A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
+| B — Analysis of governing references | Authorized to begin | Use V5 as user-approved architecture; do not conduct a fresh end-to-end review. Flag any specific decision that demonstrably requires correction and stop for user direction before resolving or applying it. |
+| C–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
-**Phase A work is complete with one documented environment exception and is awaiting user review.** The governing source identities, exact refs, blob SHAs, complete content retrieval, and remote branch-head observations are recorded in Round 003. No Phase B work has started or is authorized.
+**Phase A: approved for continuation by the user's instruction to continue from the recorded stop point; one environment exception remains explicit.** The governing source identities, exact refs, blob SHAs, and complete content retrieval are recorded in Round 003. A local `git fetch` was not performed and is not claimed. Phase B is now authorized under the user clarification recorded in Round 004.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -117,3 +118,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Gate assessment:** **PASS WITH DOCUMENTED EXCEPTION — Phase A submitted for user review.** The two governing references are located, their identities and SHAs are established, and their complete content is retrievable. The environment limitation on local Git Fetch is explicit and bounded.
 - **User decision required:** Review and accept the Phase A Source Register and its documented Fetch exception. Phase B remains blocked until explicit approval.
 - **Next permitted action:** Await the user's Phase A gate decision. Do not begin Phase B before approval.
+
+
+## Round 004 — User authority clarification and Phase B continuation (2026-12-24)
+
+- **User direction:** The user confirmed that V5 is approved by them. It may contain an individual decision that needs correction; if such a decision is encountered, work must stop at that point and the issue must be presented to the user before any resolution or modification. The user explicitly prohibited repeating a full review of V5.
+- **Operational interpretation:** The instruction to “continue from the stop point” is treated as authorization to proceed beyond the Round 003 Phase A gate and begin Phase B. This does not mean a local Git Fetch occurred. The Round 003 environment exception remains accurately recorded: no local Git working copy was available, while the live remote refs and exact file contents were queried through GitHub.
+- **V5 authority status:** User-approved. The approval is a user decision external to the V5 file's previously recorded pending-approval wording; the source file itself is not edited. V5 remains the controlling architectural reference. No proposal or decision within it is to be silently rewritten.
+- **V5 handling constraint for Phase B:** Do not repeat a comprehensive review of V5. Use it as the approved architecture while performing the reference analysis required by the methodology. If a specific decision appears internally inconsistent, conflicts with another controlling fact, or otherwise demonstrably requires correction, pause the affected analysis and report the exact decision, source location, evidence, impact, and proposed correction. Do not change V5 or decide the correction without the user's direction.
+- **Phase A gate:** Approved for continuation, with the documented local-Fetch environment exception retained. No statement is made that local Fetch was executed.
+- **Phase B authorization:** Begin the Architecture & Functional Reference Analysis within the approved methodology and the constraints above. Do not proceed to Phase C until Phase B is complete and its gate is presented for user review.
+- **Scope unchanged:** No roadmap construction or final phase distribution; no implementation, code, tests, CI, build, APK, device operations, branch merge, base-branch change, or methodology edit.
+- **Next permitted action:** Conduct Phase B analysis using the approved V5 reference and the functional audit register. Stop and consult the user immediately if a specific V5 decision requiring correction is identified.
