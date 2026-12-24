@@ -1004,3 +1004,22 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No inventory, model, test, template, requirements document, audit register, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Round 058 differing source path, lib/widgets/exam_grade_grid.dart, after checking prior progress/inventory coverage and pinning both exact main-branch blobs.
+
+
+## Round 066 — Build/Legacy main exam_grade_grid.dart reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one Round 058 shared source path against the current inventory and protected-template records.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, blob 057fe8c511554326fb44ad7885405099eacad052; Legacy main commit c19c812240860829660ee26c32b1469bb970260c, blob 7c3388e98e53736178a022bcf413477ec4cdcf9c.
+- **Verified content delta:** Build expands the grade-grid helper from a fixed label/value layout to explicit page-aware inputs (totalPages, questionCount, questionGradeLabels), computes page/final-page labels and totals, formats numeric/free-form grade labels, and parses leading integers for totals. It also adds effectiveGradeCount(questionCount, pageCount). The 9×3 physical cell geometry remains explicitly represented. Legacy main contains the earlier fixed seven-question label layout and positional grade list path.
+- **Existing inventory crosswalk:**
+  - SRC-NEW-037 pins the exact Build-main grade-grid source blob.
+  - INV-NEW-125 records the fixed seven-per-page ordinal/index assumption and its mismatch with variable Page Flow.
+  - INV-NEW-129 records the unconditional six-question-slot reservation on the final multi-page grid and possible displacement/omission of a real seventh question.
+  - INV-NEW-126 records free-form sideLabelLeft grade strings and their formatting/total-parsing limitations versus the approved typed integer mark model.
+  - INV-OLD-146 and INV-OLD-051 preserve the protected 9×3 geometry and semantic handwriting-cell roles; implementation changes do not authorize geometry or handwriting-region changes.
+- **Additional bounded observation:** effectiveGradeCount is declared in the Build file but has no call site within that file. Its use elsewhere in the repository was not established in this bounded check; no behavior or defect is inferred from that absence.
+- **Disposition:** The substantive current-main grade-grid behavior and its known requirement/architecture conflicts are already captured by the cited INV/SRC records. No duplicate requirement or source identifier is created. The source delta does not establish acceptance of the dynamic grid behavior, a template amendment, or implementation readiness.
+- **Evidence boundary:** Source/inventory reconciliation only. No tests, compilation, CI, runtime, Android, PDF or print verification was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No inventory, grade-grid source, template, model, test, requirement, audit register, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Round 058 differing source path, lib/widgets/exam_paper_template.dart, after checking prior progress/inventory coverage and pinning both exact main-branch blobs.
