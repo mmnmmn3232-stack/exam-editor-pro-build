@@ -2513,3 +2513,74 @@ Blob SHA المفحوص: `9b03b6507059254298ce3b4666e7192ed2a541d5`
 - الخطوة التالية ليست إعادة تدقيق الأنظمة الخمسة؛ بل صياغة قرار التعديل الثالث في المعمارية باعتباره **قاعدة ملكية عامة**، مع النص صراحة على أن تصنيف كل Repository port يتم عند تحديد مستهلكه الفعلي، وأن عقود الأنظمة المشتركة لا تُخلط بها.
 
 **حالة الجولة:** Round 28 — مكتملة على مستوى التصنيف الوثائقي؛ لم يُعتمد تعديل V5 ولم يُمنح أي إذن تنفيذ.
+
+
+---
+
+## 40. Round 29 — Final source authority, provenance and evidence-boundary closure (read-only)
+
+**Purpose:** close the source-location and claim-traceability work by reconciling the owner-designated V5 working reference, its preserved approved baseline, the Phase 2 audit/source tree, and the owner/technical issue records. This round supersedes only the unresolved source-location instructions in §§34.3 and 35; it does not rewrite historical findings or convert open technical obligations into approved designs.
+
+### 40.1 Authoritative source locations now pinned
+
+The former statement that the master architecture source could not be located is no longer current. The owner subsequently supplied and designated the following documents for the current architecture review:
+
+| ID | Source | Exact location and pin | Status and permitted use |
+|---|---|---|---|
+| ARCH-WORK-01 | NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md | Branch review/restore-concurrency-policy-final-review; commit e1d95ee49e34d90953a00b56871f78e1d2762d18; blob 5b5ebe8b6090b202e5527b7c42dafa9fdb6ab1cf | **Owner-designated current working/review reference** for this matrix. Use its integrated content and report contradictions. This designation is not blanket final approval of every inherited or added decision. |
+| ARCH-BASE-01 | NOON_MASTER_ARCHITECTURE_V4_9_2_INDEPENDENT_SOURCE.md | Same branch and commit as above; blob f6fb899a4a5dd5a0cb095cf4425cb87b70342328 | Preserved **V4.9.2 Approved Revision (scope-limited)** baseline. Retains the approval scope expressly stated in its header; it is not silently replaced or broadened by V5. |
+| AUDIT-BASE-01 | PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md | Branch phase-2-engine-map; reviewed blob 9b03b6507059254298ce3b4666e7192ed2a541d5; source-tree baseline HEAD 600e59bcb427ff9a7b11c093e73f534a62fc41c2 | Primary Phase 2 functional-audit evidence for engine/system scope, ownership, maturity and recorded obligations. Audit closure is not production conformance. |
+| TREE-BASE-01 | Complete production source tree previously inventoried in §§30–33 | Branch phase-2-engine-map; HEAD 600e59bcb427ff9a7b11c093e73f534a62fc41c2; 175 tree entries, 146 tracked files in the deduplicated census | Pinned source snapshot for the production-route and evidence-classification findings. It is a historical review baseline, not a claim about a later HEAD. |
+
+The V5 and V4.9.2 files are on the architecture review branch, not in the 146-file Phase 2 census. They are therefore registered separately as ARCH-WORK-01 and ARCH-BASE-01 and are not retroactively counted as SRC-147/SRC-148.
+
+### 40.2 Authority interpretation — resolved without over-claiming approval
+
+The sources establish a two-level reading:
+
+1. **Current review reference:** V5 is the owner-designated document to use when continuing this matrix and checking integrated architectural wording.
+2. **Previously approved baseline scope:** V4.9.2 identifies itself as an Approved Revision with a limited scope. That status applies only to the content and amendments it expressly identifies.
+3. **V5 approval labels remain binding:** V5 itself says inherited and added decisions retain their respective approval status; §2 is titled “Proposed Governing Architecture — Pending Final Approval.” Therefore V5's designation as the current working reference must not be rewritten as blanket final approval.
+4. **Specific cross-reference preserved:** V5 §12.3 expressly identifies V4.9.2 as the primary governing architecture reference for interpretation within its approved scope, alongside the Phase 2 audit register. This is not a missing file: the linked V4.9.2 file is present and pinned above. Read V5 as the current integrated review document, and preserve V4.9.2's expressly approved scope where V5 itself directs that treatment.
+5. **Specific decisions outrank generic summaries only within their stated scope:** owner-approved issue comments and separately approved amendments remain authoritative for the exact decision they record; they do not approve unrelated architecture sections or implementation.
+
+Accordingly, the source-location gap recorded in Round 23/24 is **CLOSED**. The historical wording in those rounds remains as a truthful record of what was known at that time; this round supplies the later owner-provided source and current pin.
+
+### 40.3 Final claim-to-source map
+
+| Material claim family | Controlling source(s) | Supporting evidence and boundary | Final traceability disposition |
+|---|---|---|---|
+| Architecture model, four layers, four features, seven engines, five shared systems, Composition Root and Presentation foundations | ARCH-WORK-01 §§1–2.6; ARCH-BASE-01 within its approved scope | Architecture definition; not implementation evidence | **Source resolved.** Approval status remains per the exact V5/V4.9.2 labels and owner-approved decision records. |
+| Repository contract ownership and distinction from shared-system contracts | ARCH-WORK-01 §2.5; ARCH-BASE-01 §2.5 where included in its approved scope | Explicit contract-definition, behavioral-policy, implementation and consumption dimensions; Infrastructure implements inward-defined contracts | **Source resolved.** Do not classify every shared-system interface as a Repository contract. Actual per-port conformance still requires source tracing. |
+| Document Core, Command & History and Persistence authority boundaries | ARCH-WORK-01 §§5.1–5.3 and §2.5.5–2.5.6; AUDIT-BASE-01; SRC-031/033/034/048/060 | Target ownership/contract definitions separated from production implementation | **Architecture source resolved; production conformance unverified** where the pinned production tree lacks the required boundary. |
+| Page Flow, PDF & Print and engine-to-system relationships | ARCH-WORK-01 §§5–6; SRC-047/048/065; AUDIT-BASE-01 | Ownership and target edges; target relationships are not proof of runtime call paths | **Source resolved; individual production integrations remain unverified** unless separately demonstrated. |
+| Restore, revision, conflict and concurrency requirements | ARCH-WORK-01 §12.3; ARCH-BASE-01 as explicitly referenced by §12.3; applicable DAC/DIR and CH policy references; Phase 2 audit register | Behavioral requirements and ownership boundaries; mechanisms remain open where the text says they are open | **Source resolved.** Do not infer a concrete transaction protocol, session-bound baseline rule, or implementation from the behavioral requirements alone. |
+| Existing production routes and current implementation observations | TREE-BASE-01; SRC-101–SRC-116 as applicable | Read-only source inspection at the exact pinned tree HEAD | **Source resolved for that revision and inspected paths only.** Later revisions require a new pin before claiming current status. |
+| Authored tests, PoCs and workflow configuration | SRC-001/002, SRC-117–120, SRC-122–135, SRC-141–146 | File presence proves authored/configured artifacts only; it does not prove execution, passing CI or acceptance | **Classification resolved.** Execution proof requires a separately identified run, commit and artifact/result. |
+| Owner-approved saved-document / pending-History policy | Issue #20 owner comment 7312368110; issue #19 owner comment 7312367024 | Explicit Bundle B policy and interruption matrix; owner policy only | **Policy source resolved and approved within scope.** Technical feasibility and implementation evidence remain separate. |
+| Core receipt binding, Persistence indeterminate-commit reconciliation, CH delivery/history recovery | Issues #17, #18 and #19; ARCH-WORK-01 §§5.1–5.3 and §12.3; applicable audit/plan records | Current issue records #17 and #18 remain OPEN with no technical owner comments; #19 remains OPEN with one owner-policy comment, not a technical implementation response | **Requirement sources resolved; technical responses/evidence remain OPEN.** This is an evidence/contract blocker, not a missing source-location problem. |
+| Implementation gates and execution authorization | ARCH-WORK-01 §§1, 2.5.7 and applicable governance sections; AUDIT-BASE-01; issue records | Approval of architecture, implementation authorization, test execution and release are distinct | **Source resolved.** This matrix and its source closure do not authorize code, tests, CI, builds, APKs, migrations, import/restore, PDF/print or release. |
+
+### 40.4 Current issue-record check
+
+The four owner-facing records were fetched again during this round:
+
+- **#17 Persistence:** OPEN; no comments. The required COMMIT_INDETERMINATE lookup, durability proof, exact-candidate commit proof and reconciliation contract have not been supplied in the issue.
+- **#18 Document Core:** OPEN; no comments. The immutable admission-receipt identity and exact-candidate binding contract have not been supplied in the issue.
+- **#19 Command & History:** OPEN; one owner comment. The Bundle B policy is approved, but the comment explicitly leaves enforceable CH/Persistence contracts, durable receiver inbox/deduplication, acknowledgements, cursor recovery, revision-gap reconciliation and crash/recovery evidence outstanding.
+- **#20 Project Owner:** OPEN for technical evidence only; one owner comment. The owner policy is APPROVED and resolved. Do not reopen the policy question or create a duplicate policy request.
+
+These are not four unresolved source locations. Their source records are identified and current; the unresolved items are the technical answers and admissible evidence requested by those records.
+
+### 40.5 Final disposition of the source work
+
+- The 146-file census in §33 remains the bounded Phase 2 source-tree inventory; it is not expanded or repeated.
+- The compact claim map in §34 is retained and now supplemented by this final authority and evidence map.
+- The former V4.9 source-location gap is closed by the owner-designated V5 working reference and the separately pinned V4.9.2 approved-scope baseline.
+- No claim is upgraded from architecture-defined to production-implemented merely because its source is now located.
+- No PoC, authored test, workflow definition or historical audit snapshot is promoted into runtime/CI/production acceptance evidence.
+- No additional source-location search is required for the claims and source classes enumerated in this matrix. If a future new claim falls outside them, it must be assigned a source before being treated as established; this is ordinary claim control, not a reason to reopen the completed census.
+- **Source work status: CLOSED** for the present matrix scope. The remaining OPEN statuses are explicitly technical contract/evidence blockers (#17–#19), not unresolved source discovery.
+- **IG-01 remains NOT PASSED / PHASE HOLD. IG-02…IG-08 remain OPEN; IG-02 has not started.** Source closure does not pass a gate.
+
+This round was documentation-only and read-only against source repositories. No code, tests, CI, builds, APKs, device operations, migrations, import/restore, PDF/print or release actions were performed.
