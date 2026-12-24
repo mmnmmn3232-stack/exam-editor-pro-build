@@ -371,3 +371,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Interpretation:** only the PR #3 sub-feature is merged. The other grade, numbering and template branches are isolated or unverified. Do not collapse them into a claim that grade grid, numbering or PDF/template work is complete.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §19; current blob SHA `beb88e553c1634bbb065b6f125290ca66d8d5258`.
 - **Scope compliance:** read-only branch/PR/CI inspection; no PR closure/merge, branch modification, new CI, build, APK, device test or production change.
+
+
+## Round 023 — Approved UI-first workstream and project-phase boundary (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; current owner sequencing is now cross-referenced to its approved execution plan.
+- **Approved Central Theme System plan verified:** `CENTRAL_THEME_SYSTEM_EXECUTION_PLAN.md` on `feature/central-theme-system`, blob `f22d36f8fa55da938ebc12154ae558eb11572916`, approved final 2026-12-19. Progress register blob `3d67d767c7770b143c6508b751f493a5a3b607a7` records Central Theme Phase 1 closed and Central Theme Phase 2 UX/accessibility audit in progress.
+- **Phase distinction:** the Central Theme plan's internal Phases 0–8 are not Project Phase 2/Phase 3. It freezes seven engines/five systems, protects navigation, template/PDF/print, assets, storage/database and document contracts, and requires explicit approval before implementation/phase transitions.
+- **UI branch evidence:** `feature/central-theme-system` head `30eea9982a026980f4d8dc1d2cd5e16caf60fe23`, no PR, 2,125 ahead / 251 behind main. Latest commit is documentation-only (Round 024 visual-audit record). Exact-head Run #2176 / ID `50500855867` SUCCESS through Analyze, Test, Build APK and artifact upload; it is not evidence that the UI audit findings have been fixed.
+- **Previous One UI 8 / Material preparation:** target architecture blob `66623a57d7fe894cda515193c80f2ed41fe7f7ff` approved 2026-12-09; Material UI tracker blob `5a23f83ec280338da4651263d613e10eeae65394` records Batch 5 closure and user-reported 37/37 device checklist. Branch `feature/settings-oneui8-batch-2` exact-head Run #1951 / ID `49227768136` SUCCESS; no PR. Delayed home-image/template appearance remained a separately deferred issue.
+- **Visual boundary:** One UI 8 remains the user's UI/settings design inspiration; the approved Central Theme plan uses the existing Home screen as the visual identity reference and does not authorize redesigning Home or protected exam-document/PDF/print surfaces. Later stages must reconcile patterns and protected boundaries without assuming a redesign mandate.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20; current blob SHA `a0f6e6be5825a27fb7d88b37045cf3f51649a9a1`.
+- **Scope compliance:** read-only plan/register/branch/CI inspection; no UI source, test, asset, font, dependency, lockfile, workflow, build, APK, device test, merge or production change.
