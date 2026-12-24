@@ -985,3 +985,53 @@ These requirements should be carried into the Central Theme UX/accessibility rev
 - The PDF-import branch does not alter the current ownership boundary: PDF selection/parsing/page extraction/rasterization remain PDF & Print responsibilities, while generated page-image lifecycle remains E6.
 - Stage C remains **IN PROGRESS**. This round does not satisfy the no-omission gate; the comprehensive inventory source review remains recorded at 85%, and other source/branch lineage still requires classification.
 - No code, tests, CI, build, APK, device, V5, source roadmap, base branch, merge, PR or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
+
+
+## 30. Round 037 addendum — template, pagination, legacy-import and layout branch variants (2026-12-25)
+
+### 30.1 Template rendering variants
+
+- `feature/rebuild-template-text-layer`, head `044da47398b6f123cd5ca4604c619584af0aa043`, is 6 ahead / 2,065 behind the frozen production baseline and diverged. Its diff changes `legacy_import_service.dart`, `exam_paper_template.dart` and `pubspec.yaml`. The fetched template blob `35cc5b7781766b120d93acf15cf0685675bd94bd` uses the official exam artwork as a background with a coordinate-driven editable text layer.
+- `feature/rebuild-template-text-layer-main`, head `248efa390a4cd5896d546529cebcd041082edf74`, is 19 ahead / 2,065 behind the frozen baseline and diverged. Its diff adds a programmatic A4 template document and changes legacy import, editor, document model, template, package configuration and widget tests. The document blob `d9db1af4a00476df1e5b22171a6c047703c5787a` explicitly describes a fully programmatic page rather than a full-page background image, and states that physical PDF/print comparison and several fidelity items remain incomplete.
+- Neither branch has a Build-repository PR or push-triggered Actions run. These are historical, isolated template strategies; neither supersedes the frozen baseline's protected official template or establishes PDF/Print acceptance.
+
+### 30.2 Alternate background/template branch
+
+- `feature/v2-background-on-44305341359`, head `9b1b11dceb4bfc8635010bc27bd0bbc314d80061`, is 28 ahead / 2,064 behind the frozen baseline and diverged. It adds `official_exam_template_v2.png`, changes editor/template code and removes the separate Yemen-emblem widget file.
+- Its exact-head Run #2 (ID `45607904681`) completed SUCCESS, but no Build PR exists and the branch remains highly divergent. The source uses the V2 artwork behind editable layers and a different logo/emblem placement.
+- **Disposition:** a successful isolated CI run proves only that this branch's recorded CI completed; it does not approve replacing the protected production template or establish physical PDF/print fidelity. Keep this as an unaccepted historical visual/template candidate.
+
+### 30.3 Page Flow / long-question pagination candidate
+
+- `fix/core-question-pagination`, head `d7515b4bfffd7d5d9c2c4464a8055a7bf83f3222`, is 4 ahead / 2,064 behind the frozen baseline and diverged. It changes `question_layout.dart`, `exam_editor_page.dart` and `question_layout_test.dart`.
+- Source blob `d8e3e38d0cb595f240f7221e6d22683ba5cea986` adds `QuestionLayout.splitToFit`, preserving whitespace across fragments; the editor calls it when building question segments and assigns a shared question-group ID plus segment indices/count.
+- Test blob `fdd6a8489b80c6468435924d03c031da38e778d3` includes a long Arabic-question case asserting multiple fragments, lossless concatenation and per-fragment height bounds.
+- No Build PR or exact-head push run was found. This is an isolated Page Flow implementation candidate, not accepted pagination behavior. It overlaps the separately recorded `feature/automatic-question-pagination` branch family and must not be counted as a second accepted capability.
+
+### 30.4 E6 / legacy XML import dependency candidate
+
+- `fix/xml-dependency-resolution`, head `03f26582dcef8da3479080d2320f1f63b90a3e44`, is 2 ahead / 2,065 behind the frozen baseline and diverged; its branch delta is limited to `legacy_import_service.dart` and `pubspec.yaml`.
+- The inspected importer blob `d1f9eed90a67d7d2ba7394e17ee1c5b7ef3c30d9` reads selected DB/XML files and parses legacy preference XML. This is an isolated legacy-import/dependency candidate; it does not establish E6's full managed asset lifecycle, data migration acceptance or Persistence conformance.
+- No Build PR or exact-head push run was found.
+
+### 30.5 Bilingual layout, side panels and measurement-map variant
+
+- `experiment/english-layout-and-purple-rules`, head `a165b0d6cd770ba29f3580477af1a9a0db004008`, is 107 ahead / 2,034 behind the frozen baseline and diverged. Its branch delta includes editor/management/home/model/template changes, grade-grid and side-panel widgets, tests, and two rebuild reference documents.
+- `DYNAMIC_QUESTION_SIDE_PANELS.md` blob `a08453f78089f31da8a1469a8f723e1654e4dcac` describes separately painted question side capsules and their geometry. `EXAM_TEMPLATE_MEASUREMENT_MAP.md` blob `83c1de4ad9622eb5c24a9465edf118e863f3dc0f` records raster-derived A4 measurements, grade-grid labels across pages and template-region constraints. The document's own baseline is an older original-repository APK and its measurements are historical reference evidence, not current production acceptance.
+- The side-panel test blob `73d799642a3cdfccc665b0af4fe0642fe24a9189` exercises numbering, cross-page continuation labels, dividers and capsule sizing. No Build PR or exact-head push run was found.
+- **Disposition:** retain as a historical bilingual/template/side-panel candidate overlapping the already recorded bilingual and side-panel branch families. Its measurement notes may support later traceability, but do not independently supersede the current consolidated functional register, the owner-approved grade-grid matrix or the frozen production template.
+
+### 30.6 Stale branches with no unique delta against the frozen baseline
+
+- `feature/noon-phosphor-icons`: 0 ahead / 322 behind; no changed files.
+- `fix/original-bottom-nav-settings-stage-2`: 0 ahead / 285 behind; no changed files.
+- `fix/question-editor-layout-and-home-actions`: 0 ahead / 474 behind; no changed files.
+- These refs contain no branch-specific delta relative to the frozen baseline and do not create additional implementation candidates or evidence of a missing production change.
+
+### 30.7 Round 037 conclusion and boundary
+
+- The branch census still totals 101 refs. This round classifies the remaining relevant template, Page Flow, E6-import and bilingual/side-panel candidates identified by the source-name cross-check.
+- No candidate in this round establishes accepted current production behavior. The only successful exact-head CI result is the isolated V2-background branch; its divergence and lack of PR/device/physical-output acceptance prevent promotion.
+- The current owner boundaries remain unchanged: E1 owns page/canvas behavior; Page Flow remains a shared-system responsibility; E6 owns managed asset lifecycle; PDF & Print owns PDF import/parsing/rasterization/output/print. No eighth engine or sixth shared system is created.
+- Stage C remains **IN PROGRESS**. The 85% comprehensive-inventory source-review status and remaining branch/source lineage prevent a no-omission declaration.
+- No code, tests, CI, build, APK, device, V5, source roadmap, base branch, PR, merge or production changes were made. Only this extraction document and the progress log are updated on `docs/roadmap-preparation-package`.
