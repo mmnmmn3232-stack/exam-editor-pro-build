@@ -838,3 +838,18 @@ These branch records do not supersede the current Persistence/backup contracts o
 - Branch phase-2/shared-text-test-corpus (recorded in §18) has the same E2 corpus/contract direction but its exact-head Run #4 fails at Analyze. These branches are overlapping E2 text-corpus candidates, not three separate work packages.
 - The inspected files establish a shared text corpus and a draft text-engine contract; they do not establish a completed generic Flutter test-infrastructure system. Test Infrastructure is not a sixth shared system in the current owner-approved classification. The five shared systems remain Document Core, Command & History, Persistence, Page Flow, and PDF & Print.
 - **Disposition:** E2 text test-corpus and contract work remain partially prepared and unintegrated; no CI/PR evidence on the two native-starter branches, and a failed Analyze run on the shared-corpus branch. Do not claim test infrastructure or E2 acceptance complete.
+
+
+## 23. Round 029 addendum — bilingual layout, side panels and alternate editor branches (2026-12-24)
+
+| Branch | Main comparison | PR / CI | Scope interpretation |
+|---|---|---|---|
+| experiment/bilingual-exam-layout | 23 ahead / 229 behind; diverged | No PR/CI | Changes editor, side panels, home, document model and bilingual/side-panel tests; isolated candidate, unverified. |
+| fix/dynamic-side-panels-audit | 15 ahead / 229 behind; diverged | No PR/CI | Adds DYNAMIC_QUESTION_SIDE_PANELS.md and editor/layout/side-panel code/tests; candidate design/implementation, unverified. |
+| fix/preserve-side-panels-per-question | 3 ahead / 229 behind; diverged | No PR/CI | Editor and side-panel changes/tests; isolated, unverified. |
+| fix/arabic-template-overflow | 0 ahead / 289 behind; no diff | No PR/CI | Stale branch with no unique current-main change. |
+| work/header-reference-alignment | 6 ahead / 275 behind; diverged | No PR; exact-head Run #1 / 45608053610 FAILURE | Header-reference alignment changes to editor/template and widget test; unverified and failed CI. |
+| fix/question-reflow-grade-grid-drag-drop | 1,652 ahead / 251 behind main; no PR; exact Run #1622 / 47834341109 SUCCESS | Compared with frozen baseline 217a9cb: diverged, 25 ahead / 407 behind, merge base 8bf79cd6d68bdeb0e13dd5cb8338b93ce7c01cd2 | Historical alternate editor/reflow branch, not the current production baseline. It is the base of PR #30/#31 and must not be treated as current integration. |
+| fix/zoom-fit-bounds-centering / PR #28 | PR CLOSED / MERGED into fix/question-reflow-grade-grid-drag-drop on 2026-12-06, not main | Exact-head Runs #1527/#1528 SUCCESS; branch is 1,636 ahead / 251 behind main | Feature-branch-only merge; no current-main integration. |
+
+These branch snapshots add no accepted current-main capability. They remain historical or isolated evidence for bilingual layout, side-panel persistence, header alignment, reflow and zoom-fit. Their source/test presence and any feature-branch CI result must not be promoted to current production acceptance.
