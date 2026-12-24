@@ -1158,3 +1158,15 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No branching rule, branch, workflow, source, inventory, methodology, V5, PR, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Build-main-only document, docs/architecture/PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md, against the existing Document Core decision and inventory records without reopening settled Core ownership decisions.
+
+
+## Round 077 — Build-main-only Document Core owner-brief path reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one Build-main-only path from the Round 058 census.
+- **Exact source pins:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed, path docs/architecture/PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md, blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391; phase-2-engine-map same path, blob 25bd3f91f4a08fe0f92b7268ecdd1af53adee2e1.
+- **Verified state:** The Build-main file is zero bytes (empty-blob SHA e69de29...). The populated 35,040-character decision brief exists on phase-2-engine-map and is already pinned as SRC-NEW-077 in the existing inventory. Its final assessment explicitly keeps Document Core OPEN and does not accept closure; its thirteen OER requests remain PREPARED — NOT ISSUED.
+- **Disposition:** The Build-main-only path contributes no decision or requirement content. Do not mistake the empty main-branch placeholder for the populated phase-2-engine-map brief, and do not infer that the brief was migrated to main. Existing Core ownership/closure decisions remain controlled by the phase-2-engine-map sources and the inventory crosswalk. No document is populated or modified.
+- **Evidence boundary:** Exact blob/content-length verification and existing inventory cross-reference only. No Core audit, evidence request, implementation, test, CI, build or runtime work was reopened.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No decision brief, Core matrix, inventory, source, test, workflow, methodology, V5, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Build-main-only path, docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md, by checking its exact main blob against the phase-2-engine-map source and existing E6 contract/closure records. Do not populate the main placeholder or reopen E6 audit closure.
