@@ -273,3 +273,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Issue identity corrected:** Legacy repository Issue #26 is the old Gate A–D roadmap tracker; Build repository Issue #26 is a separate question-editor/home-layout and Test/Exam creation task. Both are OPEN with zero comments. Do not conflate them.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md`; current blob SHA `e78d87b0147fab4c37f9cd26203bdf79d92fe341`. Added §4.6.1, conflicts C-09…C-11, implementation-state row, exact source index and Round 014 evidence.
 - **Scope compliance:** no Phase 3 opening, grade-range change, source-roadmap edit, V5 edit, methodology edit, code/test/CI/build/APK/device change, schema/API, migration, merge or production change. CI run #1967 was read as existing evidence; no new run was started.
+
+
+## Round 015 — Latest Phase 2/Phase 3 inventory crosswalk (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; the no-omission gate is not yet certified.
+- **Inventory reconciliation:** the current Comprehensive Decision & Feature Inventory was parsed by unique INV identifier, retaining the latest row occurrence. It contains 322 unique INV IDs; 27 latest records explicitly retain Phase 2/Phase 3 or P2/P3 references.
+- **Output update:** added all 27 latest phase-tagged record IDs with exact source row lines and short excerpts, plus carry-forward details for E1 coordinate/output contracts, E3 symbol catalogue/search, multi-page footer/continuation and precision acceptance, question-kind coverage, legacy media/parity evidence, protected-template provenance, E1 Workspace entry, remote release control and Phase 2 closure governance. Current extraction blob SHA `b22c4f3a49a3ff2b1a23f850b88caafc31a4ab46`.
+- **Specific additions:** INV-OLD-035 (E3 symbol catalogue/search), INV-OLD-054 (multi-page footer/continuation labels), INV-OLD-062 (global precision thresholds), INV-OLD-151 (question-kind inventory), INV-OLD-138 (historical multi-image parity candidate), INV-OLD-165 (legacy XML/Java versus current protected PNG provenance), and INV-NEW-153 (owner-approved E1 Workspace entry; inventory says implementation not started).
+- **Interpretation:** the 27-record crosswalk is a phase-tagged subset of the current inventory, not a claim that all 322 records are Phase 2/Phase 3. The complete dual-repository source inventory remains open; other records may be supplementary or require later phase classification.
+- **Scope compliance:** no original inventory, roadmap, V5, functional register or methodology was edited. No implementation, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
