@@ -1,0 +1,299 @@
+# Existing Phase Scope Extraction
+
+**Stage:** C — Existing Phase Scope Extraction  
+**Status:** IN PROGRESS — roadmap-source extraction completed for the currently identified documents; completeness and implementation-state verification remain open.  
+**Working repository/branch:** mmnmmn3232-stack/exam-editor-pro-build / docs/roadmap-preparation-package  
+**Comparison baseline:** phase-2-engine-map at commit aa840c9237ff3f835b831c472c9efaf474b9590e (2026-12-23)  
+**Prepared:** 2026-12-24
+
+## 1. Purpose and authority boundary
+
+This is the working extraction of work already assigned or recorded under Phase 2 and Phase 3. It preserves the historical scope, owner decisions, entry/exit gates, constraints, implementation-state evidence and unresolved traceability items.
+
+It is not a new roadmap, final phase allocation, work-package decomposition, implementation order, or approval to open Phase 3. Phase 2 remains OPEN. The current Phase 3 roadmap remains a CLOSED planning document. Phase D and later preparation stages are not included.
+
+The Project Owner's explicit direction that V5 is approved and its internal pending-approval wording is historical remains in force. This extraction does not edit V5 or any source roadmap.
+
+## 2. Sources inspected and source freshness
+
+| Source | Repository / ref | Blob SHA | Latest path commit inspected |
+|---|---|---|---|
+| PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md | Build / phase-2-engine-map | 561d3886b851bf27df75300a8cf23fc81b6f763a | 6c1a46a817c71c5e527a0c8c4be44bb16c48b277 — 2026-11-30 |
+| PHASE-2_ROADMAP_PROGRESS_AUDIT.md | Build / phase-2-engine-map | 72104d7db78a3a85293ac8401b9063de4c817ab8 | df34a32cc9506148ed39237003f7a7061f9ca4b5 — 2026-12-02 |
+| PHASE-3_EXECUTION_ROADMAP.md | Build / phase-2-engine-map | 2a0729819c912e8411d0473b2c5a0de59b67e438 | 588f4a9dbaf89085683628e57bc6f9e982fe73e4 — 2026-12-02 |
+| PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md | Build / phase-2-engine-map | b7294095242d3f1277d01819a508135091b15fd6 | d5bdb3e52423ef83c8fd4aaa162119e93b252504 — 2026-12-02 |
+| PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md | Build / phase-2-engine-map | f1ebf3123fb4b51d9fd27a76b2818775211bbf03 | 9b5b6392262fab6fbe57b66ecd0e87e4cda71ad3 — 2026-12-02 |
+| PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md | Build / phase-2-engine-map | 9b03b6507059254298ce3b4666e7192ed2a541d5 | Full content was revalidated during Stage B |
+| PHASE-2_3_COMPREHENSIVE_DECISION_FEATURE_INVENTORY.md | Build / phase-2-engine-map | bd77d0f13f2d37a63444d23ced0c84528b096ec6 | 600e59bcb427ff9a7b11c093e73f534a62fc41c2 — 2026-12-03 |
+| PHASE-3_EXECUTION_ROADMAP.md (historical) | Legacy / main | 53bedbf6406302a4fa174cde322acffeb730f389 | Historical source; not the current Build roadmap |
+| PHASE-2_5_SCOPE_AND_EXIT_GATE.md (historical) | Legacy / main | 7145ade7cd0d7c22c4ce3590bf0f33d756f108f0 | Historical source; phase superseded |
+| GRADE_GRID_12_ACCEPTANCE_MATRIX.md | Build / fix/e1-grade-grid-12-requirements | 274399d4c939f25b643c259b48ad95737973e5b8 | PR #2 head 1b16ea901506bfaf7c35c567cef6df52904bac42; open/draft/unmerged |
+| GitHub Issue #22 | Legacy repository / issue 22 | Live issue fetched 2026-12-24 | OPEN; body retains older Q14/Q21 wording |
+
+The Build branch head was verified as aa840c9237ff3f835b831c472c9efaf474b9590e, dated 2026-12-23. The roadmap documents above have not been updated to that date: their latest path commits are between 2026-11-30 and 2026-12-03. The extraction therefore distinguishes the latest available document text from more recent owner instructions and later evidence.
+
+## 3. Phase 2 — existing scope
+
+### 3.1 Governing Phase 2 baseline
+
+The owner-approved baseline in PHASE-2_ROADMAP_PROGRESS_AUDIT.md § owner-approved baseline (2026-11-24; lines 352–409) is controlling for Phase 2 implementation boundaries:
+
+- E1 must deliver the minimum real, integrated, testable Page & Canvas foundation during Phase 2. This is not full E1 completion.
+- E2–E7 Phase 2 deliverables are research, architecture/specification, contracts where authorized, bounded PoCs, dependency/license/SDK review and evidence. Full production implementation of E2–E7 is assigned to Phase 3.
+- The five shared systems, PDF & Print and cross-cutting architecture remain Phase 2 research/specification/integration-planning responsibilities; production proof remains a separate later gate.
+- Phase 2 stays OPEN until all applicable closure criteria pass with evidence and the Project Owner accepts the closure record.
+- Scope, sequence, acceptance criteria, owner assignment and new workstreams cannot be changed without explicit prior owner authorization. New evidence is recorded as a change proposal until approved.
+
+### 3.2 E1 minimum real implementation
+
+The Phase 2 minimum E1 scope (Progress Audit § owner-approved baseline, lines 371–388) comprises:
+
+1. Finite page workspace and approved page frame/page-space coordinate contract.
+2. Stable viewport/camera zoom and pan, focal-point and bounds behavior.
+3. Page rendering and minimum multi-page presentation.
+4. Selection and hit testing in canonical page coordinates.
+5. Pointer/gesture routing with explicit ownership and lifecycle.
+6. Minimum supported element move/resize with correct screen/page transform conversion.
+7. Baseline snapping/alignment only where the approved contract specifies it.
+8. Integration with the shared document/state boundary, without undocumented direct mutation.
+9. Persistence/reopen for the minimum supported page/canvas state.
+10. Relevant executed automated regression tests and Android build/device evidence where the acceptance criterion requires physical interaction.
+
+Acceptance requires exact commit, CI run, test names/results, device/environment and observed behavior. A research document, authored test, compile, or unexecuted PoC is insufficient. Advanced canvas/design-surface capabilities and full E1 production lifecycle remain distinct later work.
+
+### 3.3 E2–E7 Phase 2 preparation
+
+- **E2 Text:** research and contracts for canonical text source, Arabic/English/mixed BiDi, shaping, IME, selection, run/paragraph structure, deterministic measurement, migration and PDF semantics. The approved conceptual TextBlock + TextRun direction is retained; full production implementation is Phase 3.
+- **E3 Mathematics & Matrix:** typed canonical math/matrix source, parser/editor/renderer boundaries, operations, validation, offline/persistence, technology evaluation and bounded PoC. CAS selection remains deferred. Full production implementation is Phase 3.
+- **E4 Geometry:** approved dynamic 2D scope, typed model, coordinates/predicates, ownership and integration contracts, test specifications and required evidence. Operational 3D is excluded from pre-launch; only a non-operational architectural foundation may be considered at the specified maturity boundary. Full production 2D implementation is Phase 3.
+- **E5 Chemistry:** current owner-approved C1–C4 / F1–F4 release-one scope; typed formula/equation source, validation, curriculum evidence, renderer/technology feasibility and bounded PoC. JSME is not a release-one dependency. Full production implementation is Phase 3.
+- **E6 Assets:** AssetId and stable references, managed import/storage/resolution, metadata, reference integrity, staging, deletion, backup/restore portability and lifecycle PoCs/contracts. Full production implementation is Phase 3.
+- **E7 Exam & Question:** typed exam/question/part identity and relationships, semantic order, mixed-content model, marks/numbering, migration, Page Flow and shared-system boundaries. Full production implementation is Phase 3.
+
+The approved Method D levels for E1–E7 are a functional-maturity taxonomy. They must not be treated as phase labels or as evidence that the corresponding production implementation is already complete.
+
+### 3.4 Five shared systems and PDF & Print — Phase 2 scope
+
+The Phase 2 preparation scope includes:
+- **Document Core:** canonical document envelope/identity/graph, sole final candidate admission, typed owner validation, immutable accepted snapshots, migration and no-bypass proof design.
+- **Command & History:** command/mutation lifecycle, operation identity, result/error semantics, Undo/Redo, commit/cancel, idempotency, recovery and engine-owner boundaries.
+- **Persistence:** accepted-state durable commit, revision/CAS, atomicity, schema/versioning, save/load, backup/restore, offline and crash recovery.
+- **Page Flow:** measurement-driven pagination, logical question/page relationships, fragmentation/continuation, overflow, reflow and derived-state rules.
+- **PDF & Print:** stable source snapshot, page geometry, fonts/assets, semantic output, artifact lifecycle, print hand-off and fidelity requirements.
+- Cross-cutting requirements include stable IDs, migration, offline/recovery, font/asset resolution, diagnostics, test infrastructure, performance/memory/APK risk and deterministic output.
+
+The five systems are not additional engines. The five bounded audits and architecture reconciliation are closed as audit/planning deliverables, but their technical maturity remains distinct and open (see §6).
+
+### 3.5 Remote Release & Update Gate
+
+The owner-approved 2026-11-24 decision adds a minimum Remote Release & Update Gate as an early Phase 2 shared-system deliverable and a hard prerequisite to the first public APK. Its required scope is:
+
+- Stable owner-controlled HTTPS endpoint.
+- Latest/minimum supported version policy.
+- Mandatory/optional update mode.
+- In-app APK download.
+- Digest and package/signature validation.
+- Android installer hand-off.
+- Offline and failure-recovery tests.
+
+The first public distribution is a direct-APK free pilot with full editing access and no activation-code requirement. The pilot duration is approximately 30 days as a planning target, extendable by the owner; no automatic expiry is authorized. Full License Center/subscription enforcement is not Phase 2 work. The Progress Audit explicitly says this roadmap update does not claim the release-control service/updater is implemented.
+
+### 3.6 Legacy Checkpoint Level 1
+
+Phase 2 includes a focused Legacy Architectural Impact Review of already-known legacy requirements and workflows. It maps them to E1–E7, Document Core/schema, Persistence/E6 lifecycle, Page Flow, PDF/Print, validation, integration and tests; identifies architecture impact, gaps, risks and required accommodations; and records dispositions. It is not a fresh exhaustive legacy parity audit and does not implement legacy features.
+
+### 3.7 Teacher-feature architecture preparation
+
+Phase 2 prepares, but does not implement, these three features:
+
+1. **Image editing inside a question:** explicit image-edit mode, resize/reposition, confirm/exit, return to text mode, lock against accidental touch movement.
+2. **Move/swap questions:** preserve complete question entities, mixed content, assets, child parts, options, marks and answer-key links; canonical renumbering and score synchronization.
+3. **Character/text-span enlargement:** independent character/run sizing with Arabic RTL/BiDi, wrapping, mixed content, save/reopen and PDF fidelity.
+
+Their implementation is early Phase 3 after the relevant E1/E2/E6/E7 contracts stabilize.
+
+### 3.8 YouTube Source 01 architectural preparation
+
+Eight capabilities must receive Phase 2 architecture/feasibility, ownership, contracts, integration, persistence/restore, offline, output and acceptance preparation, without user-facing implementation in Phase 2:
+
+1. Question Builder (E7/shared).
+2. RTL Math Editor (E3).
+3. Matrix Generator (E3).
+4. Chemistry Editor (E5).
+5. Geometry Canvas (E4 coordinated with E1).
+6. Multi-Version Exams (E7/shared model).
+7. Header & Layout (E1/E7; protected template).
+8. A4 PDF Export & Print (shared system).
+
+### 3.9 Mandatory E3/E5 technology gates
+
+- E3 and E5 must each complete a bounded technology/renderer feasibility gate before Phase 2 closes.
+- WebView is restricted to E3 and E5; this is a boundary, not a requirement to adopt WebView in both.
+- E5 current candidates include the incumbent flutter_math_fork baseline, val_latex_flutter/val_latex and flutter_tex Math2SVG separately from its WebView TeXView path. A native candidate meeting the approved corpus can close the E5 evaluation with WebView not required.
+- The 2026-11-30 E5 addendum supersedes the earlier JSME suggestion for current release one. JSME belongs only to a separately approved molecular-structure extension.
+- Required evidence includes shared corpus coverage, offline operation, source round-trip, Android debug/release behavior, recovery, measurable output, PDF fidelity, dependency/license/SDK review, performance, memory and APK impact.
+- No candidate is selected or adopted merely by being listed.
+
+### 3.10 Future compatibility foundations
+
+The 2026-12-02 Future Compatibility Matrix records Phase 2 foundations for:
+- Stable owner-issued identity independent of visible order, coordinates, array index, filenames and transient UI.
+- Versioned owner-specific payloads and non-destructive migration.
+- Narrow extension seams, not a speculative universal plugin framework.
+- Canonical authored source separated from layout, fragments, renderer output, viewport and caches.
+- Ownership-preserving mutation through Core/Command & History/Persistence boundaries.
+- AssetId indirection, managed asset integrity and recovery.
+- Offline/user-data continuity independent of subscription/network.
+- Deterministic output from stable accepted source, not editor viewport screenshots.
+
+The matrix is an initial architecture-compatibility assessment, not production implementation, schema/API approval or a closure of any shared system.
+
+### 3.11 Phase 2 closure gates
+
+The Phase 2 Progress Audit §5 checklist (lines 126–140) requires closure evidence for:
+- All seven engine and PDF/Print responsibility boundaries.
+- Canonical document model and page-coordinate contract.
+- Cross-engine dependencies and mutation/command contracts.
+- Storage, backup/restore, offline recovery, migrations and stable IDs.
+- Technology decisions, alternatives, SDK/version and licensing.
+- Arabic RTL, text shaping, fonts, math, chemistry, geometry, assets and question composition corpora.
+- PDF/Print renderer independent of editor viewport/widget capture.
+- Evidence classification distinguishing authored tests, executed tests, manual/device evidence and unverified claims.
+- Legacy compatibility/migration approach.
+- Performance/memory/APK and failure-recovery risks.
+- Final dependency/implementation order, acceptance criteria and deferred features.
+- Reviewed and committed Phase 2 completion document.
+
+The 2026-11-24 owner-approved baseline adds mandatory minimum E1 acceptance, all applicable phase exit gates and owner acceptance. Remote Release & Update Gate is separately required before public APK distribution.
+
+## 4. Phase 3 — existing scope
+
+### 4.1 Entry and opening rule
+
+The current Build Phase 3 roadmap identifies itself as a single CLOSED planning document. Phase 3 may open only after Phase 2 closure and required exit gates, and after the Project Owner explicitly opens Phase 3. Phase 2.5 is abolished. There is no standalone Monetization-Ready Architecture checkpoint as a Phase 3 entry gate. The free pilot and paid-launch/commercial-readiness decisions remain separate.
+
+### 4.2 Engine and shared-system production scope inherited from the approved Phase 2 baseline
+
+- Complete the remaining production E1 scope beyond the accepted Phase 2 minimum.
+- Complete production implementations of E2–E7; the Phase 2 owner-approved baseline explicitly assigns their full production implementation to Phase 3.
+- Complete the production behavior, integration, recovery and evidence obligations for the five shared systems and PDF & Print under their approved ownership and technical gates.
+
+**Traceability limitation:** the current Build Phase 3 roadmap (latest path commit 2026-12-02) does not enumerate these E1–E7 and five-system production responsibilities as distinct engine/system workstreams. Their scope is present in the owner-approved Phase 2 baseline, Method D allocation, functional audit register and shared-system carry-forward register. The cross-reference into explicit Phase 3 execution packages remains to be completed; omission from the Phase 3 document is not treated as an owner-approved exclusion.
+
+### 4.3 Legacy Checkpoint Level 2 — functional parity and teacher acceptance
+
+This is the separate legacy compatibility checkpoint, not Engine Functional L2 or Shared-System Engineering L2. Phase 3 must refresh the feature-level legacy inventory as needed, implement required behavior or approved equivalents, preserve content/formatting/relationships/assets/data, compare workflows feature-by-feature, and maintain traceability from legacy evidence through architectural review to implementation/tests/acceptance. Acceptance includes relevant save/reopen, persistence, assets, pagination, preview/PDF/print, integration, regression and handset evidence. A visible button or authored contract is not parity.
+
+### 4.4 Three teacher-requested implementation packages
+
+1. Image editing inside a question.
+2. Move/swap complete questions while preserving content, assets, relationships, marks and numbering.
+3. Independent enlargement of a character/text span while preserving RTL/BiDi, wrapping and persistence.
+
+These are early Phase 3 packages after responsible contracts stabilize; each requires explicit acceptance evidence.
+
+### 4.5 YouTube Source 01 — eight implementation packages
+
+The eight Phase 3 capabilities are Question Builder, RTL Math Editor, Matrix Generator, Chemistry Editor, Geometry Canvas, Multi-Version Exams, Header & Layout, and A4 PDF Export & Print. Each needs owner, dependencies, acceptance criteria and evidence. The approved E5 C1–C4/F1–F4 redesign controls current chemistry release-one scope; molecular structures/apparatus/advanced quantitative chemistry remain separately governed candidates, not current E5 dependencies.
+
+### 4.6 YouTube Source 02 — table and matching-question workflows
+
+The current Build roadmap adds:
+- Editable table object with row/column creation and operations, cell editing with confirm/cancel, formatting, spacing, placement, preview and RTL/save/reopen/output fidelity.
+- Explicit selected-column operations: insert before, delete, copy as structured data, replace from structured clipboard, preserve row/cell alignment and validate empty/invalid clipboard behavior.
+- Matching-question workflow, add-row and relative content/object placement where verified.
+- Numeric aggregation only where its behavior is confirmed; ambiguous behavior remains unimplemented.
+- Universal edit-entry rule: tap selects; a pencil/edit affordance is shown; pressing it explicitly enters edit mode. Apply consistently across supported question types.
+
+### 4.7 YouTube Source 03 — common editor controls and page workflow
+
+The current Build roadmap includes:
+- Add a new independent question versus adding an element to the current question.
+- Long-press/relative insertion and explicit edit confirmation.
+- PDF viewing/page selection, external open, print and system share.
+- Share exam to supported targets.
+- Display scale distinct from document/page dimensions; editor zoom and in-app preview.
+- Predefined and blank backgrounds.
+- Page navigation by controls and swipe.
+- Page settings (header, question box, seat number, frame/decorations/ruling) applied across all pages.
+- Header editing within the verified reference fields.
+All behaviors require save/reopen, output and workflow acceptance; undocumented icons do not create requirements.
+
+### 4.8 GRADING_AND_MULTI_PAGE_TOTAL / Issue #22 — separately controlled package
+
+This package is explicitly held for the first upcoming handset build; the owner will notify when its timing arrives. It must not be scheduled or implemented before that trigger.
+
+The current owner-approved 12-item matrix (2026-11-26) governs the score-grid behavior. It requires one grade input per actual logical question, stable Question ID/questionGroupId association, dynamic numbering/page distribution, whole-exam aggregation from current question IDs, persistence/migration and preservation of protected template geometry. It expressly prohibits sacrificing or replacing a real question slot for a total label.
+
+The matrix and its evidence are on fix/e1-grade-grid-12-requirements. PR #2 is OPEN, DRAFT and UNMERGED. Runs 45810285576, 45815007921 and 45819757231 were independently verified as completed-success on their exact commits. The matrix records the 12 acceptance items closed on that branch, but that does not establish merge, current-main integration, handset acceptance or physical print acceptance. The legacy Issue #22 body and Phase 2/Phase 3 roadmap clauses still contain older Q14/Q21 replacement wording; see §5.
+
+### 4.9 License Center and commercialization
+
+The current Build Phase 3 roadmap places the full mobile-first Arabic RTL administration dashboard and License Center in Phase 3 during the free public pilot, alongside legacy parity and teacher acceptance. Scope includes Trial/Base/Pro entitlements, admin/user/device/code management, Flutter integration, signed certificates, device limits/transfers, security, audit, backup/recovery and operational acceptance.
+
+The free public pilot is full-editing and requires no activation code or subscription. Paid activation remains blocked until commercial-readiness acceptance and explicit owner authorization. The older 7–10 working-day MVP estimate is withdrawn; readiness, not a fixed deadline, governs paid launch.
+
+### 4.10 Cross-package acceptance
+
+Each package must prove applicable ownership/dependencies, content/format/relationship/asset integrity, save/reopen, offline/recovery, pagination, preview/PDF/print fidelity, cross-engine integration, regression and handset confirmation. CI success alone is not full product acceptance.
+
+## 5. Conflicts, supersession and source gaps
+
+| ID | Earlier / conflicting wording | Controlling later source and disposition | Residual action |
+|---|---|---|---|
+| C-01 | Phase 2.5 and/or standalone Monetization-Ready checkpoint appear in older Phase 2/Phase 3 and Legacy documents. | Build Phase 3 roadmap §8; Phase 2 Progress Audit owner update 2026-11-24; inventory Round 35: Phase 2.5 abolished; no standalone checkpoint. | Keep old Legacy documents historical; do not revive the gate. |
+| C-02 | Phase 3 License Center text retains a 7–10 working-day dashboard target. | Phase 2 Progress Audit owner decision 2026-11-24 withdraws the estimate; readiness governs. | Current Phase 3 text still contains the stale estimate; later document reconciliation needed, no edit made here. |
+| C-03 | Phase 2 schedule and current Phase 3 §6 / Issue #22 say Q14/Q21 is replaced by total area. | Owner-approved 2026-11-26 GRADE_GRID_12_ACCEPTANCE_MATRIX says no actual question may be displaced; PR #2 branch evidence reflects the later rule. | Treat old Q14/Q21 wording as superseded for current grade-grid behavior; current roadmap/Issue #22 source text remains stale and needs later owner-directed reconciliation. |
+| C-04 | Early E5 text names JSME and implies WebView candidate for release one. | 2026-11-30 E5 schedule addendum and current E5 C1–C4 scope exclude JSME from release one; WebView is optional if native renderer passes. | No package selection or WebView adoption inferred. |
+| C-05 | Legacy Checkpoint Level 1/2 and engine/shared-system L1/L2/L3 use similar names. | Three-Level Audit Plan §§16–19 and §28 separate three taxonomies. | Always qualify the taxonomy; do not map legacy checkpoint Level 2 to Engine Functional L2. |
+| C-06 | Comprehensive Inventory §9 says Phase 2 = L1+L2 and Phase 3 = L3. | Three-Level Audit Plan §§16.3, 18.3 and 28.3 says phase mapping is a separate axis: E1 minimum implementation in Phase 2; E2–E7 research/contracts/PoCs in Phase 2 and full production in Phase 3. | Inventory §9 wording is stale/overbroad; do not use it to move work between phases. |
+| C-07 | Phase 2 Progress Audit latest note says the three-level audit was OPEN and next action was Round 2. | Three-Level Audit Plan latest update (2026-12-02 16:42) closes R7B and the audit/planning deliverable with named reservations. | Progress Audit status pointer is stale; Phase 2 itself remains OPEN. |
+| C-08 | Legacy Phase 3 roadmap enumerates broad E1–E7/shared/PDF workstreams and requires Phase 2.5. | Current Build Phase 3 roadmap is the canonical planning document; its own scope description is narrower and Phase 2.5 is abolished. The owner-approved Phase 2 baseline still assigns full E2–E7 production work to Phase 3. | Explicit crosswalk of engine/system production scope into future Phase 3 work packages remains a traceability gap; old Legacy roadmap is not current authority. |
+
+## 6. Evidence-based implementation status snapshot
+
+The following statuses are based on the latest inspected documentation/source-audit evidence, not a fresh full code audit at the current branch head. The seven-engine and five-system source findings below are dated 2026-11-30 in PHASE-2_ROADMAP_PROGRESS_AUDIT.md §§4–5 and the unified audit register. They must be refreshed before any execution plan treats them as current-head facts.
+
+| Work area | Methodology implementation state | Evidence and limitation |
+|---|---|---|
+| E1 Page & Canvas | Partially Implemented | 2026-11-30 source audit found basic A4 scene/page navigation; production camera, selection, generic move/resize and shared commit lifecycle not evidenced. Minimum Phase 2 acceptance not established by that snapshot. |
+| E2 Text | Partially Implemented | Plain-text RTL question editing and whole-question styles observed; canonical paragraphs/runs, inline formatting and semantic PDF parity absent/not established. |
+| E3 Mathematics & Matrix | Partially Implemented | Standalone TeX/matrix tools and generic render branches exist; main editor authoring integration not evidenced. |
+| E4 Geometry | Partially Implemented | Standalone basic-shape drawing/limited renderer exists; integrated semantic construction, measurement and constraints not evidenced. |
+| E5 Chemistry | Partially Implemented | Limited standalone equation tool/basic display branch; approved integrated C1–C4 lifecycle not evidenced. Specification audit closure is not implementation closure. |
+| E6 Assets | Requires Correction or Completion | Production source audit records path-based references and absence of the approved stable-ID asset lifecycle; the production migration/lifecycle remains open. |
+| E7 Exam & Question | Partially Implemented | Generic elements and partial grouping exist; approved typed question/content model, image composition, marks and numbering engines not implemented in the inspected source snapshot. |
+| Document Core | Requires Correction or Completion | Generic serializable model exists; sole candidate admission authority, typed invariants and no-bypass producer integration not evidenced; L1/L2 NOT MET. |
+| Command & History | Not Implemented | No shared production command gateway, reversible mutation model or complete Undo/Redo lifecycle evidenced in the inspected source tree; PHASE HOLD remains. |
+| Persistence | Partially Implemented | SQLite CRUD and narrow v1→v2 migration exist; accepted-state/asset atomicity, revision/CAS and recovery are not established. |
+| Page Flow | Partially Implemented | Fixed question reflow exists, with one segment per question and an inspected three-page cap; approved fragmentation/continuation/reflow contracts remain open. |
+| PDF & Print | Partially Implemented | Raster PDF export and print hand-off exist; canonical semantic/vector renderer, stable snapshot binding and physical print acceptance are not established. |
+| Minimum E1 Phase 2 acceptance | Requires Correction or Completion | The source audit is insufficient to prove the required exact-commit tests and Android gesture/device acceptance. |
+| Remote Release & Update Gate | Not Implemented (per Phase 2 roadmap record) | The owner decision defines the gate; the same roadmap update explicitly does not claim a release-control service/updater implemented. Source implementation was not re-inspected in this extraction. |
+| E3/E5 technology PoC gates | Requires Correction or Completion | Non-skippable gates are specified; the latest E5 schedule update still identifies the bounded evaluation as the next authorized activity. No current completion evidence was found in inspected roadmap sources. |
+| Three-Level/cross-boundary audit plan | Completed and Sufficiently Verified (audit scope only) | R7B reports the audit/planning deliverable complete with named owner/technical reservations; it does not close Phase 2 or any system technically. |
+| Five-system architecture reconciliation | Completed and Sufficiently Verified (bounded audit scope only) | Three-round architecture reconciliation and integration into the shared-system register are recorded; all five technical dispositions remain open/partial as stated. |
+| Future Compatibility Matrix | Partially Implemented | Initial consolidated matrix authored; owner review, detailed requirement traceability and contract details remain open. |
+| Grade-grid 12-item package | Implemented but Unverified (branch-only) | Exact-head CI runs passed and the branch matrix records all 12 items closed; PR #2 remains open/draft/unmerged, no current-main integration or handset/physical-print acceptance. |
+| Three teacher features | Not Implemented | Phase 2 architecture preparation is assigned; Phase 3 is still closed and no production implementation evidence was found in inspected sources. |
+| YouTube Source 01/02/03 packages | Not Implemented | Phase 3 planning only; no Phase 3 opening or implementation acceptance evidence. |
+| License Center | Not Implemented | Assigned to Phase 3/free-pilot work; Phase 3 remains closed and no implementation evidence is claimed in the roadmap sources. |
+| Legacy Level 2 parity | Not Implemented | This is Phase 3 functional implementation/acceptance; no complete parity evidence is claimed by the inspected current roadmap. |
+
+## 7. Completeness limitations and remaining Stage C work
+
+1. The Comprehensive Decision & Feature Inventory remains OPEN. Its latest recorded Round 55 (2026-12-03) reports 322 INV records, 294 SRC identifiers and 85% overall source/inventory progress; R0/R1/R2 remain IN PROGRESS and R3–R9 remain PARTIAL. The inventory's older §7.2 and §10 summary counts (318 INV / 249 SRC and 318 INV / 211 SRC) are stale relative to the later Round 55 totals.
+2. The inventory explicitly requires both repositories, branch/tree/source evidence, issue/PR history and source-omission reconciliation. Round 55 is not a completeness verdict; Round 56 and later cross-repository/source coverage work remain outstanding.
+3. The current Phase 2 and Phase 3 roadmap documents have not been updated since 2026-11-30 / 2026-12-02. They predate the user's later 2026-12-15 instruction to prioritize UI work first, then return to the seven engines and five shared systems. That instruction is recorded here as a current execution-priority constraint only; this extraction does not silently translate it into a new formal Phase 2/Phase 3 allocation.
+4. The engine/shared-system implementation states are based on the 2026-11-30 source-audit snapshot, not a fresh full source audit at the 2026-12-23 branch head. A current-head evidence refresh is still required before declaring implementation status final.
+5. The explicit Phase 3 work-package crosswalk for full E1–E7 and the five shared systems remains incomplete, as described in §4.2.
+6. The stale grade-grid clauses in the current Build Phase 2 schedule, current Build Phase 3 roadmap and Legacy Issue #22 require later owner-directed source reconciliation; no source file was edited in this stage.
+7. The Phase 2 Progress Audit's stale "three-level audit open" pointer needs a later documentation reconciliation against the completed Three-Level Audit Plan. This does not change the still-OPEN Phase 2 gate.
+
+## 8. Current Stage C disposition
+
+**Stage C remains IN PROGRESS.** The currently identified Build Phase 2/Phase 3 roadmap documents have been read and their major scope families, gates, owner decisions, constraints, supersessions and known implementation evidence have been extracted.
+
+The Stage C gate is not yet met because the cumulative dual-repository inventory is still open, its final source/branch/issue/PR omission sweep is incomplete, current-head implementation evidence has not been refreshed, and the explicit engine/shared-system Phase 3 execution crosswalk remains a carry-forward.
+
+No Stage D work has started. No roadmap was built, no final phase distribution was produced, and no code, test, CI, build, APK, device, schema, API, migration, merge or production change was performed.
