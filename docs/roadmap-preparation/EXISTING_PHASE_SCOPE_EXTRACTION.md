@@ -876,3 +876,12 @@ The later Unified Functional Audit Register explicitly resolves the import/outpu
 ### 24.3 Status and evidence boundary
 
 The functional register's source audit describes the current production import path as source-PDF copy + PNG page rasterization + path-based pdf_background elements. It also records the current export path as raster page captures on fixed A4 with an embedded editable-project attachment; semantic/vector text output, source-page box preservation and physical print fidelity remain unimplemented or unverified. The separate vector-export branch has no PR/CI and is not accepted. The PDF responsibility-transfer draft is not an active authority or a reason to reopen the owner allocation.
+
+
+## 25. Round 031 addendum — standalone audit-register supersession (2026-12-24)
+
+- The former standalone seven-engine register at `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` (blob 0d691edac9da4f7ffeaa2c4a5648328582fe5fa9; 12 lines) is only a pointer to the consolidated `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`. It does not define a separate audit or extra scope.
+- The standalone shared-system source copy `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` (blob 0d290c77d80d9ec4a3adfb3affea30597d7f4d30; 3,274 lines) preserves historical audit material. Its header and §2 say all five bounded audits are closed, but its early §6.4 table still contains the earlier snapshot “PDF & Print — NOT OPENED.” This is an internal historical snapshot inconsistency, not the current status.
+- The later consolidated register, user-approved for current preparation, controls: §18.1 records all five bounded audits closed; PDF & Print's technical status remains L1 PARTIAL / L2 NOT MET / NOT READY / NOT ACCEPTED. The older §6.4 “NOT OPENED” wording must not be used to reopen the audit or to erase its later closure record.
+
+**Disposition:** use the consolidated register as the current functional authority; preserve the standalone files as history/pointers only. No new engine/system or additional Phase 2/Phase 3 work package is created by these duplicate register files.
