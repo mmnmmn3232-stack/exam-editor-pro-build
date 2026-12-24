@@ -283,3 +283,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Specific additions:** INV-OLD-035 (E3 symbol catalogue/search), INV-OLD-054 (multi-page footer/continuation labels), INV-OLD-062 (global precision thresholds), INV-OLD-151 (question-kind inventory), INV-OLD-138 (historical multi-image parity candidate), INV-OLD-165 (legacy XML/Java versus current protected PNG provenance), and INV-NEW-153 (owner-approved E1 Workspace entry; inventory says implementation not started).
 - **Interpretation:** the 27-record crosswalk is a phase-tagged subset of the current inventory, not a claim that all 322 records are Phase 2/Phase 3. The complete dual-repository source inventory remains open; other records may be supplementary or require later phase classification.
 - **Scope compliance:** no original inventory, roadmap, V5, functional register or methodology was edited. No implementation, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
+
+
+## Round 016 — Full Phase 2/Phase 3 inventory lineage crosswalk (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; no-omission gate is still not certified.
+- **Expanded inventory pass:** parsed all 322 unique INV IDs and retained the first occurrence containing a Phase 2/Phase 3 or P2/P3 reference plus the latest occurrence for each ID. 101 unique inventory records have Phase 2/Phase 3 lineage somewhere in their history.
+- **Output update:** added §15 with all 101 IDs, first phase-tagged source row, latest row and latest disposition excerpt. The table distinguishes independent scope from MATCH/provenance/consolidated/superseded/historical records to avoid double-counting. Current extraction blob SHA `21c847e9bd6116b92d83f4a8d386726c454e002d`.
+- **New carry-forwards made explicit:** E3 symbol catalogue/search; multi-page footer/continuation labels; global precision/rounding thresholds; future PDF-point schema with frozen legacy v1; non-destructive legacy preservation; open question-kind inventory; E1 dedicated Workspace entry; legacy media/parity candidates; PDF current-baseline raster/editable payload distinction; and remote release control as a hard Phase 2 prerequisite.
+- **Inventory limit remains:** 101 is the phase-lineage count in the current 322-record inventory, not a complete project scope count. Round 55 still reports 85% overall source/inventory progress; R0/R1/R2 remain IN PROGRESS and R3–R9 PARTIAL. Later source/branch/issue/PR deltas may add or revise phase scope.
+- **Scope compliance:** read-only analysis of the inventory; no original source file was changed. No code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
