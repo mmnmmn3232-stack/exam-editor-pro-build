@@ -783,7 +783,7 @@ The later user direction to prioritize UI first is supported by a separate, user
 - Work branch: feature/central-theme-system, head 30eea9982a026980f4d8dc1d2cd5e16caf60fe23 (2026-12-19 14:47:27 UTC); no PR found.
 - Its latest commit changed only docs/architecture/CENTRAL_THEME_SYSTEM_PROGRESS.md (Round 024 visual-audit evidence). It did not modify application source.
 - Exact-head Run #2176 / ID 50500855867 completed SUCCESS; Analyze, Test, Build APK and Upload release APK succeeded. Because the head commit is documentation-only, this run is baseline branch CI evidence, not proof that the Central Theme Phase 2 audit findings have been fixed or that a new UI implementation was accepted.
-- The branch is highly divergent from current main (2,125 ahead / 251 behind). No merge or integration is authorized by the approved plan.
+- The relevant baseline comparison is against the plan's frozen reference branch, not current main: feature/central-theme-system is 91 commits ahead / 0 behind feature/purple-template-programmatic at exact baseline 217a9cb4169d6d64522e8ecfdbcd16417408a039. That compare shows only documentation additions plus a .github/workflows/flutter-ci.yml change (2 additions / 2 deletions), with no application source files changed. A raw comparison to current main is misleading because the histories diverge; it is not used to assess this workstream's readiness. No merge or integration is authorized by the approved plan.
 
 ### 20.3 Previous Material UI / One UI 8 preparation
 
@@ -799,3 +799,10 @@ The user's One UI 8 design-inspiration direction and the approved Central Theme 
 - The practical reconciliation is not to assume that One UI 8 inspiration authorizes replacing the existing NOON visual identity. The exact settings/navigation changes and their fit within the approved protected boundaries remain to be cross-referenced in later preparation stages.
 
 **Disposition:** the current execution priority is UI/central-theme work first; the seven engines and five shared systems remain paused until the approved UI work reaches its required gate. This does not change their formal Phase 2/Phase 3 assignment, does not open Project Phase 3, and does not authorize Phase 4.
+
+
+### 20.5 Baseline-comparison correction
+
+The earlier raw comparison of feature/central-theme-system against current main (2,125 ahead / 251 behind) is not the correct readiness baseline and must not be used as an integration judgment. The approved plan explicitly pins feature/purple-template-programmatic at 217a9cb4169d6d64522e8ecfdbcd16417408a039. A live compare against that exact branch returns 91 ahead / 0 behind. The file list relative to that baseline is limited to Central Theme documentation and a small Flutter CI workflow change; no app source files changed. This is the controlling comparison for this workstream.
+
+The separate feature/settings-oneui8-batch-2 branch is not the parent of feature/central-theme-system; the two branches diverge from an earlier common ancestor. Therefore, a successful settings-batch run does not prove that all settings-batch source changes are present in the Central Theme branch. Keep their evidence and branch identity separate until an explicit integration plan exists.
