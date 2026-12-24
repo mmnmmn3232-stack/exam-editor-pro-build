@@ -1132,3 +1132,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No workflow, source, tests, branch ref, PR, build, APK, device state, inventory, methodology, V5 or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reconcile the next Build-main-only path, assets/images/noon_home_background.png, by checking its exact blob/size and existing asset provenance records; do not modify or replace the asset.
+
+
+## Round 075 — Build-main-only noon_home_background.png asset reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles one of the seven Build-main-only paths from Round 058.
+- **Exact source pin:** Build main commit 87141e2c6b0577862641814f5d233117b529d7ed; assets/images/noon_home_background.png blob 70c471c7369fa15a5205333ed802f248c5de2b9c.
+- **Verified asset metadata:** PNG, 1,453 × 1,083 pixels; decoded byte length 1,940,404. The image is a Build-main-only path relative to Legacy main.
+- **Usage/provenance check:** GitHub code search for the exact filename returned no matching default-branch code references. The Build-main pubspec.yaml blob 7e839baf2536f905bdb1296ec49e1943a3a81ea9 contains no registration of this asset. No matching asset record was found in the existing Phase 2/3 inventory.
+- **Disposition:** On the inspected Build-main snapshot this is an unregistered, unreferenced image asset. Its visual content, intended purpose, historical origin, licensing and relation (if any) to other home-screen images are not established by this metadata/source-reference check. Do not infer that it is the current home background, do not add it to the asset bundle, and do not delete/replace it.
+- **Evidence boundary:** Metadata, code-search and pubspec inspection only. The image was not visually inspected; no app runtime, build, APK, device or screenshot comparison was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No image asset, pubspec, source, inventory, test, workflow, requirements document, methodology, V5, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reconcile the next Build-main-only path, docs/BRANCHING_AND_MAIN_FREEZE_RULE.md, against the already-established branch/freeze guardrails; do not change branch refs or apply any branch operations.
