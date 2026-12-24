@@ -491,3 +491,14 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Authority mismatch:** tracker mandates V4.9.2 review, while current preparation is governed by user-approved V5. Axis 3 is not owner-adopted and does not close current Document Core/Command & History/Persistence gates.
 - **Disposition:** retain as a reviewed-but-unadopted policy draft, not current roadmap scope authority. Do not promote its normative statements or G9 review into Phase 2 closure. No V5 re-review/edit, policy adoption or implementation occurred.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §26; current blob SHA `caf70229e6ca2757dc2c827a77edbfc6d8c50d23`.
+
+
+## Round 033 — Document Core G3 exceptional-scope status (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; Document Core/G3 remains a Phase 2 blocker and is not closed.
+- **Owner-authorized exception inspected:** `EXCEPTIONAL_DOCUMENT_CORE_G3_UNBLOCK_SCOPE.md` on `exception/document-core-g3-unblock-2026-12-02`, blob `3b562356c1da31cb92550ee96e709a4ae0a2e87a`. It authorizes only bounded Core contract reconciliation, smallest exact-candidate admission/receipt/Persistence slice, all producer ingress routes and focused executable tests. It explicitly excludes bypass, CH implementation, API/schema/migration assumptions and closure claims without evidence.
+- **g3-closeout branch:** `g3-closeout-work-2026-12-01` head `36471f6a8fdd8cca6a8673e2e4c761a9016f1cdd`, 916 ahead / 251 behind main, no PR; exact Run #934 / 46749009481 SUCCESS. It contains Core/audit docs and database/PDF/editor code changes but remains isolated; CI success does not prove Core closure.
+- **Exception branch:** `exception/document-core-g3-unblock-2026-12-02` head `2d8031babb045acb15ce58fdf50975f7f4a4eba8`, 918 ahead / 251 behind main; PR #22 OPEN/DRAFT/UNMERGED against g3-closeout-work; no CI run.
+- **Controlling status:** Core OPEN, L1/L2 NOT MET; Command & History PHASE HOLD; G3 NOT MET. The exceptional track is bounded and owner-authorized, but it is not implementation acceptance, Core closure, or Phase 3 authorization.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §27; current blob SHA `2da8d0da5ec0c751faad602aab1be2fd25ddd58f`.
+- **Scope compliance:** read-only branch/PR/CI/document review; no code, tests, CI, build, APK, device, PR action, merge or production change.
