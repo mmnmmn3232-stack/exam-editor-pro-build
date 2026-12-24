@@ -393,3 +393,15 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Branch relationship:** `feature/settings-oneui8-batch-2` and `feature/central-theme-system` diverge from an earlier common ancestor; the latter is not a descendant of the settings batch branch. Do not infer that all settings-batch changes are present in Central Theme until an explicit integration map exists.
 - **Output corrected:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.2 and §20.5; current blob SHA `2f71a6e436df0f1d0b237ee502599bca0c88e754`.
 - **Scope compliance:** read-only compare; no code, workflow, branch, PR, merge, CI run, build, APK, device or production change.
+
+
+## Round 025 — Material UI/settings branch lineage and integration gap (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; current UI-first workstream is approved, but the implementation branch lineage is not fully reconciled.
+- **Settings batch branch evidence:**
+  - `feature/settings-structure-batch-1` head `0d4d2d7c2b0b3b6c25c5d80bb7edb55d35bce8ef`; exact-head Run #1661 / ID `48790450722` SUCCESS; no PR.
+  - `feature/settings-oneui8-batch-2` head `d98f8fc9d8e41d1e9e8654ecf70ef4cb1586aa9f`; exact-head Run #1951 / ID `49227768136` SUCCESS; no PR. It is 218 commits ahead / 0 behind settings-structure-batch-1 and contains app/theme/settings/home/database/test and Material UI governance changes.
+- **Central Theme relationship:** `feature/central-theme-system` is 91 ahead / 0 behind frozen baseline `217a9cb`, but it is 159 ahead / 8 behind settings-oneui8-batch-2 from a common ancestor; it is not a descendant of the settings branch. Do not assume all approved settings-batch changes are present in Central Theme or production.
+- **Approval/evidence distinction:** Material UI tracker records batches 1–5 as user-approved/closed and a user-reported 37/37 device checklist. This does not prove source integration into the current Central Theme branch. Central Theme Phase 2 remains audit-only; an explicit branch-level selection/integration map is still needed before claiming the settings implementation is part of the active UI workstream.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §20.6; current blob SHA `6ffa1a7467b2449f3c7a9f0ae2b2b84db86d5bd4`.
+- **Scope compliance:** read-only branch/CI/compare inspection; no merge, cherry-pick, code, workflow, test, build, APK, device or production change.
