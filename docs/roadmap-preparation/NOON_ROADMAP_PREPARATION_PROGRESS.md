@@ -722,3 +722,16 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Change boundary:** Updated this progress log only. No diagnostic branch, frozen production branch, source document, inventory, extraction document, V5, functional audit register, or contract was modified.
 - **Non-actions:** No root-cause analysis, probe execution, test, CI dispatch, build, APK, device operation, PR action, merge, schema/API change or production-baseline change occurred.
 - **Next permitted action:** Reassess the explicit R0–R9 closure gaps and continue only those remaining source/decision reconciliations required by Stage C's no-omission gate. Do not close C or begin D while any required source or scope item remains unresolved.
+
+
+
+## Round 048 — Owner confirmation of three independent theme modes (2026-12-25)
+
+- **Owner decision:** Retain the existing three-mode theme model without change:
+  1. **Automatic:** follows the device/system appearance.
+  2. **Dark:** explicitly selects the dark theme, independently of the device appearance.
+  3. **Light:** explicitly selects the light theme, independently of the device appearance.
+- **Interpretation:** “Automatic + independent Dark + independent Light” is the approved product behavior. The earlier recorded constraint that dark mode must not activate merely because the device is dark applies to neither Automatic nor the explicit Dark choice; Automatic follows the system, while Dark and Light are explicit overrides.
+- **Evidence boundary:** The Run #1967 source previously inspected contains `ThemeMode.system`, `ThemeMode.dark`, and `ThemeMode.light` modes and persists the selected mode. This round records the owner's intended behavior; it does not claim a fresh runtime/device test of all three selections.
+- **Change boundary:** Updated this progress log only. No application code, settings UI, theme implementation, historical architecture document, V5, inventory, or other branch was modified.
+- **Stage:** C remains IN PROGRESS. This decision resolves the specific theme-mode ambiguity found during source reconciliation; it does not close the Stage C no-omission gate or authorize Stage D.
