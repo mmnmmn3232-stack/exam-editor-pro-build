@@ -329,3 +329,12 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Scope conflict retained:** Build Issue #26 and frozen code use basic grades 1–9; owner-confirmed Unified Register §10.1.2 covers first primary through third secondary. No explicit prior approval for narrowing was found; keep the wider approved catalog pending owner decision.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §17; current blob SHA `ac86477d99f3e1b4b12e9a31ea3dc155d4564d01`.
 - **Scope compliance:** issues/PRs were read-only; no issue closure, PR merge, branch change, new CI, build, APK, device test or production change occurred.
+
+
+## Round 020 — Current owner sequencing and semester target preserved (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; no Phase C gate or Stage D authorization is claimed.
+- **Owner direction made explicit in the extraction:** the user's 2026-12-15 direction is that exams have started, the target is the first real tests in semester 2 (not a preliminary-version framing), and the immediate work order is UI first, then return to the seven engines and five shared systems.
+- **Boundary:** this is a current owner sequencing/target constraint. It does not, by itself, reallocate formal Phase 2/Phase 3 scope or authorize Phase 4. The existing phase documents predate this instruction and must be reconciled during later roadmap stages.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §7.3; current blob SHA `8a71fc1e87e7f7e409439e0abea1c7d0ad5ef7a9`.
+- **Scope compliance:** documentation-only update to the Stage C extraction; no roadmap source, code, tests, CI, build, APK, device, schema/API, migration, merge or production change.
