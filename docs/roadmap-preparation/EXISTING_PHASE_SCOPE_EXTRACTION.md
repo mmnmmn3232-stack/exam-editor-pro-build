@@ -651,3 +651,18 @@ A broader lineage pass was run across the full 322-record cumulative inventory. 
 - The E1 execution checklist draft's old Phase 2.5 and Monetization-Ready Phase 3 entry conditions are historical/superseded; do not use them to reopen Phase 2.5.
 
 **Disposition:** minimum E1 implementation is present but not accepted as the Phase 2 deliverable. Phase 2 remains OPEN, and E2 integration must not be inferred from CI success alone. No branch merge, new CI run, build, APK, device test or source modification was performed in this stage.
+
+
+### 16.4 Current diff/scope-contamination verification
+
+A live compare was performed read-only between current Build main and feature/e1-minimum-core:
+
+- Base main HEAD: 87141e2c6b0577862641814f5d233117b529d7ed.
+- E1 branch HEAD: fb91be3670de059308895f881663fa6d9fd0a69e.
+- Compare status: DIVERGED; 65 commits ahead / 79 behind; 65 commits in the branch-only history.
+- The exact changed-file list includes the E1 canvas implementation/contract/tests, but also changes to .github/workflows/flutter-ci.yml, PHASE-3_EXECUTION_ROADMAP.md, PROJECT_HANDOFF_AND_AUDIT_REGISTER.md, lib/features/editor/exam_editor_page.dart, lib/features/editor/exam_management_pages.dart, lib/models/exam_document.dart, lib/widgets/exam_grade_grid.dart, lib/widgets/exam_paper_template.dart and exam-grade-grid/document tests.
+- The grade-grid, document-model and paper-template changes are not automatically E1 scope. They require separate ownership/trigger review; do not carry them into an E1-only integration by inference.
+- The E1 execution checklist's older 46-ahead/9-behind figure is stale relative to this live compare. The current 65/79 comparison above controls this snapshot.
+- No PR exists for feature/e1-minimum-core. No merge, cherry-pick or branch mutation was performed.
+
+This verifies scope contamination at file level, not the correctness of every changed hunk. A hunk-by-hunk review is a separate, owner-approved task and is not performed by this Phase C extraction.
