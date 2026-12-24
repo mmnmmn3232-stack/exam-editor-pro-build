@@ -307,3 +307,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Stale E1 documents:** contract status text still says automated CI pending; handoff cites Run #9 as latest. Both are superseded by exact-head Run #34 for CI only. The E1 checklist draft refers to older head/run and retains Phase 2.5/Monetization-Ready Phase 3 gates; these are historical and not adopted.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §16 and E1 status table; current blob SHA `16edecd13158affa9edab8c6afa92111c5d85af0`.
 - **Scope compliance:** read-only source/CI inspection; no PR, merge, new CI run, build, APK, device test or source modification was performed.
+
+
+## Round 018 — E1 branch divergence and scope-contamination verification (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; E1 Phase 2 acceptance is still open.
+- **Live read-only compare:** Build main HEAD `87141e2c6b0577862641814f5d233117b529d7ed` versus `feature/e1-minimum-core` HEAD `fb91be3670de059308895f881663fa6d9fd0a69e` returned DIVERGED, 65 commits ahead / 79 behind, 65 branch-only commits.
+- **Changed-file scope verified:** besides E1 canvas code/contract/tests, the branch changes Flutter CI workflow, Phase 3 roadmap, project handoff/audit register, editor host, exam management pages, exam document model, grade grid, paper template and grade-grid/document tests. These are not automatically E1 scope and require separate ownership/trigger review. This corroborates the scope-contamination warning in the unapproved E1 checklist, but the compare is the direct evidence.
+- **Correction to stale branch metadata:** the E1 checklist's 46-ahead/9-behind snapshot is stale; current compare is 65-ahead/79-behind. No PR exists for the branch. No hunk-level review, merge, cherry-pick or branch mutation was performed.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §16.4; current blob SHA `c8de368763b2a99f01ebef71a4bcd4ed4884c75b`.
+- **Scope compliance:** read-only compare only; no source file, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
