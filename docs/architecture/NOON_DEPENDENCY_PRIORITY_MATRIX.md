@@ -3,7 +3,7 @@
 **المسودة التراكمية V0.3**
 
 **الحالة:** مسودة قيد الإعداد — غير معتمدة.
-**نطاق هذه النسخة:** تأسيس V0.1، وتصحيحات حالة المشروع وقرارات المالك، ونتيجة مصالحة الجولة الأولى مع NOON MASTER ARCHITECTURE V4.9، ونتيجة جولة خريطة الاعتماديات وترتيب الأولوية والشرائح الوظيفية المقترحة.
+**نطاق هذه النسخة:** تأسيس V0.1، ومصالحة القرارات والأدلة والاعتماديات، مع اعتماد V5 مرجعًا معماريًا حاكمًا حاليًا وفق توضيح المالك في Round 30 وما بعدها؛ وتبقى الجولات السابقة سجلًا تاريخيًا لا يعلو على مرجعية V5 الحالية.
 
 ---
 
@@ -33,6 +33,29 @@
 - حالة القبول.
 
 وجود مواصفة أو تدقيق وظيفي مغلق لا يعني أن التنفيذ الإنتاجي أو اختباره أو قبوله قد اكتمل.
+
+## 1.1 المرجعان الحاكمان وسلسلة إصدارات المعمارية
+
+**مصادر المصفوفة الحاكمة اثنان فقط:**
+
+1. **المعمارية الحاكمة الحالية: [NOON MASTER ARCHITECTURE V5 — Independent Source](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md).**
+   - الفرع: `review/restore-concurrency-policy-final-review`
+   - Commit: `e1d95ee49e34d90953a00b56871f78e1d2762d18`
+   - Blob: `5b5ebe8b6090b202e5527b7c42dafa9fdb6ab1cf`
+   - هذه هي النسخة المعمارية التي اعتمدها المالك مرجعًا حاكمًا حاليًا للمصفوفة. يجب أن تُبنى عليها قراءة المعمارية وملكية المسؤوليات والحدود والاعتماديات، مع احترام حالات الموافقة المحددة داخل أقسامها وعدم استنتاج إذن تنفيذ منها.
+
+2. **المرجع الحاكم للتدقيق الوظيفي: [PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md).**
+   - الفرع: `phase-2-engine-map`
+   - Blob: `9b03b6507059254298ce3b4666e7192ed2a541d5`
+   - يضبط نطاق ونتائج التدقيق الوظيفي للمحركات السبعة والأنظمة المشتركة الخمسة، ولا يعني إغلاق التدقيق اكتمال التنفيذ أو المطابقة الإنتاجية.
+
+**سلسلة إصدارات المعمارية:** V4.9 ثم V4.9.1 ثم V4.9.2 ثم V5. هذه إصدارات متتابعة من خط معماري واحد؛ V4.9.1 وV4.9.2 مرحلتان تطوريتان بين V4.9 وV5، وليستا سلطات معمارية مستقلة أو موازية. V5 هي النسخة المعتمدة الحالية، وقد استوعبت خط الأساس السابق واستكملت القرارات التي لم تكن قد حُسمت في الإصدارات السابقة. لذلك لا يُرجع إلى V4.9 أو V4.9.1 أو V4.9.2 لحسم تعارض مع V5، ولا تُدرج أي منها كمرجع حاكم إضافي. تبقى الإشارات إليها في سجل الجولات السابقة لأغراض التتبع التاريخي فقط.
+
+**ترتيب التعامل مع بقية المواد:** الوثائق المتخصصة والقرارات والمصفوفات والأبحاث مراجع مساندة ضمن نطاقها؛ وملفات الإنتاج والاختبارات وPoC ونتائج CI وأدلة الأجهزة أدلة فنية تُصنف بحسب قوتها. لا ينشئ أي منها سلطة معمارية موازية. عند التعارض، يُرجع إلى V5 والمرجع الحاكم للتدقيق بحسب موضوع المسألة، مع تسجيل التعارض بدل إخفائه.
+
+**حدود السلطة:** اعتماد V5 مرجعًا معماريًا لا يفتح Phase 3 ولا يجيز تعديل الكود أو الاختبارات أو CI أو البناء أو APK أو الترحيل أو الاستيراد/الاستعادة أو PDF/الطباعة أو الإصدار. لكل نشاط إذنه وبوابته المستقلة.
+
+---
 
 ## 2. المكونات المعمارية
 
@@ -2584,3 +2607,51 @@ These are not four unresolved source locations. Their source records are identif
 - **IG-01 remains NOT PASSED / PHASE HOLD. IG-02…IG-08 remain OPEN; IG-02 has not started.** Source closure does not pass a gate.
 
 This round was documentation-only and read-only against source repositories. No code, tests, CI, builds, APKs, device operations, migrations, import/restore, PDF/print or release actions were performed.
+
+
+---
+
+## 41. Round 30 — V5 governing-authority adoption and version-lineage correction
+
+**Purpose:** apply the owner's explicit clarification of the master-architecture version lineage and current authority. This round supersedes the authority interpretation in Round 29 wherever it treated V4.9.2 as a continuing parallel approved authority or described V5 only as a working/review reference.
+
+### 41.1 Owner-confirmed version lineage
+
+The owner clarified that the master architecture evolved as one continuous version line:
+
+`V4.9 → V4.9.1 → V4.9.2 → V5`
+
+V4.9.1 and V4.9.2 are successive revisions of V4.9. V4.9.2 retained some decisions that were later completed or extended in V5. V5 is the adopted current governing architecture. The earlier versions are superseded for current architectural interpretation and must not be treated as separate or parallel governing sources.
+
+### 41.2 Current governing architecture source
+
+- **Document:** [NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/review/restore-concurrency-policy-final-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md)
+- **Branch:** `review/restore-concurrency-policy-final-review`
+- **Commit:** `e1d95ee49e34d90953a00b56871f78e1d2762d18`
+- **Blob:** `5b5ebe8b6090b202e5527b7c42dafa9fdb6ab1cf`
+- **Disposition:** owner-adopted current governing architecture for this matrix.
+
+V5 preserves and extends the preceding architecture line. Its internal decision-status labels remain meaningful for distinguishing inherited decisions, additional policy, open design details, implementation observations and approval boundaries. The owner's adoption of V5 as the governing architecture does not convert a pending detailed design, an implementation requirement or an open technical obligation into completed implementation evidence.
+
+### 41.3 Two-source authority model
+
+The matrix has exactly two governing sources:
+1. V5 — repository architecture, ownership, dependency rules and implementation governance.
+2. The Phase 2 Engines & Shared Systems Functional Audit Register — functional audit scope, findings, maturity and recorded obligations for E1–E7 and the five shared systems.
+
+All other documents are supporting references or technical evidence within their specific scope. They do not become independent architectural authorities. Where a supporting source conflicts with a governing source, record and resolve the conflict against the applicable governing source; do not silently elevate the supporting source.
+
+### 41.4 Effect on Round 29
+
+Round 29 remains preserved as a historical record of the source interpretation at that time. Its statements that V4.9.2 retained a separate approved-scope authority and that V5 was only an owner-designated working/review reference are superseded by this owner clarification. The source pins and evidence classifications in Round 29 remain useful where they do not conflict with this round.
+
+### 41.5 Matrix consequences
+
+- Use V5 as the current architectural baseline for all new dependency analysis, feature-to-engine/system mapping, phase sequencing and priority decisions.
+- Do not use V4.9, V4.9.1 or V4.9.2 as parallel authorities or as tie-breakers against V5.
+- Preserve references to earlier versions only when documenting historical provenance.
+- Keep the Phase 2 audit register as the second and only other governing source, limited to its functional-audit remit.
+- Continue to classify implementation, tests, CI, device evidence and acceptance separately.
+- This authority correction does not change IG-01 or any other gate, does not open Phase 3 and does not authorize implementation activity.
+
+**Round 30 status:** owner clarification incorporated into the matrix; documentation-only change.
