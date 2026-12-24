@@ -456,3 +456,16 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Interpretation:** these are isolated or historical implementation candidates, not current-main acceptance. Feature-branch CI or PR merge into another feature branch does not establish production integration.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §23; current blob SHA `408d368fdbd41c2042b81b745376c4a9cb1c2adf`.
 - **Scope compliance:** read-only branch/PR/CI/compare checks; no merge, branch mutation, code, test, CI run, build, APK, device or production change.
+
+
+## Round 030 — PDF import ownership reconciliation (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS.
+- **Historical sources inspected:**
+  - `MODULAR_EDITOR_ARCHITECTURE.md` on `architecture/modular-editor-foundation`, blob `024d5a8e7ab9ab6956e44bee5862ec9f3bbc8b07`, older standalone PDF module taxonomy.
+  - `PDF_RESPONSIBILITY_TRANSFER_DRAFT.md` on `docs/pdf-responsibility-transfer-draft`, blob `d90cb71ab564ef08036028bb85508c555b743cee`, explicitly NOT APPROVED, 2026-11-28; no PR.
+  - No PR exists for either historical branch.
+- **Current owner assignment verified:** Unified Functional Audit Register §9.2.3 lines 2940–2943 and §9.3.1/§9.3.4 lines 2991–3049 explicitly assign PDF selection/parsing/page extraction/rasterization to shared PDF & Print; E6 owns lifecycle of generated page-image resources. PDF output/print is also PDF & Print. No eighth engine and no unassigned top-level PDF importer.
+- **Remaining technical gaps:** source-PDF/derived-image identity/provenance, exact contracts, snapshot/revision binding, resource integrity, renderer, vector/semantic output and physical print acceptance remain open as recorded. The vector-export branch has no PR/CI and is not accepted.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §24; current blob SHA `926ea5c442a4e8d1f94f541f87e330377b677ef2`.
+- **Scope compliance:** read-only source/PR review; no architecture edit, branch/PR action, code, test, CI, build, APK, device, schema/API, migration, merge or production change.
