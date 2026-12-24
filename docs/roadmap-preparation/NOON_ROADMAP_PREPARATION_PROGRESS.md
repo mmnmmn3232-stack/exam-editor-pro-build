@@ -440,3 +440,19 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Disposition:** these are overlapping E2 text-corpus candidates, not separate work packages. They do not prove a generic Flutter test-infrastructure system is complete. Test Infrastructure is not a sixth shared system; the owner-approved five remain Document Core, Command & History, Persistence, Page Flow, PDF & Print.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §22; current blob SHA `d4ca4a603369dc73fbe98927f8ca7e492b8f200b`.
 - **Scope compliance:** read-only branch/PR/CI inspection; no new CI, code, test, build, APK, device, branch, merge or production change.
+
+
+## Round 029 — Bilingual layout, side panels and alternate editor branches (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; branch review remains bounded and does not close the 101-branch source sweep.
+- **Additional branch findings:**
+  - `experiment/bilingual-exam-layout`: 23 ahead / 229 behind; no PR/CI; editor, side-panel, home/model and bilingual tests.
+  - `fix/dynamic-side-panels-audit`: 15 ahead / 229 behind; no PR/CI; dynamic side-panel doc/code/tests.
+  - `fix/preserve-side-panels-per-question`: 3 ahead / 229 behind; no PR/CI; editor/side-panel code/tests.
+  - `fix/arabic-template-overflow`: 0 ahead / 289 behind; no diff/PR/CI.
+  - `work/header-reference-alignment`: 6 ahead / 275 behind; no PR; exact-head Run #1 / 45608053610 FAILURE.
+  - `fix/question-reflow-grade-grid-drag-drop`: exact Run #1622 success, but compared with frozen baseline 217a9cb it is diverged (25 ahead / 407 behind); it is an alternate historical branch and the base of PR #30/#31, not current production.
+  - `fix/zoom-fit-bounds-centering` / PR #28: merged only into the alternate feature branch on 2026-12-06; Runs #1527/#1528 success; not merged to main/current frozen baseline.
+- **Interpretation:** these are isolated or historical implementation candidates, not current-main acceptance. Feature-branch CI or PR merge into another feature branch does not establish production integration.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §23; current blob SHA `408d368fdbd41c2042b81b745376c4a9cb1c2adf`.
+- **Scope compliance:** read-only branch/PR/CI/compare checks; no merge, branch mutation, code, test, CI run, build, APK, device or production change.
