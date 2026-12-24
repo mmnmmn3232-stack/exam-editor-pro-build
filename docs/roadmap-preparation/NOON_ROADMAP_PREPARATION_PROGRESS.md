@@ -239,3 +239,13 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Current limitation:** although all currently identified approved Phase 2/Phase 3 roadmap sections have been extracted and indexed, the dual-repository inventory/source-omission work remains open (Round 55 says 85% overall; current branch census is 101 Build / 35 Legacy). The no-omission gate cannot yet be certified from the current evidence set.
 - **Next bounded Stage C action:** continue source-coverage reconciliation only for additional Phase 2/Phase 3 scope-bearing records, and refresh implementation status where later branch evidence materially changes the dated 2026-11-30 snapshot. Preserve the unresolved Legacy Feature Parity decision for the final Stage C gate; do not adopt the unapproved V0.3 proposal or start Phase D.
 - **Scope compliance:** no source roadmap, V5, functional register or methodology was modified; no Phase 4 approval, final roadmap, phase redistribution, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
+
+
+## Round 012 — Legacy Feature Parity approval-status check (2026-12-24)
+
+- **Stage status:** C remains IN PROGRESS; no Phase C gate is declared complete.
+- **Question checked:** whether the unapproved V0.3 draft's statement cancelling Legacy Feature Parity has an explicit prior Project Owner approval that would supersede the current Build Phase 3 roadmap's Level 2 parity/teacher-acceptance workstream.
+- **Retrieval result:** no explicit approval to cancel Legacy Feature Parity was found in the retrieved prior user-conversation context. The retrieved 2026-12-14 approval concerned the Route Snapshotting rollback/production fix, not Phase 3 or Legacy Feature Parity.
+- **Disposition:** the V0.3 cancellation remains unapproved and does not supersede the current Build Phase 3 roadmap. Legacy Checkpoint Level 2 remains part of the extracted current Phase 3 scope unless the Project Owner explicitly changes it. This is a bounded retrieval result, not proof about all possible historical sources.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md`; current blob SHA `5277b93317458fdfbc5fc8d1679758d50caefbf2`.
+- **Scope compliance:** no source roadmap was edited; no phase allocation, Phase 3 opening, code, tests, CI, build, APK, device, schema/API, migration, merge or production change occurred.
