@@ -33,7 +33,7 @@
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
 | B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
-| C — Existing Phase Scope Extraction | IN PROGRESS — user approved B on 2026-12-24 | Extract all existing Phase 2 and Phase 3 work, gates, decisions, constraints and implementation states with exact source locations; preserve historical sequencing without treating it as binding. See Round 008. |
+| C — Existing Phase Scope Extraction | IN PROGRESS — approved B; scope extraction and evidence crosswalk underway | Current Phase 2/3 roadmaps, 101 phase-tagged inventory lineage records, supersessions, branch variants, E1 and creation-flow evidence mapped. No-omission/source-coverage gate remains open; see Rounds 009–018. |
 | D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
