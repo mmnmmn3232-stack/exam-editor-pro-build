@@ -806,3 +806,14 @@ The user's One UI 8 design-inspiration direction and the approved Central Theme 
 The earlier raw comparison of feature/central-theme-system against current main (2,125 ahead / 251 behind) is not the correct readiness baseline and must not be used as an integration judgment. The approved plan explicitly pins feature/purple-template-programmatic at 217a9cb4169d6d64522e8ecfdbcd16417408a039. A live compare against that exact branch returns 91 ahead / 0 behind. The file list relative to that baseline is limited to Central Theme documentation and a small Flutter CI workflow change; no app source files changed. This is the controlling comparison for this workstream.
 
 The separate feature/settings-oneui8-batch-2 branch is not the parent of feature/central-theme-system; the two branches diverge from an earlier common ancestor. Therefore, a successful settings-batch run does not prove that all settings-batch source changes are present in the Central Theme branch. Keep their evidence and branch identity separate until an explicit integration plan exists.
+
+
+### 20.6 Material UI / settings branch lineage — integration gap
+
+The previous Material UI/settings implementation is on separate branches and is not the parent of the current Central Theme audit branch:
+
+- feature/settings-structure-batch-1: head 0d4d2d7c2b0b3b6c25c5d80bb7edb55d35bce8ef; exact-head Run #1661 / ID 48790450722 SUCCESS; no PR found.
+- feature/settings-oneui8-batch-2: head d98f8fc9d8e41d1e9e8654ecf70ef4cb1586aa9f; exact-head Run #1951 / ID 49227768136 SUCCESS; no PR found. It is 218 commits ahead / 0 behind settings-structure-batch-1 and changes app_theme, ExamEditorApp, database, editor/home/settings pages, date picker, tests, pubspec/lock and Material UI governance documents.
+- feature/central-theme-system is 91 commits ahead / 0 behind the frozen production baseline 217a9cb, but compared with feature/settings-oneui8-batch-2 it is 159 ahead / 8 behind and the branches diverge from common ancestor 84e23b999d305c1a26e21c7470518fa0f0b154fd. The Central Theme branch is therefore not a descendant of the settings-batch branch and does not automatically contain all of its 218-commit delta.
+
+The Material UI tracker records batches 1–5 as user-approved/closed and a user-reported 37/37 phone checklist. That does not establish that those source changes are integrated into the current Central Theme branch or frozen production baseline. The approved Central Theme plan is based on 217a9cb and its current Phase 2 is an audit-only workstream. A branch-level integration/selection map is required before claiming the prior settings implementation is present in the active UI workstream. No merge or cherry-pick is authorized by this extraction.
