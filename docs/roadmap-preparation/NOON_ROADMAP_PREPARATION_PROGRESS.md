@@ -572,3 +572,16 @@ Do not overwrite historical round entries. Append new entries and update the sta
 - **Disposition:** these are UI/theme/navigation candidates, not additional engine/shared-system work packages. Keep them inside the approved Central Theme/UI-first stream; do not merge or cherry-pick them during Stage C. The approved Material UI batches 1–5 remain governed by their separate tracker; this old branch does not reopen them.
 - **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §32.
 - **Scope compliance:** read-only branch/compare/PR/CI inspection; only the two preparation documents were updated. No code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR action, merge or production change.
+
+
+## Round 040 — classification of remaining snapshot, UI-diagnostic and route-return refs (2026-12-25)
+
+- **Stage status:** C remains IN PROGRESS; no-omission gate remains open.
+- **Remaining branch refs classified by read-only compare against frozen baseline:**
+  - Historical snapshots/source refs: `backup/last-known-good-run-216-2026-11-26`, `backup/main-before-grade-fix-2026-12-03`, `reference/baseline-2026-11-20`, `source/main`, and `recovery/base-1594-selective-1622-fixes`.
+  - Material UI/root diagnostics: `diagnostic/ab-flutter-material`, `diagnostic/ab-material-ui`, `diagnostic/c-material-ui-gapless-artwork`, `diagnostic/isolate-material-app-root`, `diagnostic/isolate-material-ui-bridge`, `diagnostic/runtime-isolation-panel`.
+  - Route-return/image diagnostics: `diagnostic/disable-route-snapshotting-test`, `diagnostic/home-artwork-ab`, `diagnostic/three-images-removed`, `fix/image-route-snapshotting-current`, `fix/image-route-snapshotting-from-1965`, `fix/static-image-delay-route-snapshotting`, `investigation/noon-background-return-scope-correction`, `investigation/route-snapshotting-flutter-3.50.3`, `investigation/static-image-delay-root-cause`, `work/android-route-snapshotting-fix`, `work/android-route-snapshotting-release`, `work/snapshot-root-cause-1965-clean`.
+  - CI/artifact maintenance: `fix/ci-trigger-release-prs` and `maintenance/artifact-audit-2026-11-24`.
+- **Disposition:** no new engine/shared-system work package was found. These refs are historical snapshots, UI diagnostics, route/image diagnostics or CI/artifact maintenance; no diagnostic tests were repeated and no route investigation was reopened.
+- **Output updated:** `docs/roadmap-preparation/EXISTING_PHASE_SCOPE_EXTRACTION.md` §33.
+- **Scope compliance:** read-only branch compare/source classification; only the two preparation documents were updated. No code, tests, CI run, build, APK, device, V5, source roadmap, base branch, PR action, merge or production change.
