@@ -2063,3 +2063,35 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** R0/R1/R2 remain NOT READY FOR CLOSURE; C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
 - **Next permitted action:** Perform the exact 17-path/blob crosswalk for the PR #26 branch delta relative to its grade-branch base, comparing each branch blob with the corresponding frozen-production blob. Reuse the verified OPEN / UNMERGED PR state and ancestry facts. Do not treat any path as a PR merge, infer acceptance, modify the cumulative inventory, close C or begin D.
+
+
+
+## Round 116 — PR #26 branch source-tree/blob crosswalk against frozen production (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round completes the exact 17-path crosswalk authorized in Round 115. It keeps the PR #26 OPEN / UNMERGED state separate from the branch's production ancestry.
+- **Exact branch/tree identity:** `fix/question-editor-layout-and-home-actions` remains at head `4079dfb4e6ac022a4f323e29d1df762302d2e5ae`. Its exact commit tree is `6a7574a39a8cb2f0762a101cea51d0eadde1de8b`; recursive tree is complete (`truncated=false`, 86 entries: 65 files and 21 directories).
+- **Branch-relative changed-path set:** Comparing its PR base `fix/arabic-grade-total-words` at `3b46e2a686d40728d5d9c5e48e5a63dca900ea68` with the PR head returns 17 paths: 16 files present at the PR head and one removed path, `lib/app/app_locale.dart`.
+- **Direct branch/frozen-production blob crosswalk:** All 16 present paths were directly fetched at both refs:
+  - `.github/workflows/flutter-ci.yml`: branch `6d684f78898d258b637f13a8ba70bdc330d162ad`; frozen production `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386` (different).
+  - `docs/UI-FOLLOWUP-PROGRESS.md`: `ff172f2f41f101af20f99fea329134b0f567d2a3` on both refs (identical).
+  - `lib/app/exam_editor_app.dart`: branch `aa16330089fbdd6d59a0b7403ccf3cea978cae18`; frozen production `ac70dde116a81bd15bc9bffb263468a15268d569` (different).
+  - `lib/data/exam_database.dart`: branch `2cf5757406fd0c8bf9e41024e65190c2c91d65d4`; frozen production `1180cb0ee79b938a7f6bf66c61654a8315cd906b` (different).
+  - `lib/features/editor/exam_editor_page.dart`: branch `120fd8658a048eb9bb717aed9d3956ff785c166c`; frozen production `11f1024b34ece9275b46ce5e03ee33458b8b3712` (different).
+  - `lib/features/editor/exam_management_pages.dart`: branch `660bfada60daf820292921eb36091ac59a86b227`; frozen production `015340275e663cecd9723f2a458abe394c846aa0` (different).
+  - `lib/features/exams/exam_home_page.dart`: branch `fcfe8cb4a2a8c03a5f2969a13b18895e89df09ce`; frozen production `96ac3d113b2e975f2dd6fcf071e13aff91fab50d` (different).
+  - `lib/features/settings/settings_page.dart`: branch `0582ba8a830108c70e3ac9a21745d69e2be08359`; frozen production `f0cc7fff7754b268c23a77169961f169f1ff98a4` (different).
+  - `lib/main.dart`: branch `5f316423996b02d38e5df9d384cd807ae6c7637f`; frozen production `8abf6762f5a2da4f517ce3f5cf7f2f575a214b6b` (different).
+  - `lib/models/exam_document.dart`: `c2de7278a9556f21ae9c5e9a781e0f1f266ea4ee` on both refs (identical).
+  - `lib/widgets/exam_paper_template.dart`: branch `c0a3b2bef713b3ae10e923936f32518af622411d`; frozen production `eb5af2c2c85ef9e1044b8dbc1ce9ab31c5639df9` (different).
+  - `lib/widgets/samsung_style_date_picker.dart`: branch `00d49a89a98ebd33263fec71067ef5f5f633a126`; frozen production `5d891e289fe4485eb0f8acc48784759c3701fd8b` (different).
+  - `test/bilingual_exam_test.dart`: `99d24f0298efc8041d610e4cc06a4bcae3d4e802` on both refs (identical).
+  - `test/exam_document_test.dart`: `a54ba2e1063431e521309d4897a4c7edf8bcfbde` on both refs (identical).
+  - `test/models/exam_document_test.dart`: `0c50f3c16539da2ac9ec081b8153742a4dbde599` on both refs (identical).
+  - `test/widget_test.dart`: branch `2377ab8b7cce4ccdfc831c14359652d009082356`; frozen production `58fb0ec873f4543f162dc82c4ddcd6946da56c87` (different).
+- **Deleted path:** `lib/app/app_locale.dart` is absent from both the PR branch tree and frozen production tree. No current blob is assigned to the removed path.
+- **Inventory/progress crosswalk:** Five exact branch blobs are already present in earlier progress records and are reused: `lib/data/exam_database.dart`, `lib/models/exam_document.dart`, `lib/widgets/samsung_style_date_picker.dart`, `test/exam_document_test.dart`, and `test/models/exam_document_test.dart`. The remaining 11 exact branch blobs are absent from both the cumulative inventory and earlier progress records; they are recorded here as uncovered source provenance. No new INV/SRC identifier is created.
+- **Interpretation boundary:** Five paths are byte-identical to frozen production, 11 paths have different exact blobs, and the removed locale file is absent from both trees. The branch head is an ancestor of frozen production, but this does not imply that all 219 branch-era file contents remain current. The exact PR #26 state remains OPEN / UNMERGED; no merge or acceptance is inferred from ancestry.
+- **Evidence boundary:** Read-only exact branch-ref/head and commit-tree verification, complete recursive tree metadata, branch-relative changed-path list, direct retrieval of all 16 branch files and 16 frozen-production counterparts, and exact blob comparison. No test, CI, build, APK, emulator, phone, PDF or print operation was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** R0/R1/R2 remain NOT READY FOR CLOSURE; C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
+- **Next permitted action:** Reconcile the next grade-persistence ref `fix/question-grade-persistence-from-216` (Round 087 head `f39b2195630859c5b1c219e6bd9f1c51387e94f1`, tree `ffc4a4654fa6bb0cb38b06564c77fa6d9753751c`) against its recorded PR #22 state and frozen-production ancestry. Rounds 053/055 already contain its earlier source investigation; reuse those findings and inspect only any unresolved branch/PR/production lineage. Do not repeat the earlier source investigation, infer PR merge, modify the cumulative inventory, close C or begin D.
