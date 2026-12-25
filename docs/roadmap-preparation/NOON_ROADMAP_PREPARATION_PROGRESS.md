@@ -1724,3 +1724,23 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, diagnostic/source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
 - **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref whose changed-file provenance is not already pinned. Preserve the settled investigation boundary and record no new item when a ref has no unique delta. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 098 — Current image-route diagnostic branch exact path/blob crosswalk (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round records exact provenance for the already-classified `fix/image-route-snapshotting-current` ref only. It does not reopen or reassess the settled route/image root-cause findings.
+- **Exact branch identity:** The current ref resolves to head `d1477b645791adefd3e0da57041391b679e5e189`, matching Round 087. Its recursive tree `0952b2e259a5b4dbbb752c5e7ecf17f51faa8bd9` is complete (`truncated=false`, 124 entries). Compared with frozen production `feature/purple-template-programmatic`, it is 27 ahead / 68 behind. This is branch metadata only.
+- **Exact changed-file set:** The compare endpoint returned nine changed paths. Five new exact path/blob pairs were directly re-fetched and matched:
+  - `.github/workflows/flutter-ci.yml` — `e66febe58c4b5aeb76900a9ca1ec513d7f30953d`.
+  - `docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md` — `a868fe28e18614aabbd8e3f62471035d23c6f380`.
+  - `lib/app/exam_editor_app.dart` — `ac70dde116a81bd15bc9bffb263468a15268d569`.
+  - `lib/diagnostics/image_lifecycle_probe.dart` — `fb3f958fd6129f9441eef9e97d959d0ccc8202aa`.
+  - `lib/widgets/exam_paper_template.dart` — `aa2b691cbe476fc562c7630dfa8644911c498a5f`.
+- **Reused exact pairs:** `.github/workflows/home-artwork-diagnostic.yml` (`e22abbf2dd3658c2974cfcb1aef8650b48408fc0`), `.github/workflows/image-lifecycle-diagnostic.yml` (`f36dd3217138430ea227119d1223a3d4567c5aac`), `lib/features/exams/exam_home_page.dart` (`96ac3d113b2e975f2dd6fcf071e13aff91fab50d`) and `lib/features/home/noon_home_page.dart` (`3884417cbe5aad636ad38149db747f1d26c86c5f`) are already represented in earlier progress/source records and are not duplicated.
+- **Inventory/prior-round crosswalk:** The five new exact pairs are absent from the cumulative inventory's source pins and from earlier progress entries. No new INV/SRC identifier is created by this provenance-only check.
+- **Interpretation boundary:** This is an already-classified image/route diagnostic branch. Exact file identity is recorded without reading probe internals or reassessing the investigation. No causal conclusion, product requirement, accepted fix, executed test, CI success or production inclusion is inferred.
+- **Evidence boundary:** Read-only branch-ref/head verification, complete recursive tree metadata, compare-commit changed-path list, direct file retrieval and exact SHA matching. No test, probe, CI workflow, build, APK, emulator or phone operation was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
+- **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref only where its changed-file provenance is not already pinned. Preserve settled findings; do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
