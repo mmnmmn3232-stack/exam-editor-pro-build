@@ -79,7 +79,7 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - R3–R9 have documented substantive audit work but are marked PARTIAL. Their source does not provide defensible numerical percentages; no percentage is invented here.
 - A PARTIAL group is **not** “لم يبدأ”. It means work/evidence exists, but the group's stated closure checks remain outstanding.
 - The remaining tasks listed above are the outstanding work packages within Phase C. They are not a claim that every individual source or remaining item has already been enumerated.
-- The 85% overall figure and 322 unique INV / 295 SRC identifiers remain the last recorded cumulative snapshot. They are not converted into a remaining-item count because the inventory does not establish a verified denominator linking that percentage to those totals.
+- The 85% overall figure and 322 unique INV / 294 SRC identifiers remain the last recorded cumulative snapshot. They are not converted into a remaining-item count because the inventory does not establish a verified denominator linking that percentage to those totals.
 - Phase C remains IN PROGRESS and its no-omission gate remains OPEN. Phase D is not authorized.
 
 
