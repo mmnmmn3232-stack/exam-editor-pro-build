@@ -15,7 +15,7 @@
 
 ## Authorization and boundaries
 - Methodology status: Approved.
-- Current authorization: Stages A–I remain approved/closed as recorded in their respective rounds. Stage J — Roadmap Preparation & Readiness Report — has been completed as a report artifact and is READY FOR CLOSURE-GATE REVIEW under Round 163; the proposed verdict is Ready with Exceptions and remains subject to final Project Owner approval. No Stage J closure, roadmap construction or phase distribution, Phase 4 approval, implementation, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
+- Current authorization: Stages A–J are formally closed/approved as recorded in their respective rounds. The A–J preparation package is COMPLETE — Ready with Exceptions. This closes the preparation workflow only; roadmap construction, final Phase 2/Phase 3 distribution, Phase 4 definition/approval, implementation, code, tests, CI, build, APK, device operations, merge, and any mutation of frozen Run #1967 remain unauthorized absent separate explicit approval.
 - No authorization is granted to build or edit the roadmap, assign final phase distribution, approve Phase 4, or begin implementation.
 - No code, tests, CI, build, APK, or device changes are permitted within this preparation workflow.
 - Do not merge branches or alter the base branch.
@@ -40,10 +40,12 @@
 | G — Dependency, integration & parallel-work analysis | CLOSED — Pass with documented exceptions (Project Owner approved 2026-12-26; Round 158) | Round 157 outputs accepted as submitted. All six Pending Decisions remain localized; no dependency or phase allocation is inferred. |
 | H — Priority & Readiness Matrix | CLOSED — Pass with documented exceptions (Owner approved 2026-12-26; Round 160) | Owner accepted the Round 159 matrix. Resource/capacity uncertainty, six Pending Decisions and no full WP currently Ready remain documented exceptions; the matrix is unchanged. |
 | I — Phase Structuring Inputs & Constraints Analysis | CLOSED — Pass with documented exceptions (Owner approved 2026-12-26; Round 162) | Owner formally accepted the unchanged Round 161 analysis. Final phase distribution and Phase 4 remain unresolved; six Pending Decisions and resource uncertainties remain open. |
-| J — Roadmap Preparation & Readiness Report | READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval (proposed verdict: Ready with Exceptions) | Final report saved as `ROADMAP_PREPARATION_READINESS_REPORT.md`, blob `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18`, in Round 163. Proposed verdict is not a formal closure; six Pending Decisions, resource/evidence exceptions, final phase distribution and Phase 4 remain unresolved. |
+| J — Roadmap Preparation & Readiness Report | CLOSED — Ready with Exceptions (Owner approved 2026-12-26; Round 164) | Owner formally approved the final report and closed Stage J. The six Pending Decisions, documented resource/evidence exceptions, final phase distribution and Phase 4 remain unresolved. |
 
 ## Current gate
-**Stages A–I are closed/approved as recorded. Stage J is READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval (proposed verdict: Ready with Exceptions).** The final report `ROADMAP_PREPARATION_READINESS_REPORT.md` was created in Round 163; commit `8213d5b51d6d55607b5e55fbe225e40ffcac24cd`, blob `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18`. The report applies the §J checklist and retains the six Pending Decisions, resource uncertainty, evidence gaps, and the distinction between bounded audit closure and technical conformance. The proposed verdict is not formal Stage J closure. No final Phase 2/Phase 3 allocation, Phase 4 definition/approval or execution order is made. Passing J, if approved, completes the preparation package only; roadmap construction requires a separate explicit authorization and does not itself authorize code implementation. No code/tests/CI/build/APK/device work, merge or base-branch mutation is authorized.
+**Stages A–J are CLOSED/COMPLETE — COMPLETE — Ready with Exceptions.** The Project Owner formally closed Stage J in Round 164 with verdict `CLOSED — Ready with Exceptions`, accepting the final report `ROADMAP_PREPARATION_READINESS_REPORT.md` (Round 163 commit `8213d5b51d6d55607b5e55fbe225e40ffcac24cd`; blob `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18`). All documented exceptions remain in force, including Pending Decisions MS-040, MS-046, MS-068, MS-071, MS-072 and MS-073, and unconfirmed resource/capacity limits.
+
+**Transition boundary:** Closing Stage J completes the A–J preparation workflow only. It does not automatically start construction of the detailed roadmap, decide final Phase 2/Phase 3 allocation, define or approve Phase 4, or authorize code, tests, CI, builds, APKs, device operations, merges, or any action touching frozen Run #1967. Each such activity requires separate explicit Project Owner authorization. No PR or merge is opened by this closure.
  
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -2986,3 +2988,14 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** No methodology, A–I output, V5, `phase-2-engine-map`, cumulative inventory, code, tests, CI, build, APK, device operation, frozen Run #1967, merge, base branch or other branch was modified.
 - **Next action:** Stop and await the Project Owner's final closure-gate decision for the A–J preparation package. Do not close J, build the roadmap, allocate phases, define/approve Phase 4 or begin implementation without that decision and any separate subsequent authorization.
 
+
+
+## Round 164 — Stage J owner closure; A–J preparation package complete (2026-12-26)
+
+- **Owner decision:** The Project Owner formally approved closure of Stage J — Roadmap Preparation & Readiness Report — as `CLOSED — Ready with Exceptions`.
+- **Preparation package status:** Stages A–J are now `COMPLETE — Ready with Exceptions`. This records completion of the preparation workflow only; no A–J output artifact was modified in this round.
+- **Accepted final report:** `docs/roadmap-preparation/ROADMAP_PREPARATION_READINESS_REPORT.md`, Round 163 commit `8213d5b51d6d55607b5e55fbe225e40ffcac24cd`, blob `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18`. The report remains unchanged.
+- **Exceptions preserved:** Pending Decisions `MS-040`, `MS-046`, `MS-068`, `MS-071`, `MS-072` and `MS-073`, together with all documented resource/capacity and evidence limitations, remain open exactly as recorded. No decision was resolved and no exception was waived.
+- **Strict transition boundary:** This closure ends the A–J preparation workflow only. It does not automatically begin construction of the detailed roadmap; decide final Phase 2/Phase 3 distribution; define or approve Phase 4; or authorize implementation, code changes, tests, CI, builds, APKs, device operations, merges, or any action touching frozen `Run #1967`. Each requires separate explicit Project Owner authorization.
+- **Change boundary:** Only `docs/roadmap-preparation/NOON_ROADMAP_PREPARATION_PROGRESS.md` is updated in Round 164. The Stage J report, all A–I outputs, methodology, V5, `phase-2-engine-map`, code, tests, CI and frozen Run #1967 remain untouched. No PR or merge was opened.
+- **Gate outcome:** `CLOSED — Ready with Exceptions`; preparation package `COMPLETE — Ready with Exceptions`. Stop; no subsequent roadmap or implementation work is authorized by this closure.
