@@ -1779,3 +1779,31 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref only where changed-file provenance is not already pinned. Preserve all settled investigation findings and avoid substantive review of historical audit documents unless a separately authorized source task requires it. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 101 — Background-return investigation ref exact path/blob provenance (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round records exact provenance for the already-classified `investigation/noon-background-return-scope-correction` ref only. It does not reopen the settled route/image root-cause investigation or make a new causal assessment.
+- **Exact branch identity:** Current ref head `7879d13e016fbc99ca2796c28a8c13e74e9a33bf` matches Round 087. Recursive tree `4c2b6275c287a210bd8639817478c3330148a7ff` is complete (`truncated=false`, 134 entries). Compared with frozen production, the ref is 89 ahead / 0 behind. This is a diagnostic/investigation branch relationship, not production acceptance.
+- **Exact changed-file set:** The compare endpoint returned 14 paths. Direct retrieval reproduced all 14 exact blobs:
+  - `.github/workflows/flutter-ci.yml` — `d2697db1a6ad441fd2caae206dbcc7f71999b0ab`.
+  - `docs/ROUTE-SNAPSHOTTING-RETURN-INVESTIGATION.md` — `cd6dab051c2e5212a420989391844be287d835a1`.
+  - `docs/investigations/NOON_BACKGROUND_RETURN_SCOPE_CORRECTION.md` — `d1aa4043ec05ba8487d7a6886251a86a9568d5f1`.
+  - `docs/investigations/NOON_BACKGROUND_RETURN_UNIFIED_EVIDENCE_AUDIT.md` — `14d676aee78e6d575b1e6a3a534459a61ec86cf2`.
+  - `docs/investigations/RUNS_1929_TO_2089_COMPREHENSIVE_AUDIT.md` — `9008d5c76798ae2d475e47bc34d1f3ce7b134f7a`.
+  - `docs/plans/ROUTE_SNAPSHOTTING_INVESTIGATION_PROGRESS.md` — `df7c7eff56460773853d228faff5ad0f95f29d9c`.
+  - `docs/plans/ROUTE_SNAPSHOTTING_ROOT_CAUSE_INVESTIGATION_PLAN.md` — `e2248f61dfafb667c0c643df58b9928ecf738680`.
+  - `lib/app/app_theme.dart` — `2dc9c9c2b23c4404f8f2fa5b7a7260ae46a27c2e`.
+  - `lib/app/exam_editor_app.dart` — `76625c0cf937f1e287485e837e50e889d3e3c78c`.
+  - `lib/diagnostics/route_snapshotting_diagnostics.dart` — `c4e6660f638092a555ef234f9ade26e06b37ce51`.
+  - `lib/features/editor/exam_editor_page.dart` — `fab308fbcd530449608cdecf83829f293b4bf17c`.
+  - `lib/features/exams/exam_home_page.dart` — `3e2b69989cd570e2ba634c630ca85696678526cf`.
+  - `lib/features/home/noon_home_page.dart` — `3490cb83e2b85375c350f39e3f267e3544622e5d`.
+  - `lib/widgets/exam_paper_template.dart` — `30c9637d03020e49ed88aa7c6f7c8f7df8db2323`.
+- **Inventory/prior-round crosswalk:** All 14 exact path/blob pairs are absent from the cumulative inventory's source pins and earlier progress entries. They are recorded here as branch-scoped provenance only; no new INV/SRC identifier or product requirement is created.
+- **Interpretation boundary:** This is the route/background-return investigation ref already classified in Round 040. No investigation document, probe, diagnostic source or historical run record was semantically re-reviewed. The path/blob list does not validate or invalidate any recorded root-cause finding, and the branch's ancestry does not imply production merge or acceptance.
+- **Evidence boundary:** Read-only branch-ref/head verification, complete recursive tree metadata, compare-commit changed-path list, direct exact file retrieval and path/blob matching. No diagnostic, test, CI workflow, build, APK, emulator or phone operation was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, all source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
+- **Next permitted action:** Continue exact path/blob reconciliation for the next already-classified route-snapshotting ref whose changed-file provenance is not already pinned. Preserve settled investigation findings and avoid semantic re-review. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
