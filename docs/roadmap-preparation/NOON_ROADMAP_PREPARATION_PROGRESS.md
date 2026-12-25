@@ -1285,3 +1285,63 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is updated on docs/roadmap-preparation-package. No PR, issue, source file, inventory, audit register, V5, methodology, branch ref, code, test, workflow, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No progress percentage is recalculated from the PR/issue metadata census.
 - **Next permitted action:** Continue the issue/PR reconciliation by checking the remaining decision-bearing issue bodies and any linked event/review evidence against their existing canonical source and inventory records. Start with the OER issue set and the Legacy roadmap/feature issues; record only uncovered provenance or substantive deltas. Do not reopen settled decisions, create duplicate INV/SRC IDs, infer approval from status, or close C / begin D.
+
+
+## Round 084 — Dual-repository PR base/head/merge metadata reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round performs the PR metadata step required by Round 081; it does not review all PR diffs/comments or close R0/R7.
+- **Exact census:** Read-only GitHub REST pulls collections with state=all returned 16 Build PRs and 27 Legacy PRs (43 total). Every PR record below includes the API-observed state/draft status, base ref+SHA, head ref+SHA, merged_at and merge commit SHA only when GitHub reports an actual merge.
+- **Current disposition:** 25 PRs are OPEN; 18 are CLOSED. Of the 18 closed PRs, 14 have merged_at (11 merged into main, 3 merged into non-main bases) and 4 are closed without merge. A non-null merge_commit_sha on an unmerged PR is not treated as proof of merge; merged_at is the merge discriminator.
+- **Branch/source crosswalk:** All 43 PR head refs were found in the existing progress log or source/decision inventory (43/43 name/hash crosswalks; no unmatched PR head). The majority are already covered by earlier branch/source rounds and existing SRC/INV records. Build PR #33 remains a V5 documentation PR on an isolated review base and is OPEN/DRAFT/UNMERGED; do not re-review or modify V5. Build PR #32 is tied to the already-classified diagnostic/purple-template-lifecycle-trace branch, not a product implementation. No new INV/SRC identifier is added by this metadata-only pass.
+- **Production/merge boundary:** No PR in this census is merged into the frozen production branch feature/purple-template-programmatic. Merges into fix/question-reflow-grade-grid-drag-drop or release/initial-exam-ready-2026-12-03 remain branch-local and do not imply production acceptance. No open, closed-unmerged, draft, or branch-local merged PR is treated as approved implementation by state alone.
+- **Coverage limitation:** This table records PR metadata and the prior crosswalk only. It does not establish complete review of every PR body, review submission, inline comment, issue event, changed-file patch or attachment. Decision-bearing PR discussion and the 20 actual issue bodies/events remain to be reconciled selectively; preserve prior reviews and inspect only uncovered evidence.
+- **Exact PR metadata snapshot:**
+
+| Repository | PR | State | Base ref @ base SHA | Head ref @ head SHA | Actual merge (merged_at / merge commit SHA) |
+|---|---:|---|---|---|---|
+| Build | #33 | OPEN / DRAFT | review/restore-concurrency-policy-final-review @ e1d95ee49e34d90953a00b56871f78e1d2762d18 | fix/v5-master-architecture-review @ 8702f784c2b143f229979b432f995c4e0781d4de | — |
+| Build | #32 | OPEN / DRAFT | feature/settings-oneui8-batch-2 @ 3dea36ee778fda08128d974d9c3de29502bf7f23 | diagnostic/purple-template-lifecycle-trace @ 756656832eaa9affede89f3b408c7d6e3b155e08 | — |
+| Build | #31 | OPEN / DRAFT | fix/question-reflow-grade-grid-drag-drop @ 8bf79cd6d68bdeb0e13dd5cb8338b93ce7c01cd2 | fix/storage-separation-initial-release @ e2f4c77fdc20e9d11c04d2295556e1aa822e2b38 | — |
+| Build | #30 | CLOSED / MERGED | fix/question-reflow-grade-grid-drag-drop @ e5031abd5965aa709282cfff748c9d7b603f96bb | merge/freeze-backup-controls-initial-release @ f2c891b8410302cb8ede3d5ca88348f858c6a72d | 2026-12-06T13:05:00Z / 8bf79cd6d68bdeb0e13dd5cb8338b93ce7c01cd2 |
+| Build | #29 | CLOSED / CLOSED-UNMERGED | fix/zoom-fit-bounds-centering @ 4a0ed026dd392e381c90da1dbce87109c07b2af6 | fix/disable-backup-in-initial-release @ aa4355b1f224d035e7b4475fcfe62838b92cfba3 | — |
+| Build | #28 | CLOSED / MERGED | fix/question-reflow-grade-grid-drag-drop @ b6004f211c1a788bf2e2bba7e8f99a3a47d0ae2f | fix/zoom-fit-bounds-centering @ 4a0ed026dd392e381c90da1dbce87109c07b2af6 | 2026-12-06T12:57:14Z / e5031abd5965aa709282cfff748c9d7b603f96bb |
+| Build | #27 | CLOSED / CLOSED-UNMERGED | fix/question-editor-layout-and-home-actions @ 61855f0ebf0f95011c79b54ea7c283e7f8eb5828 | restore/exam-language-dialog-from-run-1306 @ 27f1f1d7ce37c3df0514c2401111b75723a67ed4 | — |
+| Build | #26 | OPEN | fix/arabic-grade-total-words @ 3b46e2a686d40728d5d9c5e48e5a63dca900ea68 | fix/question-editor-layout-and-home-actions @ 4079dfb4e6ac022a4f323e29d1df762302d2e5ae | — |
+| Build | #25 | CLOSED / MERGED | release/initial-exam-ready-2026-12-03 @ e375ede3d9e62f1d8025e15b56d96e40f3d93c1c | fix/ci-trigger-release-prs @ 3f2632fbc879126470df7040da26dd3ffaabbcfb | 2026-12-03T21:06:40Z / 279833ddfce552f52f24bb86e68bc3860656995d |
+| Build | #24 | OPEN | release/initial-exam-ready-2026-12-03 @ e375ede3d9e62f1d8025e15b56d96e40f3d93c1c | fix/arabic-grade-total-words @ 3b46e2a686d40728d5d9c5e48e5a63dca900ea68 | — |
+| Build | #23 | OPEN / DRAFT | main @ 0aa64ee251eb328ac7c1d01dc44d9c6a37479777 | fix/question-grade-persistence-from-216 @ f39b2195630859c5b1c219e6bd9f1c51387e94f1 | — |
+| Build | #22 | OPEN / DRAFT | g3-closeout-work-2026-12-01 @ 36471f6a8fdd8cca6a8673e2e4c761a9016f1cdd | exception/document-core-g3-unblock-2026-12-02 @ 2d8031babb045acb15ce58fdf50975f7f4a4eba8 | — |
+| Build | #21 | OPEN / DRAFT | main @ 0aa64ee251eb328ac7c1d01dc44d9c6a37479777 | fix/ci-isolate-root-analysis-2026-12-01 @ ed39dd40cca569f63c9ff960de8bff264747ef26 | — |
+| Build | #3 | CLOSED / MERGED | main @ e100c17ed4ad9525aa81eec0576c351074c312ce | fix/grades-language-fixed-total @ ca6cf736925e4960113492889c98c0a2c6743a3f | 2026-11-26T18:25:11Z / a1ba40641e613c5533d28ab2fec94718613ccdf2 |
+| Build | #2 | OPEN / DRAFT | feature/e1-minimum-core @ fb91be3670de059308895f881663fa6d9fd0a69e | fix/e1-grade-grid-12-requirements @ 1b16ea901506bfaf7c35c567cef6df52904bac42 | — |
+| Build | #1 | CLOSED / DRAFT / MERGED | main @ e100c17ed4ad9525aa81eec0576c351074c312ce | work/e1-three-tracks-clean @ d6f0f6ce79f9c86ece6f0fc44f19d8103a290c43 | 2026-11-26T18:25:13Z / d6f0f6ce79f9c86ece6f0fc44f19d8103a290c43 |
+| Legacy | #30 | CLOSED / MERGED | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | maintenance/artifact-audit-2026-11-24 @ 53e0d61e20762ef8ff075c618cdfad5dcbc74453 | 2026-11-24T14:51:43Z / 15255586da6ddde7c415142f7478697a388488ec |
+| Legacy | #29 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feature/e1-minimum-core @ 0ee86efa8e65c2b3dc03b82e57d2605eec83536f | — |
+| Legacy | #28 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | diagnostic/letter-spacing-source-capture @ 712a1d8cc81817abcfd5b5f457e49cd8ee4af680 | — |
+| Legacy | #27 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | phase-2/textpainter-parity-isolation @ e18e3b5705ad9fb998c09bdc42d411698a00e87d | — |
+| Legacy | #25 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | phase-2/production-bidi-wrap-reproduction @ bea8f7cc15ccb48d904c3723009518712811ccc8 | — |
+| Legacy | #24 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | phase-2/native-flutter-test-starter-verify @ e282615785abcab664a15226419d1d388d8a1a8b | — |
+| Legacy | #23 | CLOSED / DRAFT / CLOSED-UNMERGED | main @ 2e66d281e6798c6734044d6a95af21b3715d0655 | phase-2/native-flutter-test-starter @ a099abbc64e9f02f8d4ed98f7f9fef8f48936c13 | — |
+| Legacy | #21 | CLOSED / MERGED | main @ 89291ff9dfe46dff86330a26d5372c9b61459a22 | experiment/english-layout-and-purple-rules @ a165b0d6cd770ba29f3580477af1a9a0db004008 | 2026-11-20T13:51:26Z / f9262d223f78e7f15d7898201ce00cb87fce2b2b |
+| Legacy | #20 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | experiment/bilingual-exam-layout @ e67af99f04da9bd25c12f686885675cfcb92d6a8 | — |
+| Legacy | #19 | OPEN | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feat/automatic-question-numbering-and-side-dividers @ 5f7aeb9d3b14e57f467b3567dcc1191b9d400019 | — |
+| Legacy | #18 | OPEN | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | fix/preserve-side-panels-per-question @ 6ded7e13177124a7f0767de701be8a8f14e063be | — |
+| Legacy | #17 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | fix/dynamic-side-panels-audit @ f2d70b156da2fa59e422e3a62959decc401a5c1c | — |
+| Legacy | #16 | OPEN | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feature/v2-background-on-44305341359 @ 9b1b11dceb4bfc8635010bc27bd0bbc314d80061 | — |
+| Legacy | #15 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | work/header-reference-alignment @ ddf09553b284678d4ed1ea9925dfc83998392fae | — |
+| Legacy | #14 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feature/exact-official-exam-template @ e8049c85c39795a7dfa1d69310fc47931dc30b48 | — |
+| Legacy | #13 | OPEN | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | fix/core-question-pagination @ d7515b4bfffd7d5d9c2c4464a8055a7bf83f3222 | — |
+| Legacy | #12 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feature/vector-a4-template-engine @ fd3049382377df8cdd400a8c24c086f201d44786 | — |
+| Legacy | #11 | CLOSED / MERGED | main @ 2712926ba94561d055bf0451f17aebd853ba5577 | feature/rebuild-template-text-layer-main @ 248efa390a4cd5896d546529cebcd041082edf74 | 2026-11-18T11:43:57Z / 5ecff25b0e6bd6f881586d08d5a143cf50e368b3 |
+| Legacy | #10 | CLOSED / CLOSED-UNMERGED | fix/xml-dependency-resolution @ 03f26582dcef8da3479080d2320f1f63b90a3e44 | feature/rebuild-template-text-layer @ 044da47398b6f123cd5ca4604c619584af0aa043 | — |
+| Legacy | #9 | OPEN | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | fix/xml-dependency-resolution @ 03f26582dcef8da3479080d2320f1f63b90a3e44 | — |
+| Legacy | #8 | CLOSED / MERGED | main @ e3f69860c8f44b12a98172badef7dce4b461fe2a | feature/legacy-data-import @ a1d7677345a32cc3aba38f6004995c68a2740d40 | 2026-11-18T02:38:19Z / 2712926ba94561d055bf0451f17aebd853ba5577 |
+| Legacy | #7 | CLOSED / MERGED | main @ 2097f3c15049b72e126f9a86decdc8e457ee95e6 | feature/legacy-math-symbol-picker @ ed99f6c96a3a1d46eff22ee25dc1f40072a1e1ab | 2026-11-18T02:37:44Z / e3f69860c8f44b12a98172badef7dce4b461fe2a |
+| Legacy | #6 | CLOSED / MERGED | main @ 0f0265e2ffa80c6ba523916b153328d574922622 | feature/automatic-question-pagination @ 8a50efda6e4e71a52f0b81adca6710de35c10756 | 2026-11-17T23:54:43Z / 2097f3c15049b72e126f9a86decdc8e457ee95e6 |
+| Legacy | #5 | CLOSED / MERGED | main @ cfd4e8dfb8e0105ceb47f0892eb5f9058da66e6c | feature/question-formatting-controls @ 7851f0c38344e70644458a9a35e0ed7b9b21445d | 2026-11-17T23:31:03Z / 0f0265e2ffa80c6ba523916b153328d574922622 |
+| Legacy | #4 | CLOSED / MERGED | main @ e0d4a1037b78f38b1bb609b1a7d09b385eaaa21d | fix/arabic-template-overflow @ ad8aba617870680f45758d9f5b230a6d919b2856 | 2026-11-17T23:19:30Z / cfd4e8dfb8e0105ceb47f0892eb5f9058da66e6c |
+| Legacy | #2 | CLOSED / MERGED | main @ 3ca686dbbf128da95ae15b42f9e5b54ae13e04e5 | feature/official-exam-template @ 23bb2a991b4f7ce878fdfe1ee34cc11f0e04baef | 2026-11-17T18:56:43Z / 67baae5b13df13cd434f2c850faeb003ddbc2917 |
+| Legacy | #1 | OPEN / DRAFT | main @ e3f3217cd0d05fa4fedf77263c49793aaf73d41d | feature/vector-pdf-export @ 01fd5215a888fef56b6efc2a66475f04a97d3f13 | — |
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No PR, issue, comment, review, branch ref, source, inventory, workflow, test, CI, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Retrieve the two repositories' actual non-PR issue records and reconcile their bodies/events against the existing inventory and prior rounds, beginning with decision/evidence-bearing issues. Do not repeat settled PR branch reviews or infer acceptance from PR state.
