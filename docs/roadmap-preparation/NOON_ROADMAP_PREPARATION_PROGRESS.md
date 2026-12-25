@@ -1387,3 +1387,44 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. The cumulative inventory and all Legacy PRs, branches, commits, files and issues remain unchanged. No Build production branch, code, tests, workflow, build, APK, device state, V5 or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue the Round 081 issue-body/event crosswalk for the 20 actual issues, using the existing Round 083 comment crosswalk and Round 082 E5 decision; record only uncovered issue provenance/status distinctions and do not repeat settled comments or PR feature reviews.
+
+
+## Round 086 — Twenty-issue body and event crosswalk (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This completes the bounded issue-body/event portion of Round 081 using the prior Round 083 comment crosswalk and Round 082 E5 decision.
+- **Exact issue census:** Re-fetched the two repositories' issues collections and excluded PR-linked records. The same 20 actual issues remain OPEN: Build #4–#20 (17 issues) and Legacy #3, #22 and #26 (3 issues). No issue was closed, reopened, assigned or changed.
+- **Build OER issue bodies #4–#16:** All 13 live issue bodies are evidence requests with the Round 5 Owner Evidence Request Register as their frozen request baseline and an issuing-authority statement dated 2026-11-30. Their mapping is: #4 OER-DC-01 Document Core; #5 OER-E1; #6 OER-E2; #7 OER-E3; #8 OER-E4; #9 OER-E5; #10 OER-E6; #11 OER-E7; #12 OER-PER-01 Persistence; #13 OER-PF-01 Page Flow; #14 OER-CH-01 Command & History; #15 OER-PDF-01 PDF & Print; #16 OER-PO-01 Project Owner. These bodies specify requested evidence, ownership boundaries and non-acceptance limits; they are requests, not evidence responses or implementation authorization.
+- **Core OER dispatch-status discrepancy:** Build Issue #4 is a real live OER-DC-01 issue created 2026-11-30 and its body records owner authorization to issue that request. The Core owner brief still says all 13 OER-DC-01…13 requests were PREPARED — NOT ISSUED. The shared-systems audit register already explicitly records this mismatch as an administrative traceability limitation, not owner evidence and not a reason to reopen the completed Core audit-definition sequence. The live issue proves OER-DC-01 exists; it does not prove OER-DC-02…13 were issued. Preserve this exact boundary; do not edit the historical Core brief or infer dispatch of the other twelve.
+- **G3 clarification issues #17–#20:** #17 requests Persistence COMMIT_INDETERMINATE reconciliation/durable commit proof; #18 requests Core admission-receipt identity/exact-candidate binding; both remain OPEN with zero comments/events. #19 and #20 remain OPEN with one owner policy comment each. Their Bundle B policy decisions are already crosswalked in Round 083 and shared-system G3 Rounds 42–43; the three linked documentation commits update the existing execution-plan/integration/audit records. The decisions do not supply the missing technical evidence or close the G3 blockers.
+- **Comment/event reconciliation:** The ten nonzero Build issue comments are already individually crosswalked in Round 083; this round does not duplicate them. The event census found: #19 and #20 each have three legitimate references to the Bundle B documentation commits; #6 and #12 each have one false-positive autolink to commit 79d3620 (“excluded code-review factors #6 and #12”), whose only changed file is the route-snapshotting investigation document, not either OER issue; all other Build issues and all three Legacy issues have zero events. No issue event changed issue state.
+- **Legacy issue dispositions:** Legacy #26 is the historical Gate A–D roadmap tracker; its Phase 2.5 and old E5 JSME scope are superseded by the current roadmap and Round 082 E5 decision. Legacy #22 is the historical formatting-page grade-field/Q14–Q21 proposal, superseded by the owner-approved 12-item grade matrix and current grade-ownership decisions. Legacy #3 is an old exam-template layout bug report with no comments/events; it is not evidence of a current Run #1967 defect, a fix, or production acceptance. All three remain OPEN; their status is not treated as current approval.
+- **Issue history crosswalk table:**
+
+| Repository | Issue | Request / subject | State | Comments | Events | Disposition |
+|---|---:|---|---|---:|---:|---|
+| Build | #4 | OER-DC-01 Document Core | OPEN | 0 | 0 | Live evidence request; Core brief dispatch wording mismatch bounded above |
+| Build | #5 | OER-E1 Page & Canvas | OPEN | 1 | 0 | Evidence request; comment is supplemental inverse/replay request |
+| Build | #6 | OER-E2 Text | OPEN | 1 | 1 | Evidence request; event is false-positive factor-number autolink |
+| Build | #7 | OER-E3 Mathematics & Matrix | OPEN | 1 | 0 | Evidence request; comment is supplemental inverse/replay request |
+| Build | #8 | OER-E4 Geometry | OPEN | 1 | 0 | Evidence request; comment is supplemental inverse/replay request |
+| Build | #9 | OER-E5 Chemistry | OPEN | 1 | 0 | Evidence request; current C1–C4/F1–F4 scope governed by Round 082 |
+| Build | #10 | OER-E6 Assets | OPEN | 1 | 0 | Evidence request; comment is supplemental inverse/replay request |
+| Build | #11 | OER-E7 Exam & Question | OPEN | 1 | 0 | Evidence request; comment is supplemental inverse/replay request |
+| Build | #12 | OER-PER-01 Persistence | OPEN | 0 | 1 | Evidence request; event is false-positive factor-number autolink |
+| Build | #13 | OER-PF-01 Page Flow | OPEN | 0 | 0 | Evidence request; no response recorded |
+| Build | #14 | OER-CH-01 Command & History | OPEN | 0 | 0 | Evidence request; explicitly remains open in shared audit register |
+| Build | #15 | OER-PDF-01 PDF & Print | OPEN | 0 | 0 | Evidence request; no response recorded |
+| Build | #16 | OER-PO-01 Project Owner | OPEN | 1 | 0 | Routing/delegate request only; no delegate decision |
+| Build | #17 | G3 Persistence | OPEN | 0 | 0 | Technical clarification unanswered |
+| Build | #18 | G3 Document Core | OPEN | 0 | 0 | Technical clarification unanswered |
+| Build | #19 | G3 Command & History | OPEN | 1 | 3 | Owner policy decision recorded; technical proof remains open |
+| Build | #20 | G3 Project Owner | OPEN | 1 | 3 | Owner policy decision recorded; technical proof remains open |
+| Legacy | #3 | Exam-template layout defect | OPEN | 0 | 0 | Historical bug report; no current acceptance/closure evidence |
+| Legacy | #22 | Formatting-page grade fields | OPEN | 0 | 0 | Historical proposal superseded by current grade decisions |
+| Legacy | #26 | Phase 2 roadmap gates | OPEN | 0 | 0 | Historical tracker; old Phase 2.5/E5 scope superseded |
+
+- **Disposition:** All 20 actual issue bodies and event histories have been classified at the request/provenance level. The ten comments are reused from Round 083; no duplicate comment review or INV/SRC identifier is created. No formal engine-owner evidence package or test result is inferred from an evidence-request body or a supplemental comment. The only issue comments carrying owner policy decisions are #19/#20, and their technical gates remain open.
+- **Evidence boundary:** Read-only issue bodies, comments, events, audit registers and linked commit metadata. No issue was commented on, closed, reopened, labeled, assigned or otherwise mutated. No tests, CI, build, APK, device, PDF or print verification was performed.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No issue, PR, inventory, audit register, Core brief, engine/system specification, source, test, workflow, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reassess the R0/R1/R2 exit criteria using the now-reconciled 43 PR metadata records, 20 issue bodies/events and corrected Legacy merge provenance. Identify the first remaining uncovered source/ref class and its exact next retrieval step. Do not edit the cumulative inventory, recalculate percentages without a complete denominator, close C or begin D.
