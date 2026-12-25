@@ -33,11 +33,11 @@
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
 | B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
-| C — Existing Phase Scope Extraction | READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval | Round 149 final Phase 2/Phase 3 crosswalk is recorded in EXISTING_PHASE_SCOPE_EXTRACTION.md §36. Current cumulative inventory count: 322 unique INV / 295 SRC. The 85% and R0–R9 percentages remain a prior snapshot, not recalculated. Methodology §C/line 224 gate is presented with documented exceptions; C is not approved/closed and D remains blocked. |
+| C — Existing Phase Scope Extraction | CLOSED — Pass with documented exceptions (Owner approved 2026-12-26) | Owner formally approved the Round 149 / §36 gate. All documented exceptions and historical consistency notes remain visible and unchanged. Round 058 and Round 144 queues remain closed. |
 | D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
-**Phase B was explicitly approved by the user after presentation of Round 007. Phase C is now IN PROGRESS.** Phase A remains approved for continuation with the documented environment exception: no local `git fetch` was performed or claimed. V5 is user-approved; any wording inside it stating that it is pending approval or not approved is historical only. V5 remains unchanged. Phase C is limited to extracting and verifying the existing Phase 2 and Phase 3 scope under the approved methodology. Phase D and later stages remain blocked until the Phase C gate is completed and presented for user review.
+**Phase B was explicitly approved on 2026-12-24. Phase C was formally closed by the Project Owner on 2026-12-26 as `Pass with documented exceptions`, accepting Round 149 and §36.** Phase A remains approved for continuation with the documented environment exception: no local `git fetch` was performed or claimed. V5 is user-approved and remains unchanged. All C exceptions and historical consistency notes remain visible. The Round 058 and Round 144 diagnostic/code-delta queues remain closed. **Phase D is now OPEN for source-candidate indexing only.** No new source content may be read until the candidate index is presented and reviewed by the Project Owner. No roadmap construction, Phase E, code, tests, CI, build, APK, device operations, merge, or base-branch mutation is authorized.
 
 ## Round update template
 For every subsequent round, append a dated entry containing:
@@ -2769,3 +2769,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Updated only `EXISTING_PHASE_SCOPE_EXTRACTION.md` and this progress log on `docs/roadmap-preparation-package`. No methodology, V5, cumulative inventory, Functional Audit Register, `phase-2-engine-map`, source code, tests, CI, branch other than the documentation branch, Run #1967 or production artifact was changed.
 - **Gate/status:** C is **READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval**. C is not declared approved/closed. D–J remain not started/blocked. No roadmap construction, Work Package decomposition, Phase 4 approval or implementation is authorized.
 - **Next permitted action:** Wait for the Project Owner's explicit decision on the Stage C closure gate. Do not begin Stage D or any later stage before that approval.
+
+
+## Round 150 — Phase C owner closure and Phase D source-indexing authorization (2026-12-26)
+
+- **Owner decision:** The Project Owner formally approved closure of Phase C — Existing Phase Scope Extraction — with status `Pass with documented exceptions`, exactly as submitted in Round 149 and Extraction §36.
+- **Preserved conditions:** All documented C exceptions and historical-consistency notes remain visible and unchanged. Round 058 and Round 144 remain closed/stopped; neither queue is reopened. No file-by-file code-delta or diagnostic-branch review is authorized.
+- **Stage transition:** Phase C is CLOSED. Phase D — Supplementary Features & Requirements discovery/indexing — is OPEN, subject to its own review gate. This entry records the owner decision without rewriting or deleting any historical round.
+- **Current permitted work:** (1) create this stage-transition record; (2) prepare a candidate-source index that distinguishes prior indexed coverage from genuinely new/incompletely covered candidates and inaccessible/owner-clarification candidates; (3) present that index for owner review. No content reading of new candidate sources is permitted before that review.
+- **Output target:** A new independent document, `docs/roadmap-preparation/SUPPLEMENTARY_FEATURES_REQUIREMENTS_INVENTORY.md`, is the planned Phase D deliverable. It is not created in this round.
+- **Explicit non-goals:** No Phase E / Master Scope Register, roadmap construction, final phase allocation, implementation planning, code/test/CI/build/APK/device work, branch merge, base-branch mutation, or modification of the frozen Run #1967 branch.
+- **Source handling rule:** Exact path/ref/blob SHA from prior Extraction §36 or the cumulative inventory is reused as provenance without re-reading its content. Candidate records whose prior coverage cannot be established from those indexes are marked new/incomplete pending the approved first reading batch. An inaccessible item or unclear owner is not silently treated as absent or approved.
+- **Gate:** Phase D source-index proposal — awaiting Project Owner review. No new source-content inspection begins until the index is reviewed.
+- **Next permitted action:** Present the source-candidate index and wait for approval of the first new-source reading batch.
