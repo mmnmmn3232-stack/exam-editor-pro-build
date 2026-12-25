@@ -2603,3 +2603,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, source, tests, workflows, PR, branch refs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
 - **Next permitted evidence action:** Inspect Legacy PR #16 only for any decision-bearing source claim not already covered by the prior template/source reviews. Do not reopen the Run #1967 programmatic-template decision or compare superseded template alternatives.
+
+
+## Round 141 — Legacy PR #16 frozen-template alternative exclusion confirmation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This is a scope-exclusion confirmation only; it deliberately does not reopen or compare the alternative template implementation.
+- **Exact PR identity:** Legacy PR #16, “Use official v2 background on successful exam editor baseline”; OPEN / non-DRAFT / UNMERGED. Head `feature/v2-background-on-44305341359` at `9b1b11dceb4bfc8635010bc27bd0bbc314d80061`; base `main` at `e3f3217cd0d05fa4fedf77263c49793aaf73d41d`. The PR body states that it replaces the programmatically drawn paper structure with an image-backed background.
+- **Controlling decision:** Run #1967's programmatic template is the accepted frozen baseline. The PR's image-backed alternative is outside the current scope and is not reopened, compared, tested or proposed for adoption. Earlier Round 037 source classification remains sufficient.
+- **Review status:** PR has no submitted reviews and remains unmerged. No approval or production acceptance is inferred.
+- **Inventory disposition:** No new source review or INV/SRC identifier is required for this excluded alternative. Existing historical provenance is retained without re-examination.
+- **Evidence boundary:** Read-only PR title/body/metadata/file-list/review-count retrieval only. No PR source or asset content was opened, compared or modified; no test, CI, build, APK, emulator, phone, PR action, branch mutation or merge was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, source, assets, tests, PR, branch refs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
+- **Next permitted evidence action:** Inspect Legacy PR #15 (`work/header-reference-alignment`) body and exact source disposition, reusing Round 029's header-reference review. Do not reopen the frozen template decision.
