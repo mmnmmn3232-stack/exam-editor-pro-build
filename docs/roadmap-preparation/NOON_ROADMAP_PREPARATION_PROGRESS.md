@@ -2616,3 +2616,24 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, source, assets, tests, PR, branch refs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
 - **Next permitted evidence action:** Inspect Legacy PR #15 (`work/header-reference-alignment`) body and exact source disposition, reusing Round 029's header-reference review. Do not reopen the frozen template decision.
+
+
+## Round 142 — Legacy PR #15 header-reference WIP body and split-workflow CI reconciliation (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round completes the PR-body/CI check for Legacy PR #15 and reuses Round 029's exact Build-side header-reference source review.
+- **Exact PR identity:** Legacy PR #15, “WIP: align exam header and improve Arabic text fitting”; OPEN / DRAFT / UNMERGED. Base `main` at `e3f3217cd0d05fa4fedf77263c49793aaf73d41d`; head `work/header-reference-alignment` at `ddf09553b284678d4ed1ea9925dfc83998392fae`.
+- **Exact changed paths and blobs:**
+  - `.github/workflows/flutter-quality.yml` — `a7c2605c92d3ceaaad3c91956af24751623a8552`.
+  - `lib/features/editor/exam_editor_page.dart` — `b88bf1722ed9ee0a05a0521e81230c946801c037`.
+  - `lib/widgets/exam_paper_template.dart` — `192980c08cf8c8353566c5f01a4b2d17d78b5cb2`.
+  - `test/widget_test.dart` — `9ca893ca8ef96c08f6ecc8c75fbd7c4ff2b5734b`.
+  All four exact blobs match the same paths on Build `work/header-reference-alignment`; Round 029's source review is reusable.
+- **PR body boundary:** The WIP proposes a double violet outline on three equal rounded header panels and a lower minimum font size for long Arabic labels. It explicitly requires visual matching against the original raster reference and PDF/print verification, and says not to merge until those checks pass. No such visual/PDF/print acceptance is supplied by the PR body.
+- **Exact-head CI evidence:** Three Legacy Actions runs target the exact PR head. Runs #7 (`44321035104`) and #8 (`44321049810`) on `flutter-quality.yml` both FAILED at “Build debug APK”; their Analyze and Run tests steps succeeded. Run #329 (`44321049831`) on the standard `flutter-ci.yml` workflow SUCCEEDED through dependency resolution, Analyze, Test, Build APK and Upload APK. The split result is retained; one workflow's success does not erase the other workflow's build failure.
+- **Review/comment evidence:** PR reviews, inline comments, issue comments and issue events are empty. No owner approval is present; PR remains OPEN / DRAFT / UNMERGED.
+- **Inventory/Run #1967 boundary:** The exact workflow and paper-template blobs are already pinned in the cumulative inventory. The editor-page and widget-test blobs are not pinned by exact blob. All four paths exist on frozen Run #1967 but resolve to different blobs. This WIP is not part of the frozen production baseline.
+- **Disposition:** Reuse the prior header-reference source review. Preserve the PR's own requirement for visual/PDF/print verification as an unfulfilled acceptance condition. The failed `flutter-quality` build remains a branch-local CI failure; it is not a failure of Run #1967 or current production.
+- **Evidence boundary:** Read-only PR metadata/body/files/reviews/comments/events retrieval; exact Build/Legacy blob matching; exact-head workflow-run/job/step retrieval; and inventory/Run #1967 path checks. No test, CI, build, APK, emulator, phone, visual calibration, PDF output, print, PR action, branch mutation or merge was initiated.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, source, tests, workflows, PR, branch refs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
+- **Next permitted evidence action:** Reuse Rounds 037/041/045/052/055/085 for the remaining older Legacy PR families; do not reopen the frozen template decision or settled pagination requirements. Then reassess the R0–R2 exit criteria against the completed PR/issue/branch evidence map and identify any remaining exact source gap before touching the cumulative inventory.
