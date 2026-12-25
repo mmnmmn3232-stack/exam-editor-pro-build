@@ -1428,3 +1428,77 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No issue, PR, inventory, audit register, Core brief, engine/system specification, source, test, workflow, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Reassess the R0/R1/R2 exit criteria using the now-reconciled 43 PR metadata records, 20 issue bodies/events and corrected Legacy merge provenance. Identify the first remaining uncovered source/ref class and its exact next retrieval step. Do not edit the cumulative inventory, recalculate percentages without a complete denominator, close C or begin D.
+
+
+## Round 087 — Complete recursive tree census for remaining current branch heads (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This resolves the remaining recursive-tree retrieval step identified by R0 in Rounds 055–058 and re-assessed in Round 086. It is a source-tree census only, not semantic re-review of settled branches.
+- **Exact branch census:** Fresh read-only branch listing returned 101 Build refs and 35 Legacy refs (136 branch refs), resolving to 103 unique current head commits. The Round 048 tree audit already covers 47 of those current unique heads. Round 058 additionally covers Build main and the frozen Run #1967 production baseline; Legacy main was already among the Round 048-covered heads. Therefore 54 unique current head commits remained for this tranche.
+- **Commit-to-tree resolution:** Retrieved each of the 54 remaining Git commit objects and obtained its exact root tree SHA. These resolve to 52 unique tree objects: 48 Build trees and four Legacy trees. Two pairs of distinct commits share identical trees; one commit is shared by two branch refs. The exact branch/head/tree crosswalk is below.
+- **Recursive tree result:** All 52 unique trees were fetched with recursive=1; every response returned truncated=false. Across these trees, total entries range from 67 to 180, files from 47 to 151, and directories from 20 to 30. No tree exceeded the API's recursive response limit; no subtree fallback was needed.
+- **Exact branch/head/tree crosswalk:**
+
+| Repository | Branch ref | Head commit SHA | Root tree SHA |
+|---|---|---|---|
+| Build | design/noon-home-screen | b410446a3414e729fbe5922c98efd8d4d24baec5 | 2227a10fa2100d6f9559d57545d1ed4e3181d9c0 |
+| Build | diagnostic/ab-flutter-material | e05068871d99a0a5876c1d3deb5fac7677fc6307 | 5f067a392ae2d1ba470108f4695ea84a731a97b9 |
+| Build | diagnostic/ab-material-ui | a53e031f46509bedd2761cd8601f8f772521a211 | dd844938f3f0cb1a99f2b946c7e12fafed27f4a8 |
+| Build | diagnostic/c-material-ui-gapless-artwork | d4cd87910d462bf8a04c4ff7dfbad5bc40f73e09 | 6a37ae4007d3584d8d4415c82ca467d0052ceae5 |
+| Build | diagnostic/disable-route-snapshotting-test | 6deb4ca0e51d78d4243f1a601e5f1c869f8c1b09 | 4305bbe16e32b911082bf29d3a7354dc6d8c7fe6 |
+| Build | diagnostic/home-artwork-ab | eb7d07532b75b951568d21b4567388c1a557ccbb | 29113f065b05a73d9a6e7688bd8f45815c66bf8f |
+| Build | diagnostic/image-lifecycle-trace | 3be88c77eadd464858cdba662a663ea073718d5f | 44e551b452a1121f1877e75d032c41226410fe2e |
+| Build | diagnostic/image-stream-resume-trace | e82db3179e804140e983c5804ce403f25bd788b6 | 6ce52341a099d32c201f9a6f958f148bd0172970 |
+| Build | diagnostic/isolate-material-app-root | 1b42bdac212f536cacc19a482fdba0cafff16f91 | 6e29501f6d97ddece69b8712f305d55a4de36172 |
+| Build | diagnostic/isolate-material-ui-bridge | 8431637f016da45127057094f5f683ef9169f138 | 935e477aa7dfa1d08bb906df3b7a993c460f01ee |
+| Build | diagnostic/purple-template-lifecycle-trace | 756656832eaa9affede89f3b408c7d6e3b155e08 | a18f75ff03718c57f02853a4320127c2a7d94182 |
+| Build | diagnostic/runtime-isolation-panel | 1c52e49c6304858f8fc443fea5f95637984f5917 | a06cacdbd0e473ed6b2a4c178db36f7f807346bf |
+| Build | diagnostic/three-images-removed | 2f69f8e51244bba3fd1de22a4468bc22e9e705c7 | c5353d0474d6f2a72f9765fbad1bf7299444b200 |
+| Build | docs/noon-dependency-priority-matrix-v0.3 | d55eb7ce03ce9c3b69510792cc3bd91ed30f81a7 | 70197bb4de45710474c301ee4e1115f2cafd372f |
+| Build | docs/roadmap-preparation-package | 29d898b7d618460ebe12b643aae58fb6538aa3ff | caaf3aec214f737fa99b67dacc7b59497f32c4f9 |
+| Build | experiment/replay-batch-1 | ffbe328ea75ae6e694e98bc85ce86e1821e69bab | c1fac95982785bef4fb8c7f6add0909eff7600df |
+| Build | feature/central-theme-system | 30eea9982a026980f4d8dc1d2cd5e16caf60fe23 | fbc576c6a163233b5eb3ced28e15816a7dc7e1fb |
+| Build | feature/noon-phosphor-icons | dbdd711206eb491a721f43c5c372699e4c8f17f5 | db0cdd5f4b82fc3776b8b7f9971594c1af1d2204 |
+| Build | feature/settings-oneui8-batch-2 | d98f8fc9d8e41d1e9e8654ecf70ef4cb1586aa9f | b8f5f9c3cf5663a7b1e99f2fbe95cab5044857ec |
+| Build | feature/settings-structure-batch-1 | 84e23b999d305c1a26e21c7470518fa0f0b154fd | 3eb78cce6c57a214a9ec7492e08bb9f81c93c440 |
+| Build | fix/arabic-grade-total-words | 3b46e2a686d40728d5d9c5e48e5a63dca900ea68 | e5dbf4e007ff2b91af3c5ed356243c03bb4bbc3b |
+| Build | fix/ci-trigger-release-prs | 3f2632fbc879126470df7040da26dd3ffaabbcfb | 12e156a59e3ab41dbcf86b46eb7568a07de62ca9 |
+| Build | fix/disable-backup-in-initial-release | aa4355b1f224d035e7b4475fcfe62838b92cfba3 | d859897d95b92c207d5418e3cd28fbb9a1dd3d2c |
+| Build | fix/image-route-snapshotting-current | d1477b645791adefd3e0da57041391b679e5e189 | 0952b2e259a5b4dbbb752c5e7ecf17f51faa8bd9 |
+| Build | fix/image-route-snapshotting-from-1965 | a02fd90b27d4d660757940d09a46526f6ce8782b | 78770b1f67d9d65631c68a8325fba91f8da7be96 |
+| Build | fix/original-bottom-nav-settings-stage-2 | 0b019d59b53a81385c8f45f02bf22a7398f5e197 | 76aebc1ca4464cb378dbefd00df63af757cd47f9 |
+| Build | fix/question-editor-layout-and-home-actions | 4079dfb4e6ac022a4f323e29d1df762302d2e5ae | 6a7574a39a8cb2f0762a101cea51d0eadde1de8b |
+| Build | fix/question-grade-persistence-from-216 | f39b2195630859c5b1c219e6bd9f1c51387e94f1 | ffc4a4654fa6bb0cb38b06564c77fa6d9753751c |
+| Build | fix/question-reflow-grade-grid-drag-drop | fa656bad30e7b4b8311fa110fec85831e0e2f899 | 16010b23e5161afbedd4bfd91a7ff11bfa9828b7 |
+| Build | fix/static-image-delay-route-snapshotting | 1443be82d3f365641c2dad03bd77c6eb4fbc3842 | 611272ec4dcb40964029af23ac4123842421512c |
+| Build | fix/storage-isolation-layout | 7e94adbd5a7d640e9bfb1091c566d70e2d19311c | 2c3deada39264d777dc3f9da6425d9f356f4dcee |
+| Build | fix/storage-separation-initial-release | e2f4c77fdc20e9d11c04d2295556e1aa822e2b38 | 1e1e198d5235886eb4f128effbde51886fce5953 |
+| Build | fix/v5-master-architecture-review | 8702f784c2b143f229979b432f995c4e0781d4de | ec49bf95554fe9d17ff987e0826c4e652f7428ce |
+| Build | fix/zoom-fit-bounds-centering | 4a0ed026dd392e381c90da1dbce87109c07b2af6 | 6d6ce30021d3fe75264554dbc93fb1fa1488f773 |
+| Build | fix/1596-pdf-import-navigation | 96bf8ba6c5b2acaefe4dd1e9b2db25b57ea4396e | 7a5fd619e2cfd7aaa98fee2239e30c3b3ae3618f |
+| Build | investigation/image-lifecycle-circle-1-from-1965 | 9dd716a18035bfe24f591c13e47b90028654ac66 | 0262c1974b59f77e7663ec1aaf9b450ba4702e6a |
+| Build | investigation/image-stream-lifecycle-predictive-back | d981110ff53472f1235108ccd5dedbd7c6665187 | 80091c129adae0878ea285a278e9923aeb487c28 |
+| Build | investigation/noon-background-return-scope-correction | 7879d13e016fbc99ca2796c28a8c13e74e9a33bf | 4c2b6275c287a210bd8639817478c3330148a7ff |
+| Build | investigation/route-snapshotting-flutter-3.50.3; work/android-route-snapshotting-fix | 991c7d5186b3057dda2e92f5e72c774901c7a56c | 38492655f708f5bd9d2e9689e23abe41205da158 |
+| Build | investigation/static-image-delay-root-cause | b8f59954769f206555ad999cd9fef8700f863472 | 0d95374347ae63cd3a8a7f4e68ea08f19b932ac6 |
+| Build | merge/freeze-backup-controls-initial-release | f2c891b8410302cb8ede3d5ca88348f858c6a72d | d859897d95b92c207d5418e3cd28fbb9a1dd3d2c |
+| Build | phase-2-engine-map | aa840c9237ff3f835b831c472c9efaf474b9590e | a95207f1d03c0e74523951e34f715fc05d05287a |
+| Build | prototype/initial-version-ui-fixes | abda79c8818434d7e3f5a721c9c276866ea627a0 | 31b9c6238fafdd5c2a7badf7e5aa5e587cd20e53 |
+| Build | recovery/base-1594-selective-1622-fixes | ad3da4f194f452e6225ae4ce4182e33ca2d2a608 | 1b211004e0d8605e3113e72ba5b5f0997effe734 |
+| Build | release/initial-exam-ready-2026-12-03 | 279833ddfce552f52f24bb86e68bc3860656995d | 12e156a59e3ab41dbcf86b46eb7568a07de62ca9 |
+| Build | restore/exam-language-dialog-from-run-1306 | 27f1f1d7ce37c3df0514c2401111b75723a67ed4 | b47071c39803ec30dce25cb76ece8124560864d5 |
+| Build | review/restore-concurrency-policy-final-review | e1d95ee49e34d90953a00b56871f78e1d2762d18 | b2c8e6ab8c7661848ec01a9d0be587695f30bab1 |
+| Build | work/android-route-snapshotting-release | 28bfe1356cc29cbcfea522024bb058887c71fab5 | ec9087c0924f003ca4e5429a7148160f5d773738 |
+| Build | work/material-ui-batch-3 | ebf948e8103313d4dcf7b5708cf6e41557e94a53 | 815f8bb51bc5b5c36ef75e6fb0a6f5853756c199 |
+| Build | work/snapshot-root-cause-1965-clean | 86aaf0d8070940d24c26ee9ed2930e15af601655 | fb747b432fc02c679aeb2044836200adecfe4213 |
+| Legacy | architecture/modular-editor-foundation | 43c28d333f7453ccb2a117c275207d6e6e06cdeb | 9aeb1a9a91b3d192821b5bcd9dfc538befc75870 |
+| Legacy | feature/e1-minimum-core | 0ee86efa8e65c2b3dc03b82e57d2605eec83536f | 5f497efab859784193979a25cd66a2d76c3a5d4e |
+| Legacy | phase-2-engine-map | 27b93826711765e24bc46d777c784fb9f69f3b9f | 594d131941eecc95a73799105a7c2f0c6d31d063 |
+| Legacy | phase-2/textpainter-parity-isolation | e18e3b5705ad9fb998c09bdc42d411698a00e87d | b8e39b32efe89d060909a58f13e97dd14c452a39 |
+
+- **Duplicate-tree and shared-head resolution:** fix/ci-trigger-release-prs and release/initial-exam-ready-2026-12-03 share tree 12e156...; fix/disable-backup-in-initial-release and merge/freeze-backup-controls-initial-release share tree d859...; investigation/route-snapshotting-flutter-3.50.3 and work/android-route-snapshotting-fix share the same commit 991c7... and tree 384926.... These are shared source snapshots, not independent tree content.
+- **R0 disposition:** Recursive tree retrieval is now complete for all 103 unique current branch-head commits at this snapshot: 47 carried from Round 048, two additional heads from Round 058, and 54 newly retrieved here. This closes the branch-head recursive-tree retrieval gap for the 101/35 census snapshot; it does not close R0's full source map, branch semantic review, PR/issue attachment review, R1/R2 omission review or the no-omission gate.
+- **Moving audit-branch boundary:** The docs/roadmap-preparation-package row pins the exact audit-branch snapshot at commit 29d898... and tree caaf3... (180 entries, 150 files, 30 directories). Subsequent append-only progress commits may change that branch's progress-file blob/tree SHA without adding paths or changing its source categories; this self-referential documentation delta is not app-source evidence.
+- **Evidence boundary:** Recursive tree metadata and full path enumeration were retrieved for the exact tree SHAs above; all 52 new tree responses were complete. This does not imply semantic review of every file in every branch or implementation acceptance. No branch was checked out, modified, merged or deleted.
+- **Change boundary:** Only this progress log was updated on docs/roadmap-preparation-package. No inventory, methodology, V5, source, test, workflow, PR, branch ref, build, APK, device state or frozen Run #1967 baseline was changed.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Compare the path/source categories exposed by the 54 newly tree-censused heads against the existing SRC register and prior branch rounds. Identify only previously unrecorded paths or provenance gaps; do not repeat settled branch semantic reviews, edit the cumulative inventory or recalculate percentages without the full denominator.
