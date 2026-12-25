@@ -2736,3 +2736,20 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Inventory update:** Added `SRC-NEW-199` in section 13.72. Inventory update commit: `015e3e9b3defc89772fa71f4885c06fc89a8a4dd`; resulting inventory blob: `50f248224e59f359fcc058e1a8feee53ef0d6090`.
 - **Gate/status:** C remains IN PROGRESS; the no-omission gate remains OPEN; D remains blocked. This single-document provenance reconciliation does not justify recalculating R0–R9 or overall progress percentages.
 - **Next permitted bounded action:** Reassess the remaining unreviewed Build-main ↔ Run #1967 document/source-delta queue from Round 144, selecting one exact path only after checking its current blob identities against the progress log and cumulative inventory. Do not revisit paths already reconciled, and do not combine multiple paths into the next round.
+
+
+
+## Round 148 — ExamToolsPage Build-main / frozen Run #1967 source-delta reconciliation (2026-12-26)
+
+- **Stage and bounded scope:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round reconciles exactly one source path: `lib/features/editor/exam_tools_page.dart`, comparing Build `main` with the frozen Run #1967 branch. No other source path was included.
+- **Exact source identities fetched:**
+  - Build `main`, commit `87141e2c6b0577862641814f5d233117b529d7ed`: blob `3e56fffaa25c04dedee59df732564ee8d45ac073`, 395 lines.
+  - Frozen Run #1967, branch `feature/purple-template-programmatic`, commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`: blob `eafd7d5423b21a0af49c2f69a4ff4ae6290aae9c`, 395 lines.
+- **Verified content delta:** A line-by-line comparison found exactly one differing line: line 5 imports `package:flutter/material.dart` in Build `main` and `package:material_ui/material_ui.dart` in Run #1967. The remaining 394 lines are identical. No other source behavior difference was observed in this file comparison.
+- **Existing functional disposition reused:** Existing `INV-NEW-157` already classifies ExamToolsPage as a standalone Math/Chemistry/Geometry/Matrix authoring page that is not wired into the primary ExamEditorPage flow and is not production-integrated or approved. This round does not promote it to a reachable workflow, engine implementation, or approved feature.
+- **Source-register correction:** Existing `SRC-NEW-178` had incorrectly described its blob as identical across inspected refs. Its description was corrected to state the exact one-line import delta, and `SRC-NEW-200` was added for the frozen Run #1967 blob `eafd7d5423b21a0af49c2f69a4ff4ae6290aae9c`. The inventory now records 295 unique SRC identifiers (104 SRC-OLD; 191 SRC-NEW); INV remains 322 (165 INV-OLD; 157 INV-NEW). No new INV record was created.
+- **Evidence boundary:** Read-only fetch of both exact source versions and line-by-line content comparison, followed by the approved inventory correction. No tests, CI, build, APK, emulator, phone, PDF, print, PR, merge, or implementation action was performed.
+- **Change boundary:** Updated only the cumulative inventory on `phase-2-engine-map` and this progress log on `docs/roadmap-preparation-package`. The frozen Run #1967 branch, application source, tests, workflows, methodology, V5, and functional audit register remain unchanged.
+- **Inventory update:** Commit `f0e6fe0be9a1893b8245dfd19ace8c426a4f6685`; resulting inventory blob `11feb1bf5c5f4be7e228d258ff48d552673a96a2`.
+- **Gate/status:** C remains IN PROGRESS; the no-omission gate remains OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward; this single-path source reconciliation does not justify recalculating workstream percentages.
+- **Next permitted bounded action:** Reassess the remaining Build `main` ↔ frozen Run #1967 differing-path queue from Round 144 against exact current blob identities and prior progress/inventory coverage. Select one exact path only after confirming it has not already been reconciled; do not combine paths or repeat settled reviews.
