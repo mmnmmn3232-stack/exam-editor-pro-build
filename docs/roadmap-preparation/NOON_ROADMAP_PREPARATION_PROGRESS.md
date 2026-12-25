@@ -2363,3 +2363,48 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, Legacy and Build application source, tests, workflows, PRs, branch refs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
 - **Next permitted evidence action:** Continue the Legacy branch-ref matrix with `phase-2/textpainter-parity-isolation` at the exact Round 087 head, reusing Round 036's Build-side diagnostic findings only where exact path/blob identity matches. Inspect the Legacy ref's own changed-path provenance and PR #27 disposition; do not repeat the settled BiDi investigation, infer Text Engine completion, modify the cumulative inventory, close C or begin D.
+
+
+## Round 130 — Legacy TextPainter parity branch exact diagnostic path/blob crosswalk (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round checks the Legacy `phase-2/textpainter-parity-isolation` ref from the Round 087 census. It reuses Round 036's settled Build-side diagnostic conclusion only where exact content matches; it does not reopen the BiDi root-cause investigation or classify diagnostic tests as production Text Engine implementation.
+- **Exact Legacy ref/tree:** Repository `Xhdkxnnd/exam-editor-pro`; branch head `e18e3b5705ad9fb998c09bdc42d411698a00e87d`, matching Round 087; tree `b8e39b32efe89d060909a58f13e97dd14c452a39`. Current branch and recursive tree were re-fetched; tree complete (`truncated=false`, 100 entries: 79 files and 21 directories). Current Legacy `main` is `c19c812240860829660ee26c32b1469bb970260c`; compare status DIVERGED, 207 ahead / 90 behind, merge base `f0a90befb9d8eeeefecff7e0f239985c9085c59d`.
+- **Complete changed-path set:** The exact branch-to-main compare returns 26 paths: three modified and 23 added. All 26 branch files were directly fetched and their returned blob SHAs matched the compare path list. No application source file appears in the changed-path set.
+- **Three modified paths — branch blob / Legacy main blob:**
+  - `.github/workflows/flutter-ci.yml` — `2c2ce0abe272a4bba76fa89b455df46253852c49` / `1aadb6703552af335dbb813f37ee58be86cdf75d`.
+  - `docs/project/PROJECT_AUDIT_REGISTER.md` — `270945ee4b5ab958d309536e3b763061cdebb18e` / `99a4e017a9b2815d9b02fb504287358cc532b834`.
+  - `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` — `6f7426ead891e3cecfe52d86d589cd1d2d397e9b` / `7d8e54fddf0ba63b907ce2897ce9527a557eb6fe`.
+- **Twenty-three added paths and exact branch blobs:**
+  - `docs/ROOT_CAUSE_INVESTIGATION.md` — `dc0cbc968e9f157812b7ba97746f916d4fee69d6`.
+  - `docs/offset_probe_deltas_run705.csv` — `06e1c2820ca067053f68a82f0d0fe760d721dd63`.
+  - `test/engine_poc/letter_spacing_confirmatory_isolation_test.dart` — `f8d29aae7de740771db86d286170451ae565b652`.
+  - `test/engine_poc/material_theme_letter_spacing_parity_test.dart` — `ae3cac455b94b7252e98b1fd1e39f257c4265863`.
+  - `test/engine_poc/production_bidi_wrap_reproduction_test.dart` — `43979f27a9e17cf14719ff2b8b0487fff236749c`.
+  - `test/engine_poc/question_layout_config_factorial_test.dart` — `499c3b8af2d1024d69bb8429ef531a90f03e9f12`.
+  - `test/engine_poc/question_layout_font_width_confirmatory_test.dart` — `be3832f38ee5481d56702474f6e09081f4e43c1a`.
+  - `test/engine_poc/question_layout_inherited_style_isolation_test.dart` — `a7b6753beadeb3a3dd768cd2971d2e690a64d7ad`.
+  - `test/engine_poc/question_layout_input_provenance_test.dart` — `6fd7558ec8f0472a37909c580aa8fc893235c5e7`.
+  - `test/engine_poc/question_layout_letter_spacing_confirmation_test.dart` — `598a714d44428073c70c9d6ecbb5a9a92c59efef`.
+  - `test/engine_poc/question_layout_locale_fontfamily_isolation_test.dart` — `55779180490541a7c4e9e953a427d31e6a1fdd89`.
+  - `test/engine_poc/question_layout_production_mirror_input_isolation_test.dart` — `3a8fe9eaf83fc0b7eb33d393fc6d39512866db6f`.
+  - `test/engine_poc/question_layout_production_mirror_test.dart` — `1a278955360399e7535c0dea595c7212d5aa4a9d`.
+  - `test/engine_poc/question_layout_production_pair_confirmation_test.dart` — `6a6ef7a6b44d9c3ba16b06ab6b5b0b43c1be88f8`.
+  - `test/engine_poc/question_layout_production_parity_matrix_test.dart` — `208820a630bc9bc011d6c1e4f72eb7405eac1876`.
+  - `test/engine_poc/question_layout_production_textstyle_mirror_test.dart` — `ced64788e38c8920e47b5fb702e64b0a79f4a8f1`.
+  - `test/engine_poc/question_layout_style_factorial_interaction_test.dart` — `649f6179a2fb4b4d0f51fc5090473a812c02dde9`.
+  - `test/engine_poc/question_layout_style_locale_isolation_test.dart` — `49d2fb74f726f580fb111f9e5e745dc9eb49502d`.
+  - `test/engine_poc/question_layout_textstyle_property_isolation_test.dart` — `30845eb40fdf07710c34febaa4984a0537029afd`.
+  - `test/engine_poc/question_layout_vertical_geometry_decomposition_test.dart` — `9cea9ed2102d6cd156acdbded8afa7d3d8d74c3f`.
+  - `test/engine_poc/question_layout_width_only_isolation_test.dart` — `a44aaad015751731bcb9d39e37ed416e083a6c5e`.
+  - `test/engine_poc/question_layout_width_provenance_test.dart` — `9a6530eb7e33a9b4bbef8062089787e942d06334`.
+  - `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart` — `e9bb37829ca64237fc89de8515d0069da8223f2f`.
+- **Inventory/progress crosswalk:** Two exact added path/blob pairs are already pinned in the cumulative inventory and are reused without duplication: the root-cause investigation document and Run 705 CSV. The other 24 exact path/blob pairs (the three modified paths and 21 test files) are not pinned by exact blob in the inventory. The production-BiDi test path is already known, but its Legacy blob differs from the earlier Build-side blob. No new INV/SRC identifiers are assigned and the cumulative inventory is not modified.
+- **Build/Legacy test-content reuse:** Direct retrieval of the same 21 test paths from Build `phase-2/textpainter-parity-isolation` shows 20 exact test blobs are shared across Build and Legacy. Only `production_bidi_wrap_reproduction_test.dart` is a distinct Legacy blob; the earlier Build-side blob is `4fcf989242eda4345875d6d45157de897e6a49d6`, while this Legacy blob is `43979f27a9e17cf14719ff2b8b0487fff236749c`. Round 036's semantic findings can be reused for the identical investigation/test content; the distinct Legacy file is recorded as a separate source revision, not a new root-cause conclusion.
+- **Diagnostic source classification:** The 21 authored tests isolate letter spacing, Material theme inheritance, RTL mixed-language wrapping and punctuation, font width, inherited TextStyle, input provenance, locale/font-family, production-mirror inputs, TextStyle property interactions, vertical geometry and width-only factors. The branch changes no application source file. These files are diagnostic/test artifacts, not production Text Engine implementation, and their presence does not prove test execution or acceptance.
+- **Run #1967 boundary:** Checked all 26 changed path names against frozen Build `feature/purple-template-programmatic`. Three paths exist there but have different blobs: the workflow (`fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386`), project audit register (`6104428e828a60b179068edea7119b0209075478`) and project handoff (`34298fd06a1526c123fdf5471769b525f0d0a5e4`). The other 23 paths—the root-cause document, CSV and all 21 test files—are absent. This confirms the Legacy branch is diagnostic/documentary evidence, not a source change in the frozen production baseline.
+- **Correction to the preceding user-visible count:** The changed-path list contains 21 test files, not 22. The correct breakdown is 26 total paths = three modified paths + two added documents/data files + 21 added test files.
+- **Prior investigation/PR disposition reused:** Round 036 records the Build-side TextPainter/BiDi investigation as root cause UNCONFIRMED and its diagnostic run as failed; that settled boundary is reused. Legacy PR #27 remains OPEN / DRAFT / UNMERGED as recorded in Round 084. No test, diagnostic run, CI, or PR action was repeated.
+- **Evidence boundary:** Read-only branch/head/tree retrieval, complete recursive tree metadata, exact compare, direct retrieval of all 26 changed Legacy files, exact test-blob comparison against the Build diagnostic branch, inventory/progress hash lookup, and frozen Run #1967 path-presence checks. No test, diagnostic probe, CI workflow, build, APK, emulator, phone, PDF output, print, PR action, branch mutation or merge was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, Legacy and Build application source, tests, workflows, PRs, branch refs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No closure or denominator-based percentage recalculation is claimed.
+- **Next permitted evidence action:** Reconcile the remaining Legacy `architecture/modular-editor-foundation` ref against the exact path/blob coverage in Rounds 030 and 045, reusing prior source dispositions and fetching only any uncovered exact paths. Do not reopen the settled PDF ownership decision, infer implementation acceptance, modify the cumulative inventory, close C or begin D.
