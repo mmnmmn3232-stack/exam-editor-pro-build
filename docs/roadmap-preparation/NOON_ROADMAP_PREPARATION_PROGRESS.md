@@ -1820,3 +1820,18 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue with the next already-classified route/image ref whose exact changed-file provenance is not covered by Rounds 091 and 095–102. Preserve settled investigation findings and record no new item when a branch shares an already-pinned commit/tree. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 103 — Android route-snapshotting release ref no-scope provenance check (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This is a path/blob-only check of the already-classified `work/android-route-snapshotting-release` ref; it does not reopen the route/image investigation.
+- **Exact branch identity:** Current ref head `28bfe1356cc29cbcfea522024bb058887c71fab5` matches Round 087. Recursive tree `ec9087c0924f003ca4e5429a7148160f5d773738` is complete (`truncated=false`, 125 entries). Compared with frozen production, it is 2 ahead / 0 behind.
+- **Exact changed-file set:** The compare endpoint returned two paths; direct retrieval confirmed:
+  - `.github/workflows/flutter-ci.yml` — `ad3fff75dae7441e628f5b34a06c6c594343a310` (**new exact pair**).
+  - `lib/app/app_theme.dart` — `62152160cd55a2b1981e26dddd9373de3db5b5b4` (**new exact pair**).
+- **Inventory/prior-round crosswalk:** Both exact path/blob pairs are absent from the cumulative inventory's source pins and prior progress entries. No new INV/SRC identifier or feature scope is created.
+- **Interpretation/evidence boundary:** Existing branch classification is retained. This round records only the two changed path/blob identities; it does not inspect their semantics or make any claim about route transitions, theme behavior, CI execution, production adoption or acceptance.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Continue exact path/blob reconciliation for the next already-classified route/image diagnostic ref only where its changed-file provenance is not already pinned. Preserve settled findings and avoid substantive re-review. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
