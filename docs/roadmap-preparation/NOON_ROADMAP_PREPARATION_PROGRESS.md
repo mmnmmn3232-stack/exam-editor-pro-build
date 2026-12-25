@@ -1694,3 +1694,20 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
 - **Next permitted action:** Continue the exact path/blob crosswalk only for the next route/image diagnostic ref whose provenance is not already pinned; reuse prior findings without reopening them. If all changed paths are already covered, record no new item and move to the next unreviewed Round 087 source family. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 096 — Home-artwork A/B diagnostic branch exact path/blob crosswalk (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round records exact provenance for the already-classified `diagnostic/home-artwork-ab` ref only. It does not reopen the settled image/route root-cause findings or authorize D.
+- **Exact branch identity:** The current branch ref resolves to head `eb7d07532b75b951568d21b4567388c1a557ccbb`, matching Round 087. Its recursive tree `29113f065b05a73d9a6e7688bd8f45815c66bf8f` is complete (`truncated=false`, 121 entries). Compared with frozen production `feature/purple-template-programmatic`, the branch is 16 ahead / 68 behind. This is branch metadata only.
+- **Exact changed-file path/blob verification:** The compare endpoint identifies three changed paths; direct retrieval confirmed:
+  - `.github/workflows/home-artwork-diagnostic.yml` — `e22abbf2dd3658c2974cfcb1aef8650b48408fc0` (already recorded in Rounds 091/095; reused).
+  - `docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md` — `5de69ddab56bccf4803bf2b5cb4309d8bf23f2db` (**new exact pair**).
+  - `lib/features/home/noon_home_page.dart` — `5b6a564997a7e73c01c5ac84114b15078925cecc` (**new exact pair**).
+- **Inventory/prior-round crosswalk:** The two new exact path/blob pairs are absent from the cumulative inventory's source pins and from earlier progress entries. The shared workflow pair is reused without duplication. No new INV/SRC identifier is created.
+- **Interpretation boundary:** This branch remains the historical Home-artwork A/B diagnostic family classified in Round 040. This round records exact file provenance only; it does not inspect diagnostic internals, re-evaluate any image lifecycle claim, establish production behavior or infer feature acceptance.
+- **Evidence boundary:** Read-only branch-ref/head verification, recursive tree metadata, compare-commit path list, direct file retrieval and exact SHA matching. No test, probe, CI workflow, build, APK, emulator or phone operation was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
+- **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref only where its changed-file provenance is not already pinned. Reuse all prior diagnostic findings without reopening them. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
