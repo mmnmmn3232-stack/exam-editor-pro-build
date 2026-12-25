@@ -183,7 +183,7 @@ No item should be treated as fully inventoried unless it has a stable Inventory 
 
 ### 7.2 Inventory items
 
-Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **249 unique SRC identifiers**: 94 SRC-OLD and 155 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the cross-namespace typo documented in §13.63; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
+Canonical items have been admitted to the consolidated register. The current register contains **322 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **157 INV-NEW** records (INV-NEW-001…157). The source register contains **294 unique SRC identifiers**: 104 SRC-OLD and 190 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.71; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. The Round 47 scan's findings remain historical; the Round 51 Build source pins are now explicitly represented in the register below. The two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
 
 ## 8. Duplicate, conflict and supersession controls
 
@@ -4005,6 +4005,24 @@ Detailed audit: [ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md](audits/ROUND-51_BRANC
 - INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **287** unique identifiers (101 SRC-OLD; 186 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; percentages are not recomputed by this partial tranche.
 - No code, test, workflow, API/schema, database, dependency, asset, branch merge, manual CI dispatch, L1/L2/L3 allocation or phase transition occurred.
 - Next bounded action: Round 52 — deduplicate and semantically review remaining branch-specific deltas in production BiDi reproduction, shared text corpus and Text Engine v1.2 branches, including exact source/commit and CI evidence.
+
+### Round 51 — Build repository source pins (2026-12-03)
+
+| Source ID | Repository / ref | File | Blob SHA | Evidence status |
+|---|---|---|---|---|
+| SRC-NEW-182 | Build / phase-2/native-flutter-test-starter-verify | `lib/features/editor/question_side_panels.dart` | `77450ea81c93444b9c84937da786915731133b29` | Branch-only vector side-panel painter and logical-question grouping |
+| SRC-NEW-183 | Build / phase-2/native-flutter-test-starter-verify | `lib/widgets/exam_grade_grid.dart` | `7c3388e98e53736178a022bcf413477ec4cdcf9c` | Branch-only fixed 9×3 cell geometry and static label mapping |
+| SRC-NEW-184 | Build / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_editor_page.dart` | `a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5` | Branch-only editor integration; source gap in fallback side-label copy |
+| SRC-NEW-185 | Build / phase-2/native-flutter-test-starter-verify | `lib/widgets/exam_paper_template.dart` | `bf0263ae8fa30319a7ba853260e62b277494361a` | Branch-only template projection of static score-grid labels and page content |
+| SRC-NEW-186 | Build / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_management_pages.dart` | `caf366347279c8e797b28056e986d4d0cee3db42` | Add/edit/delete question management; no manual reorder action in inspected page |
+| SRC-NEW-187 | Build / phase-2/native-flutter-test-starter-verify | `test/question_side_panels_test.dart` | `73d799642a3cdfccc665b0af4fe0642fe24a9189` | Authored panel geometry/label tests; no execution claim |
+| SRC-NEW-188 | Build / phase-2/native-flutter-test-starter-verify | `test/exam_grade_grid_test.dart` | `68da0983c16a84dbe6767afcf87bb26fac32653c` | Authored label/cell-geometry tests; no grade persistence or dynamic-flow acceptance |
+| SRC-NEW-189 | Build / phase-2/native-flutter-test-starter-verify | `test/engine_poc/native_text_engine_corpus_test.dart` | `a1a302495087877140dc175b69895c45131e6cc0` | Authored native text corpus tests; branch-only evidence |
+| SRC-NEW-190 | Build / phase-2/native-flutter-test-starter-verify | `REQUIREMENTS_SPEC_v1.2.md` | `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` | Branch-local document claiming final 1.2 approval; not treated as a new approval in this inventory |
+| SRC-NEW-191 | Build / phase-2/native-flutter-test-starter-verify | `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` | `0ffc55262fb43fa261e05bc59bfc35ee68e5a852` | Proposal only; no production contract approval or renderer selection |
+| SRC-NEW-192 | Build / phase-2/native-flutter-test-starter-verify | `docs/architecture/PHASE-2_SHARED_TEXT_TEST_CORPUS.md` | `76bdd3f0be0b151e1deb235aae28d0121afc830a` | Test design only; explicitly not executed |
+| SRC-NEW-193 | Build / phase-2/textpainter-parity-isolation | `docs/ROOT_CAUSE_INVESTIGATION.md` | `dc0cbc968e9f157812b7ba97746f916d4fee69d6` | Diagnostic investigation; root cause remains unconfirmed |
+| SRC-NEW-194 | Build / phase-2/textpainter-parity-isolation | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `4fcf989242eda4345875d6d45157de897e6a49d6` | Authored diagnostic fixture tests; no universal/production acceptance claim |
 
 ### Round 51 — Legacy source pins (2026-12-03)
 
