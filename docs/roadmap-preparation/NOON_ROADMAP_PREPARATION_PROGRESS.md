@@ -33,7 +33,7 @@
 |---|---|---|
 | A — Source & workspace verification | Approved for continuation — Pass with documented environment exception | User instructed continuation after the Round 003 result. Exact source refs/SHAs and full content retrieval remain recorded; local `git fetch` was not performed because no local Git working copy was available. |
 | B — Analysis of governing references | COMPLETE — Approved by user on 2026-12-24; Pass with documented open carry-forwards | Architecture & Functional Reference Analysis accepted. See Rounds 007–008. |
-| C — Existing Phase Scope Extraction | READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval | Round 149 final Phase 2/Phase 3 crosswalk is recorded in EXISTING_PHASE_SCOPE_EXTRACTION.md §36. Methodology §C/line 224 traceability submission is presented for review; C is not yet approved/closed and D remains blocked. |
+| C — Existing Phase Scope Extraction | READY FOR CLOSURE-GATE REVIEW — awaiting Project Owner approval | Round 149 final Phase 2/Phase 3 crosswalk is recorded in EXISTING_PHASE_SCOPE_EXTRACTION.md §36. Current cumulative inventory count: 322 unique INV / 295 SRC. The 85% and R0–R9 percentages remain a prior snapshot, not recalculated. Methodology §C/line 224 gate is presented with documented exceptions; C is not approved/closed and D remains blocked. |
 | D–J | Not started | Blocked until preceding stage gates are completed and approved. |
 
 ## Current gate
