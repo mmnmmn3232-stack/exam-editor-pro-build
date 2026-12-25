@@ -2673,3 +2673,15 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, application source, tests, workflows, assets, dependencies and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** R0 full-tree census is evidenced; R0 remains 91% pending source-to-item and decision-provenance reconciliation. R1 remains 99%; R2 remains 99%; R3–R9 remain PARTIAL; overall remains 85%. No percentage is recalculated from tree differences.
 - **Next permitted evidence action:** Map the 13 Build-main ↔ Legacy-main modified paths and the 30 Build-main ↔ Run #1967 modified paths to existing source pins and prior audit rounds, then reconcile the remaining added/removed paths by source category. Reuse exact prior reviews; do not treat branch divergence as an instruction to merge or copy code.
+
+
+## Operational directive — smaller, bounded preparation rounds (2026-12-25)
+
+- **User instruction:** Divide the remaining preparation work into more, smaller rounds. A round must not accumulate several unrelated file groups or combine broad source comparison, reconciliation and documentation into one oversized task.
+- **Round sizing rule:** Each round will address one bounded task and a small, related set of paths (normally no more than 3–5 files where file-level review is required). If a task is still substantial, split it further rather than extending the round.
+- **Evidence reuse:** Before inspecting a source again, check the exact path and blob SHA against prior rounds and the cumulative inventory. Reuse an earlier disposition only when the source identity matches; do not repeat settled checks.
+- **Completion rule:** Every round must produce a concrete, verifiable result for its stated scope. Update this progress log only after that result is established, then verify the saved update. A log-only or organizational update does not count as a completed evidence round.
+- **Application to the Round 144 next action:** Split the reconciliation into separate small rounds by related file category and exact path group. Do not attempt all 13 Build-main ↔ Legacy-main modified paths and all 30 Build-main ↔ Run #1967 modified paths in one round. Record each group’s exact source pins, prior-round reuse, and any genuinely new gap independently. Continue to preserve Run #1967 and all existing branch boundaries.
+- **Time objective:** Reduce the duration and cognitive scope of each round through smaller tasks and less repeated work; do not sacrifice source verification or claim completion without evidence.
+- **Status effect:** This is a user-approved execution-granularity instruction, not evidence that any outstanding Phase C reconciliation has been completed. Phase C remains IN PROGRESS; its no-omission gate remains OPEN; Phase D remains blocked.
+
