@@ -1760,3 +1760,22 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue exact path/blob matching for the next already-classified route/image diagnostic ref only where a changed-file pair is not already pinned. Preserve settled findings; do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 100 — Static-image-delay diagnostic branch path/blob provenance (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round records exact provenance for the already-classified `fix/static-image-delay-route-snapshotting` ref only. It does not reopen the settled route/image root-cause findings or reinterpret the historical audit documents.
+- **Exact branch identity:** Current ref head `1443be82d3f365641c2dad03bd77c6eb4fbc3842` matches Round 087. Recursive tree `611272ec4dcb40964029af23ac4123842421512c` is complete (`truncated=false`, 123 entries). Compared with frozen production, this ref is 7 ahead / 6 behind.
+- **Exact changed-file set:** The compare endpoint returned six paths. Direct retrieval confirmed all six:
+  - `.github/workflows/flutter-ci.yml` — `4cffac64e2d100e5bf7d52682c6c682549a141eb` (**new exact pair**).
+  - `docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md` — `a4cb856e0d16e31801881e300eb09faf9b33a16a` (**new exact pair**).
+  - `docs/project/PROJECT_AUDIT_REGISTER.md` — `fe77090a5e061ffecab358163a8eb867fc792655` (**new exact pair**).
+  - `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` — `5846c766b40525105b0784ed3059f5d6b7cc1995` (**new exact pair**).
+  - `lib/app/exam_editor_app.dart` — `ac70dde116a81bd15bc9bffb263468a15268d569` (already recorded in Round 098; reused).
+  - `lib/features/exams/exam_home_page.dart` — `96ac3d113b2e975f2dd6fcf071e13aff91fab50d` (already represented in prior exact source/branch records; reused).
+- **Inventory/prior-round crosswalk:** Four new exact path/blob pairs are absent from the cumulative inventory's source pins and prior progress entries. The two reused pairs are not duplicated. The branch-specific project audit/handoff documents are recorded as provenance only; their substantive content was not re-reviewed in this round and no decision is inferred from their presence.
+- **Interpretation/evidence boundary:** Existing diagnostic classification is retained. This round did not inspect probe internals or re-evaluate the route/image investigation. No test, probe, CI, build, APK, emulator or phone operation was performed. No technical finding, feature requirement, acceptance or production inclusion is inferred.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref only where changed-file provenance is not already pinned. Preserve all settled investigation findings and avoid substantive review of historical audit documents unless a separately authorized source task requires it. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
