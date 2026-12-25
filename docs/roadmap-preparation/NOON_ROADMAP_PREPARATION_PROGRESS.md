@@ -1744,3 +1744,19 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged. No denominator-based percentage recalculation is justified.
 - **Next permitted action:** Continue the exact path/blob crosswalk for the next already-classified route/image diagnostic ref only where its changed-file provenance is not already pinned. Preserve settled findings; do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 099 — Image-route-from-1965 diagnostic ref provenance check (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This is a path/blob-only reconciliation of the already-classified `fix/image-route-snapshotting-from-1965` ref. It does not reopen the settled route/image investigation.
+- **Exact branch identity:** Current ref head `a02fd90b27d4d660757940d09a46526f6ce8782b` matches Round 087. Recursive tree `78770b1f67d9d65631c68a8325fba91f8da7be96` is complete (`truncated=false`, 125 entries). Compared with frozen production, this ref is 3 ahead / 2 behind.
+- **Exact changed-file set:** The compare endpoint returned three paths; direct retrieval confirmed:
+  - `.github/workflows/flutter-ci.yml` — `365e9809f2cdf7c8d0108926b3497804e2bb5df1` (**one new exact path/blob pair**).
+  - `lib/app/exam_editor_app.dart` — `ac70dde116a81bd15bc9bffb263468a15268d569` (already recorded in Round 098; reused).
+  - `lib/features/exams/exam_home_page.dart` — `96ac3d113b2e975f2dd6fcf071e13aff91fab50d` (already represented in earlier exact source/branch records; reused).
+- **Inventory/prior-round crosswalk:** Only the workflow pair is new to the progress record; it is not pinned in the cumulative inventory. No duplicate source pin or INV/SRC identifier is created.
+- **Interpretation/evidence boundary:** Existing diagnostic classification is retained. No diagnostic internals or root-cause claims were re-evaluated; no test, probe, CI, build, APK, emulator or phone operation was performed. No acceptance or production inclusion is inferred.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Continue exact path/blob matching for the next already-classified route/image diagnostic ref only where a changed-file pair is not already pinned. Preserve settled findings; do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
