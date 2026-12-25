@@ -1835,3 +1835,16 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
 - **Next permitted action:** Continue exact path/blob reconciliation for the next already-classified route/image diagnostic ref only where its changed-file provenance is not already pinned. Preserve settled findings and avoid substantive re-review. Do not rerun diagnostics/tests, modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+
+## Round 104 — Static-image-delay root-cause document provenance check (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This is a single-path provenance check for the already-classified `investigation/static-image-delay-root-cause` ref. It does not reopen or reassess the settled root-cause investigation.
+- **Exact branch identity:** Current ref head `b8f59954769f206555ad999cd9fef8700f863472` matches Round 087. Recursive tree `0d95374347ae63cd3a8a7f4e68ea08f19b932ac6` is complete (`truncated=false`, 119 entries). Compared with frozen production, the ref is 11 ahead / 108 behind.
+- **Exact changed-file set:** The compare endpoint returned one added path. Direct retrieval confirmed `docs/plans/STATIC_IMAGE_DELAY_ROOT_CAUSE_INVESTIGATION.md` at blob `dc4bd05b59bc6ece459a12ae481b257a72bca16f`.
+- **Inventory/prior-round crosswalk:** This exact path/blob pair is absent from the cumulative inventory's source pins and earlier progress entries. It is recorded as provenance only; no new INV/SRC identifier or causal finding is created.
+- **Interpretation/evidence boundary:** The document content was not opened or re-evaluated. The branch remains in the already-classified investigation family; this check does not validate, supersede or reopen any prior root-cause conclusion. No diagnostic, test, CI, build, APK, emulator or phone operation was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction document, diagnostic/source/test/workflow files, branch refs, PRs and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% remain carried forward unchanged.
+- **Next permitted action:** Reassess the R0/R1/R2 exit criteria using the newly completed bounded path/blob crosswalk for the remaining UI/Material and route/image diagnostic refs. Identify the next uncovered source/ref class from the existing 54-head/52-tree census and earlier source reviews; do not repeat any settled diagnostics, alter the cumulative inventory, recalculate percentages without a complete denominator, close C or begin D.
