@@ -2231,3 +2231,60 @@ The remaining inventory is divided according to the ten original workstreams R0�
 - **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The methodology, cumulative inventory, approved V5, functional audit register, extraction source documents, application source, tests, workflows, branches, PRs and frozen Run #1967 baseline remain unchanged.
 - **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No denominator-based percentage recalculation is justified.
 - **Next permitted action:** Return to the Round 087/088 source-ref coverage matrix and select the next genuinely uncovered exact path/blob family. Reuse this V4.9.2/V5 crosswalk and do not reopen V5 or the concurrency-policy merits. Do not modify the cumulative inventory, infer acceptance, close C or begin D.
+
+
+## Round 126 — Legacy phase-2-engine-map complete changed-path/blob crosswalk (2026-12-25)
+
+- **Stage:** C — Existing Phase Scope Extraction; remains IN PROGRESS. This round resumes the Round 087/088 source-ref matrix with the Legacy `phase-2-engine-map` branch. It records exact source provenance for the branch's complete changed-path set; it does not treat the Legacy branch as current production, supersede V5, or authorize implementation.
+- **Exact repository/ref identity:** Repository `Xhdkxnnd/exam-editor-pro`; branch `phase-2-engine-map` remains at head `27b93826711765e24bc46d777c784fb9f69f3b9f`, matching the Round 087 census; commit tree `594d131941eecc95a73799105a7c2f0c6d31d063`. The recursive tree was re-fetched and is complete (`truncated=false`, 108 entries: 84 files and 24 directories). Comparison base is the current Legacy `main` head `c19c812240860829660ee26c32b1469bb970260c`; the refs are diverged (224 ahead / 177 behind), with merge base `584393bc48ee25e2b31fd08186d62026211382ad`. This is a Legacy branch comparison, not a comparison against or change to the frozen Build Run #1967 baseline.
+- **Complete changed-path set:** The exact branch-to-main compare returns 42 paths: four modified and 38 added. All 42 branch files were directly retrieved from the named branch and their returned blob SHAs were matched to the complete compare path list.
+- **Four modified paths and exact branch/main blobs:**
+  - `.github/workflows/flutter-ci.yml` — branch `147cd6a536919bd2c55ef275df5f230184b629b8`; Legacy main `1aadb6703552af335dbb813f37ee58be86cdf75d`.
+  - `lib/data/exam_database.dart` — branch `5f30513263c4ba2f590436e06f084b65e43f0e5c`; Legacy main `e9eb91619ab7817757e94d1aa5e3c9672ec3082a`.
+  - `lib/features/editor/exam_editor_page.dart` — branch `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`; Legacy main `a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5`.
+  - `pubspec.yaml` — branch `90cd5149b94b31d270a7475d94f574b289de20b6`; Legacy main `7e839baf2536f905bdb1296ec49e1943a3a81ea9`.
+- **Thirty-eight added paths:** The exact branch blobs are:
+  - `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` — `29817c84416251667c69089caaf0b9084a70500a`.
+  - `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` — `7343cb346377b30058b7a37e5d52c7c8098efb28`.
+  - `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` — `46c226901900d7e5b33135187e2a4404a8d77ca9`.
+  - `docs/architecture/PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` — `f42454b4b9431d97575ef6213a2614759d6fec12`.
+  - `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md` — `fb3a319732b93bed0c8ab76512c3df94273cc46a`.
+  - `docs/architecture/PHASE-2_FINAL_CLOSURE_REVIEW.md` — `69417b9262eb2d8339dcddd8d8c25c01f9d474a9`.
+  - `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md` — `dbc0c3573860ecb5be1551f5e260d5a752b1acf3`.
+  - `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` — `07d6816aab2127c7100324988785a39d16413821`.
+  - `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` — `b623e39eb7c343589c62674117f897bc72e21043`.
+  - `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md` — `eaf85218bc98a42bdcb3f4d67f5a187e17240e77`.
+  - `docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md` — `57f5bbfc249302a2e12171ea4c26acc7ee2dbb05`.
+  - `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` — `97bf95cf1b88a28fbef06c2214145a348a54e0e3`.
+  - `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md` — `63607dd390bd85b2a330223032b8c9158876f3c1`.
+  - `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md` — `c1f388286c812bfd6a01ea4aa5c5a87fa0c657eb`.
+  - `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` — `a39e263e9e4f3cd5bfc557c72c774690cb9f3c11`.
+  - `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` — `6e84a1d3e09f1fd54867be3d130d532c3e8c9579`.
+  - `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` — `bc9132ecf46e84b4d7aa4efbd0fcf32caf4a4fad`.
+  - `docs/requirements/REQUIREMENTS_SPEC.md` — `20bf11a6977187366d823523805e35c9335df4b4`.
+  - `lib/data/exam_pdf_export_service.dart` — `2070f34d6647238741094df9eb55190e0f90d0bc`.
+  - `test/engine_poc/assets_registry_poc_test.dart` — `5b8e223c536ba8b33e686df10e4e817eb674525f`.
+  - `test/engine_poc/canvas_gesture_poc_test.dart` — `5c6e7fb52cffa7572cd4f12b15d0970c300c8753`.
+  - `test/engine_poc/canvas_resize_handle_poc_test.dart` — `c6223c07ffe669f778fd04f1f7b5802f09f3044e`.
+  - `test/engine_poc/canvas_selection_resize_poc_test.dart` — `f4e1e5705a8ab69fde8ca6142973b00439075bf3`.
+  - `test/engine_poc/canvas_snap_move_poc_test.dart` — `9d217fd3d8f687c725a8a58cd6b81843569bca51`.
+  - `test/engine_poc/canvas_transform_poc_test.dart` — `74c547c3fa53413393ac92af230c088fa5e2ada9`.
+  - `test/engine_poc/canvas_viewport_poc_test.dart` — `5f317d89feee885ba14d17deed2ac7caae420b86`.
+  - `test/engine_poc/geometry_primitives_poc_test.dart` — `6d657bfe005733e3167a4b8df626b877d428427a`.
+  - `test/engine_poc/question_model_poc_test.dart` — `a6cb987b47e829f64794257bd0ecf86e5af9ecc9`.
+  - `test/engine_poc/text_rtl_poc_test.dart` — `1258fdc89cb1445345a7b48998d6db3c0d477720`.
+  - `test/exam_database_test.dart` — `ba6d2cb891d960a97018935f355ebd8c39875ae8`.
+  - `test/exam_pdf_export_integration_test.dart` — `38739caf29deb4c6f44d1307b5ca15478440be9f`.
+  - `test/fixtures/legacy_documents/README.md` — `73e3affc899b156e6eb74618839a73491cbd129f`.
+  - `test/fixtures/legacy_documents/legacy-custom-decimals.json` — `de81509f5c4719c0fe657edf133850be1766a5a7`.
+  - `test/fixtures/legacy_documents/legacy-defaults.json` — `00226ed98f9ffce91d8bc4d1fef01cea89f711b0`.
+  - `test/fixtures/legacy_documents/legacy-imported-multipage.pdf-pages.json` — `c8b0fbbf0d03196350b068d9d88f546603e988ad`.
+  - `test/fixtures/legacy_documents/legacy-imported-pdf.json` — `8357aa3bd5c15646f82eb8fc1dc5e34c608f512e`.
+  - `test/legacy_document_fixtures_test.dart` — `ebf8ab54522722b6b79cd331cf7d875cf7c18234`.
+- **Inventory/progress crosswalk:** Of the 42 exact path/blob pairs, 19 exact pairs are already pinned in the cumulative inventory and are reused without duplication. The remaining 23 exact pairs are absent from both the inventory at blob `bd77d0f13f2d37a63444d23ced0c84528b096ec6` and the progress log before this round. Six of those 23 have a path already represented in the inventory but a distinct branch-specific blob: the workflow, Chemistry research, Geometry research, Project Handoff, PDF export service, and PDF export integration test. The other 17 are path names not present in the inventory. No new INV/SRC identifiers are assigned, and the cumulative inventory is not modified.
+- **Source-category observations:** The ten `test/engine_poc` files comprise nine newly pinned PoC test blobs plus the already-pinned `math_renderer_poc_test.dart` blob. Their authored test names cover Page & Canvas viewport/gesture/selection/resize/snap/transform, Geometry primitives, Assets registry, Question model validation/serialization, and Arabic RTL text. The legacy-document fixture suite covers schema-v1 defaults, custom dimensions/fractional geometry, imported-PDF page data, page order, and database save/reopen compatibility. The PDF export service and integration test are source artifacts only. These are authored tests and fixtures; no test execution or pass result is claimed.
+- **Document-status boundary:** The branch-local Chemistry research records candidate selection as not approved; the Geometry research records research as open and no package selected; the handoff records its own historical Phase 2/Phase 3 checkpoint. These are historical source statements from this Legacy branch snapshot, not current authority or evidence of owner approval. No Phase 2/3 status is inferred from branch presence alone.
+- **Evidence boundary:** Read-only Legacy branch/main head retrieval, complete recursive tree retrieval, exact compare path list and ancestry metadata, direct retrieval of all 42 changed branch files, direct retrieval of the four modified-path main counterparts, and exact path/blob matching against the cumulative inventory and progress log. No test, CI workflow, build, APK, emulator, phone, PDF output, print, PR action, branch mutation, or merge was performed.
+- **Change boundary:** Only this progress log is appended on `docs/roadmap-preparation-package`. The cumulative inventory, methodology, V5, functional audit register, extraction documents, Legacy repository files, Build source, tests, workflows, PRs, branch refs, and frozen Run #1967 baseline remain unchanged.
+- **Gate/status:** C remains IN PROGRESS; no-omission gate OPEN; D remains blocked. R0 91%, R1 99%, R2 99%, R3–R9 PARTIAL and overall 85% are carried forward unchanged. No denominator-based percentage recalculation or workstream closure is claimed.
+- **Next permitted evidence action:** Reconcile the 23 newly pinned exact pairs into the existing source-category map, beginning with the newly exposed Legacy PoC and schema-fixture tests and their relationship to the already-recorded engine/test sources. Preserve the no-execution boundary; do not create duplicate inventory IDs, infer test success or owner acceptance, close C, or begin D.
