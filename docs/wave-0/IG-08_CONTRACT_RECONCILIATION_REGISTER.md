@@ -2,7 +2,7 @@
 
 ## 1. Control and interpretation
 
-This is a behavioral-contract reconciliation register only. It is **not** an API definition, schema, storage design, frozen interface, implementation plan, test implementation, or IG-08 pass declaration.
+This is a behavioral-contract reconciliation register only. It is **not** an API definition, schema, storage design, frozen interface, implementation plan, test implementation, or stand-alone IG-08 pass declaration. The explicit owner closure decision is recorded in `IG-08_CLOSURE_DECISION_RECORD.md` and applies only to the Wave 0 / IG-08 contractual reconciliation baseline.
 
 **Baseline:** `V1.1 — Owner Approved Planning Baseline`, branch `docs/noon-roadmap-v1`, commit `49b3a7d2fea105462a0fd02b789bb92774307a45`, roadmap blob `a043016927b355751b1af51f8fa7ee6907977ba6`.
 
@@ -10,17 +10,19 @@ This is a behavioral-contract reconciliation register only. It is **not** an API
 **Functional register:** FAR, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`.  
 **Stage G §3:** Integration Dependency Early Validation Map, blob `2934e4c80d94355c4556f99c7ac484a8c65ffe5c`.
 
-### Status rules
+### Status rules and owner closure
 
-- The 14 Batch 1 and Batch 2 rows are **CONTRACT_DECIDED (Engineering) — Pending Test/Gate**, with delegated engineering sign-off pending gate evidence. The remaining 16 rows remain **OPEN** with owner sign-off **Pending**.
+- The Project Owner explicitly closed the **Wave 0 / IG-08 contractual reconciliation baseline** on 2026-12-26 with disposition `PASSED — Contractual Reconciliation Baseline (Wave 0 Closed)`. The decision and verified baseline HEAD are recorded in `IG-08_CLOSURE_DECISION_RECORD.md`.
+- The 14 Batch 1 and Batch 2 rows retain their row-level status **CONTRACT_DECIDED (Engineering) — Pending Test/Gate**, with delegated engineering sign-off/gate evidence context preserved. The remaining 16 rows retain **OPEN — Mapped to Test Plan (Not Executed)** and owner sign-off **Pending**. No row history is erased or rewritten as an implementation/test pass.
+- The overall contractual closure does not close `IG-01…IG-07` or `PF-CF-01…PF-CF-09`, and does not change `PF-E6`, `REQ-Q-005`, the text requirement statuses, or `CH-L1 PHASE HOLD`.
 - “Contract Decision Required” states the question to be decided, not a proposed technical answer.
 - “Required Contract Test Evidence” describes evidence to be specified or later produced; it does not claim tests exist or have run.
 - Accountable owners are assigned by V5 architectural responsibility. Consumers and coordinating participants are listed only where the boundary spans their responsibilities; they do not acquire another owner's authority.
-- A recorded engineering decision is not a gate pass. A future IG-08 pass requires complete owner reconciliation, required evidence and explicit recorded approval. This register itself cannot mark IG-08 passed.
+- A recorded engineering decision is not a gate pass. The owner closure is limited to contractual reconciliation and is not evidence of implementation, runtime tests, PoCs, CI, builds, or device validation.
 
 ## 2. IG-08 concrete pre-freeze boundaries — seven rows
 
-| ID | Boundary / Question | Accountable Owner(s) (per V5) | Governing Source Pin | Contract Decision Required (Not Yet Decided) | Failure / Recovery Case | Required Contract Test Evidence | Status (OPEN) | Owner Sign-off (Pending) |
+| ID | Boundary / Question | Accountable Owner(s) (per V5) | Governing Source Pin | Contract Decision Required (Not Yet Decided) | Failure / Recovery Case | Required Contract Test Evidence | Row-level Status | Row-level Owner Sign-off |
 |---|---|---|---|---|---|---|---|---|
 | IG08-B01 | Candidate and exact admission receipt | Document Core (final acceptance); contributing E1–E7 owners (domain validation); Persistence (durable commit outcome); CH (operation lifecycle) |V5 §§5.1–5.3; V1.1 §4.2; FAR IG-01; Decision record: `IG-08_BATCH_1_ENGINEERING_DECISIONS.md`| Define what evidence binds the exact candidate validated and accepted to the receipt consumed by downstream commit and lifecycle participants; preserve distinct owner decisions. | Candidate changes or becomes stale between validation and downstream use; rejection is confused with acceptance; receipt is absent, duplicated or mismatched. | Positive and negative candidate traces; stale/mismatched receipt cases; proof rejected candidates never become canonical or durable; traceability from candidate to exact receipt. | CONTRACT_DECIDED (Engineering) — Pending Test/Gate | Delegated Engineering Decision — Pending Gate Evidence |
 | IG08-B02 | Revision/CAS and commit linearization | Persistence (durable revision and commit); Core (candidate acceptance); CH (operation identity/lifecycle) |V5 §§5.1–5.3 and §12; V1.1 §4.2; FAR IG-01; Decision record: `IG-08_BATCH_1_ENGINEERING_DECISIONS.md`| Decide the owner-visible revision/CAS and commit boundary, including how the exact durable outcome is established without transferring acceptance authority from Core. | Concurrent or stale revision; interruption around commit; outcome cannot be established and becomes `COMMIT_INDETERMINATE`; retry or compensation could duplicate or corrupt state. | Competing-revision cases; before/during/after-commit interruption; authoritative outcome-reconciliation evidence; proof no blind retry or false success/failure. | CONTRACT_DECIDED (Engineering) — Pending Test/Gate | Delegated Engineering Decision — Pending Gate Evidence |
@@ -84,4 +86,6 @@ The following are deliberately not decided in this register:
 - CH-L1 remains PHASE HOLD until Core-L1 is technically closed and separate authorization is granted.
 - No pending owner decision, V0.3 conflict, Phase 4 candidate or Stage J exception is resolved here.
 
-**Current register result:** 30 contractual rows; 14 CONTRACT_DECIDED (Engineering) — Pending Test/Gate; 16 OPEN — Mapped to Test Plan (Not Executed); 14 delegated engineering sign-offs Pending Gate Evidence; 16 owner sign-offs Pending. **IG-08: OPEN — not passed.**
+**Row-level register result:** 30 contractual rows; 14 CONTRACT_DECIDED (Engineering) — Pending Test/Gate; 16 OPEN — Mapped to Test Plan (Not Executed); 14 delegated engineering sign-offs retain Pending Gate Evidence; 16 owner sign-offs Pending. These row-level dispositions are preserved and do not represent implementation/test passes.
+
+**Overall Wave 0 / IG-08 contractual disposition:** `PASSED — Contractual Reconciliation Baseline (Wave 0 Closed)` by explicit Project Owner decision dated 2026-12-26. See `IG-08_CLOSURE_DECISION_RECORD.md`. `IG-01…IG-07` and `PF-CF-01…PF-CF-09` remain OPEN.
