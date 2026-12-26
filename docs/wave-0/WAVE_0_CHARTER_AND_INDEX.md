@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Working contractual-preparation charter; no implementation authorization |
+| Status | CLOSED — PASSED: Contractual Reconciliation Baseline (Wave 0 Closed); no implementation authorization |
 | Planning authority | `V1.1 — Owner Approved Planning Baseline` |
 | Base branch / commit | `docs/noon-roadmap-v1` / `49b3a7d2fea105462a0fd02b789bb92774307a45` |
 | V1.1 roadmap blob | `a043016927b355751b1af51f8fa7ee6907977ba6` |
@@ -21,7 +21,7 @@ Wave 0 prepares and reconciles cross-owner behavioral contracts, identifies unre
 
 **Not authorized in Wave 0:** implementation, source-code changes, API/schema/storage freeze, migrations, tests or test execution, CI, builds/APK, device execution, PRs, merges, or production changes. No class names, concrete API signatures, schema fields, storage technology, transaction protocol, or implementation sequence are selected by this charter.
 
-The IG-08 register is a reconciliation instrument, not an API, a frozen schema, an implementation specification, or a pass certificate. Every row remains OPEN until the accountable owner(s) decide and sign off using the required evidence.
+The IG-08 register remains a reconciliation instrument, not an API, frozen schema, implementation specification or stand-alone pass certificate. The owner closure decision is recorded separately in `IG-08_CLOSURE_DECISION_RECORD.md`. Closure applies only to the Wave 0 / IG-08 contractual reconciliation baseline; it does not pass implementation or test gates.
 
 ## 3. Workstreams
 
@@ -93,7 +93,7 @@ IG-08 may be submitted for an explicit pass/fail decision only after all applica
 - identified producer, consumer and no-bypass boundaries;
 - an explicit recorded IG-08 pass/fail decision.
 
-A draft, an unsigned table, a proposed interface, or a CI result that does not exercise the reconciled boundaries is not an IG-08 pass. **IG-08 must pass before any API/schema/storage freeze or any implementation merge into Wave 1/2.** Until then, no such freeze or merge is permitted.
+A draft, unsigned table, proposed interface, or CI result that does not exercise reconciled boundaries is not evidence of implementation/test acceptance. The Project Owner's explicit closure decision is recorded in `IG-08_CLOSURE_DECISION_RECORD.md` as **PASSED — Contractual Reconciliation Baseline (Wave 0 Closed)**. This contractual closure does not itself authorize API/schema/storage freeze, implementation merge, or execution work; those require their own applicable evidence and explicit authorization.
 
 IG-01…IG-07 remain separate OPEN implementation/acceptance gates even after any future IG-08 pass. IG-08 does not close them.
 
@@ -126,7 +126,7 @@ The following remain open and must not be silently resolved in these documents:
 - `Phase 4`, including `MS-062`, `MS-064`, and `MS-065`.
 - All Stage J §9 exceptions.
 - `PF-CF-01…PF-CF-09`, `PF-E6`, `REQ-Q-005`, and the text requirement statuses stated in Workstream 2.
-- `IG-01…IG-08` until each reaches its own authorized evidence-based disposition.
+- `IG-08`: **PASSED — Contractual Reconciliation Baseline (Wave 0 Closed)** only; this does not close `IG-01…IG-07` or any implementation/acceptance gate.
 
 No owner decision, V0.3 conflict, Phase 4 allocation, or Stage J exception is resolved by recording it here.
 
@@ -135,11 +135,13 @@ No owner decision, V0.3 conflict, Phase 4 allocation, or Stage J exception is re
 | Artifact | Purpose | State |
 |---|---|---|
 | `WAVE_0_CHARTER_AND_INDEX.md` | Scope, three workstreams, entry/exit gate, resource attestation and preserved open decisions | This charter |
-| `IG-08_CONTRACT_RECONCILIATION_REGISTER.md` | Row-level owner reconciliation and evidence register | 14 engineering-decided; 16 OPEN mapped to test plan; gate not passed |
-| `IG-08_BATCH_1_ENGINEERING_DECISIONS.md` | Seven Batch 1 behavioral contract decisions; test/gate evidence pending | Engineering decisions recorded; IG-08 remains OPEN — not passed |
-| `IG-08_BATCH_2_ENGINEERING_DECISIONS.md` | Seven Batch 2 behavioral contract decisions; test/gate evidence pending | Engineering decisions recorded; IG-08 remains OPEN — not passed |
+| `IG-08_CONTRACT_RECONCILIATION_REGISTER.md` | Row-level owner reconciliation and evidence register | Wave 0 / IG-08 contractual baseline PASSED by owner; 14 engineering-decided rows retain gate-evidence status; 16 rows remain OPEN and mapped to unexecuted test plan |
+| `IG-08_BATCH_1_ENGINEERING_DECISIONS.md` | Seven Batch 1 behavioral contract decisions; test/gate evidence pending | Engineering decisions retained; no implementation/test gate pass implied |
+| `IG-08_BATCH_2_ENGINEERING_DECISIONS.md` | Seven Batch 2 behavioral contract decisions; test/gate evidence pending | Engineering decisions retained; no implementation/test gate pass implied |
 | `IG-01_07_AND_PF_CF_TRACEABILITY_TEST_PLAN.md` | Traceability and planned contract cases for IG-01…IG-07 and PF-CF-01…09 | 16 rows mapped; tests not executed; no Pass claimed |
-| `WAVE_0_WORKSTREAM_3_INDEPENDENT_CONTRACTS.md` | Independent behavioral boundaries, PoC gates, exit evidence and single-owner branch strategy for Workstream 3 | Contract preparation recorded; no PoC/tests executed; IG-08 remains OPEN — not passed |
+| `WAVE_0_WORKSTREAM_3_INDEPENDENT_CONTRACTS.md` | Independent behavioral boundaries, PoC gates, exit evidence and single-owner branch strategy for Workstream 3 | Contract preparation recorded; no PoC/tests executed |
+
+| `IG-08_CLOSURE_DECISION_RECORD.md` | Explicit owner decision, closure baseline HEAD, remaining open gates, unresolved decisions and authorization limits | PASSED — Contractual Reconciliation Baseline (Wave 0 Closed); no Wave 1 authorization |
 
 ---
-**Wave 0 status:** contractual preparation only. **IG-08: OPEN — not passed.**
+**Wave 0 status:** **CLOSED — PASSED: Contractual Reconciliation Baseline (Wave 0 Closed).** Implementation and test gates remain separately open.
