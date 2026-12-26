@@ -1,12 +1,12 @@
 # NOON — Execution Roadmap Change Register
 
-## V1.0 Draft for Owner Approval
+## V1.1 Draft for Owner Approval
 
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Branch:** `docs/noon-roadmap-v1`
 - **Roadmap:** `docs/roadmap/NOON_EXECUTION_ROADMAP_PHASES_2_4_V1.md`
 - **This register:** `docs/roadmap/NOON_EXECUTION_ROADMAP_CHANGE_REGISTER.md`
-- **Status:** V1.0 draft baseline; awaiting final Project Owner review/approval.
+- **Status:** V1.1 draft update; awaiting final Project Owner review/approval.
 - **Purpose:** Independently track roadmap revisions without changing the completed A–J preparation history.
 
 ---
@@ -16,6 +16,7 @@
 | Version | Status | Change summary | Owner approval |
 |---|---|---|---|
 | V1.0 | Draft for Owner Approval | First consolidated dependency-constrained execution roadmap for Waves 0–5; 36 component/system level slices; 22/22 WPs; V0.3 reconciliation; independent UI, release and licensing paths; Phase 4 left open | Pending |
+| V1.1 | Draft for Owner Approval | Eight owner-directed corrections: early INF-LIC/Persistence proof; PF-CF/PF-E6/text carry-forwards; GOV dependencies; seven Stage G contract questions; Stage J exceptions/MS-068/MS-069; Dynamic Grade Grid conflict; W0/CH/LEG/E6 wave alignment; methodology and protected-baseline pins | Pending |
 
 No earlier execution-roadmap version is represented as approved by this register. V0.3 remains an unapproved technical input, not a predecessor authority.
 
@@ -105,7 +106,7 @@ For each future version, append one entry containing:
 
 ## 7. Current verification boundary
 
-V1.0 is a planning proposal. It does not claim:
+V1.1 is a planning proposal. It does not claim:
 - any component level is implemented or accepted;
 - IG-01…IG-08 has passed;
 - Core-L1 is technically closed;
@@ -117,4 +118,21 @@ V1.0 is a planning proposal. It does not claim:
 - Phase 4 is defined or approved;
 - implementation, CI, build, APK, merge or release work is authorized.
 
-The roadmap and this register are the only intended files in the V1.0 roadmap branch change set.
+The roadmap and this register remain the only files in the V1.1 roadmap branch change set.
+
+
+## 8. V1.1 Draft change record
+
+- **Version/status:** V1.1 Draft for Owner Approval; no owner approval is implied.
+- **Date:** 2026-12-26 (verified from the V1.1 commit metadata after save).
+- **Changed files:** `docs/roadmap/NOON_EXECUTION_ROADMAP_PHASES_2_4_V1.md` and `docs/roadmap/NOON_EXECUTION_ROADMAP_CHANGE_REGISTER.md` only.
+- **Changed sections:** Roadmap header and §1.2 source lineage; §2 V0.3 reconciliation; §4.2–§4.7; §5 coverage index; §6 No-Preemption and §6.1; §7.3 licensing path; §9 MS-068; §10.3 carried-forward exceptions; §11 owner approval boundary. This register: version history, current status and this V1.1 change record.
+- **Source inputs revalidated:** methodology blob `8d60c13f260fc53ca032660fd59e968f7aa42bbc`; V5 blob `cabce9176060b4799c65f2238844fc544d2251cb`; FAR blob `9b03b6507059254298ce3b4666e7192ed2a541d5`; Stage G Dependency Map blob `d3127382cef34918f520541029174cd9243d0336`; Stage G Early Validation Map blob `2934e4c80d94355c4556f99c7ac484a8c65ffe5c`; Stage J report (Round 163) blob `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18`; A–J progress blob `2d592222f26c5f75e901443c42320591e7ca849b`; V0.3 blob `cfbdb81fb72c0b5fad41e24df8d9c7a1ba39edb5`; Master Scope Register blob `e02309f1b19db947a5b0fc465df03b4122423512`.
+- **Affected WPs/slices:** E1/E2/E3/E5/E6/E7-WP-001; TPL-WP-001; SYS-DC/CH/PER/PF/PDF; LEG-WP-001; INF-LIC/INF-REL; GOV-WP-001/002. Existing 22 WPs, 36 component-level cells and eight additional items remain the coverage baseline.
+- **Dependency/no-preemption impact:** adds four explicit GOV relationships; aligns INF-LIC/Persistence proof to W2/W3; preserves mandatory E3/E5 Gate evidence, conditional CH-L1 start, parallel LEG-L2 start and separate first-public-APK/Phase-3/paid-launch gates.
+- **Evidence-class impact:** no new PoC, CI, Android, PDF or physical Print evidence was generated or claimed. The roadmap only carries the required future evidence and open questions.
+- **Pending decisions:** MS-040/046/068/071/072/073 remain unresolved. The LEG-WP-001/V0.3 §6.2 conflict and Dynamic Grade Grid/V0.3 line 640 conflict remain visible. MS-062/064/065 and Phase 4 remain open. No owner decision is inferred.
+- **Resources/capacity:** device, printer, hosting/service, signing-key, specialist and team-capacity unknowns remain explicit; no duration or staffing promise is introduced.
+- **Protected boundary:** no source branch, A–J output, progress register, V5, FAR, V0.3, original repository `Xhdkxnnd/exam-editor-pro`, code, tests, CI, build/APK, PR/merge or frozen Run #1967 is changed by this record.
+- **Commit/blob verification:** the exact commit SHA and both resulting blob SHAs are recorded in the external post-save verification summary; a file cannot embed its own blob SHA without creating a self-referential hash.
+- **Owner approval:** Pending. Stop for Project Owner review.
