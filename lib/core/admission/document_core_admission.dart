@@ -1,8 +1,9 @@
 import 'admission_candidate.dart';
-import 'admission_receipt.dart';
 import 'admission_verdict.dart';
 import 'engine_validation.dart';
 import 'value_objects.dart';
+
+part 'admission_receipt.dart';
 
 class AdmissionVerificationResult {
   const AdmissionVerificationResult._({
@@ -32,9 +33,11 @@ class DocumentCoreAdmission {
         )
         .toList(growable: false);
 
-    final accepted = refs.isNotEmpty && refs.every((ref) => ref.passed);
+    final accepted = refs.isNotEmpty &&
+        refs.every((ref) => ref.passed) &&
+        !_hasDuplicateEngineIds(refs);
 
-    return AdmissionReceipt(
+    return AdmissionReceipt._(
       documentId: candidate.documentId,
       baseRevision: candidate.baseRevision,
       operationId: candidate.operationId,
@@ -86,6 +89,22 @@ class DocumentCoreAdmission {
         'At least one engine validation did not pass.',
       );
     }
+    if (_hasDuplicateEngineIds(receipt.perEngineValidationRefs)) {
+      return const AdmissionVerificationResult.rejected(
+        'Admission receipt contains duplicate engine validation references.',
+      );
+    }
     return const AdmissionVerificationResult.accepted();
   }
+}
+
+bool _hasDuplicateEngineIds(Iterable<EngineValidationRef> refs) {
+  final seen = <String>{};
+  for (final ref in refs) {
+    final normalizedId = ref.engineId.trim().toLowerCase();
+    if (!seen.add(normalizedId)) {
+      return true;
+    }
+  }
+  return false;
 }
