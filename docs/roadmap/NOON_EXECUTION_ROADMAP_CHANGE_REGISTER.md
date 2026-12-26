@@ -16,7 +16,8 @@
 | Version | Status | Change summary | Owner approval |
 |---|---|---|---|
 | V1.0 | Draft for Owner Approval | First consolidated dependency-constrained execution roadmap for Waves 0–5; 36 component/system level slices; 22/22 WPs; V0.3 reconciliation; independent UI, release and licensing paths; Phase 4 left open | Pending |
-| V1.1 | Draft for Owner Approval (historical state) | Eight owner-directed corrections: early INF-LIC/Persistence proof; PF-CF/PF-E6/text carry-forwards; GOV dependencies; seven Stage G contract questions; Stage J exceptions/MS-068/MS-069; Dynamic Grade Grid conflict; W0/CH/LEG/E6 wave alignment; methodology and protected-baseline pins | Superseded by explicit planning approval below |\n| V1.1 | Owner Approved Planning Baseline | Owner approval limited to the planning baseline at roadmap commit `aed40b8a6946bb2e964db3dc2e528c76613ce874` / blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`; all listed pending decisions, conflicts, gates and exceptions remain open; no implementation authorization | Approved — planning only |
+| V1.1 | Draft for Owner Approval (historical state) | Eight owner-directed corrections: early INF-LIC/Persistence proof; PF-CF/PF-E6/text carry-forwards; GOV dependencies; seven Stage G contract questions; Stage J exceptions/MS-068/MS-069; Dynamic Grade Grid conflict; W0/CH/LEG/E6 wave alignment; methodology and protected-baseline pins | Superseded by explicit planning approval below |
+| V1.1 | Owner Approved Planning Baseline | Owner approval limited to the planning baseline at roadmap commit `aed40b8a6946bb2e964db3dc2e528c76613ce874` / blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`; all listed pending decisions, conflicts, gates and exceptions remain open; no implementation authorization | Approved — planning only |
 
 No earlier execution-roadmap version is represented as approved by this register. V0.3 remains an unapproved technical input, not a predecessor authority.
 
