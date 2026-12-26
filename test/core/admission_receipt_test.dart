@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/core/admission/admission_candidate.dart';
-import 'package:professional_exam_editor/core/admission/admission_receipt.dart';
 import 'package:professional_exam_editor/core/admission/admission_verdict.dart';
 import 'package:professional_exam_editor/core/admission/document_core_admission.dart';
 import 'package:professional_exam_editor/core/admission/engine_validation.dart';
@@ -84,6 +83,56 @@ void main() {
       expect(receipt.perEngineValidationRefs, isEmpty);
     });
 
+    test('rejects duplicate engine IDs without regard to case', () {
+      final receipt = admission.admit(
+        candidate(
+          validations: [
+            EngineValidationResult(engineId: 'E1', passed: true),
+            EngineValidationResult(engineId: 'e1', passed: true),
+          ],
+        ),
+      );
+
+      expect(receipt.verdict, AdmissionVerdict.rejected);
+      expect(receipt.perEngineValidationRefs, hasLength(2));
+      expect(
+        admission
+            .verifyForCommit(
+              receipt: receipt,
+              documentId: documentId,
+              expectedBaseRevision: revision,
+              operationId: operationId,
+              candidateDigest: digest,
+            )
+            .accepted,
+        isFalse,
+      );
+    });
+
+    test('never issues an accepted receipt for inconsistent validations', () {
+      final invalidCandidates = [
+        candidate(validations: []),
+        candidate(
+          validations: [
+            EngineValidationResult(engineId: 'E1', passed: false),
+          ],
+        ),
+        candidate(
+          validations: [
+            EngineValidationResult(engineId: 'E1', passed: true),
+            EngineValidationResult(engineId: ' e1 ', passed: true),
+          ],
+        ),
+      ];
+
+      for (final invalidCandidate in invalidCandidates) {
+        expect(
+          admission.admit(invalidCandidate).verdict,
+          AdmissionVerdict.rejected,
+        );
+      }
+    });
+
     test('rejects changed digest, document, operation, and stale revision', () {
       final receipt = admission.admit(candidate());
 
@@ -152,21 +201,21 @@ void main() {
       expect(receipt.perEngineValidationRefs.every((ref) => ref.passed), isTrue);
     });
 
-    test('receipt can be constructed with immutable validation references', () {
-      final refs = <EngineValidationRef>[
-        EngineValidationRef(engineId: 'E1', passed: true),
+    test('receipt is issued by DocumentCoreAdmission with immutable references', () {
+      final source = <EngineValidationResult>[
+        EngineValidationResult(engineId: 'E1', passed: true),
       ];
-      final receipt = AdmissionReceipt(
-        documentId: documentId,
-        baseRevision: revision,
-        operationId: operationId,
-        candidateDigest: digest,
-        verdict: AdmissionVerdict.accepted,
-        perEngineValidationRefs: refs,
-      );
-      refs.clear();
+      final receipt = admission.admit(candidate(validations: source));
+      source.clear();
 
+      expect(receipt.verdict, AdmissionVerdict.accepted);
       expect(receipt.perEngineValidationRefs, hasLength(1));
+      expect(
+        () => receipt.perEngineValidationRefs.add(
+          EngineValidationRef(engineId: 'E2', passed: true),
+        ),
+        throwsUnsupportedError,
+      );
     });
   });
 }
