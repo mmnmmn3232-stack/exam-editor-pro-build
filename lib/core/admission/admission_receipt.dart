@@ -1,9 +1,7 @@
-import 'admission_verdict.dart';
-import 'engine_validation.dart';
-import 'value_objects.dart';
+part of 'document_core_admission.dart';
 
 class AdmissionReceipt {
-  AdmissionReceipt({
+  AdmissionReceipt._({
     required this.documentId,
     required this.baseRevision,
     required this.operationId,
