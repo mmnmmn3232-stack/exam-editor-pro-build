@@ -1,12 +1,12 @@
 # NOON — Execution Roadmap Change Register
 
-## V1.1 Draft for Owner Approval
+## V1.1 — Owner Approved Planning Baseline
 
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Branch:** `docs/noon-roadmap-v1`
 - **Roadmap:** `docs/roadmap/NOON_EXECUTION_ROADMAP_PHASES_2_4_V1.md`
 - **This register:** `docs/roadmap/NOON_EXECUTION_ROADMAP_CHANGE_REGISTER.md`
-- **Status:** V1.1 draft update; awaiting final Project Owner review/approval.
+- **Status:** `V1.1 — Owner Approved Planning Baseline`; planning approval only, with implementation and all separately listed decisions/gates still restricted or open.
 - **Purpose:** Independently track roadmap revisions without changing the completed A–J preparation history.
 
 ---
@@ -16,7 +16,7 @@
 | Version | Status | Change summary | Owner approval |
 |---|---|---|---|
 | V1.0 | Draft for Owner Approval | First consolidated dependency-constrained execution roadmap for Waves 0–5; 36 component/system level slices; 22/22 WPs; V0.3 reconciliation; independent UI, release and licensing paths; Phase 4 left open | Pending |
-| V1.1 | Draft for Owner Approval | Eight owner-directed corrections: early INF-LIC/Persistence proof; PF-CF/PF-E6/text carry-forwards; GOV dependencies; seven Stage G contract questions; Stage J exceptions/MS-068/MS-069; Dynamic Grade Grid conflict; W0/CH/LEG/E6 wave alignment; methodology and protected-baseline pins | Pending |
+| V1.1 | Draft for Owner Approval (historical state) | Eight owner-directed corrections: early INF-LIC/Persistence proof; PF-CF/PF-E6/text carry-forwards; GOV dependencies; seven Stage G contract questions; Stage J exceptions/MS-068/MS-069; Dynamic Grade Grid conflict; W0/CH/LEG/E6 wave alignment; methodology and protected-baseline pins | Superseded by explicit planning approval below |\n| V1.1 | Owner Approved Planning Baseline | Owner approval limited to the planning baseline at roadmap commit `aed40b8a6946bb2e964db3dc2e528c76613ce874` / blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`; all listed pending decisions, conflicts, gates and exceptions remain open; no implementation authorization | Approved — planning only |
 
 No earlier execution-roadmap version is represented as approved by this register. V0.3 remains an unapproved technical input, not a predecessor authority.
 
@@ -106,7 +106,7 @@ For each future version, append one entry containing:
 
 ## 7. Current verification boundary
 
-V1.1 is a planning proposal. It does not claim:
+V1.1 is an owner-approved planning baseline only. It does not claim:
 - any component level is implemented or accepted;
 - IG-01…IG-08 has passed;
 - Core-L1 is technically closed;
@@ -121,7 +121,7 @@ V1.1 is a planning proposal. It does not claim:
 The roadmap and this register remain the only files in the V1.1 roadmap branch change set.
 
 
-## 8. V1.1 Draft change record
+## 8. V1.1 Draft change record (historical; retained unchanged)
 
 - **Version/status:** V1.1 Draft for Owner Approval; no owner approval is implied.
 - **Date:** 2026-12-26 (verified from the V1.1 commit metadata after save).
@@ -136,3 +136,14 @@ The roadmap and this register remain the only files in the V1.1 roadmap branch c
 - **Protected boundary:** no source branch, A–J output, progress register, V5, FAR, V0.3, original repository `Xhdkxnnd/exam-editor-pro`, code, tests, CI, build/APK, PR/merge or frozen Run #1967 is changed by this record.
 - **Commit/blob verification:** the exact commit SHA and both resulting blob SHAs are recorded in the external post-save verification summary; a file cannot embed its own blob SHA without creating a self-referential hash.
 - **Owner approval:** Pending. Stop for Project Owner review.
+
+## 9. V1.1 owner approval record
+
+- **Approval status:** `V1.1 — Owner Approved Planning Baseline`; approved by explicit Project Owner instruction on 2026-12-26. This is planning approval only.
+- **Approved roadmap source identity:** commit `aed40b8a6946bb2e964db3dc2e528c76613ce874`; blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`. This is the exact V1.1 roadmap revision approved by the owner; the status-only documentation update does not change its planning content.
+- **Pending decisions retained:** MS-040, MS-046, MS-068 (with supporting MS-069), MS-071, MS-072 and MS-073 remain open and unresolved.
+- **Conflicts and open obligations retained:** LEG-WP-001 / V0.3 §6.2; Dynamic Grade Grid / V0.3; PF-CF-01…PF-CF-09; PF-E6; IG-01…IG-08; all seven Stage G §3 contract questions; and Stage J §9 exceptions remain open as recorded.
+- **Phase boundaries:** Phase 4 and MS-062/064/065 remain open and unapproved. CH-L1 remains `PHASE HOLD` until Core-L1 is technically closed and separate authorization is granted.
+- **Authorization boundary:** this approval does not authorize implementation, code or test changes, CI, builds/APKs, PR creation, branch merging or production changes. No such action is implied by the planning baseline approval.
+- **Protected boundaries:** no protected branch, A–J output, preparation progress register, V5, FAR, V0.3, original repository `Xhdkxnnd/exam-editor-pro`, or Run #1967 is authorized for modification by this approval.
+- **History preservation:** V1.0 history, V1.1 Draft version-history row and §8 V1.1 Draft change record are retained; this section records the subsequent owner decision without rewriting the historical draft state.
