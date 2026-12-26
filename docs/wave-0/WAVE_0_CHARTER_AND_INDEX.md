@@ -97,21 +97,25 @@ A draft, an unsigned table, a proposed interface, or a CI result that does not e
 
 IG-01…IG-07 remain separate OPEN implementation/acceptance gates even after any future IG-08 pass. IG-08 does not close them.
 
-## 5. Practical resource attestation — owner to complete
+## 5. Practical resource attestation — owner-reported operating model; final confirmation pending
 
-No resource is assumed to exist or be available. The following list is intentionally blank.
+**Current operating model (owner-reported):** one owner manages the project from an Android phone; there is no project team and no local computer. Builds and automated tests run in the cloud through GitHub Actions CI, with APK extraction performed in the cloud. The owner's physical Android phone is the initial device for hands-on testing; multi-device coverage is not currently attested.
+
+The table records the actual operating model stated by the owner. It does not imply that pending infrastructure, custody, specialist support or physical equipment already exists. Final owner confirmation remains **Pending** for every item requiring setup, access evidence or a readiness decision.
 
 | Resource class | Specific resource / model / capability | Named accountable contact | Availability / access evidence | Constraints / lead time | Owner confirmation |
 |---|---|---|---|---|---|
-| Physical Android test devices |  |  |  |  | Pending |
-| Real printer(s) and consumables |  |  |  |  | Pending |
-| Hosting / distribution service owner |  |  |  |  | Pending |
-| Signing-key custodian and controlled signing access |  |  |  |  | Pending |
-| Specialized mathematics / matrix expertise |  |  |  |  | Pending |
-| Specialized chemistry / curriculum / renderer expertise |  |  |  |  | Pending |
-| Arabic / English typography and text-measurement expertise |  |  |  |  | Pending |
-| PDF / print validation expertise |  |  |  |  | Pending |
-| Android release / security expertise |  |  |  |  | Pending |
+| Project operating model | Single owner operating from an Android phone; no team and no local computer | Project owner | Owner-reported operating arrangement | Single-owner capacity; no local workstation | Pending |
+| Build and automated-test infrastructure | Cloud execution through GitHub Actions CI; APK extraction is cloud-based | Project owner | Owner-reported current workflow | Workflow permissions, quotas and artifact retention must be verified when needed | Pending |
+| Physical Android test devices | Owner's Android phone for initial physical-device testing | Project owner | Owner-reported availability of the initial test phone | Multi-device/device-matrix coverage: Pending | Pending |
+| Real printer(s) and consumables | No locally confirmed physical printer. Proposed Wave 4 alternative: print the PDF at a print shop/library | Project owner | Local printer availability not confirmed; alternative is proposed only | Print-shop/library access, cost and scheduling: Pending | Pending |
+| Hosting / distribution service owner | Not confirmed | Pending | Pending | Hosting, distribution access and operational ownership: Pending | Pending |
+| Signing-key custodian and controlled signing access | Not confirmed | Pending | Key existence, custody, backup and controlled access not attested | Signing-key continuity and recovery readiness: Pending | Pending |
+| Specialized mathematics / matrix expertise | Not confirmed | Pending | Pending | Availability and engagement: Pending | Pending |
+| Specialized chemistry / curriculum / renderer expertise | Not confirmed | Pending | Pending | Availability and engagement: Pending | Pending |
+| Arabic / English typography and text-measurement expertise | Not confirmed | Pending | Pending | Availability and engagement: Pending | Pending |
+| PDF / print validation expertise | Not confirmed | Pending | Pending | Availability and engagement: Pending | Pending |
+| Android release / security expertise | Not confirmed | Pending | Pending | Availability and engagement: Pending | Pending |
 
 ## 6. Explicitly open — not decided by Wave 0
 
@@ -135,6 +139,7 @@ No owner decision, V0.3 conflict, Phase 4 allocation, or Stage J exception is re
 | `IG-08_BATCH_1_ENGINEERING_DECISIONS.md` | Seven Batch 1 behavioral contract decisions; test/gate evidence pending | Engineering decisions recorded; IG-08 remains OPEN — not passed |
 | `IG-08_BATCH_2_ENGINEERING_DECISIONS.md` | Seven Batch 2 behavioral contract decisions; test/gate evidence pending | Engineering decisions recorded; IG-08 remains OPEN — not passed |
 | `IG-01_07_AND_PF_CF_TRACEABILITY_TEST_PLAN.md` | Traceability and planned contract cases for IG-01…IG-07 and PF-CF-01…09 | 16 rows mapped; tests not executed; no Pass claimed |
+| `WAVE_0_WORKSTREAM_3_INDEPENDENT_CONTRACTS.md` | Independent behavioral boundaries, PoC gates, exit evidence and single-owner branch strategy for Workstream 3 | Contract preparation recorded; no PoC/tests executed; IG-08 remains OPEN — not passed |
 
 ---
 **Wave 0 status:** contractual preparation only. **IG-08: OPEN — not passed.**
