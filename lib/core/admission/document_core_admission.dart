@@ -33,9 +33,16 @@ class DocumentCoreAdmission {
         )
         .toList(growable: false);
 
-    final accepted = refs.isNotEmpty &&
-        refs.every((ref) => ref.passed) &&
-        !_hasDuplicateEngineIds(refs);
+    final requiredIds = candidate.requiredEngineIds.toSet();
+    final suppliedIds = refs.map((ref) => ref.engineId).toList(growable: false);
+    final suppliedIdSet = suppliedIds.toSet();
+
+    final accepted = requiredIds.isNotEmpty &&
+        requiredIds.length == candidate.requiredEngineIds.length &&
+        suppliedIdSet.length == suppliedIds.length &&
+        suppliedIdSet.length == requiredIds.length &&
+        suppliedIdSet.containsAll(requiredIds) &&
+        refs.every((ref) => ref.passed);
 
     return AdmissionReceipt._(
       documentId: candidate.documentId,
@@ -101,8 +108,7 @@ class DocumentCoreAdmission {
 bool _hasDuplicateEngineIds(Iterable<EngineValidationRef> refs) {
   final seen = <String>{};
   for (final ref in refs) {
-    final normalizedId = ref.engineId.trim().toLowerCase();
-    if (!seen.add(normalizedId)) {
+    if (!seen.add(ref.engineId)) {
       return true;
     }
   }
