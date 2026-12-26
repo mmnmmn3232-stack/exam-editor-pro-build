@@ -70,6 +70,8 @@ A–J retains bounded `LEG-WP-001` with `LEG-L1/LEG-L2`. V0.3 §6.2 states that 
 5. **Round 010:** this refers to the A–J Progress Register Round 010, not V0.3's internal Round 10/IG-01.
 6. **V0.3 judgment column:** every reconciled item is assigned an explicit judgment: `يُحتفظ به كمدخل`, `يُصحّح` or `يُرفض`.
 
+7. **Coverage decomposition:** the 36 Component × L1/L2/L3 cells are tracked separately from eight additional bounded sub-slices/proof/gate items (E1-min, E3 Gate, E5 Gate, LEG-L1, PDF Import, VS-01, VS-02 and INF-REL-WP-001); these do not create additional WPs.
+
 ## 5. Revision procedure
 
 Any future update must follow this sequence:
