@@ -3,7 +3,7 @@ class EngineValidationResult {
     required String engineId,
     required this.passed,
     String? reason,
-  })  : engineId = _requiredEngineId(engineId),
+  })  : engineId = normalizeEngineId(engineId),
         reason = _normalizeReason(reason);
 
   final String engineId;
@@ -16,7 +16,7 @@ class EngineValidationRef {
     required String engineId,
     required this.passed,
     String? reason,
-  })  : engineId = _requiredEngineId(engineId),
+  })  : engineId = normalizeEngineId(engineId),
         reason = _normalizeReason(reason);
 
   final String engineId;
@@ -24,8 +24,9 @@ class EngineValidationRef {
   final String? reason;
 }
 
-String _requiredEngineId(String value) {
-  final normalized = value.trim();
+/// Returns the single canonical representation used for storage and comparison.
+String normalizeEngineId(String value) {
+  final normalized = value.trim().toUpperCase();
   if (normalized.isEmpty) {
     throw ArgumentError.value(value, 'engineId', 'engineId cannot be empty.');
   }
