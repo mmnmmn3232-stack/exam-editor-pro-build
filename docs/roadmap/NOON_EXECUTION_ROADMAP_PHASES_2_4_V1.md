@@ -1,10 +1,11 @@
 # NOON — Execution Roadmap for Phases 2–4
-## V1.0 Draft for Owner Approval
+## V1.1 Draft for Owner Approval
 
 - **Status:** Draft baseline for Project Owner review; not an implementation authorization.
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Branch:** `docs/noon-roadmap-v1`
 - **Base branch:** `docs/roadmap-preparation-package`
+- **Protected baseline:** frozen production `Run #1967` remains untouched; original repository `Xhdkxnnd/exam-editor-pro` is protected and is not a target of this roadmap branch.
 - **Scope:** Seven engines (E1–E7), five shared systems, teacher-facing work, template, legacy checkpoints, infrastructure, governance and UI.
 - **Phase model:** Proposed Phase 2 = Waves 1–4; proposed Phase 3 = Wave 5; Phase 4 remains open and unapproved.
 - **Time/resource policy:** No dates, durations, staffing assumptions or capacity promises are assigned.
@@ -21,7 +22,7 @@
 2. **Functional Audit Register (FAR)** is the functional source for component capabilities, L1/L2/L3 classifications, open implementation evidence and system constraints.
 3. **A–J preparation package** supplies the approved scope, 22 Work Packages, dependency relationships, readiness constraints, localized pending decisions and preparation closure.
 4. **V0.3** is an unapproved technical input only. It is reconciled below; it does not supersede any source above.
-5. **This V1.0** is a proposed execution roadmap for owner approval. Its proposed wave/phase placement is not an approval of scope changes or implementation.
+5. **This V1.1** is a proposed execution roadmap for owner approval. Its proposed wave/phase placement is not an approval of scope changes or implementation.
 
 ### 1.2 Source pins inspected for this draft
 
@@ -35,8 +36,9 @@
 | Integration Dependency Early Validation Map | `docs/roadmap-preparation-package:docs/roadmap-preparation/INTEGRATION_DEPENDENCY_EARLY_VALIDATION_MAP.md` | `2934e4c80d94355c4556f99c7ac484a8c65ffe5c` | Early contracts, IG questions, validation and integration boundaries |
 | Priority & Readiness Matrix | `docs/roadmap-preparation-package:docs/roadmap-preparation/PRIORITY_READINESS_MATRIX.md` | `cf4279219c3eb9f0f2b053cfc02d14ef812f9676` | Relative sizing, priority, readiness and resource uncertainty |
 | Phase Structuring Inputs & Constraints | `docs/roadmap-preparation-package:docs/roadmap-preparation/PHASE_STRUCTURING_INPUTS_CONSTRAINTS_ANALYSIS.md` | `c9724c386c9482a9e04a29d3d5d7fdf77f601366` | Phase boundary constraints and Phase 4 candidates |
-| A–J Readiness Report | `docs/roadmap-preparation-package:docs/roadmap-preparation/ROADMAP_PREPARATION_READINESS_REPORT.md` | `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18` | Readiness and exception baseline |
+| A–J Readiness Report (Stage J, Round 163) | `docs/roadmap-preparation-package:docs/roadmap-preparation/ROADMAP_PREPARATION_READINESS_REPORT.md` | `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18` | Readiness and §9 exception baseline |
 | A–J Progress Register | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION_PROGRESS.md` | `2d592222f26c5f75e901443c42320591e7ca849b` | Stage closure and Round 010 disambiguation |
+| Approved preparation methodology | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` | `8d60c13f260fc53ca032660fd59e968f7aa42bbc` | Governs the A–J preparation method; immutable input to this roadmap | Methodology is not modified |
 | V0.3 execution roadmap | `docs/noon-dependency-priority-matrix-v0.3:docs/architecture/NOON_PHASE_2_TO_4_COMPREHENSIVE_EXECUTION_ROADMAP.md` | `cfbdb81fb72c0b5fad41e24df8d9c7a1ba39edb5` | Technical candidate reconciliation only |
 
 **A–J state:** Stage J was owner-closed in Progress Register Round 164 as `CLOSED — Ready with Exceptions`; A–J is `COMPLETE — Ready with Exceptions`. This closes preparation only. It does not itself approve this roadmap, a final phase allocation, Phase 4, or implementation.
@@ -60,6 +62,7 @@ The V0.3 source is explicitly a draft and its header does not confer approval. T
 |---|---|---|
 | VS-01 — create an exam document, save and restore it | Retain as a proposed vertical proof slice across E7, Core, CH and Persistence. Its acceptance must prove stable identity, admission and durable restore; it is not a new WP. | **يُحتفظ به كمدخل** |
 | VS-02 — create/edit/move a text question with stable identity and order | Retain as a proposed vertical proof slice building on VS-01 and involving E7, E2, E1, Core, CH and Persistence. Contract preparation can proceed early; acceptance depends on VS-01 and real integration. | **يُحتفظ به كمدخل** |
+| V0.3 line 640 — “لا Legacy Feature Parity، ولا Dynamic Grade Grid” | A–J retains `Grade Grid` within `E7-WP-002`, while V0.3 explicitly excludes Dynamic Grade Grid unless the owner requests it. Keep the conflict visible: inclusion of Grade Grid in the WP does not by itself decide the intended dynamic behavior or approve its full scope. **Owner decision remains pending.** | **يُحتفظ به كمدخل — تعارض قرار مالك معلّق** |
 | VS-03…VS-07 | Retain only as useful candidate scenarios where they support the approved WP and evidence scope. They are not added as WPs or automatically treated as approved release commitments by this roadmap. | **يُحتفظ به كمدخل** |
 | Core Admission × Persistence Commit × History State | Retain the behavioral separation: Core is admission authority; Persistence commits accepted state; CH owns operation/history lifecycle. Do not freeze API, schema, storage protocol or implementation details from the matrix alone. | **يُحتفظ به كمدخل** |
 | IG-01…IG-08 | Retain as mandatory, open, non-bypassable implementation gates. IG-08 is specifically a Wave 0 exit condition before API/schema/storage freeze or implementation merge; IG-01…IG-07 remain implementation/acceptance gates for the integrated CH lifecycle. | **يُحتفظ به كمدخل** |
@@ -139,6 +142,23 @@ These eight items are tracked in addition to the 36 Component × Level cells. Th
 - INF-LIC-WP-001: entitlement, security, admin and Persistence-separation contracts.
 - REQ-TEXT-005: contract and acceptance implications only; no feature implementation.
 - TCH-WP-001: prepare contracts for image edit, question movement and text-range operation without implementing the L3 text-enlargement feature.
+- TPL-WP-001: prepare the protected-template/page-geometry contract in Wave 0; general settings implementation remains in Wave 1.
+- PF-CF-01…PF-CF-09: carry all nine FAR obligations as **OPEN** contractual/verification inputs. Wave 0 identifies owners and required evidence; Wave 3 revisits applicable integration/verification inputs. These are not issued contracts, closed obligations or implementation authorization.
+- PF-E6 remains **CONDITIONAL / PROVISIONAL**. `REQ-Q-005` remains **PROPOSED** only; no split/continuation policy is approved by implication.
+- Text requirement status: `REQ-TEXT-006` is **Approved — verify**; `REQ-TEXT-003` and `REQ-TEXT-004` remain **Proposed** and must not be promoted to approved requirements.
+- Stage G §3 contract questions 1–7 remain open for their owners: PDF behavior during `COMMIT_INDETERMINATE`; crash between acceptance and durable persistence; interruption between Commit/result delivery/History publication; DB/filesystem non-atomicity and recovery; exact snapshot/resource identity; Arabic/English/mixed-text measurement tolerance and corpus across editor/PF/PDF; and question continuation identity/order/content invariants. No technical answer is inferred here.
+
+| FAR carry-forward | Accountable owners / open input | Wave 0 / Wave 3 handling |
+|---|---|---|
+| PF-CF-01 | Core + E1 + Page Flow + PDF & Print — stable Page identity/reference, geometry frame/units/precision, page-box/margin/mixed-size mapping | W0 ownership/contract inputs; W3 applicable integration verification; **OPEN** |
+| PF-CF-02 | E2–E5 + Page Flow — typed measurements, legal break/atomicity declarations, common units/adapters, revision binding | W0 identify measurement/break owners; W3 validate against available engine integrations; **OPEN** |
+| PF-CF-03 | E6 + E7 + Page Flow (+ E1 if mediated) — PF-E6 resource dimension/availability route and missing/corrupt/orientation behavior | W0 identify direct/mediated route question; W3 conditional integration review; **OPEN**; PF-E6 remains CONDITIONAL / PROVISIONAL |
+| PF-CF-04 | E7 + E2–E5 + Core + Page Flow — legal fragmentation, semantic mapping, continuation and no-loss/no-duplication; `REQ-Q-005` | W0 owner question; W3 review only; **OPEN**; `REQ-Q-005` remains PROPOSED |
+| PF-CF-05 | Command & History + Page Flow + Core — reflow proposal, preview/commit/cancel/undo and failure/rollback/admission lifecycle | W0 ownership/lifecycle input; W3 applicable integration verification; **OPEN** |
+| PF-CF-06 | Core + Persistence + Page Flow — durable vs derived layout, accepted revision binding and cache invalidation | W0 ownership/contract input; W3 applicable persistence/revision verification; **OPEN** |
+| PF-CF-07 | Page Flow + Persistence + PDF & Print + E1–E7 — exact snapshot/revision and page-layout/semantic/resource hand-off/parity | W0 output contract question; W3 integrated output verification planning; **OPEN** |
+| PF-CF-08 | Page Flow owner + project owner + output/device stakeholders — quantitative L3 performance, determinism, resources, diagnostics and device/printer thresholds | W0 identify owners/unknown thresholds; W3 carry into later L3 acceptance definition; **OPEN** |
+| PF-CF-09 | All relevant owners — separately authorized source/test/failure/recovery/fragmentation/revision/PDF/print verification | W0 define evidence owners; W3 identify available verification inputs; **OPEN** |
 
 **Wave 0 exit gate — IG-08:**
 
@@ -153,7 +173,7 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 
 **Evidence:** signed-off interface/ownership reconciliation, identified open questions and owners, contract test cases, and a recorded pass/fail decision for IG-08. A draft contract or a CI run that does not exercise the reconciled boundaries is not an IG-08 pass.
 
-**Parallel work:** UI-WP-001, INF-REL-WP-001, INF-LIC-WP-001 contract work, E3/E5 gate design and engine/system contract preparation may proceed concurrently. No production implementation is implied by this wave.
+**Parallel work:** UI-WP-001, INF-REL-WP-001, INF-LIC-WP-001 contract work, E3/E5 gate design and engine/system contract preparation may proceed concurrently. The seven Stage G §3 questions above remain assigned to their owners; they are not answered by IG-08 or by this roadmap. No production implementation is implied by this wave.
 
 ### 4.3 Wave 1 — independent foundations and feasibility gates (Phase 2)
 
@@ -171,6 +191,7 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 | PF-L1 general rules | SYS-PF-WP-001 | Page geometry contract; text/question-specific acceptance waits for E2/E7 contracts |
 | PDF Import analysis/extraction | SYS-PDF-WP-001 | File-selection/parsing contract; permanent document acceptance waits for E6/Persistence/Core integration |
 | LEG-L1 impact checkpoint | LEG-WP-001 | Bounded legacy workflow inventory and owner direction to retain A–J L1/L2; no comprehensive parity |
+| LEG-L2 available-scenario work may start in parallel | LEG-WP-001 | Start only scenarios whose feature/system inputs exist; L1 closure is not a blanket prerequisite; complete evidence in W3/W4 as dependencies arrive |
 | UI-WP-001 implementation | UI-WP-001 | Theme/settings/navigation contract; no ownership of paper/template |
 | INF-REL-WP-001 implementation | INF-REL-WP-001 | Release identity/signing and Android official-installer requirements |
 | TPL general settings | TPL-WP-001 | E1 page geometry and protected-template boundary |
@@ -188,13 +209,14 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 | Slice / package executed or integrated | WP | Entry gate |
 |---|---|---|
 | E1-L1 production integration (`E1-L1 prod`) | E1-WP-001 | E1-min passed; Core/Persistence contracts and relevant producer boundaries reconciled |
-| CH-L1 implementation start | SYS-CH-WP-001 | **Core-L1 technically closed in implementation**, plus separate explicit owner authorization and Persistence commit/receipt contract. Contract preparation alone is insufficient. |
+| CH-L1 implementation start (conditional) | SYS-CH-WP-001 | Starts in W2 only after **Core-L1 is technically closed in implementation**, the Persistence commit/receipt contract exists, and separate explicit owner authorization is given. If any condition is unmet, CH-L1 remains on hold and slips to a later wave; no simultaneous completion is assumed. |
 | Persistence-L1 accepted-state round-trip | SYS-PER-WP-001 | Core admission receipt and revision/commit contract implemented for the tested path |
 | E3-L1 integrated foundation / Full Engine start | E3-WP-001 | E3 Gate passed and explicit feasibility decision to proceed |
 | E5-L1 integrated foundation / Full Engine start | E5-WP-001 | E5 Gate passed and curriculum/renderer feasibility accepted |
 | VS-01 — create, identify, admit, save and restore exam document | E7-WP-001 + SYS-DC/CH/PER | Core-L1, Persistence-L1 and authorized CH lifecycle integrated; exact round-trip identity proof |
 | VS-02 integration start — text question create/edit/move | E7-WP-001 + E2/E1 + Core/CH/PER | VS-01 accepted for its document identity/restore baseline; question identity and text/page contracts available |
 | PDF Import durable integration | SYS-PDF-WP-001 + E6/PER/Core | E6 AssetId/reference contract; Persistence commit/restore; Core admission for imported document |
+| E6 bounded asset lifecycle integration | E6-WP-001 + SYS-PER-WP-001 + SYS-DC-WP-001 | E6 identity/reference and staging contracts; integrate the specific imported/edited asset path with Persistence and Core; this is not a claim that E6-L2 is complete |
 | E7-WP-002 independent exam-management functions | E7-WP-002 | Exam metadata contracts; grade/question linkage waits for E7-L1 identity; MS-040/072/073 remain local holds |
 | TCH image-edit and question-move paths | TCH-WP-001 | Image operation follows E6 identity/reference contract; question movement follows E7 identity contract |
 | TCH text-range contract validation | TCH-WP-001 | E2 text-range contract only; **no REQ-TEXT-005 feature implementation in this wave** |
@@ -225,7 +247,7 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 | PDF Output development | SYS-PDF-WP-001 | Accepted-snapshot and resource contracts; output engine development may run in parallel with Page Flow |
 | E7-WP-003 table editor and previews | E7-WP-003 | Table/question containment contract; PDF preview contract; MS-071 only blocks numeric aggregation meaning |
 | TPL multi-page settings and protected template | TPL-WP-001 | E1 geometry and PF contracts; MS-046/MS-073 only block their specific header/blank-template decisions |
-| LEG-L2 bounded workflow parity evidence | LEG-WP-001 | Owner-approved bounded scenario list; relevant feature and system evidence as each workflow requires |
+| LEG-L2 bounded workflow parity evidence | LEG-WP-001 | May start in parallel with L1 from W1 for available scenarios; L1 is not a blanket predecessor. Complete scenario evidence in W3/W4 as relevant feature, Persistence and PDF/Print evidence becomes available. |
 | TCH image editing and question movement completion | TCH-WP-001 | E6/E7 identity and Core/CH contracts as applicable |
 | GOV-WP-001 evidence dossier preparation | GOV-WP-001 | Phase 2 exit criteria mapped to versioned evidence; evidence collection may begin before all work completes |
 
@@ -247,7 +269,8 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 - Complete CH-L1 integration only after Core-L1 and all relevant IG gates are implemented and evidenced; continue CH-L2 acceptance where its scope is required for Phase 2 exit.
 - Complete PDF Import/Output and print acceptance as distinct evidence tracks.
 - Complete TCH-WP-001's approved non-L3 operations; keep REQ-TEXT-005 out of Phase 2 implementation.
-- Complete bounded LEG-L1/L2 evidence only within the owner-approved scope.
+- Complete bounded LEG-L1/L2 evidence only within the owner-approved scope; available LEG-L2 scenarios may have started in parallel from W1, while required exit evidence is completed in W3/W4.
+- GOV-WP-001 exit evidence must include the E3 Gate and E5 Gate results (mandatory inputs) and the required bounded LEG-L2 parity/teacher-acceptance evidence; preparation of the evidence matrix may proceed in parallel, but the relevant exit assessment cannot be closed without its required evidence.
 - Complete TPL, E7-WP-002/003 and PF acceptance subject to the six localized pending decisions.
 - Complete GOV-WP-001's Phase 2 exit evidence package.
 - GOV-WP-002 remains a separate governance decision: Phase 3 entry requires Phase 2 closure and explicit owner authorization.
@@ -277,9 +300,9 @@ IG-08 is an explicit Wave 0 exit gate. Before any API/schema/storage freeze or i
 | Persistence-L3 | SYS-PER-WP-001 | Persistence-L2 recovery/transaction baseline accepted |
 | PF-L3 | SYS-PF-WP-001 | PF-L2 accepted |
 | PDF-L3 | SYS-PDF-WP-001 | PDF-L2 output/print acceptance established |
-| INF-LIC-WP-001 — License Center implementation and commercial readiness | INF-LIC-WP-001 | Entitlement/security contract and service/key ownership established; Persistence separation proven; MS-068 remains open only for Offline Grace duration |
-| GOV-WP-002 — Phase 3 entry and paid-launch decisions | GOV-WP-002 | Phase 2 exit decision and explicit owner authorization for Phase 3 entry; paid-launch readiness assessed separately |
-| INF-REL-WP-001 continued release maturity | INF-REL-WP-001 | Its first-public-APK gate remains independently mandatory; later improvements do not replace the initial gate |
+| INF-LIC-WP-001 — License Center implementation and commercial readiness | INF-LIC-WP-001 | Limited entitlement/data-separation proof is required in W2/W3 through a bounded entitlement transition; full License Center/admin/commercial implementation remains W5. Persistence remains independent; MS-068 and supporting MS-069 constraints remain visible. |
+| GOV-WP-002 — Phase 3 entry and paid-launch decisions | GOV-WP-002 | Phase 3 entry requires Phase 2 exit and explicit owner authorization; paid-launch readiness is a separate assessment requiring INF-LIC evidence and the partial/preferred INF-REL release/update evidence. INF-REL is not a Phase 3 entry prerequisite. |
+| INF-REL-WP-001 continued release maturity | INF-REL-WP-001 | First-public-APK gate remains independently mandatory; its release/update evidence is also a partial/preferred input to paid-launch readiness, without becoming a Phase 3 entry gate or replacing GOV-WP-002 |
 
 **Parallelism:** L3 work proceeds per component after its own L2 baseline. INF-LIC-WP-001 may be developed as a parallel commercial/admin workstream, but it does not control exam-data durability. GOV-WP-002 remains a governance gate, not an implementation package dependency for unrelated Phase 3 work.
 
@@ -297,23 +320,23 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 
 | # | Work Package | Wave coverage | Phase proposal |
 |---:|---|---|---|
-| 1 | E1-WP-001 — Page & Canvas | W1 E1-min; W2 E1-L1 prod; W3 E1-L2; W5 E1-L3 | P2 + P3 |
-| 2 | E2-WP-001 — Text | W1 L1; W3 L2; W5 L3 | P2 + P3 |
-| 3 | E3-WP-001 — Mathematics & Matrix | W1 Gate; W2/W3 Full L1/L2; W5 L3 | P2 + P3 |
+| 1 | E1-WP-001 — Page & Canvas | W0 contracts; W1 E1-min; W2 E1-L1 prod; W3 E1-L2; W5 E1-L3 | P2 + P3 |
+| 2 | E2-WP-001 — Text | W0 contracts; W1 L1; W3 L2; W5 L3 | P2 + P3 |
+| 3 | E3-WP-001 — Mathematics & Matrix | W0 gate/engine contracts; W1 Gate; W2/W3 Full L1/L2; W5 L3 | P2 + P3 |
 | 4 | E4-WP-001 — Geometry | W1 L1; W3 L2; W5 L3 | P2 + P3 |
-| 5 | E5-WP-001 — Chemistry | W1 Gate; W2/W3 Full L1/L2; W5 L3-P | P2 + P3 |
-| 6 | E6-WP-001 — Assets | W1 L1; W2/3 lifecycle integration; W5 L3 | P2 + P3 |
-| 7 | E7-WP-001 — Question model/builder/identity | W1 L1; W2 VS-01/02; W3 L2; W5 L3 | P2 + P3 |
+| 5 | E5-WP-001 — Chemistry | W0 gate/engine contracts; W1 Gate; W2/W3 Full L1/L2; W5 L3-P | P2 + P3 |
+| 6 | E6-WP-001 — Assets | W0 identity/reference/staging contracts; W1 L1; W2 bounded lifecycle integration; W3 L2; W5 L3 | P2 + P3 |
+| 7 | E7-WP-001 — Question model/builder/identity | W0 identity/order contracts; W1 L1; W2 VS-01/02; W3 L2; W5 L3 | P2 + P3 |
 | 8 | E7-WP-002 — Exam management/Grade Grid | W2 independent scope; W3/W4 integrated acceptance; W5 maturity if required | P2 + P3 |
 | 9 | E7-WP-003 — Tables/previews | W3 build; W4 acceptance; W5 maturity if required | P2 + P3 |
 | 10 | TCH-WP-001 — Teacher-facing operations | W0 contracts; W2/W3 image/move; W5 REQ-TEXT-005 | P2 + P3 |
-| 11 | SYS-DC-WP-001 — Document Core | W0 contracts/IG-08; W1 L1; W2/3 L2; W5 L3 | P2 + P3 |
-| 12 | SYS-CH-WP-001 — Command & History | W0 contracts; W2 after Core-L1; W4 integrated gate; W5 L3 | P2 + P3 |
-| 13 | SYS-PER-WP-001 — Persistence | W0 contracts; W1 L1; W2/3 L2; W5 L3 | P2 + P3 |
+| 11 | SYS-DC-WP-001 — Document Core | W0 contracts/IG-08; W1 L1; W3 L2; W5 L3 | P2 + P3 |
+| 12 | SYS-CH-WP-001 — Command & History | W0 contracts; W2 conditional start only after technical Core-L1 closure + separate owner authorization (otherwise later wave); W4 integrated gate; W5 L3 | P2 + P3 |
+| 13 | SYS-PER-WP-001 — Persistence | W0 contracts; W1 L1; W3 L2; W5 L3 | P2 + P3 |
 | 14 | SYS-PF-WP-001 — Page Flow | W0 contracts; W1 general L1; W2/3 integrated L1/L2; W5 L3 | P2 + P3 |
 | 15 | SYS-PDF-WP-001 — PDF & Print | W0 contracts; W1 Import analysis; W2 Import integration; W3 Output build; W4 Output/Print acceptance; W5 L3 | P2 + P3 |
-| 16 | TPL-WP-001 — Protected template/page settings | W1 general settings; W3 multi-page integration; W4 acceptance | P2 |
-| 17 | LEG-WP-001 — Legacy checkpoints | W1 L1; W3/W4 bounded L2 evidence; W5 only if owner authorizes further maturity | P2 + P3 (bounded) |
+| 16 | TPL-WP-001 — Protected template/page settings | W0 protected-template/page-geometry contracts; W1 general settings; W3 multi-page integration; W4 acceptance | P2 |
+| 17 | LEG-WP-001 — Legacy checkpoints | W1 L1 and parallel start of available L2 scenarios; W3/W4 bounded L2 evidence completion; W5 only if owner authorizes further maturity | P2 + P3 (bounded) |
 | 18 | INF-REL-WP-001 — Remote release/update | W0 contracts; W1/W2 build and device validation; gate before first public APK; continued maturity W5 | P2 + P3 |
 | 19 | INF-LIC-WP-001 — License Center | W0 contracts; W5 implementation/commercial readiness | P3 |
 | 20 | GOV-WP-001 — Phase 2 exit governance | W3 evidence preparation; W4 Phase 2 exit package | P2 |
@@ -329,7 +352,7 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 | Sensitive relationship | Mandatory / partial / integration classification | Strict placement rule | Check |
 |---|---|---|---|
 | IG-08 | Mandatory pre-freeze cross-owner reconciliation | Wave 0 exit before API/schema/storage freeze or implementation merge in Wave 1/2 | No early freeze/merge permitted |
-| Core-L1 → CH implementation | CH remains PHASE HOLD until Core technical L1 closure and separate owner authorization | CH contracts W0; CH implementation W2 only after Core-L1 is technically closed | No CH implementation pre-emption |
+| Core-L1 → CH implementation | CH remains PHASE HOLD until Core technical L1 closure and separate owner authorization | CH contracts W0; W2 start only after technical Core-L1 closure, Persistence commit/receipt contract and separate owner authorization; otherwise defer beyond W2 | No CH implementation pre-emption |
 | Core admission ↔ Persistence commit | Partial dependency plus integration | Contracts W0; Persistence foundation and Core can proceed in parallel; accepted-state commit proof follows actual Core receipt | No false serial dependency; no premature acceptance |
 | Persistence ↔ CH History delivery | Integration | Define commit/history contract W0; test real durable delivery and acknowledgement before CH acceptance | No CH acceptance on non-durable history |
 | IG-01…IG-07 | Mandatory implementation/acceptance gates | Implement and evidence each before integrated CH lifecycle acceptance in W4 | No gate bypass |
@@ -347,7 +370,11 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 | E7 / E2 / E6 → TCH | Partial by feature | Question movement follows E7; text contract follows E2; image edit follows E6; REQ-TEXT-005 implementation W5 | No single blanket TCH predecessor |
 | GOV-WP-001 → GOV-WP-002 | Mandatory | Phase 3 entry only after Phase 2 exit and explicit owner approval | No early Phase 3 entry |
 | INF-REL → first public APK | Mandatory | First public APK only after INF-REL gate evidence | Independent of Phase 3 and INF-LIC |
-| INF-LIC ↔ Persistence | Integration with strict data ownership separation | License Center cannot delete, lock or corrupt exam data on expiry; prove separation in W5 | No entitlement dependency over exam durability |
+| E3-WP-001 / Gate → GOV-WP-001 | Mandatory | E3 Gate result is required Phase 2 exit evidence; evidence matrix preparation may proceed in parallel | No GOV-WP-001 exit without E3 Gate result |
+| E5-WP-001 / Gate → GOV-WP-001 | Mandatory | E5 Gate/curriculum result is required Phase 2 exit evidence; independent of E3 | No GOV-WP-001 exit without E5 Gate result |
+| LEG-WP-001 / L2 → GOV-WP-001 | Partial / preferred | Required bounded parity/teacher-acceptance evidence feeds exit; collect unrelated governance evidence in parallel and close only after required evidence exists | No blanket L2 serial block on evidence preparation |
+| INF-REL-WP-001 → GOV-WP-002 / Paid launch | Partial / preferred | Secure release/update evidence informs paid-launch readiness only; it is not a Phase 3 entry prerequisite and remains separate from the first-public-APK gate | No conflation of paid launch, Phase 3 entry and first APK |
+| INF-LIC ↔ Persistence | Integration with strict data ownership separation | Prove separation early in W2/W3 through a bounded entitlement transition; full License Center/admin/commercial work remains W5. MS-068 is not resolved by this proof. | No entitlement dependency over exam durability |
 
 ### 6.1 IG-01…IG-08 register and timing
 
@@ -363,6 +390,8 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 | IG-08 | Cross-owner reconciliation of concrete Core/Persistence/E6/engine interfaces | **Wave 0 exit gate, before any API/schema/storage freeze or implementation merge in W1/W2** |
 
 **Current baseline:** FAR records IG-01…IG-08 as OPEN and non-bypassable; Core L1/L2 are not met, CH implementation is PHASE HOLD, and Persistence production conformance is not established. This roadmap does not change those states.
+
+The seven Stage G §3 questions listed in §4.2 remain unresolved owner-assigned questions; their presence here is traceability, not an approved technical contract or a substitute for IG-08.
 
 ---
 
@@ -388,7 +417,8 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 - Contract and ownership preparation starts in Wave 0; substantive License Center implementation is placed in Wave 5 as a separate Phase 3 commercial/admin workstream.
 - Owns Trial/Base/Pro entitlement, code generation/redemption, device/key administration, security and audit.
 - Persistence remains the authority for durable exam data. Expiry or entitlement changes must never delete or corrupt exam documents.
-- MS-068 blocks only approval of Offline Grace duration; it does not block other licensing security/admin work.
+- A bounded entitlement transition must prove this separation in W2/W3; do not wait for the full License Center, and do not infer that commercial/admin work is complete.
+- MS-068 blocks only approval of Offline Grace duration; MS-069 records that revocation is not immediate on disconnected devices and clock tampering cannot be prevented absolutely.
 - Paid-launch readiness is separate from Phase 3 entry and first public APK release.
 
 ---
@@ -402,7 +432,7 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 - Wave 3: foundational L2 completion and cross-engine/PF/PDF/template integration.
 - Wave 4: Android/PDF/Print/system acceptance and Phase 2 exit evidence.
 
-This allocation is a **V1.0 Draft for Owner Approval**, not a historical fact. It is consistent with the structural goal of establishing foundational capability and proving integrated release scope before Phase 3.
+This allocation is a **V1.1 Draft for Owner Approval**, not a historical fact. It is consistent with the structural goal of establishing foundational capability and proving integrated release scope before Phase 3.
 
 ### 8.2 Proposed Phase 3 baseline
 
@@ -413,7 +443,7 @@ This allocation is a **V1.0 Draft for Owner Approval**, not a historical fact. I
 
 ### 8.3 Phase 4 — open, undefined and unapproved
 
-No Wave 6 or Phase 4 commitment is created by V1.0. The following remain deferred candidates only:
+No Wave 6 or Phase 4 commitment is created by V1.1. The following remain deferred candidates only:
 
 | Deferred record | Current disposition | Phase 4 treatment |
 |---|---|---|
@@ -433,7 +463,7 @@ All six decisions remain `Pending Decision`. No decision is silently resolved by
 |---|---|---|---|
 | MS-040 — grade-row/grade catalog | E7-WP-002 | Locking authoritative catalog/range and affected grid rows | Other exam metadata and unrelated management functions |
 | MS-046 — constrained header editing | TPL-WP-001 | Approval of exact editable header fields and template-owner consent | General protected-template and page-setting work |
-| MS-068 — Offline Grace duration | INF-LIC-WP-001 | Locking the grace duration | Other license security/admin work and license-independent Persistence |
+| MS-068 — Offline Grace duration | INF-LIC-WP-001 | Locking the grace duration; 30 days is an initial proposal only, not approved policy. Supporting MS-069 records that revocation is not immediate on disconnected devices and clock tampering cannot be prevented absolutely. | Other license security/admin work and license-independent Persistence; no duration is hard-coded before owner decision |
 | MS-071 — numeric-column aggregation | E7-WP-003 | Selecting sum/average/other approved aggregation semantics | Table structure, cell modes, controls and previews |
 | MS-072 — fourth page / 21-question cap | E7-WP-002; SYS-PF-WP-001 | Deciding whether a fourth page is prohibited and whether 21 is a global cap | Generic pagination and supported multi-page workflows |
 | MS-073 — grade-entry UI / blank template | E7-WP-002; TPL-WP-001; SYS-PDF-WP-001 | Two distinct decisions: grade-entry location; blank-template preservation | Unrelated exam, template, PDF and UI work |
@@ -479,9 +509,24 @@ Relative F sizes (S/M/L/XL/Unresolved) remain estimates, not durations. Any capa
 
 ---
 
+### 10.3 Stage J / Round 163 exceptions carried forward
+
+The following exceptions from the Stage J readiness report §9 remain visible in this roadmap. They are not waived by roadmap preparation or by this proposed wave allocation.
+
+| Carried-forward exception | Current limitation | Planning constraint |
+|---|---|---|
+| Original YouTube Sources 01–03 URLs/identities unavailable | The source feature sets were reconciled indirectly; the original media cannot be claimed as directly re-reviewed. | If original identities become available, compare them with mapped features before changing scope; do not infer unseen content. |
+| External/issue attachments not opened | Some external attachments were inaccessible or not inspected. | Do not infer attachment contents from issue titles or neighboring records; reassess affected scope only if later evidence proves material. |
+| Historical source freshness / no new exhaustive repository census | Historical snapshots have bounded dates; no fresh exhaustive semantic census of all historical refs, PRs, issues and attachments was performed. | Revalidate current code and evidence before detailed scheduling or acceptance; do not derive current completion or duration from historical snapshots. |
+| No new implementation/device/CI/PDF/Print acceptance | Stage J performed no new execution, device, CI, PDF or physical-print acceptance; Run #1967 is historical bounded evidence only. | No production conformance or new runtime acceptance is claimed; retain separate PoC/CI/Android/PDF/Print gates. |
+| No local Git Fetch | No local Git working copy was available; source identity was verified through GitHub refs and exact blobs. | Recheck live refs before relying on this snapshot; do not claim local remote-tracking refs were refreshed. |
+| Unconfirmed resources and capacity | Device coverage, printer access, hosting/service ownership, signing-key custody, specialist availability and team capacity remain unconfirmed. | No dates, staffing commitments or throughput promises; preserve resource uncertainty in later scheduling. |
+
+---
+
 ## 11. Owner approval boundary and change control
 
-V1.0 remains `Draft for Owner Approval` until the Project Owner explicitly approves the roadmap. Approval should confirm:
+V1.1 remains `Draft for Owner Approval` until the Project Owner explicitly approves the roadmap. Approval should confirm:
 1. proposed Wave 0–5 sequence and the IG-08 Wave 0 exit gate;
 2. E1-min / E1-L1 production / E1-L2 distinction;
 3. INF-LIC-WP-001 Wave 0 contract + Wave 5 implementation placement;
@@ -489,6 +534,10 @@ V1.0 remains `Draft for Owner Approval` until the Project Owner explicitly appro
 5. bounded LEG-WP-001 L1/L2 retained with V0.3 §6.2 conflict visible;
 6. all six Pending Decisions remain localized and unresolved;
 7. Phase 2 Waves 1–4 and Phase 3 Wave 5 as a proposed baseline, with Phase 4 open/unapproved.
+8. Early W2/W3 INF-LIC/Persistence separation proof, without resolving MS-068 or completing License Center.
+9. PF-CF-01…09, PF-E6, REQ-Q-005 and text requirement statuses remain at their stated open/proposed/conditional states.
+10. The seven Stage G §3 questions and Stage J §9 exceptions remain visible and unresolved where applicable.
+11. The four GOV dependency relationships and the unresolved Dynamic Grade Grid conflict are represented without owner decisions being inferred.
 
 No code, test, CI, build, APK, device, merge or production change is authorized by this document. Any implementation action requires its own explicit authorization and applicable prerequisite gates.
 
