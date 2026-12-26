@@ -93,6 +93,21 @@ The following is the 36-slice crosswalk: seven engines × three levels (21), plu
 | Page Flow | PF-L1 — foundational pagination and page distribution | SYS-PF-WP-001 | PF-L2 — long-question continuation, reflow and cross-engine integration | SYS-PF-WP-001 | PF-L3 — advanced pagination maturity | SYS-PF-WP-001 |
 | PDF & Print | PDF-L1 — separated import/output contracts and minimum accepted-snapshot path | SYS-PDF-WP-001 | PDF-L2 — output/print fidelity, handoff and full integration | SYS-PDF-WP-001 | PDF-L3 — advanced output/print maturity | SYS-PDF-WP-001 |
 
+### 3.1 Eight additional sub-slices and independent proof/gate items
+
+These eight items are tracked in addition to the 36 Component × Level cells. They do not create extra Work Packages.
+
+| # | Additional item | Owning WP / participants | Wave placement |
+|---:|---|---|---|
+| 1 | E1-min — bounded minimum page/canvas slice | E1-WP-001 | Wave 1; prerequisite evidence for E1-L1 production integration |
+| 2 | E3 Gate — feasibility/curriculum/technology gate | E3-WP-001 | Wave 1; mandatory before E3 Full |
+| 3 | E5 Gate — curriculum and renderer feasibility gate | E5-WP-001 | Wave 1; mandatory before E5 Full |
+| 4 | LEG-L1 — bounded legacy impact checkpoint | LEG-WP-001 | Wave 1; bounded L1/L2 scope retained, with V0.3 §6.2 conflict visible |
+| 5 | PDF Import — parse/extract and durable import path | SYS-PDF-WP-001 | Analysis in Wave 1; integrated durable import in Wave 2 |
+| 6 | VS-01 — create, admit, save and restore exam document | E7-WP-001 + SYS-DC/CH/PER | Contract preparation Wave 0; integrated proof Wave 2 |
+| 7 | VS-02 — create/edit/move text question with stable identity | E7-WP-001 + E1/E2 + SYS-DC/CH/PER | Contract preparation Wave 0; integrated proof after VS-01 in Wave 2 |
+| 8 | INF-REL-WP-001 — first public APK release gate | INF-REL-WP-001 | Contract Wave 0; implementation/device validation Waves 1–2; mandatory before first public APK |
+
 **Cross-WP feature classification:** `REQ-TEXT-005` (partial text enlargement) is not an extra one of the 36 engine/system slices. FAR line 405 classifies its contract and acceptance implications as early preparation, but feature implementation as **Level 3**. Therefore its contract is prepared in Wave 0; feature implementation belongs in Wave 5 under E2-L3 / TCH-WP-001. It must not be implemented in Wave 2 or Wave 3 merely because the TCH interface work starts earlier.
 
 ---
