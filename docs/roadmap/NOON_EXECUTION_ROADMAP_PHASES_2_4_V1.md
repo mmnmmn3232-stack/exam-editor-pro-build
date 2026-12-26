@@ -38,7 +38,7 @@
 | Phase Structuring Inputs & Constraints | `docs/roadmap-preparation-package:docs/roadmap-preparation/PHASE_STRUCTURING_INPUTS_CONSTRAINTS_ANALYSIS.md` | `c9724c386c9482a9e04a29d3d5d7fdf77f601366` | Phase boundary constraints and Phase 4 candidates |
 | A–J Readiness Report (Stage J, Round 163) | `docs/roadmap-preparation-package:docs/roadmap-preparation/ROADMAP_PREPARATION_READINESS_REPORT.md` | `cd7e09f18b80cd8cd21eb7e4dee027d6782f4b18` | Readiness and §9 exception baseline |
 | A–J Progress Register | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION_PROGRESS.md` | `2d592222f26c5f75e901443c42320591e7ca849b` | Stage closure and Round 010 disambiguation |
-| Approved preparation methodology | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` | `8d60c13f260fc53ca032660fd59e968f7aa42bbc` | Governs the A–J preparation method; immutable input to this roadmap | Methodology is not modified |
+| Approved preparation methodology | `docs/roadmap-preparation-package:docs/roadmap-preparation/NOON_ROADMAP_PREPARATION.md` | `8d60c13f260fc53ca032660fd59e968f7aa42bbc` | Governs the A–J preparation method; immutable input to this roadmap; methodology is not modified |
 | V0.3 execution roadmap | `docs/noon-dependency-priority-matrix-v0.3:docs/architecture/NOON_PHASE_2_TO_4_COMPREHENSIVE_EXECUTION_ROADMAP.md` | `cfbdb81fb72c0b5fad41e24df8d9c7a1ba39edb5` | Technical candidate reconciliation only |
 
 **A–J state:** Stage J was owner-closed in Progress Register Round 164 as `CLOSED — Ready with Exceptions`; A–J is `COMPLETE — Ready with Exceptions`. This closes preparation only. It does not itself approve this roadmap, a final phase allocation, Phase 4, or implementation.
@@ -338,7 +338,7 @@ The table is a coverage index. A WP may span waves; it is counted once. Sub-slic
 | 16 | TPL-WP-001 — Protected template/page settings | W0 protected-template/page-geometry contracts; W1 general settings; W3 multi-page integration; W4 acceptance | P2 |
 | 17 | LEG-WP-001 — Legacy checkpoints | W1 L1 and parallel start of available L2 scenarios; W3/W4 bounded L2 evidence completion; W5 only if owner authorizes further maturity | P2 + P3 (bounded) |
 | 18 | INF-REL-WP-001 — Remote release/update | W0 contracts; W1/W2 build and device validation; gate before first public APK; continued maturity W5 | P2 + P3 |
-| 19 | INF-LIC-WP-001 — License Center | W0 contracts; W5 implementation/commercial readiness | P3 |
+| 19 | INF-LIC-WP-001 — License Center | W0 contracts; W2/W3 bounded INF-LIC ↔ Persistence separation proof; W5 implementation/commercial readiness | P3 |
 | 20 | GOV-WP-001 — Phase 2 exit governance | W3 evidence preparation; W4 Phase 2 exit package | P2 |
 | 21 | GOV-WP-002 — Phase 3 entry/paid launch | W4 boundary decision; W5 Phase 3/paid-launch governance | P2 boundary + P3 governance |
 | 22 | UI-WP-001 — Theme/settings/navigation | W0 contracts; W1 implementation; W2/W4 device acceptance as needed | P2 |
