@@ -132,6 +132,7 @@ No owner decision, V0.3 conflict, Phase 4 allocation, or Stage J exception is re
 |---|---|---|
 | `WAVE_0_CHARTER_AND_INDEX.md` | Scope, three workstreams, entry/exit gate, resource attestation and preserved open decisions | This charter |
 | `IG-08_CONTRACT_RECONCILIATION_REGISTER.md` | Row-level owner reconciliation and evidence register | All rows OPEN; sign-off pending |
+| `IG-08_BATCH_1_ENGINEERING_DECISIONS.md` | Seven Batch 1 behavioral contract decisions; test/gate evidence pending | Engineering decisions recorded; IG-08 remains OPEN — not passed |
 
 ---
 **Wave 0 status:** contractual preparation only. **IG-08: OPEN — not passed.**
