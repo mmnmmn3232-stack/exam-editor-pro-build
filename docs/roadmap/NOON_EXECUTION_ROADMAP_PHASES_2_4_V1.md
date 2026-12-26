@@ -1,7 +1,7 @@
 # NOON — Execution Roadmap for Phases 2–4
-## V1.1 Draft for Owner Approval
+## V1.1 — Owner Approved Planning Baseline
 
-- **Status:** Draft baseline for Project Owner review; not an implementation authorization.
+- **Status:** `V1.1 — Owner Approved Planning Baseline` (planning approval only; not an implementation authorization).
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Branch:** `docs/noon-roadmap-v1`
 - **Base branch:** `docs/roadmap-preparation-package`
@@ -22,7 +22,7 @@
 2. **Functional Audit Register (FAR)** is the functional source for component capabilities, L1/L2/L3 classifications, open implementation evidence and system constraints.
 3. **A–J preparation package** supplies the approved scope, 22 Work Packages, dependency relationships, readiness constraints, localized pending decisions and preparation closure.
 4. **V0.3** is an unapproved technical input only. It is reconciled below; it does not supersede any source above.
-5. **This V1.1** is a proposed execution roadmap for owner approval. Its proposed wave/phase placement is not an approval of scope changes or implementation.
+5. **This V1.1** is the Project Owner-approved planning baseline for the proposed wave/phase placement only. It does not authorize implementation, scope changes, code/tests/CI/build/APK, PRs or merges.
 
 ### 1.2 Source pins inspected for this draft
 
@@ -432,7 +432,7 @@ The seven Stage G §3 questions listed in §4.2 remain unresolved owner-assigned
 - Wave 3: foundational L2 completion and cross-engine/PF/PDF/template integration.
 - Wave 4: Android/PDF/Print/system acceptance and Phase 2 exit evidence.
 
-This allocation is a **V1.1 Draft for Owner Approval**, not a historical fact. It is consistent with the structural goal of establishing foundational capability and proving integrated release scope before Phase 3.
+This allocation is the **V1.1 Owner Approved Planning Baseline** as a planning decision only, not a historical fact or implementation authorization. It is consistent with the structural goal of establishing foundational capability and proving integrated release scope before Phase 3.
 
 ### 8.2 Proposed Phase 3 baseline
 
@@ -526,18 +526,18 @@ The following exceptions from the Stage J readiness report §9 remain visible in
 
 ## 11. Owner approval boundary and change control
 
-V1.1 remains `Draft for Owner Approval` until the Project Owner explicitly approves the roadmap. Approval should confirm:
-1. proposed Wave 0–5 sequence and the IG-08 Wave 0 exit gate;
-2. E1-min / E1-L1 production / E1-L2 distinction;
-3. INF-LIC-WP-001 Wave 0 contract + Wave 5 implementation placement;
-4. REQ-TEXT-005 Wave 0 contract preparation + Wave 5 implementation;
-5. bounded LEG-WP-001 L1/L2 retained with V0.3 §6.2 conflict visible;
-6. all six Pending Decisions remain localized and unresolved;
-7. Phase 2 Waves 1–4 and Phase 3 Wave 5 as a proposed baseline, with Phase 4 open/unapproved.
-8. Early W2/W3 INF-LIC/Persistence separation proof, without resolving MS-068 or completing License Center.
-9. PF-CF-01…09, PF-E6, REQ-Q-005 and text requirement statuses remain at their stated open/proposed/conditional states.
-10. The seven Stage G §3 questions and Stage J §9 exceptions remain visible and unresolved where applicable.
-11. The four GOV dependency relationships and the unresolved Dynamic Grade Grid conflict are represented without owner decisions being inferred.
+The Project Owner approved V1.1 on 2026-12-26 as `Owner Approved Planning Baseline` only, at roadmap commit `aed40b8a6946bb2e964db3dc2e528c76613ce874` and roadmap blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`. This approval is limited to the planning baseline. The following remain expressly unresolved and unchanged:
+1. The six pending decisions MS-040, MS-046, MS-068 (with supporting MS-069), MS-071, MS-072 and MS-073;
+2. The LEG-WP-001 / V0.3 §6.2 conflict and the Dynamic Grade Grid / V0.3 line 640 conflict;
+3. PF-CF-01…PF-CF-09, PF-E6, IG-01…IG-08 and the seven Stage G §3 contract questions;
+4. Stage J §9 carried-forward exceptions;
+5. Phase 4 and MS-062/064/065 remain open and unapproved;
+6. CH-L1 remains `PHASE HOLD` until Core-L1 is technically closed and separate authorization is granted;
+7. No implementation, code, tests, CI, build/APK, PR, merge or production change is authorized by this planning approval.
+
+
+
+
 
 No code, test, CI, build, APK, device, merge or production change is authorized by this document. Any implementation action requires its own explicit authorization and applicable prerequisite gates.
 
