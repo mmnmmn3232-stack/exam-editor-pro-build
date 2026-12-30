@@ -138,14 +138,37 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     }
   }
 
-  void _onCanvasPointerDown(PointerDownEvent event) {
+  void _onCanvasPointerDown(PointerDownEvent event, double scale) {
     _activePointers.add(event.pointer);
     if (_activePointers.length > 1) {
       _cancelDragPreview();
       _dragLockedUntilRelease = true;
       return;
     }
-    if (_selectedElement?.pageId == _page.id && !_dragLockedUntilRelease) {
+    final pageId = _page.id;
+    if (pageId == null || !scale.isFinite || scale <= 0 ||
+        _selectedElement?.pageId != pageId || _dragLockedUntilRelease) {
+      return;
+    }
+    final camera = CameraState(
+      fitScale: scale,
+      zoomFactor: 1,
+      tx: 0,
+      ty: 0,
+    );
+    final qualifiedPoint = viewportPointToPageQualified(
+      ViewportPoint(event.localPosition.dx, event.localPosition.dy),
+      camera,
+      PageId(pageId),
+    );
+    final effectiveScale = scale *
+        (_zoomMode ? _zoomController.value.getMaxScaleOnAxis() : 1.0);
+    final hit = hitTestPageElements(
+      elements: _page.elements,
+      qualifiedPoint: qualifiedPoint,
+      effectiveScale: effectiveScale,
+    );
+    if (hit == _selectedElement) {
       _dragPointerId = event.pointer;
       _dragDeltaPage = Offset.zero;
     }
@@ -153,13 +176,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
 
   void _onCanvasPointerMove(PointerMoveEvent event, double scale) {
     if (event.pointer != _dragPointerId || _dragLockedUntilRelease ||
-        _selectedElement?.pageId != _page.id || !scale.isFinite || scale <= 0) return;
+        _selectedElement?.pageId != _page.id || !scale.isFinite || scale <= 0) {
+      return;
+    }
     final zoom = _zoomMode ? _zoomController.value.getMaxScaleOnAxis() : 1.0;
     final effectiveScale = scale * zoom;
     if (!effectiveScale.isFinite || effectiveScale <= 0) return;
     setState(() {
       _dragDeltaPage = (_dragDeltaPage ?? Offset.zero) +
-          Offset(event.delta.dx / effectiveScale, event.delta.dy / effectiveScale);
+          Offset(event.localDelta.dx / scale, event.localDelta.dy / scale);
     });
   }
 
@@ -1771,7 +1796,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       width: pageWidth * scale,
       height: pageHeight * scale,
       child: Listener(
-        onPointerDown: _onCanvasPointerDown,
+        onPointerDown: (event) => _onCanvasPointerDown(event, scale),
         onPointerMove: (event) => _onCanvasPointerMove(event, scale),
         onPointerUp: _onCanvasPointerUp,
         onPointerCancel: _onCanvasPointerCancel,
