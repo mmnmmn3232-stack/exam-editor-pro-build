@@ -86,7 +86,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   bool _saveQueued = false;
   bool _dirty = false;
   bool _customLogoExists = false;
-  bool _pageActionsExpanded = false;
   bool _zoomMode = false;
   bool _zoomCanPan = false;
   bool _zoomInitialCenterPending = false;
@@ -1764,9 +1763,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               ),
             ]))
           : Column(children: [
-        // Compact, independently expandable page-management strip.
+        // Persistent page and history actions.
         Container(
-          height: 40,
+          key: const ValueKey('exam-page-toolbar'),
+          height: 48,
           width: double.infinity,
           color: Colors.white,
           padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
@@ -1775,61 +1775,40 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
             textDirection: TextDirection.ltr,
             child: Row(
               children: [
-                Material(
-                  color: Colors.transparent,
-                  child: Tooltip(
-                    message: 'إدارة الأوراق',
-                    child: InkWell(
-                      onTap: () => setState(
-                        () => _pageActionsExpanded = !_pageActionsExpanded,
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      child: SizedBox(
-                        width: 36,
-                        height: 40,
-                        child: Center(
-                          child: AnimatedRotation(
-                            turns: _pageActionsExpanded ? 0.125 : 0,
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeInOutCubic,
-                            child: const Icon(
-                              Icons.add,
-                              size: 27,
-                              color: Color(0xFF263238),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                _pageToolbarButton(
+                  icon: Icons.undo,
+                  tooltip: 'تراجع',
+                  enabled: !_history.undoStack.isEmpty,
+                  color: const Color(0xFF263238),
+                  onPressed: _undo,
+                ),
+                _pageToolbarButton(
+                  icon: Icons.redo,
+                  tooltip: 'إعادة',
+                  enabled: !_history.redoStack.isEmpty,
+                  color: const Color(0xFF263238),
+                  onPressed: _redo,
                 ),
                 const SizedBox(width: 4),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeInOutCubic,
-                  alignment: Alignment.centerLeft,
-                  child: _pageActionsExpanded
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _pageActionButton(
-                              icon: Icons.note_add_outlined,
-                              label: 'إضافة ورقة',
-                              enabled: _pages.length < 3,
-                              color: const Color(0xFF9AA3AA),
-                              onPressed: _addPage,
-                            ),
-                            const SizedBox(width: 4),
-                            _pageActionButton(
-                              icon: Icons.delete_outline,
-                              label: 'حذف الورقة',
-                              enabled: _pages.length > 1,
-                              color: const Color(0xFFE04B4B),
-                              onPressed: _deleteCurrentPage,
-                            ),
-                          ],
-                        )
-                      : const SizedBox(width: 0, height: 40),
+                Container(
+                  width: 1,
+                  height: 20,
+                  color: const Color(0xFFD5DCE2),
+                ),
+                const SizedBox(width: 4),
+                _pageToolbarButton(
+                  icon: Icons.note_add_outlined,
+                  tooltip: 'إضافة ورقة',
+                  enabled: _pages.length < 3,
+                  color: const Color(0xFF536F84),
+                  onPressed: _addPage,
+                ),
+                _pageToolbarButton(
+                  icon: Icons.delete_outline,
+                  tooltip: 'حذف الورقة',
+                  enabled: _pages.length > 1,
+                  color: const Color(0xFFE04B4B),
+                  onPressed: _deleteCurrentPage,
                 ),
                 const Spacer(),
                 SizedBox(
@@ -1864,23 +1843,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         })),
         SafeArea(
           top: false,
-          child: Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+          child: Container(
+            key: const ValueKey('exam-bottom-toolbar'),
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
             child: Directionality(
               textDirection: TextDirection.rtl,
               child: Row(children: [
                 Expanded(
                   flex: 4,
                   child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions),
-                ),
-                IconButton(
-                  tooltip: 'تراجع',
-                  onPressed: _history.undoStack.isEmpty ? null : _undo,
-                  icon: const Icon(Icons.undo),
-                ),
-                IconButton(
-                  tooltip: 'إعادة',
-                  onPressed: _history.redoStack.isEmpty ? null : _redo,
-                  icon: const Icon(Icons.redo),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -2163,29 +2135,30 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     await _save(quiet: true);
   }
 
-  Widget _pageActionButton({
+  Widget _pageToolbarButton({
     required IconData icon,
-    required String label,
+    required String tooltip,
     required bool enabled,
     required Color color,
     required VoidCallback onPressed,
   }) {
-    return TextButton.icon(
-      onPressed: enabled
-          ? () {
-              setState(() => _pageActionsExpanded = false);
-              onPressed();
-            }
-          : null,
-      icon: Icon(icon, size: 17),
-      label: Text(label, style: const TextStyle(fontSize: 10.5)),
-      style: TextButton.styleFrom(
-        foregroundColor: color,
-        disabledForegroundColor: const Color(0xFFB8BEC4),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-        minimumSize: const Size(0, 32),
-        visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return SizedBox(
+      width: 44,
+      height: 48,
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: enabled ? onPressed : null,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 44, height: 48),
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          icon: Icon(
+            icon,
+            size: 22,
+            color: enabled ? color : const Color(0xFFB8BEC4),
+          ),
+        ),
       ),
     );
   }
