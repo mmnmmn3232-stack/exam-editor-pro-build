@@ -121,9 +121,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       initialState: List<ExamPage>.of(_pages),
       documentId: DocumentId(widget.document.id),
       initialRevision: Revision(0),
-      _admission: DocumentCoreAdmission(),
-      _engineValidationsFor: validatePagesForAdmission,
-      _requiredEngineIdsFor: (_) => ['E1'],
+      admission: DocumentCoreAdmission(),
+      engineValidationsFor: (pages) => [validatePagesForAdmission(pages)],
+      requiredEngineIdsFor: (_) => ['E1'],
     );
   }
 
