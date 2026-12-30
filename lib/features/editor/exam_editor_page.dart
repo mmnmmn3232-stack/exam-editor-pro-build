@@ -71,7 +71,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _zoomCanPan = false;
   bool _zoomInitialCenterPending = false;
   bool _zoomReady = false;
-  Matrix4? _zoomFitTransform;
   Size? _zoomViewportSize;
   int _zoomCenteredPageIndex = -1;
   PageSize? _zoomCenteredPageSize;
@@ -1124,7 +1123,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _zoomInitialCenterPending = true;
       _zoomCenteredPageIndex = -1;
       _zoomCenteredPageSize = null;
-      _zoomFitTransform = null;
       _zoomReady = false;
       _zoomCanPan = false;
     }
@@ -1211,7 +1209,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _zoomController.value = Matrix4.identity();
     _zoomInitialCenterPending = true;
     _zoomReady = false;
-    _zoomFitTransform = null;
     _zoomViewportSize = null;
     _zoomCenteredPageIndex = -1;
     setState(() {
@@ -1225,7 +1222,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (!mounted) return;
     _zoomController.value = Matrix4.identity();
     _zoomReady = false;
-    _zoomFitTransform = null;
     _zoomViewportSize = null;
     _zoomCenteredPageIndex = -1;
     _zoomInitialCenterPending = false;
@@ -1415,7 +1411,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       return;
                     }
                     _zoomController.value = Matrix4.copy(fitTransform);
-                    _zoomFitTransform = Matrix4.copy(fitTransform);
                     _syncZoomPanState();
                     // Wait one additional frame before revealing the paper.
                     // If Android reports a final inset/viewport change, the
