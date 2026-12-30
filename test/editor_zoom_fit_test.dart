@@ -1,9 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+
   Future<void> enterZoomMode(
     WidgetTester tester,
     ExamDocument document,
@@ -12,16 +23,13 @@ void main() {
       MaterialApp(home: ExamEditorPage(document: document)),
     );
     await tester.tap(find.byTooltip('تكبير'));
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
   }
 
   Future<void> selectPage(WidgetTester tester, int pageNumber) async {
     await tester.tap(find.text('الورقة $pageNumber'));
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
   }
 
   SizedBox paperCanvas(WidgetTester tester) {
