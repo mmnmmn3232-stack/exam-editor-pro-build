@@ -41,7 +41,7 @@ class ExamEditorPage extends StatefulWidget {
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
 
-class _ExamEditorPageState extends State<ExamEditorPage> {
+class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObserver {
   static const _uuid = Uuid();
   late final TextEditingController _title;
   late final TextEditingController _subject;
