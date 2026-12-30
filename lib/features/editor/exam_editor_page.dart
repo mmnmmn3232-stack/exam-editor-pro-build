@@ -2151,7 +2151,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints.tightFor(width: 44, height: 48),
           visualDensity: VisualDensity.standard,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           icon: Icon(
             icon,
             size: 22,
