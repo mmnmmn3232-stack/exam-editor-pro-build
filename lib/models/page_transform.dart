@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'page_geometry.dart';
-import 'page_workspace.dart';
 
 /// Inclusive zoom-factor limits for the viewport camera.
 const double minZoomFactor = 1.0;
