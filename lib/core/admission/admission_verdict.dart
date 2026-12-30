@@ -1,0 +1,4 @@
+enum AdmissionVerdict {
+  accepted,
+  rejected,
+}
