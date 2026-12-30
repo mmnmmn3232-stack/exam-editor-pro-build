@@ -18,11 +18,15 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
+import '../../core/admission/document_core_admission.dart';
+import '../../core/admission/value_objects.dart';
+import '../../core/history/command_history.dart';
 import '../../models/exam_document.dart';
 import '../../models/page_geometry.dart';
 import '../../models/page_hit_test.dart';
 import '../../models/page_transform.dart';
 import 'exam_management_pages.dart';
+import 'element_move_command.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
@@ -44,6 +48,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _titleFocus;
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
+  late CommandHistoryController<List<ExamPage>> _history;
   late ExamSheetSettings _sheetSettings;
   late String _examLanguage;
   int _pageIndex = 0;
@@ -87,6 +92,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
+    _resetHistory();
     // The printed heading is derived from the document's type/period metadata.
     // The full document title remains unchanged for the home list and PDF filename.
     final initialSettings = widget.document.sheetSettings;
@@ -109,6 +115,37 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   String _examText(String arabic, String english) =>
       _examLanguage == 'en' ? english : arabic;
+
+  void _resetHistory() {
+    _history = CommandHistoryController<List<ExamPage>>(
+      initialState: List<ExamPage>.of(_pages),
+      documentId: DocumentId(widget.document.id),
+      initialRevision: Revision(0),
+      _admission: DocumentCoreAdmission(),
+      _engineValidationsFor: validatePagesForAdmission,
+      _requiredEngineIdsFor: (_) => ['E1'],
+    );
+  }
+
+  void _undo() {
+    final result = _history.undo();
+    if (!result.isAccepted) return;
+    setState(() {
+      _pages = List<ExamPage>.of(result.state!);
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
+
+  void _redo() {
+    final result = _history.redo();
+    if (!result.isAccepted) return;
+    setState(() {
+      _pages = List<ExamPage>.of(result.state!);
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
 
   void _changed() {
     if (mounted) setState(() => _dirty = true);
@@ -478,6 +515,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _pages[_pageIndex] = ExamPage(id: page.id, width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: elements);
       _dirty = true;
     });
+    _resetHistory();
     _save(quiet: true);
   }
 
@@ -544,6 +582,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           
           _dirty = true;
         });
+        _resetHistory();
         await _save(quiet: true);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -704,6 +743,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         
         _dirty = true;
       });
+      _resetHistory();
       await _save(quiet: true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -970,6 +1010,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
       _dirty = true;
     });
+    _resetHistory();
     await _save(quiet: true);
     return true;
   }
@@ -1119,6 +1160,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       
       _dirty = true;
     });
+    _resetHistory();
     _save(quiet: true);
   }
 
@@ -1132,7 +1174,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _zoomReady = false;
       _zoomCanPan = false;
     }
-    setState(() { _pageIndex = index; });
+    setState(() {
+      if (index != _pageIndex) _selectedElement = null;
+      _pageIndex = index;
+    });
   }
 
   SnackBar _noticeSnackBar({required Widget content}) {
@@ -1205,6 +1250,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
       _dirty = true;
     });
+    _resetHistory();
     await _save(quiet: true);
   }
 
@@ -1587,6 +1633,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   flex: 4,
                   child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions),
                 ),
+                IconButton(
+                  tooltip: 'تراجع',
+                  onPressed: _history.undoStack.isEmpty ? null : _undo,
+                  icon: const Icon(Icons.undo),
+                ),
+                IconButton(
+                  tooltip: 'إعادة',
+                  onPressed: _history.redoStack.isEmpty ? null : _redo,
+                  icon: const Icon(Icons.redo),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   flex: 2,
@@ -1720,10 +1776,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       camera,
       PageId(pageId),
     );
+    final effectiveScale = camera.effectiveScale *
+        (_zoomMode ? _zoomController.value.getMaxScaleOnAxis() : 1.0);
     final hit = hitTestPageElements(
       elements: _page.elements,
       qualifiedPoint: qualifiedPoint,
-      effectiveScale: camera.effectiveScale,
+      effectiveScale: effectiveScale,
     );
     if (!mounted || _selectedElement == hit) return;
     setState(() => _selectedElement = hit);
