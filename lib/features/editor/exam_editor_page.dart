@@ -1750,8 +1750,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                           minimumSize: const Size(56, 48),
                           maximumSize: const Size(56, 48),
                           padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
+                                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
@@ -1778,14 +1777,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                 _pageToolbarButton(
                   icon: Icons.undo,
                   tooltip: 'تراجع',
-                  enabled: !_history.undoStack.isEmpty,
+                  enabled: _history.undoStack.isNotEmpty,
                   color: const Color(0xFF263238),
                   onPressed: _undo,
                 ),
                 _pageToolbarButton(
                   icon: Icons.redo,
                   tooltip: 'إعادة',
-                  enabled: !_history.redoStack.isEmpty,
+                  enabled: _history.redoStack.isNotEmpty,
                   color: const Color(0xFF263238),
                   onPressed: _redo,
                 ),
