@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/core/admission/document_core_admission.dart';
 import 'package:professional_exam_editor/core/admission/value_objects.dart';
 import 'package:professional_exam_editor/core/history/command_history.dart';
+import 'package:professional_exam_editor/features/editor/element_move_command.dart';
 import 'package:professional_exam_editor/features/editor/element_resize_command.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 

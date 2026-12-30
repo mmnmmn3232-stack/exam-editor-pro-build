@@ -132,6 +132,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   }
 
   void _cancelInteractionPreview() {
+    if (_dragDeltaPage == null && _dragPointerId == null && _resizeCorner == null && _resizePreviewBounds == null && _resizeDeltaPage == null) return;
     void clear() {
       _dragDeltaPage = null;
       _dragPointerId = null;
@@ -1968,7 +1969,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                   (ResizeCorner.bottomLeft, left, top + height),
                   (ResizeCorner.bottomRight, left + width, top + height),
                 ];
-                return Stack(children: [
+                return Positioned.fill(child: Stack(clipBehavior: Clip.none, children: [
                   Positioned(
                     left: left, top: top, width: width, height: height,
                     child: IgnorePointer(
@@ -1999,7 +2000,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                         ),
                       ),
                     ),
-                ]);
+                ]));
               }),
           ]),
           ),
