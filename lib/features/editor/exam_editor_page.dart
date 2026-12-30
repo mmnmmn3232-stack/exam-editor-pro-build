@@ -1951,25 +1951,26 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               ),
             ),
             if (_selectedElement?.pageId == _page.id)
-              Builder(builder: (context) {
-                final selected = _page.elements.where(
-                  (element) => element.id == _selectedElement?.elementId,
-                );
-                if (selected.isEmpty) return const SizedBox.shrink();
-                final element = selected.first;
-                final preview = _resizePreviewBounds;
-                final delta = _dragDeltaPage ?? Offset.zero;
-                final left = (preview?.x ?? element.x + delta.dx) * scale;
-                final top = (preview?.y ?? element.y + delta.dy) * scale;
-                final width = (preview?.width ?? element.width) * scale;
-                final height = (preview?.height ?? element.height) * scale;
-                final handles = <(ResizeCorner, double, double)>[
-                  (ResizeCorner.topLeft, left, top),
-                  (ResizeCorner.topRight, left + width, top),
-                  (ResizeCorner.bottomLeft, left, top + height),
-                  (ResizeCorner.bottomRight, left + width, top + height),
-                ];
-                return Positioned.fill(child: Stack(clipBehavior: Clip.none, children: [
+              Positioned.fill(
+                child: Builder(builder: (context) {
+                  final selected = _page.elements.where(
+                    (element) => element.id == _selectedElement?.elementId,
+                  );
+                  if (selected.isEmpty) return const SizedBox.shrink();
+                  final element = selected.first;
+                  final preview = _resizePreviewBounds;
+                  final delta = _dragDeltaPage ?? Offset.zero;
+                  final left = (preview?.x ?? element.x + delta.dx) * scale;
+                  final top = (preview?.y ?? element.y + delta.dy) * scale;
+                  final width = (preview?.width ?? element.width) * scale;
+                  final height = (preview?.height ?? element.height) * scale;
+                  final handles = <(ResizeCorner, double, double)>[
+                    (ResizeCorner.topLeft, left, top),
+                    (ResizeCorner.topRight, left + width, top),
+                    (ResizeCorner.bottomLeft, left, top + height),
+                    (ResizeCorner.bottomRight, left + width, top + height),
+                  ];
+                  return Stack(clipBehavior: Clip.none, children: [
                   Positioned(
                     left: left, top: top, width: width, height: height,
                     child: IgnorePointer(
@@ -2000,8 +2001,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                         ),
                       ),
                     ),
-                ]));
-              }),
+                  ]);
+                }),
+              ),
           ]),
           ),
         ),

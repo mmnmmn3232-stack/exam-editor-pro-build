@@ -57,8 +57,8 @@ void main() {
     expect(boundary, greaterThanOrEqualTo(0));
     expect(overlay, greaterThan(boundary));
     expect(border, greaterThan(overlay));
-    expect(source, contains('left: (element.x + delta.dx) * scale'));
-    expect(source, contains('top: (element.y + delta.dy) * scale'));
+    expect(source, contains('final left = (preview?.x ?? element.x + delta.dx) * scale'));
+    expect(source, contains('final top = (preview?.y ?? element.y + delta.dy) * scale'));
   });
 
   test('one drag command is undoable and redo restores exact coordinates', () {
@@ -95,7 +95,7 @@ void main() {
     final cancel = source.substring(cancelStart, cancelEnd);
 
     expect(cancel, contains('_activePointers.remove(event.pointer)'));
-    expect(cancel, contains('_cancelDragPreview()'));
+    expect(cancel, contains('_cancelInteractionPreview()'));
     expect(cancel, contains('_dragLockedUntilRelease = true'));
     expect(cancel, isNot(contains('_history.execute')));
     expect(source, contains('if (_activePointers.length > 1)'));
