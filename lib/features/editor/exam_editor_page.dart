@@ -83,10 +83,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
   SelectedElementRef? _selectedElement;
+  final Set<int> _activePointers = <int>{};
+  int? _dragPointerId;
+  bool _dragLockedUntilRelease = false;
+  Offset? _dragDeltaPage;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _title = TextEditingController(text: widget.document.title)..addListener(_changed);
     _subject = TextEditingController(text: widget.document.subject)..addListener(_changed);
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
@@ -110,6 +115,98 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
       });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      _cancelDragPreview();
+    }
+  }
+
+  void _cancelDragPreview() {
+    if (_dragDeltaPage == null && _dragPointerId == null) return;
+    if (mounted) {
+      setState(() {
+        _dragDeltaPage = null;
+        _dragPointerId = null;
+      });
+    } else {
+      _dragDeltaPage = null;
+      _dragPointerId = null;
+    }
+  }
+
+  void _onCanvasPointerDown(PointerDownEvent event) {
+    _activePointers.add(event.pointer);
+    if (_activePointers.length > 1) {
+      _cancelDragPreview();
+      _dragLockedUntilRelease = true;
+      return;
+    }
+    if (_selectedElement?.pageId == _page.id && !_dragLockedUntilRelease) {
+      _dragPointerId = event.pointer;
+      _dragDeltaPage = Offset.zero;
+    }
+  }
+
+  void _onCanvasPointerMove(PointerMoveEvent event, double scale) {
+    if (event.pointer != _dragPointerId || _dragLockedUntilRelease ||
+        _selectedElement?.pageId != _page.id || !scale.isFinite || scale <= 0) return;
+    final zoom = _zoomMode ? _zoomController.value.getMaxScaleOnAxis() : 1.0;
+    final effectiveScale = scale * zoom;
+    if (!effectiveScale.isFinite || effectiveScale <= 0) return;
+    setState(() {
+      _dragDeltaPage = (_dragDeltaPage ?? Offset.zero) +
+          Offset(event.delta.dx / effectiveScale, event.delta.dy / effectiveScale);
+    });
+  }
+
+  void _onCanvasPointerUp(PointerUpEvent event) {
+    final shouldCommit = event.pointer == _dragPointerId && !_dragLockedUntilRelease &&
+        _selectedElement?.pageId == _page.id && _dragDeltaPage != null &&
+        _dragDeltaPage != Offset.zero;
+    final delta = _dragDeltaPage ?? Offset.zero;
+    final selected = _selectedElement;
+    _activePointers.remove(event.pointer);
+    if (_activePointers.isEmpty) _dragLockedUntilRelease = false;
+    if (shouldCommit && selected != null) {
+      final command = buildElementMoveCommand(
+        pageId: selected.pageId,
+        elementId: selected.elementId,
+        deltaX: delta.dx,
+        deltaY: delta.dy,
+        operationId: _uuid.v4(),
+        documentId: widget.document.id,
+        expectedBaseRevision: _history.revision,
+      );
+      final result = _history.execute(command);
+      if (result.isAccepted) {
+        setState(() {
+          _pages = List<ExamPage>.of(result.state!);
+          _dirty = true;
+          _dragDeltaPage = null;
+          _dragPointerId = null;
+        });
+        _save(quiet: true);
+      } else {
+        _cancelDragPreview();
+      }
+    } else {
+      _cancelDragPreview();
+    }
+    if (_activePointers.isEmpty && mounted) {
+      setState(() => _dragLockedUntilRelease = false);
+    }
+  }
+
+  void _onCanvasPointerCancel(PointerCancelEvent event) {
+    _activePointers.remove(event.pointer);
+    _cancelDragPreview();
+    _dragLockedUntilRelease = true;
+    if (_activePointers.isEmpty && mounted) {
+      setState(() => _dragLockedUntilRelease = false);
     }
   }
 
@@ -159,6 +256,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _title.dispose();
     _subject.dispose();
     _titleFocus.dispose();
@@ -1174,6 +1272,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       _zoomReady = false;
       _zoomCanPan = false;
     }
+    if (index != _pageIndex) _cancelDragPreview();
     setState(() {
       if (index != _pageIndex) _selectedElement = null;
       _pageIndex = index;
@@ -1671,10 +1770,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     return SizedBox(
       width: pageWidth * scale,
       height: pageHeight * scale,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (details) => _selectElementAt(details.localPosition, scale),
-        child: DecoratedBox(
+      child: Listener(
+        onPointerDown: _onCanvasPointerDown,
+        onPointerMove: (event) => _onCanvasPointerMove(event, scale),
+        onPointerUp: _onCanvasPointerUp,
+        onPointerCancel: _onCanvasPointerCancel,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) => _selectElementAt(details.localPosition, scale),
+          child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: Colors.black87, width: 1.2),
             boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))],
@@ -1742,9 +1846,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                 );
                 if (selected.isEmpty) return const SizedBox.shrink();
                 final element = selected.first;
+                final delta = _dragDeltaPage ?? Offset.zero;
                 return Positioned(
-                  left: element.x * scale,
-                  top: element.y * scale,
+                  left: (element.x + delta.dx) * scale,
+                  top: (element.y + delta.dy) * scale,
                   width: element.width * scale,
                   height: element.height * scale,
                   child: IgnorePointer(
@@ -1757,6 +1862,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                 );
               }),
           ]),
+          ),
         ),
       ),
     );
