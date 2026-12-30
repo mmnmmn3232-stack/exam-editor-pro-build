@@ -48,11 +48,30 @@ void main() {
       expect(restoredPage.width, legacyPage['width']);
       expect(restoredPage.height, legacyPage['height']);
       expect(restoredPage.isImportedPdf, isTrue);
+      final restoredElement = restoredPage.elements.single;
       expect(
-        restoredPage.elements.map((element) => element.toMap()).toList(),
-        legacyPage['elements'],
+        restoredElement.toMap(),
+        <String, Object?>{
+          'id': 'legacy-element',
+          'type': 'text',
+          'x': -12.375,
+          'y': 24.625,
+          'width': 301.875,
+          'height': 45.125,
+          'content': 'unchanged',
+          'font_size': null,
+          'is_bold': false,
+          'is_italic': false,
+          'text_alignment': 'right',
+          'side_label_right': '',
+          'side_label_left': '',
+          'question_group_id': null,
+          'segment_index': 0,
+          'segment_count': 1,
+        },
       );
       expect(restoredPage.toMap()['id'], page.id);
+      expect(restored.toMap(), persisted);
     });
   });
 
