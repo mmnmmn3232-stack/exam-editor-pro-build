@@ -57,18 +57,13 @@ class CommandExecutionResult<TState> {
 class CommandHistoryController<TState> {
   CommandHistoryController({
     required TState initialState,
-    required DocumentId documentId,
+    required this.documentId,
     required Revision initialRevision,
-    required DocumentCoreAdmission admission,
-    required List<EngineValidationResult> Function(TState candidate)
-        engineValidationsFor,
-    required List<String> Function(TState candidate) requiredEngineIdsFor,
+    required this._admission,
+    required this._engineValidationsFor,
+    required this._requiredEngineIdsFor,
   })  : _state = initialState,
-        documentId = documentId,
-        _revision = initialRevision,
-        _admission = admission,
-        _engineValidationsFor = engineValidationsFor,
-        _requiredEngineIdsFor = requiredEngineIdsFor;
+        _revision = initialRevision;
 
   final DocumentId documentId;
   final DocumentCoreAdmission _admission;
@@ -92,12 +87,12 @@ class CommandHistoryController<TState> {
     NoonDocumentCommand<TState> command,
   ) {
     if (command.documentId != documentId) {
-      return const CommandExecutionResult<TState>.rejected(
+      return CommandExecutionResult<TState>.rejected(
         reason: 'Command documentId does not match the history document.',
       );
     }
     if (command.expectedBaseRevision != _revision) {
-      return const CommandExecutionResult<TState>.rejected(
+      return CommandExecutionResult<TState>.rejected(
         reason: 'Command base revision is stale.',
       );
     }
@@ -117,7 +112,7 @@ class CommandHistoryController<TState> {
 
   CommandExecutionResult<TState> undo() {
     if (_undoStack.isEmpty) {
-      return const CommandExecutionResult<TState>.rejected(
+      return CommandExecutionResult<TState>.rejected(
         reason: 'Undo history is empty.',
       );
     }
@@ -138,7 +133,7 @@ class CommandHistoryController<TState> {
 
   CommandExecutionResult<TState> redo() {
     if (_redoStack.isEmpty) {
-      return const CommandExecutionResult<TState>.rejected(
+      return CommandExecutionResult<TState>.rejected(
         reason: 'Redo history is empty.',
       );
     }
