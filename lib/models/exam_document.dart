@@ -94,12 +94,12 @@ class ExamDocument {
     required this.createdAt,
     this.schemaVersion = 1,
     this.grade = '',
-    this.pages = const [ExamPage()],
+    List<ExamPage>? pages,
     this.sheetSettings = const ExamSheetSettings(),
     this.examLanguage = 'ar',
     this.documentType = 'exam',
     this.testMonth,
-  });
+  }) : pages = _withStablePageIds(id, pages ?? const [ExamPage()]);
 
   final String id;
   final String title;
@@ -353,26 +353,58 @@ class ExamSheetSettings {
   }
 }
 
+/// A page keeps its legacy geometry and content while gaining an optional
+/// stable identity. [ExamDocument] assigns deterministic IDs to legacy pages.
 class ExamPage {
-  const ExamPage({this.width = 595.0, this.height = 842.0, this.isImportedPdf = false, this.elements = const []});
+  const ExamPage({
+    this.id,
+    this.width = 595.0,
+    this.height = 842.0,
+    this.isImportedPdf = false,
+    this.elements = const [],
+  });
+
+  final String? id;
   final double width;
   final double height;
   final bool isImportedPdf;
   final List<ExamElement> elements;
 
   Map<String, Object?> toMap() => {
-    'width': width, 'height': height, 'is_imported_pdf': isImportedPdf,
+    if (id != null) 'id': id,
+    'width': width,
+    'height': height,
+    'is_imported_pdf': isImportedPdf,
     'elements': elements.map((e) => e.toMap()).toList(),
   };
 
   factory ExamPage.fromMap(Map<String, dynamic> map) => ExamPage(
+    id: map['id'] as String?,
     width: (map['width'] as num?)?.toDouble() ?? 595,
     height: (map['height'] as num?)?.toDouble() ?? 842,
     isImportedPdf: map['is_imported_pdf'] as bool? ?? false,
     elements: (map['elements'] as List<dynamic>? ?? const [])
-        .map((e) => ExamElement.fromMap(e as Map<String, dynamic>)).toList(),
+        .map((e) => ExamElement.fromMap(e as Map<String, dynamic>))
+        .toList(),
   );
 }
+
+/// IDs for pages that predate page identity are derived from the document ID
+/// and page position. Re-reading an unsaved legacy document therefore yields
+/// the same identity; the first serialization persists it.
+List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) =>
+    List<ExamPage>.unmodifiable([
+      for (var index = 0; index < pages.length; index++)
+        pages[index].id != null && pages[index].id!.trim().isNotEmpty
+            ? pages[index]
+            : ExamPage(
+                id: 'page-${documentId.length}-$documentId-$index',
+                width: pages[index].width,
+                height: pages[index].height,
+                isImportedPdf: pages[index].isImportedPdf,
+                elements: pages[index].elements,
+              ),
+    ]);
 
 class ExamElement {
   const ExamElement({
