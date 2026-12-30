@@ -392,18 +392,38 @@ class ExamPage {
 /// IDs for pages that predate page identity are derived from the document ID
 /// and page position. Re-reading an unsaved legacy document therefore yields
 /// the same identity; the first serialization persists it.
-List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) => [
-      for (var index = 0; index < pages.length; index++)
-        pages[index].id != null && pages[index].id!.trim().isNotEmpty
-            ? pages[index]
-            : ExamPage(
-                id: 'page-${documentId.length}-$documentId-$index',
-                width: pages[index].width,
-                height: pages[index].height,
-                isImportedPdf: pages[index].isImportedPdf,
-                elements: pages[index].elements,
-              ),
-    ];
+List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) {
+  // Reserve every explicit identity before deriving any legacy identity.
+  final usedIds = <String>{
+    for (final page in pages)
+      if (page.id != null && page.id!.trim().isNotEmpty) page.id!,
+  };
+  final result = <ExamPage>[];
+  for (var index = 0; index < pages.length; index++) {
+    final page = pages[index];
+    if (page.id != null && page.id!.trim().isNotEmpty) {
+      // Preserve explicit IDs verbatim, including legacy duplicate IDs.
+      result.add(page);
+      continue;
+    }
+    final baseId = 'page-${documentId.length}-$documentId-$index';
+    var candidate = baseId;
+    var suffix = 1;
+    while (usedIds.contains(candidate)) {
+      candidate = '$baseId-legacy-$suffix';
+      suffix++;
+    }
+    usedIds.add(candidate);
+    result.add(ExamPage(
+      id: candidate,
+      width: page.width,
+      height: page.height,
+      isImportedPdf: page.isImportedPdf,
+      elements: page.elements,
+    ));
+  }
+  return result;
+}
 
 class ExamElement {
   const ExamElement({

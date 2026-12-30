@@ -5,6 +5,7 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/models/page_geometry.dart';
 import 'package:professional_exam_editor/models/page_transform.dart';
 import 'package:professional_exam_editor/models/page_workspace.dart';
+import 'package:professional_exam_editor/models/page_hit_test.dart';
 
 void main() {
   group('Schema v1 page identity compatibility', () {
@@ -72,6 +73,49 @@ void main() {
       );
       expect(restoredPage.toMap()['id'], page.id);
       expect(restored.toMap(), persisted);
+    });
+  });
+
+  group('Page element hit testing', () {
+    ExamElement element(String id, double x, double y, double width, double height) =>
+        ExamElement(id: id, type: 'text', x: x, y: y, width: width, height: height);
+
+    test('topmost overlapping element wins in reverse paint order', () {
+      final hit = hitTestPageElements(
+        elements: [element('bottom', 10, 10, 80, 80), element('top', 20, 20, 80, 80)],
+        qualifiedPoint: PageQualifiedPoint(PageId('page-a'), PagePoint(30, 30)),
+        effectiveScale: 1,
+      );
+      expect(hit, const SelectedElementRef(pageId: 'page-a', elementId: 'top'));
+    });
+
+    test('minimum screen target selects a tiny element at zoom-out without mutation', () {
+      final tiny = element('tiny', 100, 100, 2, 2);
+      final before = tiny.toMap();
+      final hit = hitTestPageElements(
+        elements: [tiny],
+        pagePoint: PagePoint(108, 108),
+        pageSize: PageSize(595, 842),
+        pageId: PageId('page-a'),
+        effectiveScale: 0.25,
+      );
+      expect(hit?.elementId, 'tiny');
+      expect(tiny.toMap(), before);
+    });
+  });
+
+  group('Stable page ID collision protection', () {
+    test('derived legacy ID cannot collide with an explicit ID at another index', () {
+      const derivedForFirst = 'page-3-doc-0';
+      final document = ExamDocument(
+        id: 'doc',
+        title: 'Test',
+        subject: 'Test',
+        createdAt: DateTime.utc(2026),
+        pages: const [ExamPage(), ExamPage(id: derivedForFirst)],
+      );
+      expect(document.pages[1].id, derivedForFirst);
+      expect(document.pages[0].id, 'page-3-doc-0-legacy-1');
     });
   });
 

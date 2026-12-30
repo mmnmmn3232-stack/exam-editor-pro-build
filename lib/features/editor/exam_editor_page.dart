@@ -20,6 +20,7 @@ import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import '../../models/page_geometry.dart';
+import '../../models/page_hit_test.dart';
 import '../../models/page_transform.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
@@ -76,6 +77,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   PageSize? _zoomCenteredPageSize;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
+  SelectedElementRef? _selectedElement;
 
   @override
   void initState() {
@@ -389,7 +391,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       for (var index = 0; index < _pages.length; index++) {
         if (!mounted) return;
         if (_pageIndex != index) {
-          setState(() { _pageIndex = index; });
+          setState(() {
+      _pageIndex = index;
+      if (_selectedElement?.pageId != _page.id) _selectedElement = null;
+    });
           await WidgetsBinding.instance.endOfFrame;
         }
         final object = _paperKey.currentContext?.findRenderObject();
@@ -470,7 +475,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _setElements(List<ExamElement> elements) {
     setState(() {
       final page = _page;
-      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: elements);
+      _pages[_pageIndex] = ExamPage(id: page.id, width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: elements);
       _dirty = true;
     });
     _save(quiet: true);
@@ -668,6 +673,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               pagesWithText++;
             }
             importedPages.add(ExamPage(
+              id: _uuid.v4(),
               width: 595,
               height: 842,
               isImportedPdf: true,
@@ -958,7 +964,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() {
       _pages = List.generate(rebuilt.length, (i) {
         final old = i < _pages.length ? _pages[i] : const ExamPage();
-        return ExamPage(width: old.width, height: old.height,
+        return ExamPage(id: old.id ?? _uuid.v4(), width: old.width, height: old.height,
           isImportedPdf: old.isImportedPdf, elements: rebuilt[i]);
       });
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
@@ -1108,7 +1114,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       return;
     }
     setState(() {
-      _pages.add(const ExamPage());
+      _pages.add(ExamPage(id: _uuid.v4()));
       _pageIndex = _pages.length - 1;
       
       _dirty = true;
@@ -1609,15 +1615,20 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return SizedBox(
       width: pageWidth * scale,
       height: pageHeight * scale,
-      child: RepaintBoundary(
-        key: key,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (details) => _selectElementAt(details.localPosition, scale),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
             border: Border.all(color: Colors.black87, width: 1.2),
             boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))],
           ),
           child: Stack(children: [
+            RepaintBoundary(
+              key: key,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(color: Colors.white),
+                child: Stack(children: [
             if (!_page.isImportedPdf && _sheetSettings.showWatermark)
               Positioned.fill(child: IgnorePointer(child: Center(
                 child: Opacity(
@@ -1665,10 +1676,57 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   ),
                 ),
               ),
+                ]),
+              ),
+            ),
+            if (_selectedElement?.pageId == _page.id)
+              Builder(builder: (context) {
+                final selected = _page.elements.where(
+                  (element) => element.id == _selectedElement?.elementId,
+                );
+                if (selected.isEmpty) return const SizedBox.shrink();
+                final element = selected.first;
+                return Positioned(
+                  left: element.x * scale,
+                  top: element.y * scale,
+                  width: element.width * scale,
+                  height: element.height * scale,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFF2878D0), width: 1.2),
+                      ),
+                    ),
+                  ),
+                );
+              }),
           ]),
         ),
       ),
     );
+  }
+
+  void _selectElementAt(Offset localPosition, double scale) {
+    final pageId = _page.id;
+    if (pageId == null || !scale.isFinite || scale <= 0) return;
+    final camera = CameraState(
+      fitScale: scale,
+      zoomFactor: 1,
+      tx: 0,
+      ty: 0,
+    );
+    final qualifiedPoint = viewportPointToPageQualified(
+      ViewportPoint(localPosition.dx, localPosition.dy),
+      camera,
+      PageId(pageId),
+    );
+    final hit = hitTestPageElements(
+      elements: _page.elements,
+      qualifiedPoint: qualifiedPoint,
+      effectiveScale: camera.effectiveScale,
+    );
+    if (!mounted || _selectedElement == hit) return;
+    setState(() => _selectedElement = hit);
   }
 
   Widget _buildPageTabs() =>
