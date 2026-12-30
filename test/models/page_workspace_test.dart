@@ -178,7 +178,7 @@ void main() {
   group('viewport point qualification', () {
     test('round-trips without intermediate rounding at multiple zoom levels',
         () {
-      const original = PagePoint(123.4567890123, 456.7890123456);
+      final original = PagePoint(123.4567890123, 456.7890123456);
       final pageId = PageId('active-page');
 
       for (final zoom in <double>[1, 1.5, 2, 3.25, 4]) {
