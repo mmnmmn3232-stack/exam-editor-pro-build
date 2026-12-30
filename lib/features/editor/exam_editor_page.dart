@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
@@ -33,6 +34,17 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
+
+({double x, double y, double width, double height}) clampImportedPdfTextBounds({
+  required double x, required double y, required double width, required double height,
+}) {
+  final safeX = (x.isFinite ? x : 0.0).clamp(0.0, 587.0).toDouble();
+  final safeY = (y.isFinite ? y : 0.0).clamp(0.0, 840.0).toDouble();
+  final maxWidth = math.max(8.0, 595.0 - safeX);
+  final safeWidth = (width.isFinite ? width : 8.0).clamp(8.0, maxWidth).toDouble();
+  final safeHeight = (height.isFinite ? height : 12.0).clamp(12.0, 100.0).toDouble();
+  return (x: safeX, y: safeY, width: safeWidth, height: safeHeight);
+}
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -73,6 +85,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
+  bool _customLogoExists = false;
   bool _pageActionsExpanded = false;
   bool _zoomMode = false;
   bool _zoomCanPan = false;
@@ -115,10 +128,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       ),
     );
     _examLanguage = widget.document.examLanguage;
+    _refreshCustomLogoAvailability(_sheetSettings.logoPath);
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
       });
+    }
+  }
+
+  Future<void> _refreshCustomLogoAvailability(String? path) async {
+    final normalizedPath = path?.trim();
+    final exists = normalizedPath != null && normalizedPath.isNotEmpty
+        ? await File(normalizedPath).exists()
+        : false;
+    if (!mounted || _sheetSettings.logoPath?.trim() != normalizedPath) return;
+    if (_customLogoExists != exists) {
+      setState(() => _customLogoExists = exists);
     }
   }
 
@@ -465,6 +490,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         );
         _dirty = true;
       });
+      _refreshCustomLogoAvailability(_sheetSettings.logoPath);
       await _save(quiet: true);
     } catch (error) {
       if (!mounted) return;
@@ -786,6 +812,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           _title.text = embeddedProject.title;
           _subject.text = embeddedProject.subject;
           _sheetSettings = embeddedProject.sheetSettings;
+          _refreshCustomLogoAvailability(_sheetSettings.logoPath);
           _examLanguage = embeddedProject.examLanguage;
           _pageIndex = 0;
           
@@ -832,14 +859,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               if (value.isEmpty) continue;
               final bounds = line.bounds;
               textBounds.add(bounds);
-              final x = (bounds.left * scaleX).clamp(0.0, 594.0).toDouble();
-              final y = (bounds.top * scaleY).clamp(0.0, 840.0).toDouble();
-              final width = (bounds.width * scaleX)
-                  .clamp(8.0, 595.0 - x)
-                  .toDouble();
-              final height = (bounds.height * scaleY)
-                  .clamp(12.0, 100.0)
-                  .toDouble();
+              final safeBounds = clampImportedPdfTextBounds(
+                x: bounds.left * scaleX,
+                y: bounds.top * scaleY,
+                width: bounds.width * scaleX,
+                height: bounds.height * scaleY,
+              );
+              final x = safeBounds.x;
+              final y = safeBounds.y;
+              final width = safeBounds.width;
+              final height = safeBounds.height;
 
               elements.add(ExamElement(
                 id: _uuid.v4(),
@@ -1900,18 +1929,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               child: DecoratedBox(
                 decoration: const BoxDecoration(color: Colors.white),
                 child: Stack(children: [
-            if (!_page.isImportedPdf && _sheetSettings.showWatermark)
-              Positioned.fill(child: IgnorePointer(child: Center(
-                child: Opacity(
-                  opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
-                  child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
-                    ? Image.file(File(_sheetSettings.logoPath!),
-                        width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                        height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                    : const SizedBox.shrink())))),
             if (!_page.isImportedPdf)
               Positioned.fill(child: ExamPaperTemplate(
                 settings: _sheetSettings,
+                logoFileExists: _customLogoExists,
                 subject: _subject.text,
                 grade: widget.document.grade,
                 pageNumber: _pageIndex + 1,
@@ -2136,6 +2157,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         watermarkOpacity: result.watermarkOpacity,
         watermarkScale: result.watermarkScale,
       );
+      _refreshCustomLogoAvailability(_sheetSettings.logoPath);
       _dirty = true;
     });
     await _save(quiet: true);

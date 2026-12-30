@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart' as flutter;
 import '../models/exam_document.dart';
@@ -14,6 +12,7 @@ class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
     super.key,
     required this.settings,
+    this.logoFileExists = false,
     required this.subject,
     this.grade = '',
     required this.pageNumber,
@@ -25,6 +24,7 @@ class ExamPaperTemplate extends StatelessWidget {
   });
 
   final ExamSheetSettings settings;
+  final bool logoFileExists;
   final String subject;
   final String grade;
   final int pageNumber;
@@ -128,12 +128,12 @@ class ExamPaperTemplate extends StatelessWidget {
   );
   }
 
-  /// Resolves the selected school logo once for both the header and watermark.
+  /// Uses the editor's cached file availability for both logo layers.
   /// A replacement/removal therefore affects both layers together.
   Widget _buildLogoImage() {
     if (settings.showDefaultLogo) return _buildDefaultLogo();
     final path = settings.logoPath;
-    if (path != null && path.isNotEmpty && File(path).existsSync()) {
+    if (path != null && path.isNotEmpty && logoFileExists) {
       return flutter.Image.file(
         File(path),
         fit: BoxFit.contain,
