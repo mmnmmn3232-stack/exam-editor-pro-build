@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'page_geometry.dart';
+import 'page_workspace.dart';
 
 /// Inclusive zoom-factor limits for the viewport camera.
 const double minZoomFactor = 1.0;
@@ -157,6 +158,15 @@ PagePoint viewportToPage(ViewportPoint point, CameraState camera) {
   _requireFinite(y, 'page y');
   return PagePoint(x, y);
 }
+
+/// Converts a viewport point directly to page-local coordinates and tags it
+/// with the currently active page identity.
+PageQualifiedPoint viewportPointToPageQualified(
+  ViewportPoint point,
+  CameraState camera,
+  PageId activePageId,
+) =>
+    PageQualifiedPoint(activePageId, viewportToPage(point, camera));
 
 /// Changes zoom while preserving the viewport location of [focal].
 CameraState zoomAroundFocalPoint(
