@@ -81,22 +81,40 @@ void main() {
         () => CameraState(fitScale: 1e-320, zoomFactor: 1, tx: 0, ty: 0),
         throwsArgumentError,
       );
-      for (final invalid in <double>[
+      for (final invalidFitScale in <double>[
         0, -1, double.nan, double.infinity, double.negativeInfinity,
       ]) {
         expect(
-          () => CameraState(fitScale: invalid, zoomFactor: 1, tx: 0, ty: 0),
-          throwsArgumentError,
-        );
-        expect(
-          () => CameraState(fitScale: 1, zoomFactor: 1, tx: invalid, ty: 0),
-          throwsArgumentError,
-        );
-        expect(
-          () => CameraState(fitScale: 1, zoomFactor: 1, tx: 0, ty: invalid),
+          () => CameraState(
+            fitScale: invalidFitScale, zoomFactor: 1, tx: 0, ty: 0,
+          ),
           throwsArgumentError,
         );
       }
+      for (final invalidTranslation in <double>[
+        double.nan, double.infinity, double.negativeInfinity,
+      ]) {
+        expect(
+          () => CameraState(
+            fitScale: 1, zoomFactor: 1, tx: invalidTranslation, ty: 0,
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => CameraState(
+            fitScale: 1, zoomFactor: 1, tx: 0, ty: invalidTranslation,
+          ),
+          throwsArgumentError,
+        );
+      }
+      expect(
+        CameraState(fitScale: 1, zoomFactor: 1, tx: -1, ty: 0),
+        isA<CameraState>(),
+      );
+      expect(
+        CameraState(fitScale: 1, zoomFactor: 1, tx: 0, ty: -1),
+        isA<CameraState>(),
+      );
     });
   });
 
