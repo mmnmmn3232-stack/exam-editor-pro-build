@@ -56,7 +56,9 @@ void main() {
         pointX: 40, pointY: 40, effectiveScale: 0.25, minLogicalScreenPx: 24),
         ResizeCorner.topLeft);
       expect(hitTestResizeHandle(x: 0, y: 0, width: 100, height: 80,
-        pointX: 120, pointY: 120, effectiveScale: 0.25, minLogicalScreenPx: 24), isNull);
+        pointX: 200, pointY: 200, effectiveScale: 0.25, minLogicalScreenPx: 24), isNull);
+      expect(hitTestResizeHandle(x: 0, y: 0, width: 100, height: 80,
+        pointX: 40, pointY: 40, effectiveScale: 1.0, minLogicalScreenPx: 24), isNull);
     });
   });
 
