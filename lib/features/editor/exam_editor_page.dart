@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
@@ -20,6 +19,8 @@ import 'package:uuid/uuid.dart';
 import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
+import '../../models/page_geometry.dart';
+import '../../models/page_transform.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
@@ -73,6 +74,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Matrix4? _zoomFitTransform;
   Size? _zoomViewportSize;
   int _zoomCenteredPageIndex = -1;
+  PageSize? _zoomCenteredPageSize;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
 
@@ -1118,20 +1120,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
-    if (_zoomMode) {
-      final fitTransform = _zoomFitTransform;
-      if (fitTransform != null && _zoomViewportSize != null) {
-        // Every exam page uses the same paper geometry. Reuse the already
-        // measured fit transform so the new page is never painted at identity
-        // before a post-frame recenter can run.
-        _zoomController.value = Matrix4.copy(fitTransform);
-        _zoomCanPan = false;
-        _zoomCenteredPageIndex = index;
-      } else {
-        _zoomInitialCenterPending = true;
-        _zoomCenteredPageIndex = -1;
-        _zoomReady = false;
-      }
+    if (_zoomMode && index != _pageIndex) {
+      _zoomInitialCenterPending = true;
+      _zoomCenteredPageIndex = -1;
+      _zoomCenteredPageSize = null;
+      _zoomFitTransform = null;
+      _zoomReady = false;
+      _zoomCanPan = false;
     }
     setState(() { _pageIndex = index; });
   }
@@ -1372,22 +1367,31 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
-                const pageWidth = 595.0;
-                const pageHeight = 842.0;
                 const horizontalInset = 12.0;
                 const verticalInset = 12.0;
+                final pageWidth = _page.width.isFinite && _page.width > 0
+                    ? _page.width
+                    : 595.0;
+                final pageHeight = _page.height.isFinite && _page.height > 0
+                    ? _page.height
+                    : 842.0;
+                final pageSize = PageSize(pageWidth, pageHeight);
                 final availableWidth = (constraints.maxWidth - horizontalInset * 2)
                     .clamp(1.0, double.infinity).toDouble();
                 final availableHeight = (constraints.maxHeight - verticalInset * 2)
                     .clamp(1.0, double.infinity).toDouble();
-                final fitScale = math.min(
-                  1.0,
-                  math.min(availableWidth / pageWidth, availableHeight / pageHeight),
-                ).toDouble();
+                final availableViewport = ViewportSize(
+                  availableWidth,
+                  availableHeight,
+                );
+                final fitCamera = fitPageToViewport(pageSize, availableViewport);
+                final fitScale = fitCamera.fitScale;
                 final viewportSize = Size(constraints.maxWidth, constraints.maxHeight);
                 final pageIndex = _pageIndex;
                 final needsCentering = _zoomInitialCenterPending ||
-                    _zoomViewportSize != viewportSize;
+                    _zoomViewportSize != viewportSize ||
+                    _zoomCenteredPageIndex != pageIndex ||
+                    _zoomCenteredPageSize != pageSize;
                 if (needsCentering) {
                   // Keep the paper unpainted while the system-bar transition
                   // settles and the viewport's final dimensions are measured.
@@ -1395,8 +1399,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   _zoomInitialCenterPending = false;
                   _zoomViewportSize = viewportSize;
                   _zoomCenteredPageIndex = pageIndex;
-                  final centerX = (constraints.maxWidth - pageWidth * fitScale) / 2;
-                  final centerY = (constraints.maxHeight - pageHeight * fitScale) / 2;
+                  _zoomCenteredPageSize = pageSize;
+                  final centerX = fitCamera.tx + horizontalInset;
+                  final centerY = fitCamera.ty + verticalInset;
                   final fitTransform = Matrix4.translationValues(
                     centerX,
                     centerY,
@@ -1600,9 +1605,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   );
 
   Widget _buildPaperCanvas(double scale, {Key? key}) {
+    final pageWidth = _page.width.isFinite && _page.width > 0
+        ? _page.width
+        : 595.0;
+    final pageHeight = _page.height.isFinite && _page.height > 0
+        ? _page.height
+        : 842.0;
     return SizedBox(
-      width: 595 * scale,
-      height: 842 * scale,
+      width: pageWidth * scale,
+      height: pageHeight * scale,
       child: RepaintBoundary(
         key: key,
         child: DecoratedBox(
