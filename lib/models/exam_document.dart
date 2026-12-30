@@ -392,8 +392,7 @@ class ExamPage {
 /// IDs for pages that predate page identity are derived from the document ID
 /// and page position. Re-reading an unsaved legacy document therefore yields
 /// the same identity; the first serialization persists it.
-List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) =>
-    List<ExamPage>.unmodifiable([
+List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) => [
       for (var index = 0; index < pages.length; index++)
         pages[index].id != null && pages[index].id!.trim().isNotEmpty
             ? pages[index]
@@ -404,7 +403,7 @@ List<ExamPage> _withStablePageIds(String documentId, List<ExamPage> pages) =>
                 isImportedPdf: pages[index].isImportedPdf,
                 elements: pages[index].elements,
               ),
-    ]);
+    ];
 
 class ExamElement {
   const ExamElement({
