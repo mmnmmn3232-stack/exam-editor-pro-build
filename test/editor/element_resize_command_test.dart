@@ -53,7 +53,10 @@ void main() {
         pointX: 0, pointY: 0, effectiveScale: 0.25, minLogicalScreenPx: 24),
         ResizeCorner.topLeft);
       expect(hitTestResizeHandle(x: 0, y: 0, width: 100, height: 80,
-        pointX: 40, pointY: 40, effectiveScale: 0.25, minLogicalScreenPx: 24), isNull);
+        pointX: 40, pointY: 40, effectiveScale: 0.25, minLogicalScreenPx: 24),
+        ResizeCorner.topLeft);
+      expect(hitTestResizeHandle(x: 0, y: 0, width: 100, height: 80,
+        pointX: 120, pointY: 120, effectiveScale: 0.25, minLogicalScreenPx: 24), isNull);
     });
   });
 
@@ -63,7 +66,7 @@ void main() {
     late CommandHistoryController<List<ExamPage>> history;
 
     setUp(() {
-      original = const ExamElement(
+      original = ExamElement(
         id: 'target', type: 'text', x: 12, y: 24, width: 100, height: 40,
         content: 'Keep all fields', fontSize: 17, isBold: true, isItalic: true,
         textAlignment: 'center', sideLabelRight: 'R', sideLabelLeft: 'L',
@@ -109,14 +112,15 @@ void main() {
     test('NaN and Infinity candidates are rejected without history mutation', () {
       for (final invalid in [double.nan, double.infinity]) {
         final badBounds = (x: invalid, y: 24.0, width: 100.0, height: 40.0);
-        final command = buildElementResizeCommand(
-          pageId: 'page-a', elementId: 'target',
-          originalX: 12, originalY: 24, originalWidth: 100, originalHeight: 40,
-          resizedBounds: badBounds, operationId: 'bad-${invalid.toString()}',
-          documentId: 'doc-a', expectedBaseRevision: history.revision,
+        expect(
+          () => buildElementResizeCommand(
+            pageId: 'page-a', elementId: 'target',
+            originalX: 12, originalY: 24, originalWidth: 100, originalHeight: 40,
+            resizedBounds: badBounds, operationId: 'bad-${invalid.toString()}',
+            documentId: 'doc-a', expectedBaseRevision: history.revision,
+          ),
+          throwsArgumentError,
         );
-        // Invalid command construction is rejected before it can enter history.
-        expect(() => command.apply(history.state), throwsArgumentError);
       }
       expect(history.undoStack, isEmpty);
       expect(history.redoStack, isEmpty);
