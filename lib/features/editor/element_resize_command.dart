@@ -6,6 +6,22 @@ import '../../models/exam_document.dart';
 
 enum ResizeCorner { topLeft, topRight, bottomLeft, bottomRight }
 
+/// Minimum editable bounds in logical page points (NPP), by element kind.
+({double minWidth, double minHeight}) minSizeForElementType(String type) {
+  switch (type) {
+    case 'text':
+    case 'header':
+    case 'question':
+      return (minWidth: 40.0, minHeight: 24.0);
+    case 'image':
+    case 'table':
+    case 'matrix':
+      return (minWidth: 48.0, minHeight: 32.0);
+    default:
+      return (minWidth: 24.0, minHeight: 24.0);
+  }
+}
+
 typedef ResizedBounds = ({double x, double y, double width, double height});
 
 ResizedBounds computeResizedBounds({
