@@ -1,10 +1,8 @@
 import 'dart:convert';
 
-import '../../core/admission/engine_validation.dart';
 import '../../core/admission/value_objects.dart';
 import '../../core/history/command_history.dart';
 import '../../models/exam_document.dart';
-import 'element_move_command.dart';
 
 enum ResizeCorner { topLeft, topRight, bottomLeft, bottomRight }
 
