@@ -146,3 +146,44 @@ bool isPageRectWithinPage(PageRect rect, PageSize page) {
 
   return right <= page.widthNpp && bottom <= page.heightNpp;
 }
+
+
+/// Stable identity for a document page.
+class PageId {
+  PageId(this.value) {
+    if (value.trim().isEmpty) {
+      throw ArgumentError.value(value, 'value', 'must not be empty');
+    }
+  }
+
+  final String value;
+
+  @override
+  bool operator ==(Object other) => other is PageId && other.value == value;
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'PageId($value)';
+}
+
+/// A page-local point qualified by the identity of its owning page.
+class PageQualifiedPoint {
+  const PageQualifiedPoint(this.pageId, this.point);
+
+  final PageId pageId;
+  final PagePoint point;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PageQualifiedPoint &&
+      other.pageId == pageId &&
+      other.point == point;
+
+  @override
+  int get hashCode => Object.hash(pageId, point);
+
+  @override
+  String toString() => 'PageQualifiedPoint(pageId: $pageId, point: $point)';
+}
