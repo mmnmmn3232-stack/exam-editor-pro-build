@@ -28,7 +28,10 @@ void main() {
     expect(find.text('اختبار تجريبي'), findsNothing);
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
-    expect(find.byTooltip('إدارة الأوراق'), findsOneWidget);
+    expect(find.byTooltip('تراجع'), findsOneWidget);
+    expect(find.byTooltip('إعادة'), findsOneWidget);
+    expect(find.byTooltip('إضافة ورقة'), findsOneWidget);
+    expect(find.byTooltip('حذف الورقة'), findsOneWidget);
     // The fixed template geometry is rendered in code; the source artwork asset stays absent.
     expect(find.byType(CustomPaint), findsWidgets);
     expect(
