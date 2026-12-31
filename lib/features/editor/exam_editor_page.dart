@@ -37,6 +37,7 @@ import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
+import 'widgets/noon_content_editor_shell.dart';
 import 'widgets/question_attachments_sheet.dart';
 import 'widgets/question_content_view.dart';
 import '../../widgets/exam_grade_grid.dart';
@@ -2568,88 +2569,74 @@ class _QuestionEditorPage extends StatefulWidget {
 
 class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   late final TextEditingController _controller;
+  late final TextEditingController _leftSideController;
+  late final double _initialFontSize;
+  late final String _initialAlignment;
+  late final String _initialSideLabelLeft;
   late double _fontSize;
   late bool _isBold;
   late bool _isItalic;
   late String _alignment;
-  late final TextEditingController _leftSideController;
-  TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
-      : _alignment == 'left' ? TextAlign.left : TextAlign.right;
+  bool _isDirty = false;
+
+  TextAlign get _textAlign => _alignment == 'center'
+      ? TextAlign.center
+      : _alignment == 'left'
+          ? TextAlign.left
+          : TextAlign.right;
+
+  bool get _hasUnsavedChanges =>
+      _controller.text != widget.initialText ||
+      _fontSize != _initialFontSize ||
+      _isBold != widget.initialBold ||
+      _isItalic != widget.initialItalic ||
+      _alignment != _initialAlignment ||
+      ExamGradeGridLayout.normalizeGradeInput(_leftSideController.text) !=
+          _initialSideLabelLeft;
+
+  void _syncDirtyState() {
+    final nextDirty = _hasUnsavedChanges;
+    if (nextDirty == _isDirty || !mounted) return;
+    setState(() => _isDirty = nextDirty);
+  }
+
   @override
   void initState() {
     super.initState();
+    _initialFontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
+    _initialAlignment = widget.isEnglish && widget.initialAlignment == 'right'
+        ? 'left'
+        : widget.initialAlignment;
+    _initialSideLabelLeft =
+        ExamGradeGridLayout.normalizeGradeInput(widget.initialSideLabelLeft);
     _controller = TextEditingController(text: widget.initialText);
-    _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
+    _fontSize = _initialFontSize;
     _isBold = widget.initialBold;
     _isItalic = widget.initialItalic;
-    _alignment = widget.isEnglish && widget.initialAlignment == 'right'
-        ? 'left' : widget.initialAlignment;
-    _leftSideController = TextEditingController(
-      text: ExamGradeGridLayout.normalizeGradeInput(widget.initialSideLabelLeft),
-    );
-  }
-  @override
-  void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
-  Future<void> _confirmSave() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => buildExamConfirmationDialog(
-        context: dialogContext,
-        title: 'تأكيد الحفظ',
-        message: 'هل تريد حفظ التعديلات على السؤال؟',
-        actions: [
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            textDirection: TextDirection.rtl,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('رجوع'),
-              ),
-              const Spacer(),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('حفظ'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    Navigator.of(context).pop(_QuestionEditResult(
-      _controller.text, _fontSize, _isBold, _isItalic, _alignment,
-      ExamGradeGridLayout.normalizeGradeInput(_leftSideController.text)));
+    _alignment = _initialAlignment;
+    _leftSideController = TextEditingController(text: _initialSideLabelLeft);
+    _controller.addListener(_syncDirtyState);
+    _leftSideController.addListener(_syncDirtyState);
   }
 
-  Future<void> _confirmCancel() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => buildExamConfirmationDialog(
-        context: dialogContext,
-        title: 'تأكيد الإلغاء',
-        message: 'هل تريد إلغاء التعديلات والعودة دون حفظ؟',
-        actions: [
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            textDirection: TextDirection.rtl,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('متابعة التحرير'),
-              ),
-              const Spacer(),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('إلغاء التعديلات'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) Navigator.of(context).pop();
+  @override
+  void dispose() {
+    _controller.removeListener(_syncDirtyState);
+    _leftSideController.removeListener(_syncDirtyState);
+    _controller.dispose();
+    _leftSideController.dispose();
+    super.dispose();
+  }
+
+  void _saveQuestion() {
+    Navigator.of(context).pop(_QuestionEditResult(
+      _controller.text,
+      _fontSize,
+      _isBold,
+      _isItalic,
+      _alignment,
+      ExamGradeGridLayout.normalizeGradeInput(_leftSideController.text),
+    ));
   }
 
   Future<void> _insertQuestionTemplate() async {
@@ -2663,11 +2650,18 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     final end = selection.isValid ? selection.end : value.text.length;
     final isShortSymbol = template.runes.length <= 2;
     final prefix = isShortSymbol ||
-        template.startsWith('أ') || template.startsWith('ب') ||
-        template.startsWith('ج') || template.startsWith('د') ||
-        template.startsWith('١') || template.startsWith('٢') ||
-        template.startsWith('٣') || template.startsWith('٤')
-        ? '' : (start > 0 && value.text.substring(0, start).endsWith('\n') ? '' : '\n');
+            template.startsWith('أ') ||
+            template.startsWith('ب') ||
+            template.startsWith('ج') ||
+            template.startsWith('د') ||
+            template.startsWith('١') ||
+            template.startsWith('٢') ||
+            template.startsWith('٣') ||
+            template.startsWith('٤')
+        ? ''
+        : (start > 0 && value.text.substring(0, start).endsWith('\n')
+            ? ''
+            : '\n');
     final insertion = '$prefix$template';
     final updated = value.text.replaceRange(start, end, insertion);
     _controller.value = TextEditingValue(
@@ -2676,48 +2670,18 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
-    child: Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: AppBar(
-          automaticallyImplyLeading: false,
-          leadingWidth: 56,
-          leading: IconButton(
-            tooltip: 'إلغاء',
-            onPressed: _confirmCancel,
-            icon: const Icon(Icons.close),
-          ),
-          title: Text(
-            widget.title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'حفظ',
-              onPressed: _confirmSave,
-              icon: const Icon(Icons.check),
-            ),
-          ],
-          ),
-        ),
-      ),
-      body: SafeArea(child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
+  Widget _buildQuestionToolbar(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -2725,35 +2689,47 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.text_fields, size: 18, color: Color(0xFF53657D)),
+                        const Icon(Icons.text_fields,
+                            size: 18, color: Color(0xFF53657D)),
                         const SizedBox(width: 3),
-                        Text(
+                        const Text(
                           'حجم الخط',
-                          style: const TextStyle(fontSize: 11),
+                          style: TextStyle(fontSize: 11),
                         ),
                         const Spacer(),
                         IconButton(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                          constraints: const BoxConstraints.tightFor(
+                              width: 24, height: 28),
                           onPressed: _fontSize <= 12
                               ? null
-                              : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
+                              : () => setState(() {
+                                    _fontSize =
+                                        (_fontSize - 1).clamp(12, 28).toDouble();
+                                    _isDirty = _hasUnsavedChanges;
+                                  }),
                           icon: const Icon(Icons.remove),
                         ),
                         Text(
                           _fontSize.toStringAsFixed(0),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                          constraints: const BoxConstraints.tightFor(
+                              width: 24, height: 28),
                           onPressed: _fontSize >= 28
                               ? null
-                              : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
+                              : () => setState(() {
+                                    _fontSize =
+                                        (_fontSize + 1).clamp(12, 28).toDouble();
+                                    _isDirty = _hasUnsavedChanges;
+                                  }),
                           icon: const Icon(Icons.add),
                         ),
                       ],
@@ -2767,9 +2743,10 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       TextInputFormatter.withFunction((oldValue, newValue) =>
-                        ExamGradeGridLayout.isValidIntegerGradeInput(newValue.text)
-                            ? newValue
-                            : oldValue),
+                          ExamGradeGridLayout.isValidIntegerGradeInput(
+                                  newValue.text)
+                              ? newValue
+                              : oldValue),
                     ],
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
@@ -2787,60 +2764,133 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               ],
             ),
           ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE1E6EF)),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'عريض',
+                  color: _isBold ? Colors.indigo : Colors.blueGrey,
+                  onPressed: () => setState(() {
+                    _isBold = !_isBold;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  icon: const Icon(Icons.format_bold),
+                ),
+                IconButton(
+                  tooltip: 'مائل',
+                  color: _isItalic ? Colors.indigo : Colors.blueGrey,
+                  onPressed: () => setState(() {
+                    _isItalic = !_isItalic;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  icon: const Icon(Icons.format_italic),
+                ),
+                IconButton(
+                  tooltip: 'قوالب ونماذج الأسئلة',
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  onPressed: _insertQuestionTemplate,
+                  icon: const Icon(Icons.playlist_add),
+                ),
+                // Image insertion is intentionally unavailable in the initial release.
+                const IconButton(
+                  tooltip: 'إضافة صورة (قريبًا)',
+                  onPressed: null,
+                  icon: Icon(Icons.image_outlined),
+                ),
+                IconButton(
+                  tooltip: 'محاذاة لليمين',
+                  color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
+                  onPressed: () => setState(() {
+                    _alignment = 'right';
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  icon: const Icon(Icons.format_align_right),
+                ),
+                IconButton(
+                  tooltip: 'توسيط',
+                  color:
+                      _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
+                  onPressed: () => setState(() {
+                    _alignment = 'center';
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  icon: const Icon(Icons.format_align_center),
+                ),
+                IconButton(
+                  tooltip: 'محاذاة لليسار',
+                  color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
+                  onPressed: () => setState(() {
+                    _alignment = 'left';
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  icon: const Icon(Icons.format_align_left),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _buildQuestionBody() => Container(
+        margin: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFD9E1EC)),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x120D1B2A), blurRadius: 18, offset: Offset(0, 5))
+          ],
         ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 14),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE1E6EF))),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Row(children: [
-            IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
-              onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
-            IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
-              onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
-            IconButton(
-              tooltip: 'قوالب ونماذج الأسئلة',
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              onPressed: _insertQuestionTemplate,
-              icon: const Icon(Icons.playlist_add),
-            ),
-            // Image insertion is intentionally unavailable in the initial release.
-            IconButton(
-              tooltip: 'إضافة صورة (قريبًا)',
-              onPressed: null,
-              icon: const Icon(Icons.image_outlined),
-            ),
-            IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
-              onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
-            IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
-              onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
-            IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
-              onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
-            ]),
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          expands: true,
+          minLines: null,
+          maxLines: null,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textDirection:
+              widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+          textAlign: _textAlign,
+          textAlignVertical: TextAlignVertical.top,
+          scrollPadding: const EdgeInsets.all(24),
+          style: TextStyle(
+            fontSize: _fontSize,
+            height: 1.55,
+            color: const Color(0xFF172033),
+            fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
+            fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.isEnglish
+                ? 'Enter question text...'
+                : 'اكتب نص السؤال هنا...',
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
           ),
         ),
-        Expanded(child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 4, 14, 14), padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFD9E1EC)),
-            boxShadow: const [BoxShadow(color: Color(0x120D1B2A), blurRadius: 18, offset: Offset(0, 5))]),
-          child: TextField(
-            controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
-            keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
-            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl, textAlign: _textAlign,
-            textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
-            style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
-              fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
-              fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: InputDecoration(hintText: widget.isEnglish ? 'Enter question text...' : 'اكتب نص السؤال هنا...',
-              border: InputBorder.none, contentPadding: EdgeInsets.zero),
-          ),
-        )),
-      ])),
-    ),
-  );
+      );
+
+  @override
+  Widget build(BuildContext context) => NoonContentEditorShell(
+        title: widget.title,
+        contentDirection:
+            widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        isDirty: _isDirty,
+        saveConfirmMessage: 'هل تريد حفظ التعديلات على السؤال؟',
+        onSave: _saveQuestion,
+        toolbar: _buildQuestionToolbar(context),
+        body: _buildQuestionBody(),
+      );
 }
 
 class _GeometryShape {
