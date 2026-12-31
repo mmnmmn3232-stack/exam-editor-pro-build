@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/exam_table_data.dart';
+import '../../../models/question_layout_plan.dart';
 import 'exam_table_surface.dart';
 import 'noon_content_editor_shell.dart';
 import 'question_content_view.dart';
@@ -603,7 +604,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
       _cellBackgrounds[_selectedRow][_selectedColumn];
 
   Widget _buildTableBody() {
-    final direction = _contentDirection;
     return Container(
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
       padding: const EdgeInsets.all(14),
