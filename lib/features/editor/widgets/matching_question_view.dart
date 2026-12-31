@@ -109,7 +109,9 @@ class MatchingQuestionView extends StatelessWidget {
                   ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
                   : '',
               minHeight: matchingPlan.rowHeights[i],
-              spacing: matching.cellSpacingA[i],
+              spacing: i < matching.cellSpacingA.length
+                  ? matching.cellSpacingA[i]
+                  : const MatchingCellSpacing(),
             ),
             _cell(
               'item-b-$i',
@@ -117,7 +119,9 @@ class MatchingQuestionView extends StatelessWidget {
                   ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
                   : '',
               minHeight: matchingPlan.rowHeights[i],
-              spacing: matching.cellSpacingB[i],
+              spacing: i < matching.cellSpacingB.length
+                  ? matching.cellSpacingB[i]
+                  : const MatchingCellSpacing(),
             ),
           ],
         ),
