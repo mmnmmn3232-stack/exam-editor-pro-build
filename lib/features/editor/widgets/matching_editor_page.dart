@@ -366,7 +366,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     final suffix = columnA ? 'a' : 'b';
     return MatchingTableCell(
       spacing: headerSpacing,
-      minHeight: 58,
       contentPadding: const EdgeInsets.all(4),
       backgroundColor: headerColor == null
           ? const Color(0xFFE2E8F0)
@@ -379,6 +378,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
               controller: header,
               textDirection: _contentDirection,
               textAlign: TextAlign.center,
+              minLines: 1,
+              maxLines: null,
               decoration: const InputDecoration(
                 labelText: 'عنوان العمود',
                 border: InputBorder.none,
@@ -485,7 +486,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     }
     return MatchingTableCell(
       spacing: cellSpacing[index],
-      minHeight: 58,
       contentPadding: const EdgeInsets.all(4),
       child: Row(
           children: [
@@ -503,6 +503,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                 key: ValueKey('matching-page-item-$suffix-$index'),
                 controller: items[index],
                 textDirection: _contentDirection,
+                minLines: 1,
+                maxLines: null,
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
@@ -562,7 +564,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
               1: FixedColumnWidth(cellWidth),
             },
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            border: const TableBorder.all(
+            border: TableBorder.all(
               color: Color(0xFF475569),
               width: 0.9,
             ),
