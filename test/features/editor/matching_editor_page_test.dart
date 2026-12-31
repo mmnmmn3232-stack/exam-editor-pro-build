@@ -78,7 +78,12 @@ void main() {
         find.byKey(const ValueKey('matching-page-item-a-1')),
         'الثاني',
       );
-      await tester.tap(find.byKey(const ValueKey('matching-page-remove-a-1')));
+      final removeSecondItem = find.byKey(
+        const ValueKey('matching-page-remove-a-1'),
+      );
+      await tester.ensureVisible(removeSecondItem);
+      await tester.pumpAndSettle();
+      await tester.tap(removeSecondItem);
       await tester.pumpAndSettle();
       expect(find.text('العمود أ: 1'), findsOneWidget);
 
