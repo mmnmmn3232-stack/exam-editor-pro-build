@@ -1,8 +1,40 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/editor_bounds_policy.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('selection preview keeps Positioned directly under a Stack', () {
+    final source = File('lib/features/editor/exam_editor_page.dart').readAsStringSync();
+    final selection = source.indexOf(
+      'if (_selectedElement?.pageId == _page.id)',
+    );
+    final positionedFill = source.indexOf('Positioned.fill(', selection);
+    final builder = source.indexOf('child: Builder(builder: (context) {', positionedFill);
+    final previewStack = source.indexOf(
+      'return Stack(\n                    clipBehavior: Clip.none,',
+      builder,
+    );
+    final boundedPositioned = source.indexOf('Positioned(', previewStack);
+    final clippedBody = source.indexOf('child: ClipRect(', boundedPositioned);
+
+    expect(selection, greaterThanOrEqualTo(0));
+    expect(positionedFill, greaterThan(selection));
+    expect(builder, greaterThan(positionedFill));
+    expect(previewStack, greaterThan(builder));
+    expect(boundedPositioned, greaterThan(previewStack));
+    expect(clippedBody, greaterThan(boundedPositioned));
+    expect(
+      source.substring(selection, positionedFill),
+      isNot(contains('Builder(builder:')),
+    );
+    expect(
+      source.substring(positionedFill, previewStack),
+      isNot(contains('return Positioned(')),
+    );
+  });
+
   group('isFreelyEditableElementType', () {
     test('allows independent visual objects and drawings', () {
       for (final type in ['image', 'matrix', 'geometry', 'math', 'chemistry']) {
