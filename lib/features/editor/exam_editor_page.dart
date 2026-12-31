@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -29,6 +30,7 @@ import '../../models/page_transform.dart';
 import 'exam_management_pages.dart';
 import 'element_move_command.dart';
 import 'element_resize_command.dart';
+import 'editor_bounds_policy.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
@@ -153,6 +155,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       _activePointers.clear();
       _dragLockedUntilRelease = false;
     }
+    if (state == AppLifecycleState.paused && _dirty) {
+      _save(quiet: true);
+    }
   }
 
   void _cancelInteractionPreview() {
@@ -188,6 +193,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     );
     if (elementMatches.isEmpty) return;
     final element = elementMatches.first;
+    if (!isFreelyEditableElementType(element.type)) return;
     final camera = CameraState(fitScale: scale, zoomFactor: 1, tx: 0, ty: 0);
     final qualifiedPoint = viewportPointToPageQualified(
       ViewportPoint(event.localPosition.dx, event.localPosition.dy),
@@ -241,9 +247,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       final minSize = minSizeForElementType(element.type);
       final nextDelta = (_resizeDeltaPage ?? Offset.zero) +
           Offset(event.localDelta.dx / scale, event.localDelta.dy / scale);
-      final bounds = computeResizedBounds(
+      final proposedBounds = computeResizedBounds(
         x: element.x, y: element.y, width: element.width, height: element.height,
         corner: _resizeCorner!, deltaX: nextDelta.dx, deltaY: nextDelta.dy,
+        minWidth: minSize.minWidth, minHeight: minSize.minHeight,
+      );
+      final bounds = clampEditableElementBounds(
+        x: proposedBounds.x, y: proposedBounds.y,
+        width: proposedBounds.width, height: proposedBounds.height,
+        bounds: editableBodyBoundsForPage(_page, _sheetSettings),
         minWidth: minSize.minWidth, minHeight: minSize.minHeight,
       );
       setState(() {
@@ -272,17 +284,72 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       final matches = _page.elements.where((element) => element.id == selected.elementId);
       if (matches.isNotEmpty) {
         final original = matches.first;
-        final changed = resizeBounds.x != original.x || resizeBounds.y != original.y ||
-            resizeBounds.width != original.width || resizeBounds.height != original.height;
-        if (changed) {
-          final command = buildElementResizeCommand(
+        final bodyBounds = editableBodyBoundsForPage(_page, _sheetSettings);
+        final bounded = clampEditableElementBounds(
+          x: resizeBounds.x, y: resizeBounds.y,
+          width: resizeBounds.width, height: resizeBounds.height,
+          bounds: bodyBounds,
+          minWidth: minSizeForElementType(original.type).minWidth,
+          minHeight: minSizeForElementType(original.type).minHeight,
+        );
+        if (overlapsAnyElement(page: _page, candidate: bounded, ignoredElementId: original.id)) {
+          _cancelInteractionPreview();
+        } else {
+          final changed = bounded.x != original.x || bounded.y != original.y ||
+              bounded.width != original.width || bounded.height != original.height;
+          if (changed) {
+            final command = buildElementResizeCommand(
+              pageId: selected.pageId,
+              elementId: selected.elementId,
+              originalX: original.x,
+              originalY: original.y,
+              originalWidth: original.width,
+              originalHeight: original.height,
+              resizedBounds: bounded,
+              editableBounds: bodyBounds,
+              operationId: _uuid.v4(),
+              documentId: widget.document.id,
+              expectedBaseRevision: _history.revision,
+            );
+            final result = _history.execute(command);
+            if (result.isAccepted) {
+              setState(() {
+                _pages = List<ExamPage>.of(result.state!);
+                _dirty = true;
+              });
+              _cancelInteractionPreview();
+              _save(quiet: true);
+            } else {
+              _cancelInteractionPreview();
+            }
+          } else {
+            _cancelInteractionPreview();
+          }
+        }
+      } else {
+        _cancelInteractionPreview();
+      }
+    } else if (canCommit && resizeCorner == null && selected != null && delta != Offset.zero) {
+      final matches = _page.elements.where((element) => element.id == selected.elementId);
+      if (matches.isEmpty) {
+        _cancelInteractionPreview();
+      } else {
+        final original = matches.first;
+        final bodyBounds = editableBodyBoundsForPage(_page, _sheetSettings);
+        final bounded = clampEditableElementBounds(
+          x: original.x + delta.dx, y: original.y + delta.dy,
+          width: original.width, height: original.height,
+          bounds: bodyBounds,
+        );
+        if (overlapsAnyElement(page: _page, candidate: bounded, ignoredElementId: original.id)) {
+          _cancelInteractionPreview();
+        } else {
+          final command = buildElementMoveCommand(
             pageId: selected.pageId,
             elementId: selected.elementId,
-            originalX: original.x,
-            originalY: original.y,
-            originalWidth: original.width,
-            originalHeight: original.height,
-            resizedBounds: resizeBounds,
+            deltaX: bounded.x - original.x,
+            deltaY: bounded.y - original.y,
+            editableBounds: bodyBounds,
             operationId: _uuid.v4(),
             documentId: widget.document.id,
             expectedBaseRevision: _history.revision,
@@ -298,33 +365,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           } else {
             _cancelInteractionPreview();
           }
-        } else {
-          _cancelInteractionPreview();
         }
-      } else {
-        _cancelInteractionPreview();
-      }
-    } else if (canCommit && resizeCorner == null && selected != null &&
-        delta != Offset.zero) {
-      final command = buildElementMoveCommand(
-        pageId: selected.pageId,
-        elementId: selected.elementId,
-        deltaX: delta.dx,
-        deltaY: delta.dy,
-        operationId: _uuid.v4(),
-        documentId: widget.document.id,
-        expectedBaseRevision: _history.revision,
-      );
-      final result = _history.execute(command);
-      if (result.isAccepted) {
-        setState(() {
-          _pages = List<ExamPage>.of(result.state!);
-          _dirty = true;
-        });
-        _cancelInteractionPreview();
-        _save(quiet: true);
-      } else {
-        _cancelInteractionPreview();
       }
     } else {
       _cancelInteractionPreview();
@@ -392,6 +433,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (_dirty) {
+      final snapshot = _document();
+      unawaited(ExamDatabase.instance.save(snapshot).catchError((Object _) {}));
+    }
     _title.dispose();
     _subject.dispose();
     _titleFocus.dispose();
@@ -1943,59 +1988,68 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               ),
             ),
             if (_selectedElement?.pageId == _page.id)
-              Positioned.fill(
-                child: Builder(builder: (context) {
-                  final selected = _page.elements.where(
-                    (element) => element.id == _selectedElement?.elementId,
-                  );
-                  if (selected.isEmpty) return const SizedBox.shrink();
-                  final element = selected.first;
-                  final preview = _resizePreviewBounds;
-                  final delta = _dragDeltaPage ?? Offset.zero;
-                  final left = (preview?.x ?? element.x + delta.dx) * scale;
-                  final top = (preview?.y ?? element.y + delta.dy) * scale;
-                  final width = (preview?.width ?? element.width) * scale;
-                  final height = (preview?.height ?? element.height) * scale;
-                  final handles = <(ResizeCorner, double, double)>[
-                    (ResizeCorner.topLeft, left, top),
-                    (ResizeCorner.topRight, left + width, top),
-                    (ResizeCorner.bottomLeft, left, top + height),
-                    (ResizeCorner.bottomRight, left + width, top + height),
-                  ];
-                  return Stack(clipBehavior: Clip.none, children: [
-                  Positioned(
-                    left: left, top: top, width: width, height: height,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFF2878D0), width: 1.2),
+              Builder(builder: (context) {
+                final body = editableBodyBoundsForPage(_page, _sheetSettings);
+                return Positioned(
+                  left: body.left * scale,
+                  top: body.top * scale,
+                  width: (body.right - body.left) * scale,
+                  height: (body.bottom - body.top) * scale,
+                  child: ClipRect(
+                    child: Builder(builder: (context) {
+                      final selected = _page.elements.where(
+                        (element) => element.id == _selectedElement?.elementId,
+                      );
+                      if (selected.isEmpty || !isFreelyEditableElementType(selected.first.type)) {
+                        return const SizedBox.shrink();
+                      }
+                      final element = selected.first;
+                      final preview = _resizePreviewBounds;
+                      final delta = _dragDeltaPage ?? Offset.zero;
+                      final candidate = clampEditableElementBounds(
+                        x: preview?.x ?? element.x + delta.dx,
+                        y: preview?.y ?? element.y + delta.dy,
+                        width: preview?.width ?? element.width,
+                        height: preview?.height ?? element.height,
+                        bounds: body,
+                      );
+                      final conflicted = overlapsAnyElement(
+                        page: _page, candidate: candidate, ignoredElementId: element.id,
+                      );
+                      final left = (candidate.x - body.left) * scale;
+                      final top = (candidate.y - body.top) * scale;
+                      final width = candidate.width * scale;
+                      final height = candidate.height * scale;
+                      final handles = <(ResizeCorner, double, double)>[
+                        (ResizeCorner.topLeft, left, top),
+                        (ResizeCorner.topRight, left + width, top),
+                        (ResizeCorner.bottomLeft, left, top + height),
+                        (ResizeCorner.bottomRight, left + width, top + height),
+                      ];
+                      final outlineColor = conflicted ? Colors.red : const Color(0xFF2878D0);
+                      return Stack(clipBehavior: Clip.hardEdge, children: [
+                        Positioned(
+                          left: left, top: top, width: width, height: height,
+                          child: IgnorePointer(child: DecoratedBox(
+                            decoration: BoxDecoration(border: Border.all(color: outlineColor, width: 1.2)),
+                          )),
                         ),
-                      ),
-                    ),
-                  ),
-                  for (final handle in handles)
-                    Positioned(
-                      left: handle.$2 - 12,
-                      top: handle.$3 - 12,
-                      width: 24,
-                      height: 24,
-                      child: IgnorePointer(
-                        child: Center(
-                          child: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFF1769AA), width: 2),
-                            ),
+                        for (final handle in handles)
+                          Positioned(
+                            left: handle.$2 - 12, top: handle.$3 - 12, width: 24, height: 24,
+                            child: IgnorePointer(child: Center(child: Container(
+                              width: 12, height: 12,
+                              decoration: BoxDecoration(
+                                color: Colors.white, shape: BoxShape.circle,
+                                border: Border.all(color: outlineColor, width: 2),
+                              ),
+                            ))),
                           ),
-                        ),
-                      ),
-                    ),
-                  ]);
-                }),
-              ),
+                      ]);
+                    }),
+                  ),
+                );
+              }),
           ]),
           ),
         ),
