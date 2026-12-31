@@ -1,21 +1,33 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/admission/document_core_admission.dart';
+import '../../../core/admission/value_objects.dart';
+import '../../../core/history/command_history.dart';
+import '../../../models/exam_document.dart';
 import '../../../models/exam_table_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
 import '../editor_bounds_policy.dart';
+import '../element_move_command.dart';
+import '../exam_management_pages.dart';
+import 'matching_editor_page.dart';
 import 'question_content_view.dart';
-import 'matching_editor_dialog.dart';
-import 'table_editor_dialog.dart';
+import 'table_editor_page.dart';
+
+/// Builds an immutable S2 command applying [nextContent] to the target question.
+typedef QuestionAttachmentCommandBuilder =
+    NoonDocumentCommand<List<ExamPage>> Function({
+      required String nextContent,
+      required String operationId,
+      required Revision expectedBaseRevision,
+    });
 
 /// Determines what action the floating edit pencil triggers for a selected element.
-enum ElementEditRoute {
-  freeTransformHandles,
-  questionAttachments,
-  none,
-}
+enum ElementEditRoute { freeTransformHandles, questionAttachments, none }
 
 /// Routes freely editable non-text objects to E1 handles, questions to the
 /// lightweight attachments sheet, and blocks all other element types.
@@ -62,23 +74,123 @@ QuestionPayload replaceAttachmentInPayload(
 /// Serializes [payload] back to raw plain text when no attachments remain,
 /// avoiding unnecessary `__noon_question_payload__` wrappers.
 String serializeQuestionAfterAttachmentChange(QuestionPayload payload) {
-  final hasAnyAttachment =
-      payload.slots.values.any((items) => items.isNotEmpty);
+  final hasAnyAttachment = payload.slots.values.any(
+    (items) => items.isNotEmpty,
+  );
   if (!hasAnyAttachment) return payload.text;
   return payload.encode();
 }
 
 /// Human-readable Arabic label for each question attachment slot.
 String questionSlotLabel(QuestionAttachmentSlot slot) => switch (slot) {
-      QuestionAttachmentSlot.top => 'أعلى',
-      QuestionAttachmentSlot.right => 'يمين',
-      QuestionAttachmentSlot.left => 'يسار',
-      QuestionAttachmentSlot.bottom => 'أسفل',
-    };
+  QuestionAttachmentSlot.top => 'أعلى',
+  QuestionAttachmentSlot.right => 'يمين',
+  QuestionAttachmentSlot.left => 'يسار',
+  QuestionAttachmentSlot.bottom => 'أسفل',
+};
+
+ExamElement? _findElementById(List<ExamPage> pages, String elementId) {
+  for (final page in pages) {
+    for (final element in page.elements) {
+      if (element.id == elementId) return element;
+    }
+  }
+  return null;
+}
+
+String _pagesDigestForAttachments(List<ExamPage> pages) {
+  Object? canonicalize(Object? value) {
+    if (value is double && !value.isFinite) {
+      if (value.isNaN) return 'NaN';
+      return value.isNegative ? '-Infinity' : 'Infinity';
+    }
+    if (value is Map) {
+      return <String, Object?>{
+        for (final entry in value.entries)
+          entry.key.toString(): canonicalize(entry.value),
+      };
+    }
+    if (value is Iterable) {
+      return value.map(canonicalize).toList(growable: false);
+    }
+    return value;
+  }
+
+  return jsonEncode(
+    pages.map((page) => canonicalize(page.toMap())).toList(growable: false),
+  );
+}
+
+NoonDocumentCommand<List<ExamPage>> _buildDefaultContentCommand({
+  required DocumentId documentId,
+  required String elementId,
+  required String previousContent,
+  required String nextContent,
+  required String operationId,
+  required Revision expectedBaseRevision,
+}) {
+  List<ExamPage> replaceContent(List<ExamPage> current, String content) {
+    if (!validateQuestionContentForAdmission(content)) {
+      throw StateError('محتوى السؤال غير صالح للاعتماد.');
+    }
+    var found = false;
+    final nextPages = [
+      for (final page in current)
+        ExamPage(
+          id: page.id,
+          width: page.width,
+          height: page.height,
+          isImportedPdf: page.isImportedPdf,
+          elements: [
+            for (final element in page.elements)
+              if (element.id == elementId)
+                () {
+                  found = true;
+                  return ExamElement(
+                    id: element.id,
+                    type: element.type,
+                    x: element.x,
+                    y: element.y,
+                    width: element.width,
+                    height: element.height,
+                    content: content,
+                    fontSize: element.fontSize,
+                    isBold: element.isBold,
+                    isItalic: element.isItalic,
+                    textAlignment: element.textAlignment,
+                    sideLabelRight: element.sideLabelRight,
+                    sideLabelLeft: element.sideLabelLeft,
+                    questionGroupId: element.questionGroupId,
+                    segmentIndex: element.segmentIndex,
+                    segmentCount: element.segmentCount,
+                  );
+                }()
+              else
+                element,
+          ],
+        ),
+    ];
+    if (!found) {
+      throw StateError('لم يتم العثور على عنصر السؤال المطلوب: $elementId');
+    }
+    return List<ExamPage>.unmodifiable(nextPages);
+  }
+
+  return NoonDocumentCommand<List<ExamPage>>(
+    operationId: OperationId(operationId),
+    documentId: documentId,
+    expectedBaseRevision: expectedBaseRevision,
+    candidateDigest: (candidate) =>
+        CandidateDigest(_pagesDigestForAttachments(candidate)),
+    apply: (current) => replaceContent(current, nextContent),
+    invert: (current) => replaceContent(current, previousContent),
+  );
+}
 
 /// Opens the lightweight attachment manager sheet for a single question.
-/// Returns the serialized updated question content, or `null` when canceled
-/// or when the content is an [OpaqueQuestionPayload] (Preserve-Raw).
+/// Returns the serialized updated question content after S2 commit succeeds,
+/// or `null` when canceled, no changes were made, or the content is an
+/// [OpaqueQuestionPayload] (Preserve-Raw).
 Future<String?> showQuestionAttachmentsSheet(
   BuildContext context, {
   required String initialContent,
@@ -90,12 +202,17 @@ Future<String?> showQuestionAttachmentsSheet(
   bool isEnglish = false,
   Future<String?> Function(String currentBaseText)? onEditBaseText,
   String Function()? generateId,
+  CommandHistoryController<List<ExamPage>>? history,
+  String? elementId,
+  QuestionAttachmentCommandBuilder? commandBuilder,
 }) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    showDragHandle: false,
+    enableDrag: false,
+    isDismissible: false,
     builder: (_) => QuestionAttachmentsSheet(
       initialContent: initialContent,
       contentWidth: contentWidth,
@@ -106,6 +223,9 @@ Future<String?> showQuestionAttachmentsSheet(
       isEnglish: isEnglish,
       onEditBaseText: onEditBaseText,
       generateId: generateId,
+      history: history,
+      elementId: elementId,
+      commandBuilder: commandBuilder,
     ),
   );
 }
@@ -122,6 +242,9 @@ class QuestionAttachmentsSheet extends StatefulWidget {
     this.isEnglish = false,
     this.onEditBaseText,
     this.generateId,
+    this.history,
+    this.elementId,
+    this.commandBuilder,
   });
 
   final String initialContent;
@@ -133,6 +256,9 @@ class QuestionAttachmentsSheet extends StatefulWidget {
   final bool isEnglish;
   final Future<String?> Function(String currentBaseText)? onEditBaseText;
   final String Function()? generateId;
+  final CommandHistoryController<List<ExamPage>>? history;
+  final String? elementId;
+  final QuestionAttachmentCommandBuilder? commandBuilder;
 
   @override
   State<QuestionAttachmentsSheet> createState() =>
@@ -141,28 +267,93 @@ class QuestionAttachmentsSheet extends StatefulWidget {
 
 class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
   static const Uuid _uuid = Uuid();
+  static const String _defaultElementId = 'question-attachments-target';
+  static const String _saveConfirmMessage =
+      'هل تريد حفظ جميع التغييرات التي أجريتها على ملحقات السؤال؟';
+  static const String _discardConfirmMessage =
+      'لديك تغييرات غير محفوظة. هل تريد الخروج دون حفظ؟';
+
+  static const List<QuestionAttachmentSlot> _slotSelectionOrder = [
+    QuestionAttachmentSlot.top,
+    QuestionAttachmentSlot.bottom,
+    QuestionAttachmentSlot.right,
+    QuestionAttachmentSlot.left,
+  ];
 
   late final bool _isOpaque;
-  QuestionPayload? _payload;
+  late final String _targetElementId;
+  late final CommandHistoryController<List<ExamPage>> _history;
+
   String? _layoutError;
+  String? _commitError;
+  bool _isDialogOpen = false;
+  bool _isSaving = false;
+  bool _allowPop = false;
 
   @override
   void initState() {
     super.initState();
-    final parsed = parseQuestionContent(widget.initialContent);
-    switch (parsed) {
-      case OpaqueQuestionPayload():
-        _isOpaque = true;
-      case PlainQuestionText(:final text):
-        _isOpaque = false;
-        _payload = QuestionPayload(text: text);
-      case StructuredQuestionPayload(:final payload):
-        _isOpaque = false;
-        _payload = payload;
+    _targetElementId = widget.elementId ?? _defaultElementId;
+
+    final externalHistory = widget.history;
+    if (externalHistory != null) {
+      if (widget.elementId == null) {
+        throw ArgumentError(
+          'elementId is required when passing an external history controller.',
+        );
+      }
+      _history = externalHistory;
+      final element = _findElementById(_history.stagedState, _targetElementId);
+      final sourceContent = element?.content ?? widget.initialContent;
+      _isOpaque = parseQuestionContent(sourceContent) is OpaqueQuestionPayload;
+    } else {
+      final parsed = parseQuestionContent(widget.initialContent);
+      _isOpaque = parsed is OpaqueQuestionPayload;
+      _history = CommandHistoryController<List<ExamPage>>(
+        initialState: List<ExamPage>.unmodifiable([
+          ExamPage(
+            id: 'attachments-sheet-page',
+            elements: [
+              ExamElement(
+                id: _targetElementId,
+                type: 'question',
+                x: 0,
+                y: 0,
+                width: widget.contentWidth > 0 ? widget.contentWidth : 400,
+                height: widget.fullPageUsableHeight > 0
+                    ? widget.fullPageUsableHeight
+                    : 500,
+                content: widget.initialContent,
+                fontSize: widget.fontSize,
+              ),
+            ],
+          ),
+        ]),
+        documentId: DocumentId('attachments-sheet-doc'),
+        initialRevision: Revision(0),
+        admission: DocumentCoreAdmission(),
+        engineValidationsFor: (pages) => [validatePagesForAdmission(pages)],
+        requiredEngineIdsFor: (_) => const ['E1'],
+      );
     }
   }
 
   String _nextId() => widget.generateId?.call() ?? 'att-${_uuid.v4()}';
+
+  String _currentContent() {
+    final element = _findElementById(_history.stagedState, _targetElementId);
+    return element?.content ?? widget.initialContent;
+  }
+
+  QuestionPayload? _currentPayload() {
+    if (_isOpaque) return null;
+    final parsed = parseQuestionContent(_currentContent());
+    return switch (parsed) {
+      PlainQuestionText(:final text) => QuestionPayload(text: text),
+      StructuredQuestionPayload(:final payload) => payload,
+      OpaqueQuestionPayload() => null,
+    };
+  }
 
   String? _validateLayout(QuestionPayload candidate) {
     final constraints = questionContentConstraintsForWidth(
@@ -188,81 +379,273 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     };
   }
 
-  void _applyCandidate(QuestionPayload candidate) {
-    final error = _validateLayout(candidate);
-    if (error != null) {
-      setState(() => _layoutError = error);
-      return;
+  bool _stageCandidate(QuestionPayload candidate, {bool enforceLayout = true}) {
+    final layoutError = _validateLayout(candidate);
+    if (enforceLayout && layoutError != null) {
+      setState(() {
+        _layoutError = layoutError;
+      });
+      return false;
     }
+
+    final previousContent = _currentContent();
+    final nextContent = serializeQuestionAfterAttachmentChange(candidate);
+    final operationId = 'question-attachments-${_uuid.v4()}';
+    final expectedBaseRevision = _history.stagedRevision;
+
+    final command =
+        widget.commandBuilder?.call(
+          nextContent: nextContent,
+          operationId: operationId,
+          expectedBaseRevision: expectedBaseRevision,
+        ) ??
+        _buildDefaultContentCommand(
+          documentId: _history.documentId,
+          elementId: _targetElementId,
+          previousContent: previousContent,
+          nextContent: nextContent,
+          operationId: operationId,
+          expectedBaseRevision: expectedBaseRevision,
+        );
+
+    final result = _history.stage(command);
+    if (!result.isAccepted) {
+      setState(() {
+        _layoutError = result.reason ?? 'تعذر تجهيز التغيير.';
+      });
+      return false;
+    }
+
     setState(() {
-      _payload = candidate;
-      _layoutError = null;
+      _layoutError = layoutError;
+      _commitError = null;
     });
+    return true;
   }
 
-  Future<void> _addTable(QuestionAttachmentSlot slot) async {
-    final table = await showTableEditorDialog(
-      context,
-      defaultTextDirection: widget.isEnglish ? 'ltr' : 'rtl',
+  Future<bool?> _showConfirmationDialog({
+    required String title,
+    required String message,
+    required String cancelLabel,
+    required String confirmLabel,
+    required Key cancelKey,
+    required Key confirmKey,
+    bool isDestructive = false,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => buildExamConfirmationDialog(
+        context: dialogContext,
+        title: title,
+        message: message,
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            textDirection: TextDirection.rtl,
+            children: [
+              TextButton(
+                key: cancelKey,
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(cancelLabel),
+              ),
+              const Spacer(),
+              FilledButton(
+                key: confirmKey,
+                style: isDestructive
+                    ? FilledButton.styleFrom(backgroundColor: Colors.red)
+                    : null,
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(confirmLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
-    if (table == null || !mounted || _payload == null) return;
-    final attachment = QuestionAttachment(
-      id: _nextId(),
-      kind: QuestionAttachmentKind.table,
-      tableData: table,
+  }
+
+  Future<QuestionAttachmentKind?> _pickAttachmentKind() {
+    return showDialog<QuestionAttachmentKind>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          key: const ValueKey('attachment-type-dialog'),
+          title: const Text(
+            'اختيار نوع الملحق',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                key: const ValueKey('attachment-type-table'),
+                leading: const Icon(Icons.table_chart_outlined),
+                title: const Text('جدول'),
+                onTap: () =>
+                    Navigator.pop(dialogContext, QuestionAttachmentKind.table),
+              ),
+              ListTile(
+                key: const ValueKey('attachment-type-matching'),
+                leading: const Icon(Icons.compare_arrows),
+                title: const Text('صِل'),
+                onTap: () => Navigator.pop(
+                  dialogContext,
+                  QuestionAttachmentKind.matching,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('رجوع'),
+            ),
+          ],
+        ),
+      ),
     );
-    _applyCandidate(_payload!.addAttachment(slot, attachment));
   }
 
-  Future<void> _addMatching(QuestionAttachmentSlot slot) async {
-    final matching = await showMatchingEditorDialog(context, isEnglish: widget.isEnglish);
-    if (matching == null || !mounted || _payload == null) return;
-    _applyCandidate(_payload!.addAttachment(slot, QuestionAttachment(
-      id: _nextId(), kind: QuestionAttachmentKind.matching, matchingData: matching,
-    )));
+  Future<QuestionAttachmentSlot?> _pickAttachmentSlot() {
+    return showDialog<QuestionAttachmentSlot>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          key: const ValueKey('attachment-slot-dialog'),
+          title: const Text(
+            'اختيار موضع الملحق',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final slot in _slotSelectionOrder)
+                ListTile(
+                  key: ValueKey('attachment-slot-option-${slot.name}'),
+                  title: Text(questionSlotLabel(slot)),
+                  onTap: () => Navigator.pop(dialogContext, slot),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('رجوع'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Future<void> _editMatching(QuestionAttachment attachment) async {
-    final current = attachment.matchingData;
-    if (current == null || _payload == null) return;
-    final updated = await showMatchingEditorDialog(context, initial: current, isEnglish: widget.isEnglish);
-    if (updated == null || !mounted || _payload == null) return;
-    _applyCandidate(replaceAttachmentInPayload(_payload!, attachment.id, QuestionAttachment(
-      id: attachment.id, kind: QuestionAttachmentKind.matching, matchingData: updated,
-    )));
+  Future<void> _addAttachmentFlow() async {
+    if (_isDialogOpen || _isSaving || _history.isCommitting) return;
+    _isDialogOpen = true;
+    final QuestionAttachmentKind? kind;
+    final QuestionAttachmentSlot? slot;
+    try {
+      kind = await _pickAttachmentKind();
+      if (kind == null || !mounted) return;
+      slot = await _pickAttachmentSlot();
+      if (slot == null || !mounted) return;
+    } finally {
+      _isDialogOpen = false;
+    }
+
+    if (kind == QuestionAttachmentKind.table) {
+      final table = await openTableEditorPage(
+        context,
+        defaultTextDirection: widget.isEnglish ? 'ltr' : 'rtl',
+      );
+      final payload = _currentPayload();
+      if (table == null || !mounted || payload == null) return;
+      final attachment = QuestionAttachment(
+        id: _nextId(),
+        kind: QuestionAttachmentKind.table,
+        tableData: table,
+      );
+      _stageCandidate(payload.addAttachment(slot, attachment));
+    } else {
+      final matching = await openMatchingEditorPage(
+        context,
+        isEnglish: widget.isEnglish,
+      );
+      final payload = _currentPayload();
+      if (matching == null || !mounted || payload == null) return;
+      final attachment = QuestionAttachment(
+        id: _nextId(),
+        kind: QuestionAttachmentKind.matching,
+        matchingData: matching,
+      );
+      _stageCandidate(payload.addAttachment(slot, attachment));
+    }
   }
 
   Future<void> _editTable(QuestionAttachment attachment) async {
     final current = attachment.tableData;
-    if (current == null || _payload == null) return;
-    final updated = await showTableEditorDialog(
+    if (current == null ||
+        _isDialogOpen ||
+        _isSaving ||
+        _history.isCommitting) {
+      return;
+    }
+    final updated = await openTableEditorPage(
       context,
       initial: current,
       defaultTextDirection: current.textDirection,
     );
-    if (updated == null || !mounted || _payload == null) return;
+    final payload = _currentPayload();
+    if (updated == null || !mounted || payload == null) return;
     final replacement = QuestionAttachment(
       id: attachment.id,
       kind: QuestionAttachmentKind.table,
       tableData: updated,
     );
-    _applyCandidate(
-      replaceAttachmentInPayload(_payload!, attachment.id, replacement),
+    _stageCandidate(
+      replaceAttachmentInPayload(payload, attachment.id, replacement),
+    );
+  }
+
+  Future<void> _editMatching(QuestionAttachment attachment) async {
+    final current = attachment.matchingData;
+    if (current == null ||
+        _isDialogOpen ||
+        _isSaving ||
+        _history.isCommitting) {
+      return;
+    }
+    final updated = await openMatchingEditorPage(
+      context,
+      initial: current,
+      isEnglish: widget.isEnglish,
+    );
+    final payload = _currentPayload();
+    if (updated == null || !mounted || payload == null) return;
+    final replacement = QuestionAttachment(
+      id: attachment.id,
+      kind: QuestionAttachmentKind.matching,
+      matchingData: updated,
+    );
+    _stageCandidate(
+      replaceAttachmentInPayload(payload, attachment.id, replacement),
     );
   }
 
   void _removeAttachment(String id) {
-    if (_payload == null) return;
-    final next = _payload!.removeAttachment(id);
-    setState(() {
-      _payload = next;
-      _layoutError = _validateLayout(next);
-    });
+    final payload = _currentPayload();
+    if (payload == null || _isSaving || _history.isCommitting) return;
+    _stageCandidate(payload.removeAttachment(id), enforceLayout: false);
   }
 
   void _moveAttachment(String id, QuestionAttachmentSlot target) {
-    if (_payload == null) return;
-    _applyCandidate(_payload!.moveAttachment(id, target));
+    final payload = _currentPayload();
+    if (payload == null || _isSaving || _history.isCommitting) return;
+    _stageCandidate(payload.moveAttachment(id, target));
   }
 
   void _reorderAttachment(
@@ -270,171 +653,304 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     int oldIndex,
     int newIndex,
   ) {
-    if (_payload == null) return;
-    final next = _payload!.reorderAttachment(slot, oldIndex, newIndex);
-    setState(() {
-      _payload = next;
-      _layoutError = _validateLayout(next);
-    });
+    final payload = _currentPayload();
+    if (payload == null || _isSaving || _history.isCommitting) return;
+    _stageCandidate(
+      payload.reorderAttachment(slot, oldIndex, newIndex),
+      enforceLayout: false,
+    );
   }
 
   Future<void> _editBaseText() async {
     final callback = widget.onEditBaseText;
-    final payload = _payload;
-    if (callback == null || payload == null) return;
+    final payload = _currentPayload();
+    if (callback == null ||
+        payload == null ||
+        _isDialogOpen ||
+        _isSaving ||
+        _history.isCommitting) {
+      return;
+    }
     final updatedText = await callback(payload.text);
-    if (updatedText == null || !mounted) return;
-    final next = QuestionPayload(text: updatedText, slots: payload.slots);
-    setState(() {
-      _payload = next;
-      _layoutError = _validateLayout(next);
-    });
+    final latestPayload = _currentPayload();
+    if (updatedText == null || !mounted || latestPayload == null) return;
+    final next = QuestionPayload(text: updatedText, slots: latestPayload.slots);
+    _stageCandidate(next, enforceLayout: false);
   }
 
-  void _save() {
-    final payload = _payload;
-    if (_isOpaque || payload == null) {
-      Navigator.of(context).pop();
+  void _popSheet([String? result]) {
+    if (!mounted) return;
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop(result);
+  }
+
+  Future<void> _handleBack() async {
+    if (_isDialogOpen || _isSaving || _history.isCommitting) return;
+    if (_isOpaque || !_history.hasStagedChanges) {
+      _popSheet();
       return;
     }
-    final error = _validateLayout(payload);
-    if (error != null) {
-      setState(() => _layoutError = error);
+
+    _isDialogOpen = true;
+    final bool? confirmed;
+    try {
+      confirmed = await _showConfirmationDialog(
+        title: 'تغييرات غير محفوظة',
+        message: _discardConfirmMessage,
+        cancelLabel: 'متابعة التحرير',
+        confirmLabel: 'خروج دون حفظ',
+        cancelKey: const ValueKey('attachments-discard-confirm-cancel'),
+        confirmKey: const ValueKey('attachments-discard-confirm-ok'),
+        isDestructive: true,
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
+
+    if (confirmed == true && mounted) {
+      _history.discardStaged();
+      _popSheet();
+    }
+  }
+
+  Future<void> _handleSave() async {
+    if (_isOpaque || _isDialogOpen || _isSaving || _history.isCommitting) {
       return;
     }
-    Navigator.of(context).pop(serializeQuestionAfterAttachmentChange(payload));
+    final payload = _currentPayload();
+    if (payload == null) return;
+
+    final layoutError = _validateLayout(payload);
+    if (layoutError != null) {
+      setState(() => _layoutError = layoutError);
+      return;
+    }
+
+    _isDialogOpen = true;
+    final bool? confirmed;
+    try {
+      confirmed = await _showConfirmationDialog(
+        title: 'تأكيد الحفظ',
+        message: _saveConfirmMessage,
+        cancelLabel: 'متابعة التحرير',
+        confirmLabel: 'تأكيد الحفظ',
+        cancelKey: const ValueKey('attachments-save-confirm-cancel'),
+        confirmKey: const ValueKey('attachments-save-confirm-ok'),
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _isSaving = true;
+      _commitError = null;
+    });
+
+    final StagedCommitResult<List<ExamPage>> result;
+    try {
+      result = await _history.commitStaged();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _commitError =
+            'تعذر إتمام الحفظ: $error. لا تزال التغييرات محفوظة مؤقتاً، يمكنك المتابعة أو إعادة المحاولة.';
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    switch (result.status) {
+      case StagedCommitStatus.committed:
+        final committedElement = _findElementById(
+          result.state ?? _history.state,
+          _targetElementId,
+        );
+        final committedContent =
+            committedElement?.content ??
+            serializeQuestionAfterAttachmentChange(payload);
+        setState(() => _isSaving = false);
+        _popSheet(committedContent);
+      case StagedCommitStatus.noChanges:
+        setState(() => _isSaving = false);
+        _popSheet();
+      case StagedCommitStatus.rejected:
+        setState(() {
+          _isSaving = false;
+          _commitError = result.reason == null
+              ? 'رُفض حفظ التغييرات. لا تزال التغييرات متاحة للمراجعة والمتابعة.'
+              : 'رُفض حفظ التغييرات: ${result.reason}';
+        });
+      case StagedCommitStatus.failed:
+        setState(() {
+          _isSaving = false;
+          _commitError = result.reason == null
+              ? 'فشل حفظ التغييرات. لم تُفقد التغييرات، يمكنك إعادة المحاولة.'
+              : 'فشل حفظ التغييرات: ${result.reason}';
+        });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = _isSaving || _history.isCommitting;
+
     if (_isOpaque) {
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Row(
-                children: [
-                  Icon(Icons.lock_outline, color: Color(0xFFD97706)),
-                  SizedBox(width: 8),
-                  Text(
-                    'محتوى محفوظ بصيغته الخام',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      return PopScope(
+        canPop: true,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.lock_outline, color: Color(0xFFD97706)),
+                    SizedBox(width: 8),
+                    Text(
+                      'محتوى محفوظ بصيغته الخام',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  key: const ValueKey('opaque-sheet-warning'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFD97706)),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Container(
-                key: const ValueKey('opaque-sheet-warning'),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7ED),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFD97706)),
+                  child: const Text(
+                    'هذا السؤال محفوظ بصيغة خام غير معروفة أو غير مكتملة. '
+                    'للحفاظ على البيانات دون تلف، لا يمكن تعديله أو حذفه أو إعادة ترتيبه.',
+                    style: TextStyle(color: Color(0xFF92400E)),
+                  ),
                 ),
-                child: const Text(
-                  'هذا السؤال محفوظ بصيغة خام غير معروفة أو غير مكتملة. '
-                  'للحفاظ على البيانات دون تلف، لا يمكن تعديله أو حذفه أو إعادة ترتيبه.',
-                  style: TextStyle(color: Color(0xFF92400E)),
+                const SizedBox(height: 16),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton(
+                    key: const ValueKey('attachments-back-button'),
+                    onPressed: _handleBack,
+                    child: const Text('رجوع'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FilledButton(
-                  key: const ValueKey('attachments-back-button'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('رجوع'),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     }
 
-    final payload = _payload!;
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'إدارة ملحقات السؤال',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 10),
-              if (_layoutError != null) ...[
-                Container(
-                  key: const ValueKey('attachments-layout-error'),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFDC2626)),
-                  ),
-                  child: Text(
-                    _layoutError!,
-                    style: const TextStyle(
-                      color: Color(0xFF991B1B),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+    final payload = _currentPayload()!;
+    return PopScope(
+      canPop: _allowPop || (!busy && !_history.hasStagedChanges),
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleBack();
+      },
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'إدارة ملحقات السؤال',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 10),
+                if (_layoutError != null) ...[
+                  Container(
+                    key: const ValueKey('attachments-layout-error'),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFDC2626)),
+                    ),
+                    child: Text(
+                      _layoutError!,
+                      style: const TextStyle(
+                        color: Color(0xFF991B1B),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (_commitError != null) ...[
+                  Container(
+                    key: const ValueKey('attachments-commit-error'),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFDC2626)),
+                    ),
+                    child: Text(
+                      _commitError!,
+                      style: const TextStyle(
+                        color: Color(0xFF991B1B),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                _buildBaseTextCard(payload, busy: busy),
+                const SizedBox(height: 10),
+                _buildUnifiedAttachmentsCard(payload, busy: busy),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    TextButton(
+                      key: const ValueKey('attachments-back-button'),
+                      onPressed: busy ? null : _handleBack,
+                      child: const Text('رجوع'),
+                    ),
+                    const Spacer(),
+                    FilledButton(
+                      key: const ValueKey('attachments-save-button'),
+                      onPressed: busy ? null : _handleSave,
+                      child: busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('حفظ التغييرات'),
+                    ),
+                  ],
+                ),
               ],
-              _buildSlotCard(QuestionAttachmentSlot.top, payload),
-              const SizedBox(height: 8),
-              _buildBaseTextCard(payload),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _buildSlotCard(QuestionAttachmentSlot.right, payload),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildSlotCard(QuestionAttachmentSlot.left, payload),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _buildSlotCard(QuestionAttachmentSlot.bottom, payload),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  TextButton(
-                    key: const ValueKey('attachments-back-button'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('رجوع'),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    key: const ValueKey('attachments-save-button'),
-                    onPressed: _layoutError == null ? _save : null,
-                    child: const Text('حفظ التغييرات'),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBaseTextCard(QuestionPayload payload) {
+  Widget _buildBaseTextCard(QuestionPayload payload, {required bool busy}) {
     return Container(
       key: const ValueKey('attachments-base-text-card'),
       padding: const EdgeInsets.all(12),
@@ -458,7 +974,9 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               ),
               TextButton.icon(
                 key: const ValueKey('edit-base-text-button'),
-                onPressed: widget.onEditBaseText != null ? _editBaseText : null,
+                onPressed: widget.onEditBaseText != null && !busy
+                    ? _editBaseText
+                    : null,
                 icon: const Icon(Icons.edit_outlined, size: 18),
                 label: const Text('تحرير النص'),
               ),
@@ -477,11 +995,19 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     );
   }
 
-  Widget _buildSlotCard(QuestionAttachmentSlot slot, QuestionPayload payload) {
-    final items = payload.slots[slot]!;
+  Widget _buildUnifiedAttachmentsCard(
+    QuestionPayload payload, {
+    required bool busy,
+  }) {
+    final entries = [
+      for (final slot in QuestionAttachmentSlot.values)
+        for (var i = 0; i < payload.slots[slot]!.length; i++)
+          (slot: slot, items: payload.slots[slot]!, index: i),
+    ];
+
     return Container(
-      key: ValueKey('attachments-slot-${slot.name}'),
-      padding: const EdgeInsets.all(10),
+      key: const ValueKey('unified-attachments-card'),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
@@ -492,38 +1018,40 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
         children: [
           Row(
             children: [
-              Expanded(
+              const Icon(Icons.attach_file, size: 18, color: Color(0xFF334155)),
+              const SizedBox(width: 6),
+              const Expanded(
                 child: Text(
-                  questionSlotLabel(slot),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  'ملحقات السؤال',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                 ),
               ),
-              IconButton(
-                key: ValueKey('add-matching-${slot.name}'),
-                tooltip: 'إضافة سؤال صل (${questionSlotLabel(slot)})',
-                onPressed: () => _addMatching(slot),
-                icon: const Icon(Icons.compare_arrows, size: 20),
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              ),
-              IconButton(
-                key: ValueKey('add-table-${slot.name}'),
-                tooltip: 'إضافة جدول (${questionSlotLabel(slot)})',
-                onPressed: () => _addTable(slot),
-                icon: const Icon(Icons.table_chart_outlined, size: 20),
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              FilledButton.tonalIcon(
+                key: const ValueKey('add-attachment-button'),
+                onPressed: busy ? null : _addAttachmentFlow,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('إضافة ملحق'),
               ),
             ],
           ),
-          if (items.isEmpty)
+          if (entries.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+              key: ValueKey('attachments-empty-state'),
+              padding: EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'لا توجد ملحقات',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                'لا توجد ملحقات حالياً',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
               ),
-            ),
-          for (var i = 0; i < items.length; i++)
-            _buildAttachmentTile(slot, items, i),
+            )
+          else
+            for (final entry in entries)
+              _buildAttachmentTile(
+                entry.slot,
+                entry.items,
+                entry.index,
+                busy: busy,
+              ),
         ],
       ),
     );
@@ -532,32 +1060,65 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
   Widget _buildAttachmentTile(
     QuestionAttachmentSlot slot,
     List<QuestionAttachment> items,
-    int index,
-  ) {
+    int index, {
+    required bool busy,
+  }) {
     final attachment = items[index];
     final isTable = attachment.kind == QuestionAttachmentKind.table;
     final isMatching = attachment.kind == QuestionAttachmentKind.matching;
     final ExamTableData? table = attachment.tableData;
     final label = isTable && table != null
         ? 'جدول ${table.rows}×${table.columns}'
-        : 'سؤال صل';
+        : 'صِل';
 
     return Container(
       key: ValueKey('attachment-item-${attachment.id}'),
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          Row(
+            children: [
+              Icon(
+                isTable ? Icons.table_chart_outlined : Icons.compare_arrows,
+                size: 18,
+                color: const Color(0xFF334155),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              Container(
+                key: ValueKey('attachment-slot-label-${attachment.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  questionSlotLabel(slot),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF334155),
+                  ),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 4),
           Wrap(
             spacing: 2,
             runSpacing: 2,
@@ -565,15 +1126,22 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               if (isTable || isMatching)
                 IconButton(
                   key: ValueKey('edit-attachment-${attachment.id}'),
-                  tooltip: isTable ? 'تحرير الجدول' : 'تحرير سؤال صل',
-                  onPressed: () => isTable ? _editTable(attachment) : _editMatching(attachment),
+                  tooltip: isTable ? 'تحرير الجدول' : 'تحرير صِل',
+                  onPressed: busy
+                      ? null
+                      : () => isTable
+                            ? _editTable(attachment)
+                            : _editMatching(attachment),
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                  constraints: const BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 34,
+                  ),
                 ),
               IconButton(
                 key: ValueKey('move-up-${attachment.id}'),
                 tooltip: 'للأعلى',
-                onPressed: index > 0
+                onPressed: !busy && index > 0
                     ? () => _reorderAttachment(slot, index, index - 1)
                     : null,
                 icon: const Icon(Icons.arrow_upward, size: 18),
@@ -582,7 +1150,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               IconButton(
                 key: ValueKey('move-down-${attachment.id}'),
                 tooltip: 'للأسفل',
-                onPressed: index < items.length - 1
+                onPressed: !busy && index < items.length - 1
                     ? () => _reorderAttachment(slot, index, index + 1)
                     : null,
                 icon: const Icon(Icons.arrow_downward, size: 18),
@@ -590,7 +1158,8 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               ),
               PopupMenuButton<QuestionAttachmentSlot>(
                 key: ValueKey('move-slot-${attachment.id}'),
-                tooltip: 'نقل إلى منطقة أخرى',
+                enabled: !busy,
+                tooltip: 'نقل إلى جهة أخرى',
                 icon: const Icon(Icons.drive_file_move_outlined, size: 18),
                 onSelected: (target) => _moveAttachment(attachment.id, target),
                 itemBuilder: (_) => [
@@ -605,9 +1174,12 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               IconButton(
                 key: ValueKey('delete-attachment-${attachment.id}'),
                 tooltip: 'حذف الملحق',
-                onPressed: () => _removeAttachment(attachment.id),
-                icon: const Icon(Icons.delete_outline,
-                    size: 18, color: Color(0xFFDC2626)),
+                onPressed: busy ? null : () => _removeAttachment(attachment.id),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: Color(0xFFDC2626),
+                ),
                 constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
               ),
             ],

@@ -406,6 +406,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       admission: DocumentCoreAdmission(),
       engineValidationsFor: (pages) => [validatePagesForAdmission(pages)],
       requiredEngineIdsFor: (_) => ['E1'],
+      persistState: (pages, revision) => _persistPagesSnapshot(pages),
     );
   }
 
@@ -454,19 +455,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     super.dispose();
   }
 
-  ExamDocument _document() => ExamDocument(
+  ExamDocument _document({List<ExamPage>? pages}) => ExamDocument(
     id: widget.document.id,
     title: _title.text.trim().isEmpty ? 'امتحان بدون عنوان' : _title.text.trim(),
     subject: _subject.text.trim(),
     createdAt: widget.document.createdAt,
     schemaVersion: widget.document.schemaVersion,
     grade: widget.document.grade,
-    pages: _pages,
+    pages: pages ?? _pages,
     sheetSettings: _sheetSettings,
     examLanguage: _examLanguage,
     documentType: widget.document.documentType,
     testMonth: widget.document.testMonth,
   );
+
+  Future<void> _persistPagesSnapshot(List<ExamPage> pages) =>
+      ExamDatabase.instance.save(_document(pages: pages));
 
   Future<void> _save({bool quiet = false}) async {
     if (_saving) {
@@ -1232,9 +1236,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   }
 
   /// Returns logical groups in reading order without flattening stored fragments.
-  List<List<ExamElement>> _questionGroups() {
+  List<List<ExamElement>> _questionGroups() => _questionGroupsFromPages(_pages);
+
+  List<List<ExamElement>> _questionGroupsFromPages(List<ExamPage> sourcePages) {
     final grouped = <String, List<ExamElement>>{};
-    for (final page in _pages) {
+    for (final page in sourcePages) {
       final questions = page.elements.where((e) => e.type == 'question').toList()
         ..sort((a, b) => a.y.compareTo(b.y));
       for (final part in questions) {
@@ -1292,11 +1298,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     segmentCount: part.segmentCount,
   );
 
-  /// Rebuilds question positions while retaining non-question page elements.
-  Future<bool> _rebuildQuestionGroups(List<List<ExamElement>> groups) async {
+  /// Purely reflows question groups across [sourcePages] while retaining
+  /// non-question elements. Throws [StateError] when a question exceeds a
+  /// single page or reflow exceeds the 3-page limit.
+  List<ExamPage> _computeReflowedQuestionPages(
+    List<ExamPage> sourcePages,
+    List<List<ExamElement>> groups, {
+    String Function()? nextPageId,
+  }) {
     final rebuilt = List<List<ExamElement>>.generate(
-      _pages.length,
-      (i) => _pages[i].elements.where((e) => e.type != 'question').toList(),
+      sourcePages.length,
+      (i) => sourcePages[i].elements.where((e) => e.type != 'question').toList(),
     );
     var pageIndex = 0;
     var cursorY = _questionStartY;
@@ -1312,26 +1324,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       for (final part in parts) {
         if (part.height > _questionBottomY - _questionStartY) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
-              content: const Text(
-                'أحد الأسئلة أو ملحقاته يتجاوز مساحة الصفحة الواحدة؛ لم يُحفظ التغيير.',
-              ),
-            ));
-          }
-          return false;
+          throw StateError(
+            'أحد الأسئلة أو ملحقاته يتجاوز مساحة الصفحة الواحدة؛ لم يُحفظ التغيير.',
+          );
         }
-        if (cursorY + part.height > _questionBottomY && cursorY > _questionStartY) {
+        if (cursorY + part.height > _questionBottomY &&
+            cursorY > _questionStartY) {
           pageIndex++;
           cursorY = _questionStartY;
           // A continuation fragment does not consume a new question slot.
           pageQuestionCount = 0;
         }
         if (pageIndex >= 3) {
-          ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
-            content: const Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التغيير.'),
-          ));
-          return false;
+          throw StateError(
+            'تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التغيير.',
+          );
         }
         while (pageIndex >= rebuilt.length) {
           rebuilt.add(<ExamElement>[]);
@@ -1347,13 +1354,37 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         cursorY += part.height + _questionGap;
       }
     }
+    return List<ExamPage>.unmodifiable(
+      List.generate(rebuilt.length, (i) {
+        final old = i < sourcePages.length ? sourcePages[i] : const ExamPage();
+        final resolvedId = old.id ?? (nextPageId?.call() ?? _uuid.v4());
+        return ExamPage(
+          id: resolvedId,
+          width: old.width,
+          height: old.height,
+          isImportedPdf: old.isImportedPdf,
+          elements: rebuilt[i],
+        );
+      }),
+    );
+  }
+
+  /// Rebuilds question positions while retaining non-question page elements.
+  Future<bool> _rebuildQuestionGroups(List<List<ExamElement>> groups) async {
+    final List<ExamPage> nextPages;
+    try {
+      nextPages = _computeReflowedQuestionPages(_pages, groups);
+    } on StateError catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+          content: Text(error.message),
+        ));
+      }
+      return false;
+    }
     if (!mounted) return false;
     setState(() {
-      _pages = List.generate(rebuilt.length, (i) {
-        final old = i < _pages.length ? _pages[i] : const ExamPage();
-        return ExamPage(id: old.id ?? _uuid.v4(), width: old.width, height: old.height,
-          isImportedPdf: old.isImportedPdf, elements: rebuilt[i]);
-      });
+      _pages = List<ExamPage>.of(nextPages);
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
       _dirty = true;
     });
@@ -1361,10 +1392,161 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     await _save(quiet: true);
     return true;
   }
+
   List<ExamElement> _logicalQuestions() =>
       QuestionSidePanelsPainter.logicalQuestions(
         _questionGroups().expand((group) => group),
       );
+
+  ExamElement? _findElementInPages(List<ExamPage> pages, String elementId) {
+    for (final page in pages) {
+      for (final item in page.elements) {
+        if (item.id == elementId) return item;
+      }
+    }
+    return null;
+  }
+
+  String _canonicalPagesDigest(List<ExamPage> pages) {
+    Object? canonicalize(Object? value) {
+      if (value is double && !value.isFinite) {
+        if (value.isNaN) return 'NaN';
+        return value.isNegative ? '-Infinity' : 'Infinity';
+      }
+      if (value is Map) {
+        return <String, Object?>{
+          for (final entry in value.entries)
+            entry.key.toString(): canonicalize(entry.value),
+        };
+      }
+      if (value is Iterable) {
+        return value.map(canonicalize).toList(growable: false);
+      }
+      return value;
+    }
+
+    return jsonEncode(
+      pages.map((page) => canonicalize(page.toMap())).toList(growable: false),
+    );
+  }
+
+  NoonDocumentCommand<List<ExamPage>> _buildQuestionAttachmentCommand({
+    required ExamElement previousElement,
+    required String groupId,
+    required String numberLabel,
+    required String nextContent,
+    required double nextFontSize,
+    required bool nextBold,
+    required bool nextItalic,
+    required String nextAlignment,
+    required String nextSideLabelLeft,
+    required String operationId,
+    required Revision expectedBaseRevision,
+  }) {
+    final generatedOverflowPageId = _uuid.v4();
+
+    List<ExamPage> transform(
+      List<ExamPage> currentPages, {
+      required String content,
+      required double fontSize,
+      required bool isBold,
+      required bool isItalic,
+      required String textAlignment,
+      required String sideLabelLeft,
+      required double? fixedHeight,
+    }) {
+      if (!validateQuestionContentForAdmission(content)) {
+        throw StateError('محتوى السؤال غير صالح للاعتماد.');
+      }
+      final existing = _findElementInPages(currentPages, previousElement.id);
+      if (existing == null) {
+        throw StateError('لم يتم العثور على السؤال المطلوب تحديثه.');
+      }
+      final nextHeight = fixedHeight ??
+          _measureQuestionHeight(
+            content,
+            fontSize,
+            isBold: isBold,
+            isItalic: isItalic,
+            questionNumberLabel: existing.segmentIndex == 0 ? numberLabel : '',
+            sideLabelRight: existing.sideLabelRight,
+            sideLabelLeft: existing.segmentIndex == 0 ? sideLabelLeft : '',
+          );
+      if (nextHeight > _questionBottomY - _questionStartY - 8) {
+        throw StateError(
+          'السؤال وملحقاته أطول من المساحة المتاحة في صفحة واحدة؛ لم يُحفظ التغيير.',
+        );
+      }
+      final updatedElement = ExamElement(
+        id: existing.id,
+        type: 'question',
+        x: existing.x,
+        y: existing.y,
+        width: existing.width,
+        height: nextHeight,
+        content: content,
+        fontSize: fontSize,
+        isBold: isBold,
+        isItalic: isItalic,
+        textAlignment: textAlignment,
+        sideLabelRight: existing.sideLabelRight,
+        sideLabelLeft: sideLabelLeft,
+        questionGroupId: groupId,
+        segmentIndex: existing.segmentIndex,
+        segmentCount: existing.segmentCount,
+      );
+
+      final groups = _questionGroupsFromPages(currentPages);
+      final groupIndex = groups.indexWhere(
+        (group) => (group.first.questionGroupId ?? group.first.id) == groupId,
+      );
+      if (groupIndex < 0) {
+        groups.add([updatedElement]);
+      } else {
+        final parts = List<ExamElement>.of(groups[groupIndex]);
+        final partIdx = parts.indexWhere((part) => part.id == existing.id);
+        if (partIdx < 0) {
+          parts.add(updatedElement);
+        } else {
+          parts[partIdx] = updatedElement;
+        }
+        groups[groupIndex] = parts;
+      }
+      return _computeReflowedQuestionPages(
+        currentPages,
+        groups,
+        nextPageId: () => generatedOverflowPageId,
+      );
+    }
+
+    return NoonDocumentCommand<List<ExamPage>>(
+      operationId: OperationId(operationId),
+      documentId: _history.documentId,
+      expectedBaseRevision: expectedBaseRevision,
+      candidateDigest: (candidate) =>
+          CandidateDigest(_canonicalPagesDigest(candidate)),
+      apply: (current) => transform(
+        current,
+        content: nextContent,
+        fontSize: nextFontSize,
+        isBold: nextBold,
+        isItalic: nextItalic,
+        textAlignment: nextAlignment,
+        sideLabelLeft: nextSideLabelLeft,
+        fixedHeight: null,
+      ),
+      invert: (current) => transform(
+        current,
+        content: previousElement.content,
+        fontSize: previousElement.fontSize ?? 15,
+        isBold: previousElement.isBold,
+        isItalic: previousElement.isItalic,
+        textAlignment: previousElement.textAlignment,
+        sideLabelLeft: previousElement.sideLabelLeft,
+        fixedHeight: previousElement.height,
+      ),
+    );
+  }
 
   Future<void> _handleEditPencilTap(ExamElement element) async {
     final route = resolveElementEditRoute(element.type);
@@ -1403,15 +1585,45 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       textDirection: textDirection,
       textAlign: textAlign,
       isEnglish: _examLanguage == 'en',
+      history: _history,
+      elementId: element.id,
+      commandBuilder: ({
+        required String nextContent,
+        required String operationId,
+        required Revision expectedBaseRevision,
+      }) {
+        final previous =
+            _findElementInPages(_history.stagedState, element.id) ?? element;
+        final capturedBaseEdit = pendingBaseEdit;
+        return _buildQuestionAttachmentCommand(
+          previousElement: previous,
+          groupId: groupId,
+          numberLabel: numberLabel,
+          nextContent: nextContent,
+          nextFontSize: capturedBaseEdit?.fontSize ?? previous.fontSize ?? 15,
+          nextBold: capturedBaseEdit?.isBold ?? previous.isBold,
+          nextItalic: capturedBaseEdit?.isItalic ?? previous.isItalic,
+          nextAlignment:
+              capturedBaseEdit?.textAlignment ?? previous.textAlignment,
+          nextSideLabelLeft:
+              capturedBaseEdit?.sideLabelLeft ?? previous.sideLabelLeft,
+          operationId: operationId,
+          expectedBaseRevision: expectedBaseRevision,
+        );
+      },
       onEditBaseText: (currentBaseText) async {
+        final current =
+            _findElementInPages(_history.stagedState, element.id) ?? element;
         final result = await Navigator.of(context).push<_QuestionEditResult>(
           MaterialPageRoute(builder: (_) => _QuestionEditorPage(
             initialText: currentBaseText,
-            initialFontSize: pendingBaseEdit?.fontSize ?? element.fontSize ?? 15,
-            initialBold: pendingBaseEdit?.isBold ?? element.isBold,
-            initialItalic: pendingBaseEdit?.isItalic ?? element.isItalic,
-            initialAlignment: pendingBaseEdit?.textAlignment ?? element.textAlignment,
-            initialSideLabelLeft: pendingBaseEdit?.sideLabelLeft ?? element.sideLabelLeft,
+            initialFontSize: pendingBaseEdit?.fontSize ?? current.fontSize ?? 15,
+            initialBold: pendingBaseEdit?.isBold ?? current.isBold,
+            initialItalic: pendingBaseEdit?.isItalic ?? current.isItalic,
+            initialAlignment:
+                pendingBaseEdit?.textAlignment ?? current.textAlignment,
+            initialSideLabelLeft:
+                pendingBaseEdit?.sideLabelLeft ?? current.sideLabelLeft,
             isEnglish: _examLanguage == 'en',
             title: 'تحرير السؤال',
           )),
@@ -1422,62 +1634,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       },
     );
     if (updatedContent == null || !mounted) return;
-
-    final nextFontSize = pendingBaseEdit?.fontSize ?? element.fontSize ?? 15;
-    final nextBold = pendingBaseEdit?.isBold ?? element.isBold;
-    final nextItalic = pendingBaseEdit?.isItalic ?? element.isItalic;
-    final nextAlignment = pendingBaseEdit?.textAlignment ?? element.textAlignment;
-    final nextSideLabelLeft = pendingBaseEdit?.sideLabelLeft ?? element.sideLabelLeft;
-    final nextHeight = _measureQuestionHeight(
-      updatedContent,
-      nextFontSize,
-      isBold: nextBold,
-      isItalic: nextItalic,
-      questionNumberLabel: element.segmentIndex == 0 ? numberLabel : '',
-      sideLabelRight: element.sideLabelRight,
-      sideLabelLeft: element.segmentIndex == 0 ? nextSideLabelLeft : '',
-    );
-    if (nextHeight > _questionBottomY - _questionStartY - 8) {
-      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
-        content: const Text(
-          'السؤال وملحقاته أطول من المساحة المتاحة في صفحة واحدة؛ لم يُحفظ التغيير.',
-        ),
-      ));
-      return;
-    }
-
-    final updatedElement = ExamElement(
-      id: element.id,
-      type: 'question',
-      x: element.x,
-      y: element.y,
-      width: element.width,
-      height: nextHeight,
-      content: updatedContent,
-      fontSize: nextFontSize,
-      isBold: nextBold,
-      isItalic: nextItalic,
-      textAlignment: nextAlignment,
-      sideLabelRight: element.sideLabelRight,
-      sideLabelLeft: nextSideLabelLeft,
-      questionGroupId: groupId,
-      segmentIndex: element.segmentIndex,
-      segmentCount: element.segmentCount,
-    );
-
-    if (groupIndex < 0) {
-      groups.add([updatedElement]);
-    } else {
-      final parts = List<ExamElement>.of(groups[groupIndex]);
-      final partIdx = parts.indexWhere((part) => part.id == element.id);
-      if (partIdx < 0) {
-        parts.add(updatedElement);
-      } else {
-        parts[partIdx] = updatedElement;
-      }
-      groups[groupIndex] = parts;
-    }
-    await _rebuildQuestionGroups(groups);
+    setState(() {
+      _pages = List<ExamPage>.of(_history.state);
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = false;
+    });
   }
 
   Future<void> _edit(ExamElement element) async {
