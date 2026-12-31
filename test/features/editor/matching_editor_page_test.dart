@@ -235,4 +235,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('فتح'), findsOneWidget);
   });
+
+  testWidgets(
+    'does not mark whitespace-only edits dirty when save trims them',
+    (tester) async {
+      const initial = MatchingQuestionData(
+        headerA: 'Column A',
+        headerB: 'Column B',
+        itemsA: ['alpha'],
+        itemsB: ['beta'],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => openMatchingEditorPage(
+                    context,
+                    initial: initial,
+                    isEnglish: true,
+                  ),
+                  child: const Text('open matching'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('open matching'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-a-0')),
+        'alpha ',
+      );
+      await tester.pump();
+
+      // The save path trims this value back to "alpha", so the edit must not
+      // trigger the unsaved-changes confirmation on close.
+      await tester.tap(find.byTooltip('إلغاء'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('تأكيد الإلغاء'), findsNothing);
+      expect(find.text('open matching'), findsOneWidget);
+    },
+  );
+
 }
