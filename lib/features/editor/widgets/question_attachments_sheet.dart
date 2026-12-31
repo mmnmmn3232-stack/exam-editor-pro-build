@@ -7,6 +7,7 @@ import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
 import '../editor_bounds_policy.dart';
 import 'question_content_view.dart';
+import 'matching_editor_dialog.dart';
 import 'table_editor_dialog.dart';
 
 /// Determines what action the floating edit pencil triggers for a selected element.
@@ -211,6 +212,24 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       tableData: table,
     );
     _applyCandidate(_payload!.addAttachment(slot, attachment));
+  }
+
+  Future<void> _addMatching(QuestionAttachmentSlot slot) async {
+    final matching = await showMatchingEditorDialog(context, isEnglish: widget.isEnglish);
+    if (matching == null || !mounted || _payload == null) return;
+    _applyCandidate(_payload!.addAttachment(slot, QuestionAttachment(
+      id: _nextId(), kind: QuestionAttachmentKind.matching, matchingData: matching,
+    )));
+  }
+
+  Future<void> _editMatching(QuestionAttachment attachment) async {
+    final current = attachment.matchingData;
+    if (current == null || _payload == null) return;
+    final updated = await showMatchingEditorDialog(context, initial: current, isEnglish: widget.isEnglish);
+    if (updated == null || !mounted || _payload == null) return;
+    _applyCandidate(replaceAttachmentInPayload(_payload!, attachment.id, QuestionAttachment(
+      id: attachment.id, kind: QuestionAttachmentKind.matching, matchingData: updated,
+    )));
   }
 
   Future<void> _editTable(QuestionAttachment attachment) async {
@@ -480,6 +499,13 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
                 ),
               ),
               IconButton(
+                key: ValueKey('add-matching-${slot.name}'),
+                tooltip: 'إضافة سؤال صل (${questionSlotLabel(slot)})',
+                onPressed: () => _addMatching(slot),
+                icon: const Icon(Icons.compare_arrows, size: 20),
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+              IconButton(
                 key: ValueKey('add-table-${slot.name}'),
                 tooltip: 'إضافة جدول (${questionSlotLabel(slot)})',
                 onPressed: () => _addTable(slot),
@@ -510,10 +536,11 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
   ) {
     final attachment = items[index];
     final isTable = attachment.kind == QuestionAttachmentKind.table;
+    final isMatching = attachment.kind == QuestionAttachmentKind.matching;
     final ExamTableData? table = attachment.tableData;
     final label = isTable && table != null
         ? 'جدول ${table.rows}×${table.columns}'
-        : 'سؤال صل (مرحلة M2)';
+        : 'سؤال صل';
 
     return Container(
       key: ValueKey('attachment-item-${attachment.id}'),
@@ -535,11 +562,11 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
             spacing: 2,
             runSpacing: 2,
             children: [
-              if (isTable)
+              if (isTable || isMatching)
                 IconButton(
                   key: ValueKey('edit-attachment-${attachment.id}'),
-                  tooltip: 'تحرير الجدول',
-                  onPressed: () => _editTable(attachment),
+                  tooltip: isTable ? 'تحرير الجدول' : 'تحرير سؤال صل',
+                  onPressed: () => isTable ? _editTable(attachment) : _editMatching(attachment),
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                 ),

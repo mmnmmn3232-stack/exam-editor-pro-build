@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/exam_table_data.dart';
+import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
 
@@ -102,9 +103,6 @@ class QuestionContentView extends StatelessWidget {
   final Color headerColor;
 
   static const String opaqueNoticeText = 'محتوى سؤال محفوظ — لا يمكن عرضه';
-  static const String matchingPlaceholderText =
-      'ملحق سؤال «صل» (تحريره وعرضه الكامل في المرحلة التالية)';
-
   String _displayText(String raw) => formatText?.call(raw) ?? raw;
 
   @override
@@ -339,27 +337,104 @@ class QuestionContentView extends StatelessWidget {
       );
     }
 
-    return Container(
-      key: ValueKey('question-matching-placeholder-${attachment.id}'),
-      width: plan.width,
-      constraints: BoxConstraints(minHeight: plan.height),
-      padding: EdgeInsets.all(constraints.cellPadding),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        border: Border.all(
-          color: borderColor,
-          width: constraints.borderWidth,
+    if (attachment.kind == QuestionAttachmentKind.matching &&
+        attachment.matchingData != null &&
+        plan.matchingPlan != null) {
+      return _MatchingQuestionView(
+        key: ValueKey('question-matching-${attachment.id}'),
+        matching: attachment.matchingData!,
+        matchingPlan: plan.matchingPlan!,
+        constraints: constraints,
+        textStyle: style,
+        borderColor: borderColor,
+        headerColor: headerColor,
+        textDirection: textDirection,
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _MatchingQuestionView extends StatelessWidget {
+  const _MatchingQuestionView({
+    super.key,
+    required this.matching,
+    required this.matchingPlan,
+    required this.constraints,
+    required this.textStyle,
+    required this.borderColor,
+    required this.headerColor,
+    required this.textDirection,
+  });
+
+  final MatchingQuestionData matching;
+  final MatchingLayoutPlan matchingPlan;
+  final PageContentConstraints constraints;
+  final TextStyle textStyle;
+  final Color borderColor;
+  final Color headerColor;
+  final TextDirection textDirection;
+
+  Widget _cell(String text, {required double minHeight, bool header = false}) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: (minHeight - constraints.borderWidth).clamp(0.0, double.infinity),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(constraints.cellPadding),
+        child: Text(
+          text,
+          textDirection: textDirection,
+          textAlign: TextAlign.start,
+          style: textStyle.copyWith(
+            fontWeight: header ? FontWeight.w700 : FontWeight.normal,
+          ),
         ),
       ),
-      alignment: Alignment.center,
-      child: Text(
-        matchingPlaceholderText,
-        textDirection: TextDirection.rtl,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: const Color(0xFF334155),
-          fontSize: (style.fontSize ?? 14 * safeScale) * 0.78,
-          fontWeight: FontWeight.w600,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <TableRow>[
+      TableRow(
+        decoration: BoxDecoration(color: headerColor),
+        children: [
+          _cell(matching.headerA, minHeight: matchingPlan.headerHeight, header: true),
+          _cell(matching.headerB, minHeight: matchingPlan.headerHeight, header: true),
+        ],
+      ),
+      for (var i = 0; i < matchingPlan.rowHeights.length; i++)
+        TableRow(
+          children: [
+            _cell(
+              i < matching.itemsA.length
+                  ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
+                  : '',
+              minHeight: matchingPlan.rowHeights[i],
+            ),
+            _cell(
+              i < matching.itemsB.length
+                  ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
+                  : '',
+              minHeight: matchingPlan.rowHeights[i],
+            ),
+          ],
+        ),
+    ];
+    return SizedBox(
+      key: const ValueKey('question-matching-table'),
+      width: matchingPlan.totalWidth,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Table(
+          columnWidths: {
+            0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
+            1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
+          },
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
+          children: rows,
         ),
       ),
     );

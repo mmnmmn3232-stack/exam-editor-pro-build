@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:professional_exam_editor/features/editor/widgets/question_attachments_sheet.dart';
 import 'package:professional_exam_editor/models/exam_table_data.dart';
+import 'package:professional_exam_editor/models/matching_question_data.dart';
 import 'package:professional_exam_editor/models/question_payload.dart';
 
 ExamTableData _table(String label) => ExamTableData(
@@ -299,4 +300,37 @@ void main() {
       'اسم',
     );
   });
+  testWidgets('adds and edits matching attachment while preserving ID and order', (tester) async {
+    final initial = QuestionPayload(text: 'سؤال', slots: {
+      QuestionAttachmentSlot.top: [
+        QuestionAttachment(id: 'before', kind: QuestionAttachmentKind.table, tableData: _table('ثابت')),
+        QuestionAttachment(id: 'match-1', kind: QuestionAttachmentKind.matching,
+          matchingData: MatchingQuestionData(headerA: 'أ', headerB: 'ب', itemsA: const ['قديم'], itemsB: const ['قديم ب'])),
+      ],
+    });
+    String? result;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) => ElevatedButton(
+      onPressed: () async { result = await showQuestionAttachmentsSheet(context, initialContent: initial.encode(),
+        contentWidth: 440, fullPageUsableHeight: 490, fontSize: 14, textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+        generateId: () => 'match-new'); },
+      child: const Text('open'),
+    )))));
+    await tester.tap(find.text('open')); await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('edit-attachment-match-1'))); await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('matching-item-a-0')), 'محدّث');
+    await tester.tap(find.byKey(const ValueKey('matching-save-button'))); await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-matching-top'))); await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('matching-item-a-0')), 'جديد أ');
+    await tester.enterText(find.byKey(const ValueKey('matching-item-b-0')), 'جديد ب');
+    await tester.tap(find.byKey(const ValueKey('matching-save-button'))); await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('attachments-save-button')));
+    await tester.tap(find.byKey(const ValueKey('attachments-save-button'))); await tester.pumpAndSettle();
+    final parsed = parseQuestionContent(result!);
+    expect(parsed, isA<StructuredQuestionPayload>());
+    final payload = (parsed as StructuredQuestionPayload).payload;
+    final ids = payload.slots[QuestionAttachmentSlot.top]!.map((x) => x.id).toList();
+    expect(ids, ['before', 'match-1', 'match-new']);
+    expect(payload.slots[QuestionAttachmentSlot.top]![1].matchingData!.itemsA, ['محدّث']);
+  });
+
 }

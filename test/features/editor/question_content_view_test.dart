@@ -64,12 +64,14 @@ void main() {
   });
 
   testWidgets(
-      'renders tables in top/right/left/bottom slots and matching placeholder without overflow',
+      'renders tables and matching columns in all slots without overflow',
       (tester) async {
     final payload = QuestionPayload(
       text: 'السؤال الأساسي في المنتصف',
       slots: {
         QuestionAttachmentSlot.top: [
+          QuestionAttachment(id: 'm-top', kind: QuestionAttachmentKind.matching,
+            matchingData: MatchingQuestionData(headerA: 'أعلى أ', headerB: 'أعلى ب', itemsA: const ['س'], itemsB: const ['ص'])),
           QuestionAttachment(
             id: 't-top',
             kind: QuestionAttachmentKind.table,
@@ -77,6 +79,8 @@ void main() {
           ),
         ],
         QuestionAttachmentSlot.right: [
+          QuestionAttachment(id: 'm-right', kind: QuestionAttachmentKind.matching,
+            matchingData: MatchingQuestionData(headerA: 'يمين أ', headerB: 'يمين ب', itemsA: const ['س'], itemsB: const ['ص'])),
           QuestionAttachment(
             id: 't-r1',
             kind: QuestionAttachmentKind.table,
@@ -101,6 +105,8 @@ void main() {
           ),
         ],
         QuestionAttachmentSlot.bottom: [
+          QuestionAttachment(id: 'm-bottom', kind: QuestionAttachmentKind.matching,
+            matchingData: MatchingQuestionData(headerA: 'أسفل أ', headerB: 'أسفل ب', itemsA: const ['س'], itemsB: const ['ص'])),
           QuestionAttachment(
             id: 't-bottom',
             kind: QuestionAttachmentKind.table,
@@ -128,10 +134,11 @@ void main() {
     expect(find.byKey(const ValueKey('question-table-t-top')), findsOneWidget);
     expect(find.byKey(const ValueKey('question-table-t-r1')), findsOneWidget);
     expect(find.byKey(const ValueKey('question-table-t-r2')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('question-matching-placeholder-m-left')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('question-matching-m-left')), findsOneWidget);
+    expect(find.byKey(const ValueKey('question-matching-m-top')), findsOneWidget);
+    expect(find.byKey(const ValueKey('question-matching-m-right')), findsOneWidget);
+    expect(find.byKey(const ValueKey('question-matching-m-bottom')), findsOneWidget);
+    expect(find.text('1. أ'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('question-table-t-bottom')),
       findsOneWidget,
