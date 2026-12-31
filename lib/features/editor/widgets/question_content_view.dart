@@ -5,6 +5,7 @@ import '../../../models/exam_table_data.dart';
 import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
+import 'matching_table_surface.dart';
 
 /// Builds a [TextMeasureCallback] backed by Flutter's [TextPainter] so
 /// [QuestionLayoutPlan] stays pure Dart with zero Flutter UI imports.
@@ -463,12 +464,12 @@ class _MatchingQuestionView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Table(
+            MatchingTableSurface(
+              textDirection: textDirection,
               columnWidths: {
                 0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
                 1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
               },
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
               border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
               children: rows,
             ),
