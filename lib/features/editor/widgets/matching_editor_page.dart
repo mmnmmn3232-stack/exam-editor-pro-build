@@ -78,9 +78,12 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         !_itemsB.any((c) => c.text.trim().isEmpty);
   }
 
+  // Matching data is normalized with trim() when saved. Compare against the
+  // same normalized representation so whitespace-only edits do not mark the
+  // editor dirty when they cannot change the persisted result.
   bool get _hasUnsavedChanges {
-    if (_headerA.text != _initialHeaderA ||
-        _headerB.text != _initialHeaderB ||
+    if (_headerA.text.trim() != _initialHeaderA.trim() ||
+        _headerB.text.trim() != _initialHeaderB.trim() ||
         _numberingA != _initialNumberingA ||
         _numberingB != _initialNumberingB ||
         _itemsA.length != _initialItemsA.length ||
@@ -88,10 +91,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       return true;
     }
     for (var i = 0; i < _itemsA.length; i++) {
-      if (_itemsA[i].text != _initialItemsA[i]) return true;
+      if (_itemsA[i].text.trim() != _initialItemsA[i].trim()) return true;
     }
     for (var i = 0; i < _itemsB.length; i++) {
-      if (_itemsB[i].text != _initialItemsB[i]) return true;
+      if (_itemsB[i].text.trim() != _initialItemsB[i].trim()) return true;
     }
     return false;
   }
