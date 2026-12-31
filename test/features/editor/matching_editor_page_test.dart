@@ -419,6 +419,10 @@ void main() {
   });
 
   testWidgets('preserves header colors and paragraphs below the table on save', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     MatchingQuestionData? result;
     final initial = MatchingQuestionData(
       headerA: 'A',
@@ -451,8 +455,12 @@ void main() {
     expect(find.byKey(const ValueKey('matching-page-paragraph-0')), findsOneWidget);
     await tester.tap(find.byTooltip('حفظ'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حفظ'));
+    expect(find.text('تأكيد الحفظ'), findsOneWidget);
+    final confirmSave = find.widgetWithText(FilledButton, 'حفظ');
+    await tester.ensureVisible(confirmSave);
+    await tester.tap(confirmSave);
     await tester.pumpAndSettle();
+    expect(result, isNotNull);
     expect(result!.headerColorA, 0xFFDCEBFA);
     expect(result!.headerColorB, 0xFFDDF3E4);
     expect(result!.paragraphsBelow, ['ملاحظة سابقة']);

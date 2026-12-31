@@ -382,17 +382,16 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
               contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             ),
           ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 2,
-            runSpacing: 2,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 112,
+                width: double.infinity,
                 child: DropdownButtonFormField<MatchingNumbering>(
                   key: ValueKey('matching-page-numbering-$suffix'),
                   initialValue: numbering,
                   isDense: true,
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'الترقيم',
                     border: OutlineInputBorder(),
@@ -402,7 +401,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                   items: MatchingNumbering.values
                       .map((v) => DropdownMenuItem(
                             value: v,
-                            child: Text(_numberingLabel(v), style: const TextStyle(fontSize: 11)),
+                            child: Text(
+                              _numberingLabel(v),
+                              style: const TextStyle(fontSize: 11),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ))
                       .toList(),
                   onChanged: (value) {
@@ -410,31 +413,38 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                   },
                 ),
               ),
-              IconButton(
-                key: ValueKey('matching-page-header-color-$suffix'),
-                tooltip: 'خلفية العنوان',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                padding: EdgeInsets.zero,
-                onPressed: () async {
-                  final value = await _showHeaderColorDialog(headerColor);
-                  if (value.$1) onHeaderColorChanged(value.$2);
-                },
-                icon: Icon(Icons.format_color_fill,
-                    size: 18,
-                    color: headerColor == null ? null : Color(headerColor)),
-              ),
-              IconButton(
-                key: ValueKey('matching-page-header-spacing-$suffix'),
-                tooltip: 'تباعد العنوان',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                padding: EdgeInsets.zero,
-                onPressed: () async {
-                  final value = await _showSpacingDialog(headerSpacing);
-                  if (value != null) onHeaderSpacingChanged(value);
-                },
-                icon: const Icon(Icons.space_bar, size: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    key: ValueKey('matching-page-header-color-$suffix'),
+                    tooltip: 'خلفية العنوان',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    padding: EdgeInsets.zero,
+                    onPressed: () async {
+                      final value = await _showHeaderColorDialog(headerColor);
+                      if (value.$1) onHeaderColorChanged(value.$2);
+                    },
+                    icon: Icon(
+                      Icons.format_color_fill,
+                      size: 18,
+                      color: headerColor == null ? null : Color(headerColor),
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('matching-page-header-spacing-$suffix'),
+                    tooltip: 'تباعد العنوان',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    padding: EdgeInsets.zero,
+                    onPressed: () async {
+                      final value = await _showSpacingDialog(headerSpacing);
+                      if (value != null) onHeaderSpacingChanged(value);
+                    },
+                    icon: const Icon(Icons.space_bar, size: 18),
+                  ),
+                ],
               ),
             ],
           ),
