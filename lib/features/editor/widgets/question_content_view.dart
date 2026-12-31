@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../models/exam_table_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
+import 'exam_table_surface.dart';
 import 'matching_question_view.dart';
 
 /// Builds a [TextMeasureCallback] backed by Flutter's [TextPainter] so
@@ -376,71 +377,27 @@ class _QuestionTableView extends StatelessWidget {
   final String Function(String value)? formatText;
 
   @override
-  Widget build(BuildContext context) {
-    final direction =
-        table.textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
-    final align =
-        table.textDirection == 'ltr' ? TextAlign.left : TextAlign.right;
-    final columnWidths = <int, TableColumnWidth>{
-      for (var c = 0; c < table.columns; c++)
-        c: FixedColumnWidth(
-          (c < tablePlan.columnWidths.length ? tablePlan.columnWidths[c] : 24.0) +
-              constraints.cellPadding * 2,
+  Widget build(BuildContext context) => ExamTableSurface(
+        rows: table.rows,
+        columns: table.columns,
+        hasHeaderRow: table.hasHeaderRow,
+        tableTextDirection: table.textDirection,
+        cellBackgrounds: table.cellBackgrounds,
+        cellBold: table.cellBold,
+        cellItalic: table.cellItalic,
+        columnWidths: tablePlan.columnWidths,
+        rowHeights: tablePlan.rowHeights,
+        totalWidth: tablePlan.totalWidth,
+        cellPadding: constraints.cellPadding,
+        borderWidth: constraints.borderWidth,
+        borderColor: borderColor,
+        headerColor: headerColor,
+        textStyle: textStyle,
+        cellBuilder: (r, c, style, direction, align) => Text(
+          formatText?.call(table.cells[r][c]) ?? table.cells[r][c],
+          textDirection: direction,
+          textAlign: align,
+          style: style,
         ),
-    };
-    return SizedBox(
-      width: tablePlan.totalWidth,
-      child: Directionality(
-        textDirection: direction,
-        child: Table(
-          columnWidths: columnWidths,
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          border: TableBorder.all(
-            color: borderColor,
-            width: constraints.borderWidth,
-          ),
-          children: [
-            for (var r = 0; r < table.rows; r++)
-              TableRow(
-                decoration: table.hasHeaderRow && r == 0
-                    ? BoxDecoration(color: headerColor)
-                    : null,
-                children: [
-                  for (var c = 0; c < table.columns; c++)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: r < tablePlan.rowHeights.length
-                            ? (tablePlan.rowHeights[r] - constraints.borderWidth)
-                                .clamp(0.0, double.infinity)
-                            : 0.0,
-                      ),
-                      child: Container(
-                        color: table.cellBackgrounds[r][c] == null
-                            ? (table.hasHeaderRow && r == 0 ? headerColor : null)
-                            : Color(table.cellBackgrounds[r][c]!),
-                        padding: EdgeInsets.all(constraints.cellPadding),
-                        child: Text(
-                          formatText?.call(table.cells[r][c]) ??
-                              table.cells[r][c],
-                          textDirection: direction,
-                          textAlign: align,
-                          style: textStyle.copyWith(
-                            fontWeight: table.cellBold[r][c] ||
-                                    (table.hasHeaderRow && r == 0)
-                                ? FontWeight.w700
-                                : FontWeight.normal,
-                            fontStyle: table.cellItalic[r][c]
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+      );
 }

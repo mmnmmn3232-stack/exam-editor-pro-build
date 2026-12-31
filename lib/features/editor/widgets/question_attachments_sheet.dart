@@ -574,6 +574,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
         context,
         initial: initialTable,
         defaultTextDirection: initialTable.textDirection,
+        fontSize: widget.fontSize,
       );
       final payload = _currentPayload();
       if (table == null || !mounted || payload == null) return;
@@ -613,6 +614,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       context,
       initial: current,
       defaultTextDirection: current.textDirection,
+      fontSize: widget.fontSize,
     );
     final payload = _currentPayload();
     if (updated == null || !mounted || payload == null) return;

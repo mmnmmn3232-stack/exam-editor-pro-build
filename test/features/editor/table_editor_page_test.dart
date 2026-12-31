@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
+import 'package:professional_exam_editor/features/editor/widgets/exam_table_surface.dart';
 import 'package:professional_exam_editor/features/editor/widgets/noon_content_editor_shell.dart';
 import 'package:professional_exam_editor/features/editor/widgets/table_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_table_data.dart';
@@ -305,6 +306,33 @@ void main() {
     ]);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('edits one connected table and survives removing the selection', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const TableEditorPage(),
+      ),
+    );
+
+    expect(find.byType(ExamTableSurface), findsOneWidget);
+    expect(find.byType(Table), findsOneWidget);
+
+    final cell = find.byKey(const ValueKey('table-page-cell-1-0'));
+    final before = tester.getSize(find.byType(Table)).height;
+    await tester.enterText(cell, List.filled(30, 'نص طويل').join(' '));
+    await tester.pump();
+    expect(tester.getSize(find.byType(Table)).height, greaterThan(before));
+
+    await tester.tap(cell);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-page-remove-row')));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(cell, findsNothing);
   });
 
   test('decodes legacy table payloads without formatting fields', () {

@@ -2,7 +2,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/exam_table_data.dart';
+import 'exam_table_surface.dart';
 import 'noon_content_editor_shell.dart';
+import 'question_content_view.dart';
 
 /// Opens the dedicated full-screen table editor backed by [NoonContentEditorShell].
 ///
@@ -12,6 +14,7 @@ Future<ExamTableData?> openTableEditorPage(
   ExamTableData? initial,
   String defaultTextDirection = 'rtl',
   String? title,
+  double fontSize = 15,
 }) {
   return Navigator.of(context).push<ExamTableData>(
     MaterialPageRoute(
@@ -19,6 +22,7 @@ Future<ExamTableData?> openTableEditorPage(
         initial: initial,
         defaultTextDirection: defaultTextDirection,
         title: title,
+        fontSize: fontSize,
       ),
     ),
   );
@@ -35,11 +39,13 @@ class TableEditorPage extends StatefulWidget {
     this.initial,
     this.defaultTextDirection = 'rtl',
     this.title,
+    this.fontSize = 15,
   });
 
   final ExamTableData? initial;
   final String defaultTextDirection;
   final String? title;
+  final double fontSize;
 
   @override
   State<TableEditorPage> createState() => _TableEditorPageState();
@@ -49,6 +55,11 @@ class _TableEditorPageState extends State<TableEditorPage> {
   static const int _minColumns = 2;
   static const int _maxColumns = 5;
   static const int _minRows = 1;
+  static const double _minColumnWidth = 72;
+  // TextField keeps this much of its width for the caret.
+  static const double _caretReserve = 3;
+
+  final Map<TextEditingController, FocusNode> _focusNodes = {};
 
   late final int _initialColumns;
   late final int _initialRows;
@@ -89,6 +100,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _disposeCellController(TextEditingController controller) {
     controller.removeListener(_syncDirtyState);
     controller.dispose();
+    _focusNodes.remove(controller)?.dispose();
   }
 
   bool get _hasUnsavedChanges {
@@ -217,6 +229,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _disposeCellController(controller);
       }
       _rows--;
+      _selectedRow = _selectedRow.clamp(0, _rows - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
   }
@@ -245,6 +258,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellItalic[r].removeLast();
       }
       _columns--;
+      _selectedColumn = _selectedColumn.clamp(0, _columns - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
   }
@@ -330,11 +344,15 @@ class _TableEditorPageState extends State<TableEditorPage> {
   }
 
   void _saveTable() {
+    Navigator.of(context).pop(_currentTable());
+  }
+
+  ExamTableData _currentTable() {
     final cells = <List<String>>[
       for (var r = 0; r < _rows; r++)
         [for (var c = 0; c < _columns; c++) _controllers[r][c].text],
     ];
-    final table = ExamTableData(
+    return ExamTableData(
       columns: _columns,
       rows: _rows,
       hasHeaderRow: _hasHeaderRow,
@@ -344,7 +362,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
       cellBold: _cellBold,
       cellItalic: _cellItalic,
     );
-    Navigator.of(context).pop(table);
   }
 
   Widget _buildCounterChip(
@@ -607,80 +624,97 @@ class _TableEditorPageState extends State<TableEditorPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildSelectionAndFormattingToolbar(),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var r = 0; r < _rows; r++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var c = 0; c < _columns; c++)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: SizedBox(
-                            width: 132,
-                            child: TextField(
-                              key: ValueKey('table-page-cell-$r-$c'),
-                              controller: _controllers[r][c],
-                              textDirection: direction,
-                              minLines: 1,
-                              maxLines: 4,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                filled: (_hasHeaderRow && r == 0) ||
-                                    _cellBackgrounds[r][c] != null,
-                                fillColor: _cellBackgrounds[r][c] == null
-                                    ? (_hasHeaderRow && r == 0
-                                        ? const Color(0xFFE2E8F0)
-                                        : null)
-                                    : Color(_cellBackgrounds[r][c]!),
-                                labelText: _hasHeaderRow && r == 0
-                                    ? 'عنوان ${c + 1}'
-                                    : '(${r + 1}, ${c + 1})',
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: (_selectionScope == 'table' ||
-                                            (_selectionScope == 'row' && _selectedRow == r) ||
-                                            (_selectionScope == 'column' && _selectedColumn == c) ||
-                                            (_selectionScope == 'cell' && _selectedRow == r && _selectedColumn == c))
-                                        ? Theme.of(context).colorScheme.primary
-                                        : const Color(0xFF94A3B8),
-                                    width: (_selectionScope == 'table' ||
-                                            (_selectionScope == 'row' && _selectedRow == r) ||
-                                            (_selectionScope == 'column' && _selectedColumn == c) ||
-                                            (_selectionScope == 'cell' && _selectedRow == r && _selectedColumn == c))
-                                        ? 2
-                                        : 1,
-                                  ),
-                                ),
-                              ),
-                              style: TextStyle(
-                                fontWeight: _cellBold[r][c]
-                                    ? FontWeight.w700
-                                    : FontWeight.normal,
-                                fontStyle: _cellItalic[r][c]
-                                    ? FontStyle.italic
-                                    : FontStyle.normal,
-                              ),
-                              onTap: () => setState(() {
-                                _selectedRow = r;
-                                _selectedColumn = c;
-                              }),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                ],
-              ),
-            ),
+            const SizedBox(height: 10),
+            LayoutBuilder(builder: (context, box) => _buildTableSurface(box.maxWidth)),
           ],
+        ),
+      ),
+    );
+  }
+
+  bool _isCellSelected(int r, int c) => switch (_selectionScope) {
+        'table' => true,
+        'row' => _selectedRow == r,
+        'column' => _selectedColumn == c,
+        _ => _selectedRow == r && _selectedColumn == c,
+      };
+
+  void _selectCell(int r, int c) => setState(() {
+        _selectedRow = r;
+        _selectedColumn = c;
+      });
+
+  Widget _buildTableSurface(double availableWidth) {
+    final minWidth = _columns * _minColumnWidth;
+    final width = availableWidth < minWidth ? minWidth : availableWidth;
+    final constraints = questionContentConstraintsForWidth(
+      contentWidth: width,
+      fullPageUsableHeight: 505,
+    );
+    final table = _currentTable();
+    final measure = buildQuestionTextMeasureCallback(
+      textDirection: _contentDirection,
+      textAlign: _textDirection == 'ltr' ? TextAlign.left : TextAlign.right,
+    );
+    final plan = calculateTableLayout(
+      table: table,
+      width: width,
+      constraints: constraints,
+      fontSize: widget.fontSize,
+      measureText: (text, maxWidth, fontSize,
+              {required isBold, required isItalic}) =>
+          measure(text, maxWidth - _caretReserve, fontSize,
+              isBold: isBold, isItalic: isItalic),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ExamTableSurface(
+        rows: _rows,
+        columns: _columns,
+        hasHeaderRow: _hasHeaderRow,
+        tableTextDirection: _textDirection,
+        cellBackgrounds: _cellBackgrounds,
+        cellBold: _cellBold,
+        cellItalic: _cellItalic,
+        columnWidths: plan.columnWidths,
+        rowHeights: plan.rowHeights,
+        totalWidth: plan.totalWidth,
+        cellPadding: constraints.cellPadding,
+        borderWidth: constraints.borderWidth,
+        borderColor: const Color(0xFF475569),
+        headerColor: const Color(0xFFE2E8F0),
+        textStyle: TextStyle(
+          fontSize: widget.fontSize,
+          height: 1.45,
+          color: const Color(0xFF0F172A),
+        ),
+        isSelected: _isCellSelected,
+        selectionColor: Theme.of(context).colorScheme.primary,
+        onCellTap: (r, c) {
+          _selectCell(r, c);
+          _focusNodes[_controllers[r][c]]?.requestFocus();
+        },
+        cellBuilder: (r, c, style, direction, align) => TextField(
+          key: ValueKey('table-page-cell-$r-$c'),
+          controller: _controllers[r][c],
+          focusNode:
+              _focusNodes.putIfAbsent(_controllers[r][c], FocusNode.new),
+          textDirection: direction,
+          textAlign: align,
+          style: style,
+          minLines: 1,
+          maxLines: null,
+          decoration: const InputDecoration(
+            isCollapsed: true,
+            filled: false,
+            contentPadding: EdgeInsets.zero,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
+          onTap: () => _selectCell(r, c),
+          onChanged: (_) => setState(() {}),
         ),
       ),
     );

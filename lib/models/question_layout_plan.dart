@@ -347,6 +347,15 @@ MatchingLayoutPlan calculateMatchingLayoutPlan({
   required TextMeasureCallback measureText,
 }) => _matching(data, width, constraints, fontSize, measureText);
 
+/// Table-only layout, so the editor sizes cells like the question renderer.
+TableLayoutPlan calculateTableLayout({
+  required ExamTableData table,
+  required double width,
+  required PageContentConstraints constraints,
+  required double fontSize,
+  required TextMeasureCallback measureText,
+}) => _table(table, width, constraints, fontSize, measureText);
+
 TableLayoutPlan _table(
   ExamTableData table,
   double width,
