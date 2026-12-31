@@ -824,9 +824,12 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
         canPop: true,
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            child: Column(
+          child: SafeArea(
+            top: true,
+            bottom: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -867,7 +870,8 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
                     child: const Text('رجوع'),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -883,11 +887,16 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: Padding(
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
           padding: EdgeInsets.only(
             bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: SingleChildScrollView(
+          child: SafeArea(
+            top: true,
+            bottom: true,
+            child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -965,6 +974,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
                   ],
                 ),
               ],
+            ),
             ),
           ),
         ),
