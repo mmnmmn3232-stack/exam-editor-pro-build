@@ -7,7 +7,6 @@ import 'package:professional_exam_editor/core/admission/document_core_admission.
 import 'package:professional_exam_editor/core/admission/engine_validation.dart';
 import 'package:professional_exam_editor/core/admission/value_objects.dart';
 import 'package:professional_exam_editor/core/history/command_history.dart';
-import 'package:professional_exam_editor/features/editor/document_save_queue.dart';
 import 'package:professional_exam_editor/features/editor/element_move_command.dart';
 import 'package:professional_exam_editor/features/editor/widgets/matching_editor_page.dart';
 import 'package:professional_exam_editor/features/editor/widgets/question_attachments_sheet.dart';
@@ -665,15 +664,18 @@ void main() {
           required nextContent,
           required operationId,
           required expectedBaseRevision,
-        }) => buildElementMoveCommand(
-          pageId: 'page-1',
+        }) {
+          expect(nextContent, 'نص جديد');
+          return buildElementMoveCommand(
+            pageId: 'page-1',
           elementId: 'shape-1',
           deltaX: 1,
           deltaY: 0,
           operationId: operationId,
           documentId: 'wrong-document',
-          expectedBaseRevision: expectedBaseRevision,
-        ),
+            expectedBaseRevision: expectedBaseRevision,
+          );
+        },
       );
 
       await tester.tap(find.byKey(const ValueKey('edit-base-text-button')));
