@@ -55,13 +55,27 @@ class _TableEditorPageState extends State<TableEditorPage> {
   late final bool _initialHasHeaderRow;
   late final String _initialTextDirection;
   late final List<List<String>> _initialCells;
+  late final List<List<int?>> _initialBackgrounds;
+  late final List<List<bool>> _initialBold;
+  late final List<List<bool>> _initialItalic;
 
   late int _columns;
   late int _rows;
   late bool _hasHeaderRow;
   late String _textDirection;
   late List<List<TextEditingController>> _controllers;
+  late List<List<int?>> _cellBackgrounds;
+  late List<List<bool>> _cellBold;
+  late List<List<bool>> _cellItalic;
+  int _selectedRow = 0;
+  int _selectedColumn = 0;
+  String _selectionScope = 'cell';
   bool _isDirty = false;
+
+  static const List<int> _backgroundPalette = [
+    0xFFFFF3CD, 0xFFDCEBFA, 0xFFDDF3E4,
+    0xFFFCE1E8, 0xFFE9E0F7, 0xFFE5E7EB,
+  ];
 
   TextDirection get _contentDirection =>
       _textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
@@ -86,7 +100,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
     }
     for (var r = 0; r < _rows; r++) {
       for (var c = 0; c < _columns; c++) {
-        if (_controllers[r][c].text != _initialCells[r][c]) {
+        if (_controllers[r][c].text != _initialCells[r][c] ||
+            _cellBackgrounds[r][c] != _initialBackgrounds[r][c] ||
+            _cellBold[r][c] != _initialBold[r][c] ||
+            _cellItalic[r][c] != _initialItalic[r][c]) {
           return true;
         }
       }
@@ -113,6 +130,18 @@ class _TableEditorPageState extends State<TableEditorPage> {
         for (var r = 0; r < initial.rows; r++)
           List<String>.from(initial.cells[r]),
       ];
+      _initialBackgrounds = [
+        for (var r = 0; r < initial.rows; r++)
+          List<int?>.from(initial.cellBackgrounds[r]),
+      ];
+      _initialBold = [
+        for (var r = 0; r < initial.rows; r++)
+          List<bool>.from(initial.cellBold[r]),
+      ];
+      _initialItalic = [
+        for (var r = 0; r < initial.rows; r++)
+          List<bool>.from(initial.cellItalic[r]),
+      ];
     } else {
       _initialColumns = 2;
       _initialRows = 2;
@@ -123,6 +152,18 @@ class _TableEditorPageState extends State<TableEditorPage> {
       _initialCells = [
         for (var r = 0; r < _initialRows; r++)
           List<String>.filled(_initialColumns, ''),
+      ];
+      _initialBackgrounds = [
+        for (var r = 0; r < _initialRows; r++)
+          List<int?>.filled(_initialColumns, null),
+      ];
+      _initialBold = [
+        for (var r = 0; r < _initialRows; r++)
+          List<bool>.filled(_initialColumns, false),
+      ];
+      _initialItalic = [
+        for (var r = 0; r < _initialRows; r++)
+          List<bool>.filled(_initialColumns, false),
       ];
     }
 
@@ -137,6 +178,11 @@ class _TableEditorPageState extends State<TableEditorPage> {
             _createCellController(_initialCells[r][c]),
         ],
     ];
+    _cellBackgrounds = [
+      for (final row in _initialBackgrounds) List<int?>.from(row),
+    ];
+    _cellBold = [for (final row in _initialBold) List<bool>.from(row)];
+    _cellItalic = [for (final row in _initialItalic) List<bool>.from(row)];
   }
 
   @override
@@ -152,6 +198,9 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _addRow() {
     setState(() {
       _controllers.add(List.generate(_columns, (_) => _createCellController()));
+      _cellBackgrounds.add(List<int?>.filled(_columns, null));
+      _cellBold.add(List<bool>.filled(_columns, false));
+      _cellItalic.add(List<bool>.filled(_columns, false));
       _rows++;
       _isDirty = _hasUnsavedChanges;
     });
@@ -161,6 +210,9 @@ class _TableEditorPageState extends State<TableEditorPage> {
     if (_rows <= _minRows) return;
     setState(() {
       final removed = _controllers.removeLast();
+      _cellBackgrounds.removeLast();
+      _cellBold.removeLast();
+      _cellItalic.removeLast();
       for (final controller in removed) {
         _disposeCellController(controller);
       }
@@ -172,8 +224,11 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _addColumn() {
     if (_columns >= _maxColumns) return;
     setState(() {
-      for (final row in _controllers) {
-        row.add(_createCellController());
+      for (var r = 0; r < _controllers.length; r++) {
+        _controllers[r].add(_createCellController());
+        _cellBackgrounds[r].add(null);
+        _cellBold[r].add(false);
+        _cellItalic[r].add(false);
       }
       _columns++;
       _isDirty = _hasUnsavedChanges;
@@ -183,11 +238,82 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _removeColumn() {
     if (_columns <= _minColumns) return;
     setState(() {
-      for (final row in _controllers) {
-        _disposeCellController(row.removeLast());
+      for (var r = 0; r < _controllers.length; r++) {
+        _disposeCellController(_controllers[r].removeLast());
+        _cellBackgrounds[r].removeLast();
+        _cellBold[r].removeLast();
+        _cellItalic[r].removeLast();
       }
       _columns--;
       _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  void _insertColumnAfterSelection() {
+    if (_columns >= _maxColumns) return;
+    final index = _selectedColumn + 1;
+    setState(() {
+      for (var r = 0; r < _rows; r++) {
+        _controllers[r].insert(index, _createCellController());
+        _cellBackgrounds[r].insert(index, null);
+        _cellBold[r].insert(index, false);
+        _cellItalic[r].insert(index, false);
+      }
+      _columns++;
+      _selectedColumn = index;
+      _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  void _removeSelectedColumn() {
+    if (_columns <= _minColumns) return;
+    final index = _selectedColumn.clamp(0, _columns - 1);
+    setState(() {
+      for (var r = 0; r < _rows; r++) {
+        _disposeCellController(_controllers[r].removeAt(index));
+        _cellBackgrounds[r].removeAt(index);
+        _cellBold[r].removeAt(index);
+        _cellItalic[r].removeAt(index);
+      }
+      _columns--;
+      _selectedColumn = index.clamp(0, _columns - 1);
+      _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  void _applyToSelection(void Function(int row, int column) apply) {
+    final rows = _selectionScope == 'row' || _selectionScope == 'table'
+        ? Iterable<int>.generate(_rows)
+        : [_selectedRow];
+    final columns = _selectionScope == 'column' || _selectionScope == 'table'
+        ? Iterable<int>.generate(_columns)
+        : [_selectedColumn];
+    setState(() {
+      for (final row in rows) {
+        for (final column in columns) {
+          apply(row, column);
+        }
+      }
+      _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  void _applyBackground(int? color) {
+    _applyToSelection((row, column) {
+      _cellBackgrounds[row][column] = color;
+    });
+  }
+
+  void _toggleTextStyle({required bool bold}) {
+    final current = bold
+        ? _cellBold[_selectedRow][_selectedColumn]
+        : _cellItalic[_selectedRow][_selectedColumn];
+    _applyToSelection((row, column) {
+      if (bold) {
+        _cellBold[row][column] = !current;
+      } else {
+        _cellItalic[row][column] = !current;
+      }
     });
   }
 
@@ -202,6 +328,9 @@ class _TableEditorPageState extends State<TableEditorPage> {
       hasHeaderRow: _hasHeaderRow,
       cells: cells,
       textDirection: _textDirection,
+      cellBackgrounds: _cellBackgrounds,
+      cellBold: _cellBold,
+      cellItalic: _cellItalic,
     );
     Navigator.of(context).pop(table);
   }
@@ -348,6 +477,102 @@ class _TableEditorPageState extends State<TableEditorPage> {
     );
   }
 
+  Widget _buildSelectionAndFormattingToolbar() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE1E6EF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('نطاق التحديد', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final option in const [
+                ('cell', 'خلية'), ('row', 'صف'),
+                ('column', 'عمود'), ('table', 'الجدول'),
+              ])
+                ChoiceChip(
+                  key: ValueKey('table-selection-${option.$1}'),
+                  label: Text(option.$2),
+                  selected: _selectionScope == option.$1,
+                  onSelected: (_) => setState(() => _selectionScope = option.$1),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text('الخلفية:'),
+              ChoiceChip(
+                key: const ValueKey('table-background-none'),
+                label: const Text('بلا'),
+                selected: _selectedBackground == null,
+                onSelected: (_) => _applyBackground(null),
+              ),
+              for (final color in _backgroundPalette)
+                ChoiceChip(
+                  key: ValueKey('table-background-$color'),
+                  label: const Text(' '),
+                  avatar: CircleAvatar(backgroundColor: Color(color), radius: 9),
+                  selected: _selectedBackground == color,
+                  onSelected: (_) => _applyBackground(color),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilterChip(
+                key: const ValueKey('table-format-bold'),
+                label: const Text('عريض'),
+                selected: _cellBold[_selectedRow][_selectedColumn],
+                onSelected: (_) => _toggleTextStyle(bold: true),
+              ),
+              FilterChip(
+                key: const ValueKey('table-format-italic'),
+                label: const Text('مائل'),
+                selected: _cellItalic[_selectedRow][_selectedColumn],
+                onSelected: (_) => _toggleTextStyle(bold: false),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('table-insert-column-after'),
+                onPressed: _columns < _maxColumns ? _insertColumnAfterSelection : null,
+                icon: const Icon(Icons.add),
+                label: const Text('إدراج عمود بعد المحدد'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('table-delete-selected-column'),
+                onPressed: _columns > _minColumns ? _removeSelectedColumn : null,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('حذف العمود المحدد'),
+              ),
+            ],
+          ),
+          Text(
+            'التحديد الحالي: صف ${_selectedRow + 1}، عمود ${_selectedColumn + 1}',
+            key: const ValueKey('table-selection-position'),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  int? get _selectedBackground =>
+      _cellBackgrounds[_selectedRow][_selectedColumn];
+
   Widget _buildTableBody() {
     final direction = _contentDirection;
     return Container(
@@ -391,13 +616,37 @@ class _TableEditorPageState extends State<TableEditorPage> {
                               maxLines: 4,
                               decoration: InputDecoration(
                                 isDense: true,
-                                filled: _hasHeaderRow && r == 0,
-                                fillColor: const Color(0xFFE2E8F0),
+                                filled: (_hasHeaderRow && r == 0) ||
+                                    _cellBackgrounds[r][c] != null,
+                                fillColor: _cellBackgrounds[r][c] == null
+                                    ? (_hasHeaderRow && r == 0
+                                        ? const Color(0xFFE2E8F0)
+                                        : null)
+                                    : Color(_cellBackgrounds[r][c]!),
                                 labelText: _hasHeaderRow && r == 0
                                     ? 'عنوان ${c + 1}'
                                     : '(${r + 1}, ${c + 1})',
-                                border: const OutlineInputBorder(),
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: _selectedRow == r && _selectedColumn == c
+                                        ? Theme.of(context).colorScheme.primary
+                                        : const Color(0xFF94A3B8),
+                                    width: _selectedRow == r && _selectedColumn == c ? 2 : 1,
+                                  ),
+                                ),
                               ),
+                              style: TextStyle(
+                                fontWeight: _cellBold[r][c]
+                                    ? FontWeight.w700
+                                    : FontWeight.normal,
+                                fontStyle: _cellItalic[r][c]
+                                    ? FontStyle.italic
+                                    : FontStyle.normal,
+                              ),
+                              onTap: () => setState(() {
+                                _selectedRow = r;
+                                _selectedColumn = c;
+                              }),
                             ),
                           ),
                         ),
@@ -422,7 +671,13 @@ class _TableEditorPageState extends State<TableEditorPage> {
       isDirty: _isDirty,
       saveConfirmMessage: 'هل تريد حفظ التعديلات على الجدول؟',
       onSave: _saveTable,
-      toolbar: _buildTableToolbar(context),
+      toolbar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildTableToolbar(context),
+          _buildSelectionAndFormattingToolbar(),
+        ],
+      ),
       body: _buildTableBody(),
     );
   }
