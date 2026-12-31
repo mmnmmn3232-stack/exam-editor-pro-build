@@ -458,7 +458,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -482,7 +481,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
             icon: const Icon(Icons.add, size: 17),
             label: const Text('إضافة عنصر', textAlign: TextAlign.center),
           ),
-        ),
       );
     }
     return MatchingTableCell(
@@ -543,7 +541,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
             ),
           ],
         ),
-      ),
     );
   }
 
