@@ -61,6 +61,7 @@ class NoonContentEditorShell extends StatefulWidget {
 
 class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
   bool _isDialogOpen = false;
+  bool _isSaving = false;
 
   Future<bool?> _showConfirmationDialog({
     required String title,
@@ -108,7 +109,7 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
   }
 
   Future<void> _handleCancel() async {
-    if (_isDialogOpen) return;
+    if (_isDialogOpen || _isSaving) return;
     if (!widget.isDirty) {
       _closeEditor();
       return;
@@ -135,7 +136,7 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
 
   Future<void> _handleSave() async {
     final onSave = widget.onSave;
-    if (onSave == null || _isDialogOpen) return;
+    if (onSave == null || _isDialogOpen || _isSaving) return;
 
     if (widget.confirmSave) {
       _isDialogOpen = true;
@@ -153,7 +154,28 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
       if (confirmed != true || !mounted) return;
     }
 
-    await onSave();
+    // Lock the editor before awaiting an asynchronous save. This prevents
+    // duplicate submissions and any close/back action until it completes.
+    setState(() => _isSaving = true);
+    try {
+      await onSave();
+    } catch (error, stackTrace) {
+      // Keep the editor mounted so the caller's data and dirty state remain
+      // available for retry. Report the failure through Flutter's error
+      // channel rather than allowing an unhandled async callback error.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'NoonContentEditorShell',
+          context: ErrorDescription('while saving editor content'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
@@ -165,7 +187,7 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: PopScope(
-        canPop: !widget.isDirty,
+        canPop: !widget.isDirty && !_isSaving,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
           _handleCancel();
@@ -177,7 +199,7 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
             leadingWidth: 56,
             leading: IconButton(
               tooltip: widget.closeTooltip,
-              onPressed: _handleCancel,
+              onPressed: _isSaving ? null : _handleCancel,
               icon: const Icon(Icons.close),
             ),
             title: Text(
@@ -187,7 +209,9 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
             actions: [
               IconButton(
                 tooltip: widget.saveTooltip,
-                onPressed: widget.onSave == null ? null : _handleSave,
+                onPressed: widget.onSave == null || _isSaving
+                    ? null
+                    : _handleSave,
                 icon: const Icon(Icons.check),
               ),
             ],
