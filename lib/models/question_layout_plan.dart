@@ -351,13 +351,14 @@ TableLayoutPlan _table(
   final heights = <double>[];
   for (var row = 0; row < table.rows; row++) {
     var maxHeight = 0.0;
-    for (final cell in table.cells[row]) {
+    for (var column = 0; column < table.columns; column++) {
       final measured = measure(
-        cell,
+        table.cells[row][column],
         cellWidth,
         fontSize,
-        isBold: table.hasHeaderRow && row == 0,
-        isItalic: false,
+        isBold: table.cellBold[row][column] ||
+            (table.hasHeaderRow && row == 0),
+        isItalic: table.cellItalic[row][column],
       );
       if (measured.height > maxHeight) maxHeight = measured.height;
     }
