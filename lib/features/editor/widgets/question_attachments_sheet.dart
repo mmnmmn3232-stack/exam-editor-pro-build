@@ -831,46 +831,46 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.lock_outline, color: Color(0xFFD97706)),
-                    SizedBox(width: 8),
-                    Text(
-                      'محتوى محفوظ بصيغته الخام',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                    const Row(
+                      children: [
+                        Icon(Icons.lock_outline, color: Color(0xFFD97706)),
+                        SizedBox(width: 8),
+                        Text(
+                          'محتوى محفوظ بصيغته الخام',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      key: const ValueKey('opaque-sheet-warning'),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF7ED),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFD97706)),
+                      ),
+                      child: const Text(
+                        'هذا السؤال محفوظ بصيغة خام غير معروفة أو غير مكتملة. '
+                        'للحفاظ على البيانات دون تلف، لا يمكن تعديله أو حذفه أو إعادة ترتيبه.',
+                        style: TextStyle(color: Color(0xFF92400E)),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton(
+                        key: const ValueKey('attachments-back-button'),
+                        onPressed: _handleBack,
+                        child: const Text('رجوع'),
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  key: const ValueKey('opaque-sheet-warning'),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFD97706)),
-                  ),
-                  child: const Text(
-                    'هذا السؤال محفوظ بصيغة خام غير معروفة أو غير مكتملة. '
-                    'للحفاظ على البيانات دون تلف، لا يمكن تعديله أو حذفه أو إعادة ترتيبه.',
-                    style: TextStyle(color: Color(0xFF92400E)),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FilledButton(
-                    key: const ValueKey('attachments-back-button'),
-                    onPressed: _handleBack,
-                    child: const Text('رجوع'),
-                  ),
-                ),
-              ],
               ),
             ),
           ),
