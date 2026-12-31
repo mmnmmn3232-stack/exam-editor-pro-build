@@ -2,6 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/matching_question_data.dart';
+import '../../../models/question_layout_plan.dart';
+import 'question_content_view.dart';
 import 'noon_content_editor_shell.dart';
 import 'matching_table_surface.dart';
 import 'matching_table_cell.dart';
@@ -362,10 +364,13 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     required ValueChanged<MatchingCellSpacing> onHeaderSpacingChanged,
     required int? headerColor,
     required ValueChanged<int?> onHeaderColorChanged,
+    required double plannedHeight,
   }) {
     final suffix = columnA ? 'a' : 'b';
     return MatchingTableCell(
       spacing: headerSpacing,
+      minHeight: (plannedHeight - headerSpacing.top - headerSpacing.bottom - 0.9)
+          .clamp(0.0, double.infinity),
       contentPadding: const EdgeInsets.all(4),
       backgroundColor: headerColor == null
           ? const Color(0xFFE2E8F0)
@@ -468,11 +473,12 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     required bool columnA,
     required int index,
     required MatchingNumbering numbering,
+    required double plannedHeight,
   }) {
     final suffix = columnA ? 'a' : 'b';
     if (index >= items.length) {
       return MatchingTableCell(
-        minHeight: 58,
+        minHeight: plannedHeight,
         contentPadding: const EdgeInsets.all(4),
         backgroundColor: const Color(0xFFF8FAFC),
         alignment: Alignment.center,
@@ -486,6 +492,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     }
     return MatchingTableCell(
       spacing: cellSpacing[index],
+      minHeight: (plannedHeight - cellSpacing[index].top - cellSpacing[index].bottom - 0.9)
+          .clamp(0.0, double.infinity),
       contentPadding: const EdgeInsets.all(4),
       child: Row(
           children: [
@@ -553,15 +561,45 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final borderWidth = 0.9;
-        final cellWidth = (width - borderWidth * 3) / 2;
-        return SizedBox(
+        final layoutConstraints = questionContentConstraintsForWidth(
+          contentWidth: width,
+          fullPageUsableHeight: 10000,
+        );
+        final layoutData = MatchingQuestionData(
+          headerA: _headerA.text.isEmpty ? ' ' : _headerA.text,
+          headerB: _headerB.text.isEmpty ? ' ' : _headerB.text,
+          itemsA: _itemsA.map((x) => x.text.isEmpty ? ' ' : x.text).toList(),
+          itemsB: _itemsB.map((x) => x.text.isEmpty ? ' ' : x.text).toList(),
+          numberingA: _numberingA,
+          numberingB: _numberingB,
+          headerColorA: _headerColorA,
+          headerColorB: _headerColorB,
+          headerSpacingA: _headerSpacingA,
+          headerSpacingB: _headerSpacingB,
+          cellSpacingA: _cellSpacingA,
+          cellSpacingB: _cellSpacingB,
+          paragraphsBelow: _paragraphsBelow
+              .map((x) => x.text.isEmpty ? ' ' : x.text)
+              .toList(),
+        );
+        final matchingPlan = calculateMatchingLayoutPlan(
+          data: layoutData,
           width: width,
+          constraints: layoutConstraints,
+          fontSize: 15,
+          measureText: buildQuestionTextMeasureCallback(
+            textDirection: _contentDirection,
+            textAlign: TextAlign.start,
+          ),
+        );
+        final cellPadding = layoutConstraints.cellPadding;
+        return SizedBox(
+          width: matchingPlan.totalWidth,
           child: MatchingTableSurface(
             textDirection: _contentDirection,
             columnWidths: {
-              0: FixedColumnWidth(cellWidth),
-              1: FixedColumnWidth(cellWidth),
+              0: FixedColumnWidth(matchingPlan.colAWidth + cellPadding * 2),
+              1: FixedColumnWidth(matchingPlan.colBWidth + cellPadding * 2),
             },
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             border: TableBorder.all(
@@ -586,6 +624,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                     _isDirty = _hasUnsavedChanges;
                   }),
                   headerColor: _headerColorA,
+                  plannedHeight: matchingPlan.headerHeight,
                   onHeaderColorChanged: (v) => setState(() {
                     _headerColorA = v;
                     _isDirty = _hasUnsavedChanges;
@@ -605,6 +644,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                     _isDirty = _hasUnsavedChanges;
                   }),
                   headerColor: _headerColorB,
+                  plannedHeight: matchingPlan.headerHeight,
                   onHeaderColorChanged: (v) => setState(() {
                     _headerColorB = v;
                     _isDirty = _hasUnsavedChanges;
@@ -621,6 +661,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                     columnA: true,
                     index: i,
                     numbering: _numberingA,
+                    plannedHeight: matchingPlan.rowHeights[i],
                   ),
                   _matchingItemCell(
                     items: _itemsB,
@@ -628,6 +669,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                     columnA: false,
                     index: i,
                     numbering: _numberingB,
+                    plannedHeight: matchingPlan.rowHeights[i],
                   ),
                 ],
               ),
