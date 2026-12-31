@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../models/matching_question_data.dart';
 import 'noon_content_editor_shell.dart';
 import 'matching_table_surface.dart';
+import 'matching_table_cell.dart';
 
 /// Opens the dedicated full-screen matching question editor backed by
 /// [NoonContentEditorShell].
@@ -363,7 +364,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     required ValueChanged<int?> onHeaderColorChanged,
   }) {
     final suffix = columnA ? 'a' : 'b';
-    return Container(
+    return MatchingTableCell(spacing: headerSpacing, minHeight: 58, child: Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: headerColor == null ? const Color(0xFFE2E8F0) : Color(headerColor),
@@ -451,8 +452,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
           ),
         ],
       ),
-    );
-  }
+    ));  }
 
   Widget _matchingItemCell({
     required List<TextEditingController> items,
@@ -463,7 +463,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   }) {
     final suffix = columnA ? 'a' : 'b';
     if (index >= items.length) {
-      return Container(
+      return MatchingTableCell(minHeight: 58, child: Container(
         constraints: const BoxConstraints(minHeight: 58),
         alignment: Alignment.center,
         padding: const EdgeInsets.all(4),
@@ -476,6 +476,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         ),
       );
     }
+    return MatchingTableCell(spacing: cellSpacing[index], minHeight: 58, child: Container(    ));    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
       constraints: const BoxConstraints(minHeight: 58),
@@ -529,8 +530,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
           ),
         ],
       ),
-    );
-  }
+    ));  }
 
   Widget _buildMatchingTable() {
     final rowCount = _itemsA.length > _itemsB.length
