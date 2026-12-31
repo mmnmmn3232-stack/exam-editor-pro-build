@@ -5,12 +5,12 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 void main() {
   group('isFreelyEditableElementType', () {
     test('allows independent visual objects and drawings', () {
-      for (final type in ['image', 'table', 'matrix', 'geometry']) {
+      for (final type in ['image', 'matrix', 'geometry', 'math', 'chemistry']) {
         expect(isFreelyEditableElementType(type), isTrue, reason: type);
       }
     });
     test('rejects text, questions, template text and unknown kinds', () {
-      for (final type in ['text', 'header', 'question', 'math', 'chemistry', 'pdf_background', 'unknown']) {
+      for (final type in ['text', 'header', 'question', 'math', 'chemistry', 'pdf_background', 'table', 'unknown']) {
         expect(isFreelyEditableElementType(type), isFalse, reason: type);
       }
     });
