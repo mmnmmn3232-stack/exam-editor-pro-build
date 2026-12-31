@@ -341,7 +341,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           width: original.width, height: original.height,
           bounds: bodyBounds,
         );
-        if (overlapsAnyElement(page: _page, candidate: bounded, ignoredElementId: original.id)) {
+        if (bounded.x == original.x && bounded.y == original.y) {
+          _cancelInteractionPreview();
+        } else if (overlapsAnyElement(page: _page, candidate: bounded, ignoredElementId: original.id)) {
           _cancelInteractionPreview();
         } else {
           final command = buildElementMoveCommand(
