@@ -370,7 +370,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return MatchingTableCell(
       spacing: headerSpacing,
       minHeight: (plannedHeight - headerSpacing.top - headerSpacing.bottom - 0.9)
-          .clamp(0.0, double.infinity),
+          .clamp(0.0, double.infinity).toDouble(),
       contentPadding: const EdgeInsets.all(4),
       backgroundColor: headerColor == null
           ? const Color(0xFFE2E8F0)
@@ -493,7 +493,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return MatchingTableCell(
       spacing: cellSpacing[index],
       minHeight: (plannedHeight - cellSpacing[index].top - cellSpacing[index].bottom - 0.9)
-          .clamp(0.0, double.infinity),
+          .clamp(0.0, double.infinity).toDouble(),
       contentPadding: const EdgeInsets.all(4),
       child: Row(
           children: [
