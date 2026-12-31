@@ -240,7 +240,7 @@ class _MatchingEditorDialogState extends State<_MatchingEditorDialog> {
           FilledButton(
             key: const ValueKey('matching-save-button'),
             onPressed: _save,
-            child: const Text('حفظ سؤال صل'),
+            child: const Text('متابعة'),
           ),
         ],
       ),
