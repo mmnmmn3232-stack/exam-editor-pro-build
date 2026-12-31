@@ -1,0 +1,445 @@
+// ignore: deprecated_member_use
+import 'package:material_ui/material_ui.dart';
+
+import '../../../models/matching_question_data.dart';
+import 'noon_content_editor_shell.dart';
+
+/// Opens the dedicated full-screen matching question editor backed by
+/// [NoonContentEditorShell].
+Future<MatchingQuestionData?> openMatchingEditorPage(
+  BuildContext context, {
+  MatchingQuestionData? initial,
+  bool isEnglish = false,
+  String? title,
+}) {
+  return Navigator.of(context).push<MatchingQuestionData>(
+    MaterialPageRoute(
+      builder: (_) => MatchingEditorPage(
+        initial: initial,
+        isEnglish: isEnglish,
+        title: title,
+      ),
+    ),
+  );
+}
+
+/// Dedicated editor for [MatchingQuestionData] attachments.
+///
+/// Keeps shell chrome (app bar, error banner, summary toolbar, and confirmation
+/// dialogs) in RTL while applying document language direction strictly to the
+/// editable column content.
+class MatchingEditorPage extends StatefulWidget {
+  const MatchingEditorPage({
+    super.key,
+    this.initial,
+    this.isEnglish = false,
+    this.title,
+  });
+
+  final MatchingQuestionData? initial;
+  final bool isEnglish;
+  final String? title;
+
+  @override
+  State<MatchingEditorPage> createState() => _MatchingEditorPageState();
+}
+
+class _MatchingEditorPageState extends State<MatchingEditorPage> {
+  static const String _validationMessage =
+      'أكمل عناوين العمودين وجميع العناصر قبل الحفظ. لا يُسمح بترك عنصر فارغ.';
+
+  late final String _initialHeaderA;
+  late final String _initialHeaderB;
+  late final List<String> _initialItemsA;
+  late final List<String> _initialItemsB;
+  late final MatchingNumbering _initialNumberingA;
+  late final MatchingNumbering _initialNumberingB;
+
+  late final TextEditingController _headerA;
+  late final TextEditingController _headerB;
+  late final List<TextEditingController> _itemsA;
+  late final List<TextEditingController> _itemsB;
+  late MatchingNumbering _numberingA;
+  late MatchingNumbering _numberingB;
+  String? _error;
+  bool _isDirty = false;
+
+  TextDirection get _contentDirection =>
+      widget.isEnglish ? TextDirection.ltr : TextDirection.rtl;
+
+  bool get _isValid {
+    if (_headerA.text.trim().isEmpty || _headerB.text.trim().isEmpty) {
+      return false;
+    }
+    if (_itemsA.isEmpty || _itemsB.isEmpty) {
+      return false;
+    }
+    return !_itemsA.any((c) => c.text.trim().isEmpty) &&
+        !_itemsB.any((c) => c.text.trim().isEmpty);
+  }
+
+  bool get _hasUnsavedChanges {
+    if (_headerA.text != _initialHeaderA ||
+        _headerB.text != _initialHeaderB ||
+        _numberingA != _initialNumberingA ||
+        _numberingB != _initialNumberingB ||
+        _itemsA.length != _initialItemsA.length ||
+        _itemsB.length != _initialItemsB.length) {
+      return true;
+    }
+    for (var i = 0; i < _itemsA.length; i++) {
+      if (_itemsA[i].text != _initialItemsA[i]) return true;
+    }
+    for (var i = 0; i < _itemsB.length; i++) {
+      if (_itemsB[i].text != _initialItemsB[i]) return true;
+    }
+    return false;
+  }
+
+  TextEditingController _createController(String text) {
+    final controller = TextEditingController(text: text);
+    controller.addListener(_onFieldChanged);
+    return controller;
+  }
+
+  void _disposeController(TextEditingController controller) {
+    controller.removeListener(_onFieldChanged);
+    controller.dispose();
+  }
+
+  void _onFieldChanged() {
+    if (!mounted) return;
+    final nextDirty = _hasUnsavedChanges;
+    final nextValid = _isValid;
+    final shouldClearError = _error != null && nextValid;
+    final dirtyChanged = nextDirty != _isDirty;
+    if (!dirtyChanged && !shouldClearError && nextValid == _lastValid) {
+      return;
+    }
+    _lastValid = nextValid;
+    setState(() {
+      _isDirty = nextDirty;
+      if (shouldClearError) _error = null;
+    });
+  }
+
+  late bool _lastValid;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    _initialHeaderA =
+        initial?.headerA ?? (widget.isEnglish ? 'Column A' : 'العمود أ');
+    _initialHeaderB =
+        initial?.headerB ?? (widget.isEnglish ? 'Column B' : 'العمود ب');
+    _initialItemsA = List<String>.from(initial?.itemsA ?? const ['']);
+    _initialItemsB = List<String>.from(initial?.itemsB ?? const ['']);
+    _initialNumberingA = initial?.numberingA ?? MatchingNumbering.digit;
+    _initialNumberingB = initial?.numberingB ?? MatchingNumbering.arabicLetter;
+
+    _headerA = _createController(_initialHeaderA);
+    _headerB = _createController(_initialHeaderB);
+    _itemsA = _initialItemsA.map(_createController).toList();
+    _itemsB = _initialItemsB.map(_createController).toList();
+    _numberingA = _initialNumberingA;
+    _numberingB = _initialNumberingB;
+    _lastValid = _isValid;
+  }
+
+  @override
+  void dispose() {
+    _disposeController(_headerA);
+    _disposeController(_headerB);
+    for (final controller in [..._itemsA, ..._itemsB]) {
+      _disposeController(controller);
+    }
+    super.dispose();
+  }
+
+  void _addItem(List<TextEditingController> items) {
+    setState(() {
+      items.add(_createController(''));
+      _error = null;
+      _isDirty = _hasUnsavedChanges;
+      _lastValid = _isValid;
+    });
+  }
+
+  void _removeItem(List<TextEditingController> items, int index) {
+    setState(() {
+      _disposeController(items.removeAt(index));
+      _error = null;
+      _isDirty = _hasUnsavedChanges;
+      _lastValid = _isValid;
+    });
+  }
+
+  void _saveMatching() {
+    final a = _itemsA.map((c) => c.text.trim()).toList(growable: false);
+    final b = _itemsB.map((c) => c.text.trim()).toList(growable: false);
+    if (_headerA.text.trim().isEmpty ||
+        _headerB.text.trim().isEmpty ||
+        a.isEmpty ||
+        b.isEmpty ||
+        a.any((x) => x.isEmpty) ||
+        b.any((x) => x.isEmpty)) {
+      setState(() => _error = _validationMessage);
+      return;
+    }
+    Navigator.of(context).pop(
+      MatchingQuestionData(
+        headerA: _headerA.text.trim(),
+        headerB: _headerB.text.trim(),
+        itemsA: a,
+        itemsB: b,
+        numberingA: _numberingA,
+        numberingB: _numberingB,
+      ),
+    );
+  }
+
+  String _numberingLabel(MatchingNumbering value) => switch (value) {
+    MatchingNumbering.digit => '1، 2، 3',
+    MatchingNumbering.arabicLetter => 'أ، ب، ج',
+    MatchingNumbering.latinLetter => 'a، b، c',
+  };
+
+  String _liveLabel(int index, bool columnA, MatchingNumbering numbering) {
+    final data = MatchingQuestionData(
+      headerA: 'A',
+      headerB: 'B',
+      itemsA: List.filled(index + 1, 'x'),
+      itemsB: List.filled(index + 1, 'x'),
+      numberingA: columnA ? numbering : MatchingNumbering.digit,
+      numberingB: columnA ? MatchingNumbering.digit : numbering,
+    );
+    return data.labelForIndex(index, columnA: columnA);
+  }
+
+  Widget _buildMatchingToolbar() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE1E6EF)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _summaryActionChip(
+            label: 'العمود أ: ${_itemsA.length}',
+            tooltip: 'إضافة عنصر إلى العمود أ',
+            buttonKey: const ValueKey('matching-page-quick-add-a'),
+            onAdd: () => _addItem(_itemsA),
+          ),
+          _summaryActionChip(
+            label: 'العمود ب: ${_itemsB.length}',
+            tooltip: 'إضافة عنصر إلى العمود ب',
+            buttonKey: const ValueKey('matching-page-quick-add-b'),
+            onAdd: () => _addItem(_itemsB),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryActionChip({
+    required String label,
+    required String tooltip,
+    required Key buttonKey,
+    required VoidCallback onAdd,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFCBD5E1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            key: buttonKey,
+            tooltip: tooltip,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+            onPressed: onAdd,
+            icon: const Icon(Icons.add, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _columnEditor({
+    required String title,
+    required TextEditingController header,
+    required List<TextEditingController> items,
+    required bool columnA,
+    required MatchingNumbering numbering,
+    required ValueChanged<MatchingNumbering> onNumberingChanged,
+  }) {
+    final suffix = columnA ? 'a' : 'b';
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD9E1EC)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x120D1B2A),
+            blurRadius: 18,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: ValueKey('matching-page-header-$suffix'),
+            controller: header,
+            textDirection: _contentDirection,
+            decoration: const InputDecoration(
+              labelText: 'عنوان العمود',
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<MatchingNumbering>(
+            key: ValueKey('matching-page-numbering-$suffix'),
+            initialValue: numbering,
+            decoration: const InputDecoration(
+              labelText: 'نمط الترقيم',
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+            items: MatchingNumbering.values
+                .map(
+                  (v) => DropdownMenuItem(
+                    value: v,
+                    child: Text(_numberingLabel(v)),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value != null) onNumberingChanged(value);
+            },
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 36,
+                    child: Text(
+                      _liveLabel(i, columnA, numbering),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      key: ValueKey('matching-page-item-$suffix-$i'),
+                      controller: items[i],
+                      textDirection: _contentDirection,
+                      decoration: InputDecoration(
+                        labelText: 'العنصر ${i + 1}',
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('matching-page-remove-$suffix-$i'),
+                    tooltip: 'حذف العنصر',
+                    onPressed: () => _removeItem(items, i),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                ],
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: ValueKey('matching-page-add-$suffix'),
+              onPressed: () => _addItem(items),
+              icon: const Icon(Icons.add),
+              label: const Text('إضافة عنصر'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pageTitle =
+        widget.title ??
+        (widget.initial == null ? 'إضافة سؤال صل' : 'تحرير سؤال صل');
+    return NoonContentEditorShell(
+      title: pageTitle,
+      contentDirection: _contentDirection,
+      isDirty: _isDirty,
+      errorText: _error,
+      confirmSave: _isValid,
+      saveConfirmMessage: 'هل تريد حفظ التعديلات على سؤال صل؟',
+      onSave: _saveMatching,
+      toolbar: _buildMatchingToolbar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _columnEditor(
+              title: widget.isEnglish ? 'Column A' : 'العمود الأول (أ)',
+              header: _headerA,
+              items: _itemsA,
+              columnA: true,
+              numbering: _numberingA,
+              onNumberingChanged: (v) => setState(() {
+                _numberingA = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+            ),
+            const SizedBox(height: 12),
+            _columnEditor(
+              title: widget.isEnglish ? 'Column B' : 'العمود الثاني (ب)',
+              header: _headerB,
+              items: _itemsB,
+              columnA: false,
+              numbering: _numberingB,
+              onNumberingChanged: (v) => setState(() {
+                _numberingB = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

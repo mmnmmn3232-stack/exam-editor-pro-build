@@ -1,0 +1,238 @@
+// ignore: deprecated_member_use
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/app/app_theme.dart';
+import 'package:professional_exam_editor/features/editor/widgets/matching_editor_page.dart';
+import 'package:professional_exam_editor/features/editor/widgets/noon_content_editor_shell.dart';
+import 'package:professional_exam_editor/models/matching_question_data.dart';
+
+void main() {
+  testWidgets(
+    'uses NoonContentEditorShell, edits headers/numbering/rows, and confirms save',
+    (tester) async {
+      MatchingQuestionData? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    result = await openMatchingEditorPage(context);
+                  },
+                  child: const Text('فتح'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('فتح'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoonContentEditorShell), findsOneWidget);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
+      expect(scaffold.backgroundColor, const Color(0xFFF4F6FA));
+      expect(find.text('إضافة سؤال صل'), findsOneWidget);
+
+      // No question-editor or table-editor controls leak in.
+      expect(find.byTooltip('عريض'), findsNothing);
+      expect(find.byKey(const ValueKey('table-page-add-column')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('table-page-header-row-switch')),
+        findsNothing,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-header-a')),
+        'المفاهيم',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-header-b')),
+        'التعريفات',
+      );
+      await tester.tap(find.byKey(const ValueKey('matching-page-numbering-a')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('a، b، c').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-a-0')),
+        'الأول',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-b-0')),
+        'واحد',
+      );
+
+      // Use quick-add toolbar button for Column A, then remove added row.
+      await tester.tap(find.byKey(const ValueKey('matching-page-quick-add-a')));
+      await tester.pumpAndSettle();
+      expect(find.text('العمود أ: 2'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('matching-page-item-a-1')),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-a-1')),
+        'الثاني',
+      );
+      await tester.tap(find.byKey(const ValueKey('matching-page-remove-a-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('العمود أ: 1'), findsOneWidget);
+
+      // Save triggers shell confirmation dialog.
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pumpAndSettle();
+      expect(find.text('تأكيد الحفظ'), findsOneWidget);
+      expect(find.text('هل تريد حفظ التعديلات على سؤال صل؟'), findsOneWidget);
+      await tester.tap(find.text('رجوع'));
+      await tester.pumpAndSettle();
+      expect(result, isNull);
+
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+
+      expect(result, isNotNull);
+      expect(result!.headerA, 'المفاهيم');
+      expect(result!.headerB, 'التعريفات');
+      expect(result!.itemsA, ['الأول']);
+      expect(result!.itemsB, ['واحد']);
+      expect(result!.numberingA, MatchingNumbering.latinLetter);
+      expect(result!.numberingB, MatchingNumbering.arabicLetter);
+    },
+  );
+
+  testWidgets(
+    'shows validation error in shell banner without save dialog and keeps chrome RTL in English mode',
+    (tester) async {
+      MatchingQuestionData? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    result = await openMatchingEditorPage(
+                      context,
+                      isEnglish: true,
+                    );
+                  },
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // Chrome remains RTL while body content is LTR.
+      expect(
+        Directionality.of(tester.element(find.text('إضافة سؤال صل'))),
+        TextDirection.rtl,
+      );
+      expect(
+        Directionality.of(tester.element(find.text('العمود أ: 1'))),
+        TextDirection.rtl,
+      );
+      final headerA = find.byKey(const ValueKey('matching-page-header-a'));
+      expect(Directionality.of(tester.element(headerA)), TextDirection.ltr);
+      expect(
+        tester.widget<TextField>(headerA).textDirection,
+        TextDirection.ltr,
+      );
+
+      // Saving blank matching question displays shell error banner directly.
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pumpAndSettle();
+      expect(find.text('تأكيد الحفظ'), findsNothing);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.byIcon(Icons.error_outline))),
+        TextDirection.rtl,
+      );
+      expect(result, isNull);
+
+      // Filling required fields clears error banner and allows confirmed save.
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-a-0')),
+        'alpha',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('matching-page-item-b-0')),
+        'beta',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.error_outline), findsNothing);
+
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pumpAndSettle();
+      expect(find.text('تأكيد الحفظ'), findsOneWidget);
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+
+      expect(result, isNotNull);
+      expect(result!.headerA, 'Column A');
+      expect(result!.headerB, 'Column B');
+      expect(result!.itemsA, ['alpha']);
+      expect(result!.itemsB, ['beta']);
+    },
+  );
+
+  testWidgets('tracks real dirty state and blocks dirty PopScope back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => openMatchingEditorPage(context),
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Clean close exits directly without confirmation dialog.
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الإلغاء'), findsNothing);
+    expect(find.text('فتح'), findsOneWidget);
+
+    // Dirty edit blocks system back via PopScope.
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('matching-page-item-a-0')),
+      'عنصر',
+    );
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الإلغاء'), findsOneWidget);
+    await tester.tap(find.text('متابعة التحرير'));
+    await tester.pumpAndSettle();
+    expect(find.text('إضافة سؤال صل'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إلغاء التعديلات'));
+    await tester.pumpAndSettle();
+    expect(find.text('فتح'), findsOneWidget);
+  });
+}
