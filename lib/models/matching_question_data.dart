@@ -246,7 +246,19 @@ class MatchingQuestionData {
     List<MatchingCellSpacing>? cellSpacingA,
     List<MatchingCellSpacing>? cellSpacingB,
     List<String>? paragraphsBelow,
-  }) => MatchingQuestionData(
+  }) {
+    List<MatchingCellSpacing> resized(
+      List<MatchingCellSpacing> source,
+      int count,
+    ) => List.generate(
+          count,
+          (index) => index < source.length
+              ? source[index]
+              : const MatchingCellSpacing(),
+        );
+    final nextItemsA = itemsA ?? this.itemsA;
+    final nextItemsB = itemsB ?? this.itemsB;
+    return MatchingQuestionData(
         version: version,
         headerA: headerA ?? this.headerA,
         headerB: headerB ?? this.headerB,
@@ -258,8 +270,9 @@ class MatchingQuestionData {
         headerColorB: clearHeaderColorB ? null : (headerColorB ?? this.headerColorB),
         headerSpacingA: headerSpacingA ?? this.headerSpacingA,
         headerSpacingB: headerSpacingB ?? this.headerSpacingB,
-        cellSpacingA: cellSpacingA ?? this.cellSpacingA,
-        cellSpacingB: cellSpacingB ?? this.cellSpacingB,
+        cellSpacingA: cellSpacingA ?? resized(this.cellSpacingA, nextItemsA.length),
+        cellSpacingB: cellSpacingB ?? resized(this.cellSpacingB, nextItemsB.length),
         paragraphsBelow: paragraphsBelow ?? this.paragraphsBelow,
       );
+  }
 }
