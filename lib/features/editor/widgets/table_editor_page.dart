@@ -282,10 +282,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
   }
 
   void _applyToSelection(void Function(int row, int column) apply) {
-    final rows = _selectionScope == 'row' || _selectionScope == 'table'
+    final rows = _selectionScope == 'column' || _selectionScope == 'table'
         ? Iterable<int>.generate(_rows)
         : [_selectedRow];
-    final columns = _selectionScope == 'column' || _selectionScope == 'table'
+    final columns = _selectionScope == 'row' || _selectionScope == 'table'
         ? Iterable<int>.generate(_columns)
         : [_selectedColumn];
     setState(() {
