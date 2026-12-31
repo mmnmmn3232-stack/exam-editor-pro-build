@@ -228,4 +228,99 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('فتح'), findsOneWidget);
   });
+
+  testWidgets('supports scoped backgrounds, text formatting and selected-column edits', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: true,
+      cells: const [
+        ['A', 'B'],
+        ['1', '2'],
+      ],
+    );
+    await tester.view.setPhysicalSize(const Size(1200, 2400));
+    await tester.view.setDevicePixelRatio(1);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    final cell = find.byKey(const ValueKey('table-page-cell-0-0'));
+    await tester.tap(cell);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-selection-row')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-background-4294901965')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-format-bold')));
+    await tester.pump();
+
+    final insert = find.byKey(const ValueKey('table-insert-column-after'));
+    await tester.ensureVisible(insert);
+    await tester.tap(insert);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsOneWidget);
+
+    final delete = find.byKey(const ValueKey('table-delete-selected-column'));
+    await tester.ensureVisible(delete);
+    await tester.tap(delete);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsNothing);
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.columns, 2);
+    expect(saved!.cellBackgrounds[0][0], 0xFFFFF3CD);
+    expect(saved!.cellBackgrounds[0][1], 0xFFFFF3CD);
+    expect(saved!.cellBold[0][0], isTrue);
+    expect(saved!.cells, [
+      ['A', 'B'],
+      ['1', '2'],
+    ]);
+    await tester.view.resetPhysicalSize();
+    await tester.view.resetDevicePixelRatio();
+  });
+
+  test('decodes legacy table payloads without formatting fields', () {
+    final decoded = ExamTableData.tryDecode(
+      '{"version":1,"columns":2,"rows":1,"has_header_row":true,'
+      '"cells":[["A","B"]],"text_direction":"rtl"}',
+    );
+    expect(decoded, isNotNull);
+    expect(decoded!.cellBackgrounds, [
+      [null, null],
+    ]);
+    expect(decoded.cellBold, [
+      [false, false],
+    ]);
+    expect(decoded.cellItalic, [
+      [false, false],
+    ]);
+  });
 }
