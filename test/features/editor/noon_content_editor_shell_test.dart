@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
@@ -268,6 +270,107 @@ void main() {
       },
     );
   });
+
+
+    testWidgets('locks save and close actions until async save completes', (
+      tester,
+    ) async {
+      final saveCompleter = Completer<void>();
+      var saveCount = 0;
+
+      await pumpRoutedShell(
+        tester,
+        shell: NoonContentEditorShell(
+          title: 'محرر أثناء الحفظ',
+          isDirty: true,
+          confirmSave: false,
+          onSave: () {
+            saveCount++;
+            return saveCompleter.future;
+          },
+          body: const Text('المحتوى غير المحفوظ'),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pump();
+      expect(saveCount, 1);
+
+      final saveButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.check),
+          matching: find.byType(IconButton),
+        ),
+      );
+      final closeButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.close),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNull);
+      expect(closeButton.onPressed, isNull);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('محرر أثناء الحفظ'), findsOneWidget);
+      expect(find.text('تأكيد الإلغاء'), findsNothing);
+
+      await tester.tap(find.byTooltip('حفظ'), warnIfMissed: false);
+      expect(saveCount, 1);
+
+      saveCompleter.complete();
+      await tester.pumpAndSettle();
+
+      final reenabledSaveButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.check),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(reenabledSaveButton.onPressed, isNotNull);
+      expect(find.text('المحتوى غير المحفوظ'), findsOneWidget);
+    });
+
+    testWidgets('keeps editor open and reports async save failures', (
+      tester,
+    ) async {
+      final previousErrorHandler = FlutterError.onError;
+      final reportedErrors = <FlutterErrorDetails>[];
+      FlutterError.onError = reportedErrors.add;
+      addTearDown(() => FlutterError.onError = previousErrorHandler);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NoonContentEditorShell(
+            title: 'محرر فشل الحفظ',
+            confirmSave: false,
+            onSave: () async {
+              throw StateError('save failed');
+            },
+            body: const Text('تبقى التعديلات'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('حفظ'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('محرر فشل الحفظ'), findsOneWidget);
+      expect(find.text('تبقى التعديلات'), findsOneWidget);
+      expect(reportedErrors, hasLength(1));
+      expect(reportedErrors.single.exception, isA<StateError>());
+      expect(
+        tester.widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(Icons.check),
+            matching: find.byType(IconButton),
+          ),
+        ).onPressed,
+        isNotNull,
+      );
+    });
 
   group('_QuestionEditorPage via NoonContentEditorShell', () {
     testWidgets('renders inside shell, tracks dirty state, and saves edits', (
