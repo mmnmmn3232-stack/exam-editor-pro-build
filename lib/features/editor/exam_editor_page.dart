@@ -724,6 +724,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     });
           await WidgetsBinding.instance.endOfFrame;
         }
+        // Capture only after the selected page and all structured attachments
+        // have completed their frame; this prevents stale/partial PDF pages.
+        await WidgetsBinding.instance.endOfFrame;
         final object = _paperKey.currentContext?.findRenderObject();
         if (object is! RenderRepaintBoundary) throw StateError('تعذر تجهيز صفحة الامتحان');
         // Export at approximately 300 DPI regardless of the on-screen preview scale.
@@ -1204,14 +1207,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           return switch (result) {
             QuestionLayoutSuccess(:final plan) =>
               plan.totalHeight + QuestionLayout.verticalPadding,
-            QuestionLayoutFailure() => QuestionLayout.measureHeight(
-                payload.text,
-                fontSize,
+            QuestionLayoutFailure(:final status) => QuestionLayout.measureHeight(
+                layoutFailureMessage(status),
+                10.5,
                 maxWidth: maxWidth,
-                isBold: isBold,
-                isItalic: isItalic,
-                textDirection: textDirection,
-                textAlign: textAlign,
+                isBold: true,
+                isItalic: false,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
               ),
           };
         }(),
@@ -1307,7 +1310,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       final parts = List<ExamElement>.of(group)
         ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       for (final part in parts) {
-        if (part.height > _questionBottomY - _questionStartY) return false;
+        if (part.height > _questionBottomY - _questionStartY) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+              content: const Text(
+                'أحد الأسئلة أو ملحقاته يتجاوز مساحة الصفحة الواحدة؛ لم يُحفظ التغيير.',
+              ),
+            ));
+          }
+          return false;
+        }
         if (cursorY + part.height > _questionBottomY && cursorY > _questionStartY) {
           pageIndex++;
           cursorY = _questionStartY;

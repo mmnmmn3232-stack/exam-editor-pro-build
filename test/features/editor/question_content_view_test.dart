@@ -43,6 +43,54 @@ void main() {
     expect(find.byKey(const ValueKey('opaque-question-badge')), findsNothing);
   });
 
+  testWidgets('matching columns follow Arabic and English reading direction and keep unique attachment identity', (tester) async {
+    Future<void> verifyDirection(TextDirection direction) async {
+      final payload = QuestionPayload(text: 'Question', slots: {
+        QuestionAttachmentSlot.top: [
+          QuestionAttachment(
+            id: 'match-one',
+            kind: QuestionAttachmentKind.matching,
+            matchingData: MatchingQuestionData(
+              headerA: 'Header A', headerB: 'Header B',
+              itemsA: const ['A item'], itemsB: const ['B item'],
+            ),
+          ),
+          QuestionAttachment(
+            id: 'match-two',
+            kind: QuestionAttachmentKind.matching,
+            matchingData: MatchingQuestionData(
+              headerA: 'Second A', headerB: 'Second B',
+              itemsA: const ['A2'], itemsB: const ['B2'],
+            ),
+          ),
+        ],
+      });
+      await tester.pumpWidget(_wrap(
+        QuestionContentView(
+          content: payload.encode(),
+          style: const TextStyle(fontSize: 13, color: Colors.black),
+          textDirection: direction,
+          textAlign: direction == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+        ),
+        width: 440,
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('question-matching-match-one')), findsOneWidget);
+      expect(find.byKey(const ValueKey('question-matching-match-two')), findsOneWidget);
+      final a = tester.getRect(find.text('Header A'));
+      final b = tester.getRect(find.text('Header B'));
+      if (direction == TextDirection.rtl) {
+        expect(a.center.dx, greaterThan(b.center.dx));
+      } else {
+        expect(a.center.dx, lessThan(b.center.dx));
+      }
+    }
+
+    await verifyDirection(TextDirection.rtl);
+    await verifyDirection(TextDirection.ltr);
+  });
+
   testWidgets('renders safe Arabic badge for opaque payload without raw JSON',
       (tester) async {
     const raw = '{"__noon_question_payload__":99,"secret":"do-not-show"}';

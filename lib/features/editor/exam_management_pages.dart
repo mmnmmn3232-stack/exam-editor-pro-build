@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:material_ui/material_ui.dart';
 import '../../models/exam_document.dart';
+import '../../models/question_payload.dart';
 import '../../widgets/samsung_style_date_picker.dart';
 
 // Shared fixed geometry for all confirmation dialogs in the initial release.
@@ -727,6 +728,31 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
     }
   }
 
+  String _questionSummary(String rawContent) {
+    return switch (parseQuestionContent(rawContent)) {
+      PlainQuestionText(:final text) =>
+        text.trim().isEmpty ? 'سؤال فارغ' : text,
+      OpaqueQuestionPayload() => 'محتوى سؤال محفوظ — لا يمكن عرضه',
+      StructuredQuestionPayload(:final payload) => () {
+          final attachments = payload.slots.values.expand((items) => items);
+          final hasTable = attachments.any(
+            (item) => item.kind == QuestionAttachmentKind.table,
+          );
+          final hasMatching = attachments.any(
+            (item) => item.kind == QuestionAttachmentKind.matching,
+          );
+          final labels = <String>[
+            if (hasTable) 'جدول',
+            if (hasMatching) 'صل',
+          ];
+          final text = payload.text.trim();
+          if (labels.isEmpty) return text.isEmpty ? 'سؤال فارغ' : text;
+          final suffix = 'يتضمن ${labels.join(' و')}';
+          return text.isEmpty ? suffix : '$text — $suffix';
+        }(),
+    };
+  }
+
   Future<void> _confirmDelete(ExamElement question) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -830,7 +856,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
                         onPressed: () => _confirmDelete(question),
                         icon: const Icon(Icons.delete_outline, color: Colors.red)),
                     ]),
-                    Text(question.content.trim().isEmpty ? 'سؤال فارغ' : question.content,
+                    Text(_questionSummary(question.content),
                       maxLines: 4, overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right, textDirection: TextDirection.rtl),
                     const SizedBox(height: 8),

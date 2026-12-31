@@ -423,10 +423,9 @@ class _MatchingQuestionView extends StatelessWidget {
         ),
     ];
     return SizedBox(
-      key: const ValueKey('question-matching-table'),
       width: matchingPlan.totalWidth,
       child: Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
         child: Table(
           columnWidths: {
             0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
