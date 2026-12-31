@@ -258,7 +258,7 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
           FilledButton(
             key: const ValueKey('table-save-button'),
             onPressed: _save,
-            child: const Text('حفظ الجدول'),
+            child: const Text('متابعة'),
           ),
         ],
       ),
