@@ -27,6 +27,8 @@ import '../../models/exam_document.dart';
 import '../../models/page_geometry.dart';
 import '../../models/page_hit_test.dart';
 import '../../models/page_transform.dart';
+import '../../models/question_layout_plan.dart';
+import '../../models/question_payload.dart';
 import 'exam_management_pages.dart';
 import 'element_move_command.dart';
 import 'element_resize_command.dart';
@@ -35,6 +37,8 @@ import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
+import 'widgets/question_attachments_sheet.dart';
+import 'widgets/question_content_view.dart';
 import '../../widgets/exam_grade_grid.dart';
 
 ({double x, double y, double width, double height}) clampImportedPdfTextBounds({
@@ -98,6 +102,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
   SelectedElementRef? _selectedElement;
+  bool _showEditAction = false;
   final Set<int> _activePointers = <int>{};
   int? _dragPointerId;
   bool _dragLockedUntilRelease = false;
@@ -392,6 +397,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   void _resetHistory() {
     _cancelInteractionPreview();
     _selectedElement = null;
+    _showEditAction = false;
     _history = CommandHistoryController<List<ExamPage>>(
       initialState: List<ExamPage>.of(_pages),
       documentId: DocumentId(widget.document.id),
@@ -711,7 +717,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         if (_pageIndex != index) {
           setState(() {
       _pageIndex = index;
-      if (_selectedElement?.pageId != _page.id) _selectedElement = null;
+      if (_selectedElement?.pageId != _page.id) {
+        _selectedElement = null;
+        _showEditAction = false;
+      }
     });
           await WidgetsBinding.instance.endOfFrame;
         }
@@ -1120,16 +1129,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       // Keep the question text in the clear central column between them.
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 14 * scale),
-        child: SizedBox(
-          width: double.infinity,
-          child: Text(
-            _examLanguage == 'en'
-                ? element.content
-                : _isolateNumbersForRtl(element.content),
-            textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
-            textAlign: alignment,
-            style: style,
-          ),
+        child: QuestionContentView(
+          content: element.content,
+          style: style,
+          textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+          textAlign: alignment,
+          scale: scale,
+          fullPageUsableHeight: (_questionBottomY - _questionStartY) * scale,
+          formatText: _examLanguage == 'en' ? null : _isolateNumbersForRtl,
         ),
       );
     }
@@ -1157,15 +1164,58 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   }) {
     final textDirection = _examLanguage == 'en'
         ? TextDirection.ltr : TextDirection.rtl;
-    final contentHeight = QuestionLayout.measureHeight(
-      value,
-      fontSize,
-      maxWidth: _questionWidth - 34,
-      isBold: isBold,
-      isItalic: isItalic,
-      textDirection: textDirection,
-      textAlign: _examLanguage == 'en' ? TextAlign.left : TextAlign.right,
-    );
+    final textAlign = _examLanguage == 'en' ? TextAlign.left : TextAlign.right;
+    final maxWidth = _questionWidth - 34;
+    final parsed = parseQuestionContent(value);
+    final double contentHeight = switch (parsed) {
+      PlainQuestionText(:final text) => QuestionLayout.measureHeight(
+          text,
+          fontSize,
+          maxWidth: maxWidth,
+          isBold: isBold,
+          isItalic: isItalic,
+          textDirection: textDirection,
+          textAlign: textAlign,
+        ),
+      OpaqueQuestionPayload() => QuestionLayout.measureHeight(
+          QuestionContentView.opaqueNoticeText,
+          fontSize,
+          maxWidth: maxWidth,
+          isBold: true,
+          isItalic: false,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.center,
+        ),
+      StructuredQuestionPayload(:final payload) => () {
+          final constraints = questionContentConstraintsForWidth(
+            contentWidth: maxWidth,
+            fullPageUsableHeight: _questionBottomY - _questionStartY - 8,
+          );
+          final result = QuestionLayoutPlan.calculate(
+            payload: payload,
+            constraints: constraints,
+            remainingHeight: _questionBottomY - _questionStartY - 8,
+            fontSize: fontSize,
+            measureText: buildQuestionTextMeasureCallback(
+              textDirection: textDirection,
+              textAlign: textAlign,
+            ),
+          );
+          return switch (result) {
+            QuestionLayoutSuccess(:final plan) =>
+              plan.totalHeight + QuestionLayout.verticalPadding,
+            QuestionLayoutFailure() => QuestionLayout.measureHeight(
+                payload.text,
+                fontSize,
+                maxWidth: maxWidth,
+                isBold: isBold,
+                isItalic: isItalic,
+                textDirection: textDirection,
+                textAlign: textAlign,
+              ),
+          };
+        }(),
+    };
     final rightHeight = QuestionLayout.measureVerticalLabelHeight(
       sideLabelRight, textDirection: textDirection);
     final leftHeight = QuestionLayout.measureVerticalLabelHeight(
@@ -1303,6 +1353,120 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         _questionGroups().expand((group) => group),
       );
 
+  Future<void> _handleEditPencilTap(ExamElement element) async {
+    final route = resolveElementEditRoute(element.type);
+    if (route == ElementEditRoute.none) return;
+    if (mounted) {
+      setState(() => _showEditAction = false);
+    }
+    if (route == ElementEditRoute.freeTransformHandles) {
+      // Keep the selected element active so E1 move/resize handles stay ready.
+      return;
+    }
+    await _openQuestionAttachments(element);
+  }
+
+  Future<void> _openQuestionAttachments(ExamElement element) async {
+    final groupId = element.questionGroupId ?? element.id;
+    final groups = _questionGroups();
+    final groupIndex = groups.indexWhere((group) =>
+      (group.first.questionGroupId ?? group.first.id) == groupId);
+    final ordinal = groupIndex < 0 ? groups.length + 1 : groupIndex + 1;
+    final numberLabel = QuestionSidePanelsPainter.questionNumberLabel(
+      ordinal, isEnglish: _examLanguage == 'en',
+    );
+    final textDirection =
+        _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl;
+    final textAlign =
+        _examLanguage == 'en' ? TextAlign.left : TextAlign.right;
+    _QuestionEditResult? pendingBaseEdit;
+
+    final updatedContent = await showQuestionAttachmentsSheet(
+      context,
+      initialContent: element.content,
+      contentWidth: _questionWidth - 34,
+      fullPageUsableHeight: _questionBottomY - _questionStartY - 8,
+      fontSize: element.fontSize ?? 15,
+      textDirection: textDirection,
+      textAlign: textAlign,
+      isEnglish: _examLanguage == 'en',
+      onEditBaseText: (currentBaseText) async {
+        final result = await Navigator.of(context).push<_QuestionEditResult>(
+          MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+            initialText: currentBaseText,
+            initialFontSize: pendingBaseEdit?.fontSize ?? element.fontSize ?? 15,
+            initialBold: pendingBaseEdit?.isBold ?? element.isBold,
+            initialItalic: pendingBaseEdit?.isItalic ?? element.isItalic,
+            initialAlignment: pendingBaseEdit?.textAlignment ?? element.textAlignment,
+            initialSideLabelLeft: pendingBaseEdit?.sideLabelLeft ?? element.sideLabelLeft,
+            isEnglish: _examLanguage == 'en',
+            title: 'تحرير السؤال',
+          )),
+        );
+        if (result == null) return null;
+        pendingBaseEdit = result;
+        return result.text;
+      },
+    );
+    if (updatedContent == null || !mounted) return;
+
+    final nextFontSize = pendingBaseEdit?.fontSize ?? element.fontSize ?? 15;
+    final nextBold = pendingBaseEdit?.isBold ?? element.isBold;
+    final nextItalic = pendingBaseEdit?.isItalic ?? element.isItalic;
+    final nextAlignment = pendingBaseEdit?.textAlignment ?? element.textAlignment;
+    final nextSideLabelLeft = pendingBaseEdit?.sideLabelLeft ?? element.sideLabelLeft;
+    final nextHeight = _measureQuestionHeight(
+      updatedContent,
+      nextFontSize,
+      isBold: nextBold,
+      isItalic: nextItalic,
+      questionNumberLabel: element.segmentIndex == 0 ? numberLabel : '',
+      sideLabelRight: element.sideLabelRight,
+      sideLabelLeft: element.segmentIndex == 0 ? nextSideLabelLeft : '',
+    );
+    if (nextHeight > _questionBottomY - _questionStartY - 8) {
+      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+        content: const Text(
+          'السؤال وملحقاته أطول من المساحة المتاحة في صفحة واحدة؛ لم يُحفظ التغيير.',
+        ),
+      ));
+      return;
+    }
+
+    final updatedElement = ExamElement(
+      id: element.id,
+      type: 'question',
+      x: element.x,
+      y: element.y,
+      width: element.width,
+      height: nextHeight,
+      content: updatedContent,
+      fontSize: nextFontSize,
+      isBold: nextBold,
+      isItalic: nextItalic,
+      textAlignment: nextAlignment,
+      sideLabelRight: element.sideLabelRight,
+      sideLabelLeft: nextSideLabelLeft,
+      questionGroupId: groupId,
+      segmentIndex: element.segmentIndex,
+      segmentCount: element.segmentCount,
+    );
+
+    if (groupIndex < 0) {
+      groups.add([updatedElement]);
+    } else {
+      final parts = List<ExamElement>.of(groups[groupIndex]);
+      final partIdx = parts.indexWhere((part) => part.id == element.id);
+      if (partIdx < 0) {
+        parts.add(updatedElement);
+      } else {
+        parts[partIdx] = updatedElement;
+      }
+      groups[groupIndex] = parts;
+    }
+    await _rebuildQuestionGroups(groups);
+  }
+
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
     final groups = _questionGroups();
@@ -1311,6 +1475,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     final existing = groupIndex < 0 ? <ExamElement>[] : groups[groupIndex];
     final source = existing.isEmpty ? element : existing.first;
     final segments = existing.isEmpty ? <ExamElement>[element] : existing;
+    final parsedSegments = segments
+        .map((part) => parseQuestionContent(part.content))
+        .toList(growable: false);
+    if (parsedSegments.any((parsed) => parsed is OpaqueQuestionPayload)) {
+      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+        content: const Text(
+          'هذا السؤال يحتوي محتوى محفوظاً بصيغته الخام ولا يمكن تعديله.',
+        ),
+      ));
+      return;
+    }
     final ordinal = groupIndex < 0 ? groups.length + 1 : groupIndex + 1;
     final numberLabel = QuestionSidePanelsPainter.questionNumberLabel(
       ordinal, isEnglish: _examLanguage == 'en',
@@ -1322,9 +1497,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     final editedSegments = <_QuestionEditResult>[];
     for (var index = 0; index < segments.length; index++) {
       final part = segments[index];
+      final parsed = parsedSegments[index];
+      final initialText = switch (parsed) {
+        PlainQuestionText(:final text) => text,
+        StructuredQuestionPayload(:final payload) => payload.text,
+        OpaqueQuestionPayload() => '',
+      };
       final result = await Navigator.of(context).push<_QuestionEditResult>(
         MaterialPageRoute(builder: (_) => _QuestionEditorPage(
-          initialText: part.content,
+          initialText: initialText,
           initialFontSize: part.fontSize ?? source.fontSize ?? 15,
           initialBold: part.isBold,
           initialItalic: part.isItalic,
@@ -1340,15 +1521,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         )),
       );
       if (result == null || !mounted) return;
-      editedSegments.add(result);    }
+      editedSegments.add(result);
+    }
 
     final updatedParts = <ExamElement>[];
     for (var index = 0; index < segments.length; index++) {
       final part = segments[index];
+      final parsed = parsedSegments[index];
       final result = editedSegments[index];
       final isFirst = index == 0;
+      final nextContent = switch (parsed) {
+        PlainQuestionText() => result.text,
+        StructuredQuestionPayload(:final payload) =>
+          serializeQuestionAfterAttachmentChange(
+            QuestionPayload(text: result.text, slots: payload.slots),
+          ),
+        OpaqueQuestionPayload(:final rawContent) => rawContent,
+      };
       final height = _measureQuestionHeight(
-        result.text,
+        nextContent,
         result.fontSize,
         isBold: result.isBold,
         isItalic: result.isItalic,
@@ -1373,7 +1564,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         y: part.y,
         width: part.width,
         height: height,
-        content: result.text,
+        content: nextContent,
         fontSize: result.fontSize,
         isBold: result.isBold,
         isItalic: result.isItalic,
@@ -1460,7 +1651,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     }
     if (index != _pageIndex) _cancelInteractionPreview();
     setState(() {
-      if (index != _pageIndex) _selectedElement = null;
+      if (index != _pageIndex) {
+        _selectedElement = null;
+        _showEditAction = false;
+      }
       _pageIndex = index;
     });
   }
@@ -1936,6 +2130,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapUp: (details) => _selectElementAt(details.localPosition, scale),
+          onLongPressStart: (details) => _selectElementAt(
+            details.localPosition,
+            scale,
+            showEditAction: true,
+          ),
           child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: Colors.black87, width: 1.2),
@@ -1993,6 +2192,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               Positioned.fill(
                 child: Builder(builder: (context) {
                   final body = editableBodyBoundsForPage(_page, _sheetSettings);
+                  final selectedMatches = _page.elements.where(
+                    (element) => element.id == _selectedElement?.elementId,
+                  );
+                  final selectedElement =
+                      selectedMatches.isEmpty ? null : selectedMatches.first;
+                  final editRoute = selectedElement == null
+                      ? ElementEditRoute.none
+                      : resolveElementEditRoute(selectedElement.type);
+                  const editButtonSize = 44.0;
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -2055,6 +2263,50 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
                           }),
                         ),
                       ),
+                      if (_showEditAction &&
+                          selectedElement != null &&
+                          editRoute != ElementEditRoute.none)
+                        Positioned(
+                          left: ((selectedElement.x + selectedElement.width) * scale -
+                                  editButtonSize)
+                              .clamp(
+                                0.0,
+                                math.max(0.0, pageWidth * scale - editButtonSize),
+                              )
+                              .toDouble(),
+                          top: (selectedElement.y * scale - editButtonSize - 6)
+                              .clamp(
+                                0.0,
+                                math.max(0.0, pageHeight * scale - editButtonSize),
+                              )
+                              .toDouble(),
+                          width: editButtonSize,
+                          height: editButtonSize,
+                          child: Material(
+                            color: Colors.white,
+                            elevation: 4,
+                            shape: const CircleBorder(
+                              side: BorderSide(color: Color(0xFF2878D0), width: 1.4),
+                            ),
+                            child: IconButton(
+                              key: const ValueKey('selected-element-edit-button'),
+                              tooltip: editRoute == ElementEditRoute.questionAttachments
+                                  ? 'إدارة السؤال والملحقات'
+                                  : 'تحريك وتحجيم العنصر',
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: editButtonSize,
+                                minHeight: editButtonSize,
+                              ),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                size: 22,
+                                color: Color(0xFF1D4ED8),
+                              ),
+                              onPressed: () => _handleEditPencilTap(selectedElement),
+                            ),
+                          ),
+                        ),
                     ],
                   );
                 }),
@@ -2066,7 +2318,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     );
   }
 
-  void _selectElementAt(Offset localPosition, double scale) {
+  void _selectElementAt(
+    Offset localPosition,
+    double scale, {
+    bool showEditAction = false,
+  }) {
     final pageId = _page.id;
     if (pageId == null || !scale.isFinite || scale <= 0) return;
     final camera = CameraState(
@@ -2087,8 +2343,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       qualifiedPoint: qualifiedPoint,
       effectiveScale: effectiveScale,
     );
-    if (!mounted || _selectedElement == hit) return;
-    setState(() => _selectedElement = hit);
+    var nextShowEdit = false;
+    if (showEditAction && hit != null) {
+      final matches = _page.elements.where((element) => element.id == hit.elementId);
+      if (matches.isNotEmpty) {
+        nextShowEdit = resolveElementEditRoute(matches.first.type) != ElementEditRoute.none;
+      }
+    }
+    if (!mounted ||
+        (_selectedElement == hit && _showEditAction == nextShowEdit)) {
+      return;
+    }
+    setState(() {
+      _selectedElement = hit;
+      _showEditAction = nextShowEdit;
+    });
   }
 
   Widget _buildPageTabs() =>
