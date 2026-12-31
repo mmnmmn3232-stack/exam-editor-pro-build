@@ -42,7 +42,9 @@ void main() {
       queue.run(() async => throw StateError('disk full')),
       throwsA(isA<StateError>()),
     );
-    await queue.run(() async => laterWriteCompleted = true);
+    await queue.run(() async {
+      laterWriteCompleted = true;
+    });
 
     expect(laterWriteCompleted, isTrue);
   });
