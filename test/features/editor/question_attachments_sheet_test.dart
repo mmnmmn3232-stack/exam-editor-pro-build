@@ -153,6 +153,26 @@ Future<void> _chooseAddTypeAndSlot(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey(slotKey)));
   await tester.pumpAndSettle();
+
+  // New attachments first use the restored compact creation dialog, then
+  // automatically transition into the dedicated full editor.
+  if (typeKey == 'attachment-type-table') {
+    expect(find.byKey(const ValueKey('table-save-button')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('table-save-button')));
+    await tester.pumpAndSettle();
+  } else {
+    expect(find.byKey(const ValueKey('matching-save-button')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('matching-item-a-0')),
+      'تهيئة أ',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('matching-item-b-0')),
+      'تهيئة ب',
+    );
+    await tester.tap(find.byKey(const ValueKey('matching-save-button')));
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
