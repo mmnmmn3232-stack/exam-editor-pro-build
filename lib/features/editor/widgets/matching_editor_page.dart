@@ -358,6 +358,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     required bool columnA,
     required MatchingNumbering numbering,
     required ValueChanged<MatchingNumbering> onNumberingChanged,
+    required MatchingCellSpacing headerSpacing,
+    required ValueChanged<MatchingCellSpacing> onHeaderSpacingChanged,
+    required int? headerColor,
+    required ValueChanged<int?> onHeaderColorChanged,
+    required List<MatchingCellSpacing> cellSpacing,
   }) {
     final suffix = columnA ? 'a' : 'b';
     return Container(
@@ -413,7 +418,33 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
               if (value != null) onNumberingChanged(value);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              TextButton.icon(
+                key: ValueKey('matching-page-header-spacing-$suffix'),
+                onPressed: () async {
+                  final value = await _showSpacingDialog(headerSpacing);
+                  if (value != null) onHeaderSpacingChanged(value);
+                },
+                icon: const Icon(Icons.space_bar),
+                label: const Text('تباعد العنوان'),
+              ),
+              TextButton.icon(
+                key: ValueKey('matching-page-header-color-$suffix'),
+                onPressed: () async {
+                  final value = await _showHeaderColorDialog(headerColor);
+                  if (value.$1) onHeaderColorChanged(value.$2);
+                },
+                icon: Icon(Icons.format_color_fill,
+                    color: headerColor == null ? null : Color(headerColor)),
+                label: const Text('خلفية العنوان'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           for (var i = 0; i < items.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -440,6 +471,20 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                     ),
                   ),
                   IconButton(
+                    key: ValueKey('matching-page-cell-spacing-$suffix-$i'),
+                    tooltip: 'تباعد الخلية',
+                    onPressed: () async {
+                      final value = await _showSpacingDialog(cellSpacing[i]);
+                      if (value != null) {
+                        setState(() {
+                          cellSpacing[i] = value;
+                          _isDirty = _hasUnsavedChanges;
+                        });
+                      }
+                    },
+                    icon: const Icon(Icons.space_bar),
+                  ),
+                  IconButton(
                     key: ValueKey('matching-page-remove-$suffix-$i'),
                     tooltip: 'حذف العنصر',
                     onPressed: () => _removeItem(items, i),
@@ -460,6 +505,136 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         ],
       ),
     );
+  }
+
+  Future<MatchingCellSpacing?> _showSpacingDialog(
+    MatchingCellSpacing initial,
+  ) async {
+    final fields = <String, TextEditingController>{
+      'top': TextEditingController(text: initial.top.toString()),
+      'right': TextEditingController(text: initial.right.toString()),
+      'bottom': TextEditingController(text: initial.bottom.toString()),
+      'left': TextEditingController(text: initial.left.toString()),
+    };
+    try {
+      return await showDialog<MatchingCellSpacing>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('التباعد الخارجي للخلية (بكسل منطقي)'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final side in ['top', 'right', 'bottom', 'left'])
+                  TextField(
+                    controller: fields[side],
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: switch (side) {
+                        'top' => 'أعلى',
+                        'right' => 'يمين',
+                        'bottom' => 'أسفل',
+                        _ => 'يسار',
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            TextButton(
+              key: const ValueKey('matching-spacing-apply'),
+              onPressed: () {
+                final parsed = fields.map((key, controller) =>
+                    MapEntry(key, double.tryParse(controller.text.trim())));
+                if (parsed.values.any((v) => v == null || !v.isFinite || v < 0)) return;
+                Navigator.pop(
+                  dialogContext,
+                  MatchingCellSpacing(
+                    top: parsed['top']!,
+                    right: parsed['right']!,
+                    bottom: parsed['bottom']!,
+                    left: parsed['left']!,
+                  ),
+                );
+              },
+              child: const Text('تطبيق'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      for (final controller in fields.values) {
+        controller.dispose();
+      }
+    }
+  }
+
+  Future<(bool, int?)> _showHeaderColorDialog(int? current) async {
+    const colors = <int>[
+      0xFFFFF3C4, 0xFFDCEBFA, 0xFFDDF3E4, 0xFFFCE0E8,
+      0xFFE9DDF8, 0xFFE5E7EB, 0xFFFFFFFF,
+    ];
+    final result = await showDialog<(bool, int?)>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('خلفية خلية العنوان'),
+        content: Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final color in colors)
+              InkWell(
+                onTap: () => Navigator.pop(dialogContext, (true, color)),
+                child: Container(
+                  key: ValueKey('matching-header-color-$color'),
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: Color(color),
+                    border: Border.all(
+                      color: current == color ? Colors.black : const Color(0xFF9CA3AF),
+                      width: current == color ? 3 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, (true, null)),
+            child: const Text('إزالة اللون'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, (false, current)),
+            child: const Text('إلغاء'),
+          ),
+        ],
+      ),
+    );
+    return result ?? (false, current);
+  }
+
+  void _addParagraph() {
+    setState(() {
+      _paragraphsBelow.add(_createController(''));
+      _isDirty = _hasUnsavedChanges;
+      _lastValid = _isValid;
+    });
+  }
+
+  void _removeParagraph(int index) {
+    setState(() {
+      _disposeController(_paragraphsBelow.removeAt(index));
+      _isDirty = _hasUnsavedChanges;
+      _lastValid = _isValid;
+    });
   }
 
   @override
