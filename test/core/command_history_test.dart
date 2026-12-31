@@ -188,6 +188,36 @@ void main() {
     }
 
     test(
+      'keeps commit lock until commitStaged future completes without persistence',
+      () async {
+        final history = createController(enginePasses: (_) => true);
+        history.stage(
+          addCommand(amount: 5, baseRevision: 0, operation: 'op-1'),
+        );
+
+        final commit = history.commitStaged();
+
+        // With no persistence callback, _runSingleBatch can finish before
+        // _commitLoop resumes from await and completes the public future.
+        expect(history.isCommitting, isTrue);
+        final duringCommit = history.execute(
+          addCommand(amount: 1, baseRevision: 0, operation: 'exec-in-gap'),
+        );
+        expect(duringCommit.isAccepted, isFalse);
+        expect(history.state, 15);
+        expect(history.revision, Revision(1));
+
+        final result = await commit;
+        expect(result.isCommitted, isTrue);
+        expect(result.state, 15);
+        expect(result.revision, Revision(1));
+        expect(history.isCommitting, isFalse);
+        expect(history.state, 15);
+        expect(history.revision, Revision(1));
+      },
+    );
+
+    test(
       'stages changes separately and commits batch with a single save',
       () async {
         final saves = <(int, int)>[];

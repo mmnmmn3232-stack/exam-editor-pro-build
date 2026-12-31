@@ -183,7 +183,11 @@ class CommandHistoryController<TState> {
   bool get hasStagedChanges =>
       _stagedEntries.isNotEmpty || (_inFlightEntries?.isNotEmpty ?? false);
 
-  bool get isCommitting => _inFlightEntries != null;
+  // Keep the mutation lock held until the public commit future completes.
+  // _runSingleBatch may clear _inFlightEntries before _commitLoop resumes
+  // from its await, so the active future is also part of the lock state.
+  bool get isCommitting =>
+      _activeCommitFuture != null || _inFlightEntries != null;
 
   CommandExecutionResult<TState> execute(NoonDocumentCommand<TState> command) {
     if (isCommitting) {
