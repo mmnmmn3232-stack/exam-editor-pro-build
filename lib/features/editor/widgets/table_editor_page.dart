@@ -276,7 +276,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellItalic[r].removeAt(index);
       }
       _columns--;
-      _selectedColumn = index.clamp(0, _columns - 1);
+      _selectedColumn = index.clamp(0, _columns - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
   }
