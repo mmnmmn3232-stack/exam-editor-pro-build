@@ -52,13 +52,16 @@ void main() {
     final source = File('lib/features/editor/exam_editor_page.dart').readAsStringSync();
     final boundary = source.indexOf('RepaintBoundary(\n              key: key,');
     final overlay = source.indexOf('if (_selectedElement?.pageId == _page.id)', boundary);
-    final border = source.indexOf('border: Border.all(color: const Color(0xFF2878D0)', overlay);
+    final clippedPreview = source.indexOf('child: ClipRect(', overlay);
+    final border = source.indexOf('final outlineColor = conflicted ? Colors.red', overlay);
 
     expect(boundary, greaterThanOrEqualTo(0));
     expect(overlay, greaterThan(boundary));
-    expect(border, greaterThan(overlay));
-    expect(source, contains('final left = (preview?.x ?? element.x + delta.dx) * scale'));
-    expect(source, contains('final top = (preview?.y ?? element.y + delta.dy) * scale'));
+    expect(clippedPreview, greaterThan(overlay));
+    expect(border, greaterThan(clippedPreview));
+    expect(source, contains('final left = (candidate.x - body.left) * scale'));
+    expect(source, contains('final top = (candidate.y - body.top) * scale'));
+    expect(source, contains('final conflicted = overlapsAnyElement('));
   });
 
   test('one drag command is undoable and redo restores exact coordinates', () {
