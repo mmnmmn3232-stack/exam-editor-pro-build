@@ -364,14 +364,24 @@ void main() {
     await tester.tap(missingCellAdd);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('matching-page-item-b-1')), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('matching-page-item-b-1')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('matching-page-item-b-1')),
       'اثنان',
     );
-    await tester.ensureVisible(find.byTooltip('حفظ'));
-    await tester.tap(find.byTooltip('حفظ'));
+    // Dismiss the keyboard before interacting with the shell app-bar action.
+    tester.testTextInput.hide();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حفظ'));
+    final saveAction = find.byTooltip('حفظ');
+    await tester.ensureVisible(saveAction);
+    await tester.tap(saveAction);
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الحفظ'), findsOneWidget);
+    final confirmSave = find.widgetWithText(FilledButton, 'حفظ');
+    await tester.ensureVisible(confirmSave);
+    await tester.tap(confirmSave);
     await tester.pumpAndSettle();
     expect(result!.itemsA, ['أول', 'ثان']);
     expect(result!.itemsB, ['واحد', 'اثنان']);
