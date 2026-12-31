@@ -1118,6 +1118,41 @@ void main() {
     },
   );
 
+  testWidgets('opaque attachments branch is protected by top and bottom SafeArea', (
+    tester,
+  ) async {
+    const raw = '{"__noon_question_payload__":7,"raw":"preserve-me"}';
+    await _openSheet(
+      tester,
+      initialContent: raw,
+      onResult: (_) {},
+    );
+
+    final warning = find.byKey(const ValueKey('opaque-sheet-warning'));
+    expect(warning, findsOneWidget);
+    expect(
+      find.ancestor(of: warning, matching: find.byType(SafeArea)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('editable attachments branch is protected by top and bottom SafeArea', (
+    tester,
+  ) async {
+    await _openSheet(
+      tester,
+      initialContent: 'سؤال',
+      onResult: (_) {},
+    );
+
+    final title = find.text('إدارة ملحقات السؤال');
+    expect(title, findsOneWidget);
+    expect(
+      find.ancestor(of: title, matching: find.byType(SafeArea)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('dragging downward does not dismiss the attachments sheet', (
     tester,
   ) async {
