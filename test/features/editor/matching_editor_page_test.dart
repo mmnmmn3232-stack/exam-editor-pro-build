@@ -289,4 +289,172 @@ void main() {
     },
   );
 
+
+
+  testWidgets('renders a two-column matching table with live numbering and direct cell editing', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => openMatchingEditorPage(context),
+                child: const Text('open table'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open table'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-header-a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-header-b')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-item-a-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-item-b-0')), findsOneWidget);
+    expect(find.text('1'), findsWidgets);
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('matching-page-item-a-0')),
+      ).decoration!.border,
+      InputBorder.none,
+    );
+  });
+
+  testWidgets('shows an add-only cell for the shorter column and adds its missing item', (tester) async {
+    MatchingQuestionData? result;
+    final initial = MatchingQuestionData(
+      headerA: 'المفاهيم',
+      headerB: 'التعريفات',
+      itemsA: ['أول', 'ثان'],
+      itemsB: ['واحد'],
+    );
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  result = await openMatchingEditorPage(context, initial: initial);
+                },
+                child: const Text('open unequal'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open unequal'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('matching-page-item-a-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-item-b-1')), findsNothing);
+    final missingCellAdd = find.byKey(const ValueKey('matching-page-add-missing-b'));
+    expect(missingCellAdd, findsOneWidget);
+    await tester.tap(missingCellAdd);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('matching-page-item-b-1')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('matching-page-item-b-1')),
+      'اثنان',
+    );
+    await tester.ensureVisible(find.byTooltip('حفظ'));
+    await tester.tap(find.byTooltip('حفظ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(result!.itemsA, ['أول', 'ثان']);
+    expect(result!.itemsB, ['واحد', 'اثنان']);
+  });
+
+  testWidgets('uses content direction for the table in RTL and LTR and avoids narrow-screen overflow', (tester) async {
+    for (final isEnglish in [false, true]) {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => openMatchingEditorPage(context, isEnglish: isEnglish),
+                  child: const Text('open direction'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open direction'));
+      await tester.pumpAndSettle();
+      final table = find.byType(Table);
+      expect(table, findsOneWidget);
+      expect(
+        Directionality.of(tester.element(table)),
+        isEnglish ? TextDirection.ltr : TextDirection.rtl,
+      );
+      await tester.showKeyboard(
+        find.byKey(const ValueKey('matching-page-item-a-0')),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      tester.testTextInput.hide();
+      await tester.pump();
+      await tester.tap(find.byTooltip('إلغاء'));
+      await tester.pumpAndSettle();
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('preserves header colors and paragraphs below the table on save', (tester) async {
+    MatchingQuestionData? result;
+    final initial = MatchingQuestionData(
+      headerA: 'A',
+      headerB: 'B',
+      itemsA: ['alpha'],
+      itemsB: ['beta'],
+      headerColorA: 0xFFDCEBFA,
+      headerColorB: 0xFFDDF3E4,
+      paragraphsBelow: ['ملاحظة سابقة'],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  result = await openMatchingEditorPage(context, initial: initial);
+                },
+                child: const Text('open preserved'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open preserved'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('matching-page-paragraph-0')), findsOneWidget);
+    await tester.tap(find.byTooltip('حفظ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(result!.headerColorA, 0xFFDCEBFA);
+    expect(result!.headerColorB, 0xFFDDF3E4);
+    expect(result!.paragraphsBelow, ['ملاحظة سابقة']);
+  });
 }

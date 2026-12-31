@@ -351,10 +351,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     );
   }
 
-  Widget _columnEditor({
-    required String title,
+  Widget _matchingHeaderCell({
     required TextEditingController header,
-    required List<TextEditingController> items,
     required bool columnA,
     required MatchingNumbering numbering,
     required ValueChanged<MatchingNumbering> onNumberingChanged,
@@ -362,147 +360,277 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     required ValueChanged<MatchingCellSpacing> onHeaderSpacingChanged,
     required int? headerColor,
     required ValueChanged<int?> onHeaderColorChanged,
-    required List<MatchingCellSpacing> cellSpacing,
   }) {
     final suffix = columnA ? 'a' : 'b';
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFD9E1EC)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x120D1B2A),
-            blurRadius: 18,
-            offset: Offset(0, 5),
-          ),
-        ],
+        color: headerColor == null ? const Color(0xFFF1F5F9) : Color(headerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
           TextField(
             key: ValueKey('matching-page-header-$suffix'),
             controller: header,
             textDirection: _contentDirection,
+            textAlign: TextAlign.center,
             decoration: const InputDecoration(
               labelText: 'عنوان العمود',
-              border: OutlineInputBorder(),
+              border: InputBorder.none,
               isDense: true,
+              contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             ),
           ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<MatchingNumbering>(
-            key: ValueKey('matching-page-numbering-$suffix'),
-            initialValue: numbering,
-            decoration: const InputDecoration(
-              labelText: 'نمط الترقيم',
-              border: OutlineInputBorder(),
-              isDense: true,
-            ),
-            items: MatchingNumbering.values
-                .map(
-                  (v) => DropdownMenuItem(
-                    value: v,
-                    child: Text(_numberingLabel(v)),
-                  ),
-                )
-                .toList(),
-            onChanged: (value) {
-              if (value != null) onNumberingChanged(value);
-            },
-          ),
-          const SizedBox(height: 8),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            alignment: WrapAlignment.center,
+            spacing: 2,
+            runSpacing: 2,
             children: [
-              TextButton.icon(
-                key: ValueKey('matching-page-header-spacing-$suffix'),
-                onPressed: () async {
-                  final value = await _showSpacingDialog(headerSpacing);
-                  if (value != null) onHeaderSpacingChanged(value);
-                },
-                icon: const Icon(Icons.space_bar),
-                label: const Text('تباعد العنوان'),
+              SizedBox(
+                width: 112,
+                child: DropdownButtonFormField<MatchingNumbering>(
+                  key: ValueKey('matching-page-numbering-$suffix'),
+                  initialValue: numbering,
+                  isDense: true,
+                  decoration: const InputDecoration(
+                    labelText: 'الترقيم',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                  ),
+                  items: MatchingNumbering.values
+                      .map((v) => DropdownMenuItem(
+                            value: v,
+                            child: Text(_numberingLabel(v), style: const TextStyle(fontSize: 11)),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) onNumberingChanged(value);
+                  },
+                ),
               ),
-              TextButton.icon(
+              IconButton(
                 key: ValueKey('matching-page-header-color-$suffix'),
+                tooltip: 'خلفية العنوان',
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                padding: EdgeInsets.zero,
                 onPressed: () async {
                   final value = await _showHeaderColorDialog(headerColor);
                   if (value.$1) onHeaderColorChanged(value.$2);
                 },
                 icon: Icon(Icons.format_color_fill,
+                    size: 18,
                     color: headerColor == null ? null : Color(headerColor)),
-                label: const Text('خلفية العنوان'),
+              ),
+              IconButton(
+                key: ValueKey('matching-page-header-spacing-$suffix'),
+                tooltip: 'تباعد العنوان',
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                padding: EdgeInsets.zero,
+                onPressed: () async {
+                  final value = await _showSpacingDialog(headerSpacing);
+                  if (value != null) onHeaderSpacingChanged(value);
+                },
+                icon: const Icon(Icons.space_bar, size: 18),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          for (var i = 0; i < items.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
+        ],
+      ),
+    );
+  }
+
+  Widget _matchingItemCell({
+    required List<TextEditingController> items,
+    required List<MatchingCellSpacing> cellSpacing,
+    required bool columnA,
+    required int index,
+    required MatchingNumbering numbering,
+  }) {
+    final suffix = columnA ? 'a' : 'b';
+    if (index >= items.length) {
+      return Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(4),
+        color: const Color(0xFFF8FAFC),
+        child: TextButton.icon(
+          key: ValueKey('matching-page-add-missing-$suffix'),
+          onPressed: () => _addItem(items),
+          icon: const Icon(Icons.add, size: 17),
+          label: const Text('إضافة عنصر', textAlign: TextAlign.center),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+      constraints: const BoxConstraints(minHeight: 58),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 22,
+            child: Text(
+              _liveLabel(index, columnA, numbering),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Expanded(
+            child: TextField(
+              key: ValueKey('matching-page-item-$suffix-$index'),
+              controller: items[index],
+              textDirection: _contentDirection,
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              ),
+            ),
+          ),
+          IconButton(
+            key: ValueKey('matching-page-cell-spacing-$suffix-$index'),
+            tooltip: 'تباعد الخلية',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+            padding: EdgeInsets.zero,
+            onPressed: () async {
+              final value = await _showSpacingDialog(cellSpacing[index]);
+              if (value != null) {
+                setState(() {
+                  cellSpacing[index] = value;
+                  _isDirty = _hasUnsavedChanges;
+                });
+              }
+            },
+            icon: const Icon(Icons.space_bar, size: 16),
+          ),
+          IconButton(
+            key: ValueKey('matching-page-remove-$suffix-$index'),
+            tooltip: 'حذف العنصر',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+            padding: EdgeInsets.zero,
+            onPressed: () => _removeItem(items, index),
+            icon: const Icon(Icons.remove_circle_outline, size: 16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMatchingTable() {
+    final rowCount = _itemsA.length > _itemsB.length
+        ? _itemsA.length
+        : _itemsB.length;
+    return Directionality(
+      textDirection: _contentDirection,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFF94A3B8), width: 1.2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Table(
+          columnWidths: const {
+            0: FlexColumnWidth(1),
+            1: FlexColumnWidth(1),
+          },
+          border: const TableBorder(
+            horizontalInside: BorderSide(color: Color(0xFFCBD5E1), width: 1),
+            verticalInside: BorderSide(color: Color(0xFFCBD5E1), width: 1),
+          ),
+          children: [
+            TableRow(
+              children: [
+                _matchingHeaderCell(
+                  header: _headerA,
+                  columnA: true,
+                  numbering: _numberingA,
+                  onNumberingChanged: (v) => setState(() {
+                    _numberingA = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  headerSpacing: _headerSpacingA,
+                  onHeaderSpacingChanged: (v) => setState(() {
+                    _headerSpacingA = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  headerColor: _headerColorA,
+                  onHeaderColorChanged: (v) => setState(() {
+                    _headerColorA = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                ),
+                _matchingHeaderCell(
+                  header: _headerB,
+                  columnA: false,
+                  numbering: _numberingB,
+                  onNumberingChanged: (v) => setState(() {
+                    _numberingB = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  headerSpacing: _headerSpacingB,
+                  onHeaderSpacingChanged: (v) => setState(() {
+                    _headerSpacingB = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                  headerColor: _headerColorB,
+                  onHeaderColorChanged: (v) => setState(() {
+                    _headerColorB = v;
+                    _isDirty = _hasUnsavedChanges;
+                  }),
+                ),
+              ],
+            ),
+            for (var i = 0; i < rowCount; i++)
+              TableRow(
                 children: [
-                  SizedBox(
-                    width: 36,
-                    child: Text(
-                      _liveLabel(i, columnA, numbering),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                  _matchingItemCell(
+                    items: _itemsA,
+                    cellSpacing: _cellSpacingA,
+                    columnA: true,
+                    index: i,
+                    numbering: _numberingA,
                   ),
-                  Expanded(
-                    child: TextField(
-                      key: ValueKey('matching-page-item-$suffix-$i'),
-                      controller: items[i],
-                      textDirection: _contentDirection,
-                      decoration: InputDecoration(
-                        labelText: 'العنصر ${i + 1}',
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: ValueKey('matching-page-cell-spacing-$suffix-$i'),
-                    tooltip: 'تباعد الخلية',
-                    onPressed: () async {
-                      final value = await _showSpacingDialog(cellSpacing[i]);
-                      if (value != null) {
-                        setState(() {
-                          cellSpacing[i] = value;
-                          _isDirty = _hasUnsavedChanges;
-                        });
-                      }
-                    },
-                    icon: const Icon(Icons.space_bar),
-                  ),
-                  IconButton(
-                    key: ValueKey('matching-page-remove-$suffix-$i'),
-                    tooltip: 'حذف العنصر',
-                    onPressed: () => _removeItem(items, i),
-                    icon: const Icon(Icons.remove_circle_outline),
+                  _matchingItemCell(
+                    items: _itemsB,
+                    cellSpacing: _cellSpacingB,
+                    columnA: false,
+                    index: i,
+                    numbering: _numberingB,
                   ),
                 ],
               ),
+            TableRow(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  alignment: Alignment.center,
+                  child: TextButton.icon(
+                    key: const ValueKey('matching-page-add-a'),
+                    onPressed: () => _addItem(_itemsA),
+                    icon: const Icon(Icons.add, size: 17),
+                    label: const Text('إضافة عنصر'),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  alignment: Alignment.center,
+                  child: TextButton.icon(
+                    key: const ValueKey('matching-page-add-b'),
+                    onPressed: () => _addItem(_itemsB),
+                    icon: const Icon(Icons.add, size: 17),
+                    label: const Text('إضافة عنصر'),
+                  ),
+                ),
+              ],
             ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: ValueKey('matching-page-add-$suffix'),
-              onPressed: () => _addItem(items),
-              icon: const Icon(Icons.add),
-              label: const Text('إضافة عنصر'),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -656,51 +784,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _columnEditor(
-              title: widget.isEnglish ? 'Column A' : 'العمود الأول (أ)',
-              header: _headerA,
-              items: _itemsA,
-              columnA: true,
-              numbering: _numberingA,
-              onNumberingChanged: (v) => setState(() {
-                _numberingA = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              headerSpacing: _headerSpacingA,
-              onHeaderSpacingChanged: (v) => setState(() {
-                _headerSpacingA = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              headerColor: _headerColorA,
-              onHeaderColorChanged: (v) => setState(() {
-                _headerColorA = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              cellSpacing: _cellSpacingA,
-            ),
-            const SizedBox(height: 12),
-            _columnEditor(
-              title: widget.isEnglish ? 'Column B' : 'العمود الثاني (ب)',
-              header: _headerB,
-              items: _itemsB,
-              columnA: false,
-              numbering: _numberingB,
-              onNumberingChanged: (v) => setState(() {
-                _numberingB = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              headerSpacing: _headerSpacingB,
-              onHeaderSpacingChanged: (v) => setState(() {
-                _headerSpacingB = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              headerColor: _headerColorB,
-              onHeaderColorChanged: (v) => setState(() {
-                _headerColorB = v;
-                _isDirty = _hasUnsavedChanges;
-              }),
-              cellSpacing: _cellSpacingB,
-            ),
+            _buildMatchingTable(),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(14),
