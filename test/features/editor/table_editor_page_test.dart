@@ -270,7 +270,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('table-selection-row')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-background-4294901965')));
+    await tester.tap(find.byKey(const ValueKey('table-background-4294964173')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('table-format-bold')));
     await tester.pump();
