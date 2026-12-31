@@ -2,11 +2,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/exam_table_data.dart';
-import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
-import 'matching_table_surface.dart';
-import 'matching_table_cell.dart';
+import 'matching_question_view.dart';
 
 /// Builds a [TextMeasureCallback] backed by Flutter's [TextPainter] so
 /// [QuestionLayoutPlan] stays pure Dart with zero Flutter UI imports.
@@ -342,7 +340,7 @@ class QuestionContentView extends StatelessWidget {
     if (attachment.kind == QuestionAttachmentKind.matching &&
         attachment.matchingData != null &&
         plan.matchingPlan != null) {
-      return _MatchingQuestionView(
+      return MatchingQuestionView(
         key: ValueKey('question-matching-${attachment.id}'),
         matching: attachment.matchingData!,
         matchingPlan: plan.matchingPlan!,
@@ -354,133 +352,6 @@ class QuestionContentView extends StatelessWidget {
       );
     }
     return const SizedBox.shrink();
-  }
-}
-
-class _MatchingQuestionView extends StatelessWidget {
-  const _MatchingQuestionView({
-    super.key,
-    required this.matching,
-    required this.matchingPlan,
-    required this.constraints,
-    required this.textStyle,
-    required this.borderColor,
-    required this.headerColor,
-    required this.textDirection,
-  });
-
-  final MatchingQuestionData matching;
-  final MatchingLayoutPlan matchingPlan;
-  final PageContentConstraints constraints;
-  final TextStyle textStyle;
-  final Color borderColor;
-  final Color headerColor;
-  final TextDirection textDirection;
-
-  Widget _cell(
-    String text, {
-    required double minHeight,
-    required MatchingCellSpacing spacing,
-    bool header = false,
-    int? backgroundColor,
-  }) {
-    return MatchingTableCell(
-      spacing: spacing,
-      minHeight: (minHeight -
-              spacing.top -
-              spacing.bottom -
-              constraints.borderWidth)
-          .clamp(0.0, double.infinity),
-      contentPadding: EdgeInsets.all(constraints.cellPadding),
-      backgroundColor:
-          backgroundColor == null ? null : Color(backgroundColor),
-      child: Text(
-        text,
-        textDirection: textDirection,
-        textAlign: TextAlign.start,
-        style: textStyle.copyWith(
-          fontWeight: header ? FontWeight.w700 : FontWeight.normal,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <TableRow>[
-      TableRow(
-        decoration: BoxDecoration(color: headerColor),
-        children: [
-          _cell(
-            matching.headerA,
-            minHeight: matchingPlan.headerHeight,
-            spacing: matching.headerSpacingA,
-            header: true,
-            backgroundColor: matching.headerColorA,
-          ),
-          _cell(
-            matching.headerB,
-            minHeight: matchingPlan.headerHeight,
-            spacing: matching.headerSpacingB,
-            header: true,
-            backgroundColor: matching.headerColorB,
-          ),
-        ],
-      ),
-      for (var i = 0; i < matchingPlan.rowHeights.length; i++)
-        TableRow(
-          children: [
-            _cell(
-              i < matching.itemsA.length
-                  ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
-                  : '',
-              minHeight: matchingPlan.rowHeights[i],
-              spacing: matching.cellSpacingA[i],
-            ),
-            _cell(
-              i < matching.itemsB.length
-                  ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
-                  : '',
-              minHeight: matchingPlan.rowHeights[i],
-              spacing: matching.cellSpacingB[i],
-            ),
-          ],
-        ),
-    ];
-    return SizedBox(
-      width: matchingPlan.totalWidth,
-      child: Directionality(
-        textDirection: textDirection,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MatchingTableSurface(
-              textDirection: textDirection,
-              columnWidths: {
-                0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
-                1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
-              },
-              border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
-              children: rows,
-            ),
-            if (matching.paragraphsBelow.isNotEmpty) ...[
-              SizedBox(height: constraints.verticalGap),
-              for (final paragraph in matching.paragraphsBelow)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    paragraph,
-                    textDirection: textDirection,
-                    textAlign: TextAlign.start,
-                    style: textStyle.copyWith(fontWeight: FontWeight.normal),
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
   }
 }
 

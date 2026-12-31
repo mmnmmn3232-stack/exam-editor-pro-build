@@ -4,7 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/features/editor/widgets/matching_editor_page.dart';
 import 'package:professional_exam_editor/features/editor/widgets/noon_content_editor_shell.dart';
+import 'package:professional_exam_editor/features/editor/widgets/question_content_view.dart';
 import 'package:professional_exam_editor/models/matching_question_data.dart';
+import 'package:professional_exam_editor/models/question_payload.dart';
+
+Future<void> _enterCell(WidgetTester tester, String id, String text) async {
+  final field = find.byKey(ValueKey('matching-page-$id'));
+  if (field.evaluate().isEmpty) {
+    final cell = find.byKey(ValueKey('matching-page-cell-$id'));
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.tap(cell);
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets(
@@ -45,27 +60,15 @@ void main() {
         findsNothing,
       );
 
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-header-a')),
-        'المفاهيم',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-header-b')),
-        'التعريفات',
-      );
+      await _enterCell(tester, 'header-a', 'المفاهيم');
+      await _enterCell(tester, 'header-b', 'التعريفات');
       await tester.tap(find.byKey(const ValueKey('matching-page-numbering-a')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('a، b، c').last);
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'الأول',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-b-0')),
-        'واحد',
-      );
+      await _enterCell(tester, 'item-a-0', 'الأول');
+      await _enterCell(tester, 'item-b-0', 'واحد');
 
       // Use quick-add toolbar button for Column A, then remove added row.
       await tester.tap(find.byKey(const ValueKey('matching-page-quick-add-a')));
@@ -74,10 +77,7 @@ void main() {
       await tester.ensureVisible(
         find.byKey(const ValueKey('matching-page-item-a-1')),
       );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-1')),
-        'الثاني',
-      );
+      await _enterCell(tester, 'item-a-1', 'الثاني');
       final removeSecondItem = find.byKey(
         const ValueKey('matching-page-remove-a-1'),
       );
@@ -148,6 +148,8 @@ void main() {
         Directionality.of(tester.element(find.text('العمود أ: 1'))),
         TextDirection.rtl,
       );
+      await tester.tap(find.byKey(const ValueKey('matching-page-cell-header-a')));
+      await tester.pumpAndSettle();
       final headerA = find.byKey(const ValueKey('matching-page-header-a'));
       expect(Directionality.of(tester.element(headerA)), TextDirection.ltr);
       expect(
@@ -167,14 +169,8 @@ void main() {
       expect(result, isNull);
 
       // Filling required fields clears error banner and allows confirmed save.
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'alpha',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-b-0')),
-        'beta',
-      );
+      await _enterCell(tester, 'item-a-0', 'alpha');
+      await _enterCell(tester, 'item-b-0', 'beta');
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.error_outline), findsNothing);
 
@@ -222,10 +218,7 @@ void main() {
     // Dirty edit blocks system back via PopScope.
     await tester.tap(find.text('فتح'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('matching-page-item-a-0')),
-      'عنصر',
-    );
+    await _enterCell(tester, 'item-a-0', 'عنصر');
     await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -273,10 +266,7 @@ void main() {
       await tester.tap(find.text('open matching'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'alpha ',
-      );
+      await _enterCell(tester, 'item-a-0', 'alpha ');
       await tester.pump();
 
       // The save path trims this value back to "alpha", so the edit must not
@@ -311,11 +301,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Table), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-header-a')), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-header-b')), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-item-a-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-item-b-0')), findsOneWidget);
-    expect(find.text('1'), findsWidgets);
+    expect(find.byType(TextField), findsNothing);
+    for (final id in ['header-a', 'header-b', 'item-a-0', 'item-b-0']) {
+      expect(find.byKey(ValueKey('matching-page-cell-$id')), findsOneWidget);
+    }
+    expect(find.textContaining('1.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('matching-page-cell-item-a-0')));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<TextField>(
         find.byKey(const ValueKey('matching-page-item-a-0')),
@@ -357,8 +349,8 @@ void main() {
     await tester.tap(find.text('open unequal'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('matching-page-item-a-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-item-b-1')), findsNothing);
+    expect(find.byKey(const ValueKey('matching-page-cell-item-a-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-cell-item-b-1')), findsNothing);
     final missingCellAdd = find.byKey(const ValueKey('matching-page-add-missing-b'));
     expect(missingCellAdd, findsOneWidget);
     await tester.tap(missingCellAdd);
@@ -367,10 +359,7 @@ void main() {
     await tester.ensureVisible(
       find.byKey(const ValueKey('matching-page-item-b-1')),
     );
-    await tester.enterText(
-      find.byKey(const ValueKey('matching-page-item-b-1')),
-      'اثنان',
-    );
+    await _enterCell(tester, 'item-b-1', 'اثنان');
     // Dismiss the keyboard before interacting with the shell app-bar action.
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
@@ -414,6 +403,8 @@ void main() {
         Directionality.of(tester.element(table)),
         isEnglish ? TextDirection.ltr : TextDirection.rtl,
       );
+      await tester.tap(find.byKey(const ValueKey('matching-page-cell-item-a-0')));
+      await tester.pumpAndSettle();
       await tester.showKeyboard(
         find.byKey(const ValueKey('matching-page-item-a-0')),
       );
@@ -462,7 +453,7 @@ void main() {
     );
     await tester.tap(find.text('open preserved'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('matching-page-paragraph-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matching-page-cell-paragraph-0')), findsOneWidget);
     await tester.tap(find.byTooltip('حفظ'));
     await tester.pumpAndSettle();
     expect(find.text('تأكيد الحفظ'), findsOneWidget);
@@ -474,5 +465,58 @@ void main() {
     expect(result!.headerColorA, 0xFFDCEBFA);
     expect(result!.headerColorB, 0xFFDDF3E4);
     expect(result!.paragraphsBelow, ['ملاحظة سابقة']);
+  });
+
+  testWidgets('editor table has the same size as the board table', (tester) async {
+    final data = MatchingQuestionData(
+      headerA: 'المفاهيم',
+      headerB: 'التعريفات',
+      itemsA: ['عنصر طويل يلتف على أكثر من سطر داخل الخلية الواحدة', 'ثان'],
+      itemsB: ['واحد'],
+    );
+    final payload = QuestionPayload(
+      text: 'صل',
+      slots: {
+        QuestionAttachmentSlot.bottom: [
+          QuestionAttachment(
+            id: 'm',
+            kind: QuestionAttachmentKind.matching,
+            matchingData: data,
+          ),
+        ],
+      },
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Center(
+              child: SizedBox(
+                width: MatchingEditorPage.boardTableWidth,
+                child: QuestionContentView(
+                  content: payload.encode(),
+                  style: const TextStyle(fontSize: 15, height: 1.45),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  fullPageUsableHeight: 10000,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final boardSize = tester.getSize(find.byType(Table));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: MatchingEditorPage(initial: data),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(Table)), boardSize);
   });
 }

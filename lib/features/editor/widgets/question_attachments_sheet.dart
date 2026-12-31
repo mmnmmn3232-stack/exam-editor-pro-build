@@ -14,7 +14,6 @@ import '../../../models/question_payload.dart';
 import '../editor_bounds_policy.dart';
 import '../element_move_command.dart';
 import '../exam_management_pages.dart';
-import 'matching_editor_dialog.dart';
 import 'matching_editor_page.dart';
 import 'question_content_view.dart';
 import 'table_editor_dialog.dart';
@@ -585,16 +584,11 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       );
       _stageCandidate(payload.addAttachment(slot, attachment));
     } else {
-      // Matching follows the same compact-create -> full-edit transition.
-      final initialMatching = await showMatchingEditorDialog(
-        context,
-        isEnglish: widget.isEnglish,
-      );
-      if (initialMatching == null || !mounted) return;
+      // Matching is created directly on the visual table.
       final matching = await openMatchingEditorPage(
         context,
-        initial: initialMatching,
         isEnglish: widget.isEnglish,
+        fontSize: widget.fontSize,
       );
       final payload = _currentPayload();
       if (matching == null || !mounted || payload == null) return;
@@ -644,6 +638,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       context,
       initial: current,
       isEnglish: widget.isEnglish,
+      fontSize: widget.fontSize,
     );
     final payload = _currentPayload();
     if (updated == null || !mounted || payload == null) return;

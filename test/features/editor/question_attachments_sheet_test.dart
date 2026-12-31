@@ -154,25 +154,26 @@ Future<void> _chooseAddTypeAndSlot(
   await tester.tap(find.byKey(ValueKey(slotKey)));
   await tester.pumpAndSettle();
 
-  // New attachments first use the restored compact creation dialog, then
-  // automatically transition into the dedicated full editor.
+  // Tables use the compact creation dialog first; matching opens its visual
+  // editor directly.
   if (typeKey == 'attachment-type-table') {
     expect(find.byKey(const ValueKey('table-save-button')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('table-save-button')));
     await tester.pumpAndSettle();
-  } else {
-    expect(find.byKey(const ValueKey('matching-save-button')), findsOneWidget);
-    await tester.enterText(
-      find.byKey(const ValueKey('matching-item-a-0')),
-      'تهيئة أ',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('matching-item-b-0')),
-      'تهيئة ب',
-    );
-    await tester.tap(find.byKey(const ValueKey('matching-save-button')));
+  }
+}
+
+Future<void> _enterCell(WidgetTester tester, String id, String text) async {
+  final field = find.byKey(ValueKey('matching-page-$id'));
+  if (field.evaluate().isEmpty) {
+    final cell = find.byKey(ValueKey('matching-page-cell-$id'));
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.tap(cell);
     await tester.pumpAndSettle();
   }
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -452,14 +453,8 @@ void main() {
       );
       expect(find.byType(MatchingEditorPage), findsOneWidget);
       expect(find.byKey(const ValueKey('edit-base-text-button')), findsNothing);
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'عنصر أ',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-b-0')),
-        'عنصر ب',
-      );
+      await _enterCell(tester, 'item-a-0', 'عنصر أ');
+      await _enterCell(tester, 'item-b-0', 'عنصر ب');
       await _saveCurrentEditorPage(tester);
       expect(
         find.byKey(const ValueKey('attachment-item-att-2')),
@@ -578,10 +573,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('edit-attachment-m-1')));
       await tester.pumpAndSettle();
       expect(find.byType(MatchingEditorPage), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'محدّث أ',
-      );
+      await _enterCell(tester, 'item-a-0', 'محدّث أ');
       await _saveCurrentEditorPage(tester);
 
       // Move m-1 up above t-1 using existing arrow button.

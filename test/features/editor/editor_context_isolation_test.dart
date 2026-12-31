@@ -7,6 +7,19 @@ import 'package:professional_exam_editor/features/editor/widgets/table_editor_pa
 import 'package:professional_exam_editor/models/exam_table_data.dart';
 import 'package:professional_exam_editor/models/matching_question_data.dart';
 
+Future<void> _enterCell(WidgetTester tester, String id, String text) async {
+  final field = find.byKey(ValueKey('matching-page-$id'));
+  if (field.evaluate().isEmpty) {
+    final cell = find.byKey(ValueKey('matching-page-cell-$id'));
+    await tester.ensureVisible(cell);
+    await tester.pumpAndSettle();
+    await tester.tap(cell);
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'isolates tools, direction, errors, and dirty state across Table and Matching editors',
@@ -52,7 +65,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('matching-page-header-a')),
+        find.byKey(const ValueKey('matching-page-cell-header-a')),
         findsNothing,
       );
       await tester.tap(find.byKey(const ValueKey('table-page-add-column')));
@@ -74,7 +87,7 @@ void main() {
       await tester.tap(find.text('فتح صِل'));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('matching-page-header-a')),
+        find.byKey(const ValueKey('matching-page-cell-header-a')),
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('table-page-add-column')), findsNothing);
@@ -85,14 +98,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-a-0')),
-        'term-a',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('matching-page-item-b-0')),
-        'term-b',
-      );
+      await _enterCell(tester, 'item-a-0', 'term-a');
+      await _enterCell(tester, 'item-b-0', 'term-b');
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('حفظ'));
       await tester.pumpAndSettle();
