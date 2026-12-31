@@ -64,11 +64,13 @@ class MatchingLayoutPlan {
     required this.colAWidth,
     required this.colBWidth,
     required this.rowHeights,
+    required this.paragraphHeights,
     required this.totalWidth,
     required this.totalHeight,
   });
   final double headerHeight, colAWidth, colBWidth, totalWidth, totalHeight;
   final List<double> rowHeights;
+  final List<double> paragraphHeights;
 }
 
 class AttachmentLayoutPlan {
@@ -380,37 +382,58 @@ MatchingLayoutPlan _matching(
           constraints.borderWidth * 3 -
           constraints.cellPadding * 4) /
       2;
-  final headerA = measure(data.headerA, cellWidth, fontSize,
-      isBold: true, isItalic: false).height;
-  final headerB = measure(data.headerB, cellWidth, fontSize,
-      isBold: true, isItalic: false).height;
+  double measuredCellHeight(String text, MatchingCellSpacing spacing,
+      {required bool bold}) {
+    final availableWidth = (cellWidth - spacing.left - spacing.right)
+        .clamp(1.0, double.infinity);
+    return measure(
+      text,
+      availableWidth,
+      fontSize,
+      isBold: bold,
+      isItalic: false,
+    ).height + spacing.top + spacing.bottom;
+  }
+  final headerA = measuredCellHeight(data.headerA, data.headerSpacingA, bold: true);
+  final headerB = measuredCellHeight(data.headerB, data.headerSpacingB, bold: true);
   final headerHeight = (headerA > headerB ? headerA : headerB) +
-      constraints.cellPadding * 2 +
-      constraints.borderWidth;
+      constraints.cellPadding * 2 + constraints.borderWidth;
   final count = data.itemsA.length > data.itemsB.length
       ? data.itemsA.length
       : data.itemsB.length;
   final rows = <double>[];
   for (var i = 0; i < count; i++) {
     final a = i < data.itemsA.length
-        ? measure(data.itemsA[i], cellWidth, fontSize,
-            isBold: false, isItalic: false).height
+        ? measuredCellHeight(data.itemsA[i], data.cellSpacingA[i], bold: false)
         : 0.0;
     final b = i < data.itemsB.length
-        ? measure(data.itemsB[i], cellWidth, fontSize,
-            isBold: false, isItalic: false).height
+        ? measuredCellHeight(data.itemsB[i], data.cellSpacingB[i], bold: false)
         : 0.0;
     rows.add((a > b ? a : b) +
-        constraints.cellPadding * 2 +
-        constraints.borderWidth);
+        constraints.cellPadding * 2 + constraints.borderWidth);
   }
+  final paragraphHeights = data.paragraphsBelow
+      .map((paragraph) => measure(
+            paragraph,
+            width,
+            fontSize,
+            isBold: false,
+            isItalic: false,
+          ).height)
+      .toList(growable: false);
+  final paragraphTotal = paragraphHeights.isEmpty
+      ? 0.0
+      : constraints.verticalGap +
+          paragraphHeights.fold<double>(0, (sum, value) => sum + value);
   return MatchingLayoutPlan(
     headerHeight: headerHeight,
     colAWidth: cellWidth,
     colBWidth: cellWidth,
     rowHeights: rows,
+    paragraphHeights: paragraphHeights,
     totalWidth: width,
     totalHeight: headerHeight +
-        rows.fold<double>(constraints.borderWidth, (a, b) => a + b),
+        rows.fold<double>(constraints.borderWidth, (a, b) => a + b) +
+        paragraphTotal,
   );
 }
