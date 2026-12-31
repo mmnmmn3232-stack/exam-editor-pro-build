@@ -375,19 +375,38 @@ class _MatchingQuestionView extends StatelessWidget {
   final Color headerColor;
   final TextDirection textDirection;
 
-  Widget _cell(String text, {required double minHeight, bool header = false}) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: (minHeight - constraints.borderWidth).clamp(0.0, double.infinity),
+  Widget _cell(
+    String text, {
+    required double minHeight,
+    required MatchingCellSpacing spacing,
+    bool header = false,
+    int? backgroundColor,
+  }) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        spacing.left,
+        spacing.top,
+        spacing.right,
+        spacing.bottom,
       ),
-      child: Padding(
-        padding: EdgeInsets.all(constraints.cellPadding),
-        child: Text(
-          text,
-          textDirection: textDirection,
-          textAlign: TextAlign.start,
-          style: textStyle.copyWith(
-            fontWeight: header ? FontWeight.w700 : FontWeight.normal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: (minHeight -
+                  spacing.top -
+                  spacing.bottom -
+                  constraints.borderWidth)
+              .clamp(0.0, double.infinity),
+        ),
+        child: Container(
+          color: backgroundColor == null ? null : Color(backgroundColor),
+          padding: EdgeInsets.all(constraints.cellPadding),
+          child: Text(
+            text,
+            textDirection: textDirection,
+            textAlign: TextAlign.start,
+            style: textStyle.copyWith(
+              fontWeight: header ? FontWeight.w700 : FontWeight.normal,
+            ),
           ),
         ),
       ),
@@ -400,8 +419,20 @@ class _MatchingQuestionView extends StatelessWidget {
       TableRow(
         decoration: BoxDecoration(color: headerColor),
         children: [
-          _cell(matching.headerA, minHeight: matchingPlan.headerHeight, header: true),
-          _cell(matching.headerB, minHeight: matchingPlan.headerHeight, header: true),
+          _cell(
+            matching.headerA,
+            minHeight: matchingPlan.headerHeight,
+            spacing: matching.headerSpacingA,
+            header: true,
+            backgroundColor: matching.headerColorA,
+          ),
+          _cell(
+            matching.headerB,
+            minHeight: matchingPlan.headerHeight,
+            spacing: matching.headerSpacingB,
+            header: true,
+            backgroundColor: matching.headerColorB,
+          ),
         ],
       ),
       for (var i = 0; i < matchingPlan.rowHeights.length; i++)
@@ -412,12 +443,14 @@ class _MatchingQuestionView extends StatelessWidget {
                   ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
                   : '',
               minHeight: matchingPlan.rowHeights[i],
+              spacing: matching.cellSpacingA[i],
             ),
             _cell(
               i < matching.itemsB.length
                   ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
                   : '',
               minHeight: matchingPlan.rowHeights[i],
+              spacing: matching.cellSpacingB[i],
             ),
           ],
         ),
@@ -426,14 +459,33 @@ class _MatchingQuestionView extends StatelessWidget {
       width: matchingPlan.totalWidth,
       child: Directionality(
         textDirection: textDirection,
-        child: Table(
-          columnWidths: {
-            0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
-            1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
-          },
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
-          children: rows,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Table(
+              columnWidths: {
+                0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
+                1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
+              },
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
+              children: rows,
+            ),
+            if (matching.paragraphsBelow.isNotEmpty) ...[
+              SizedBox(height: constraints.verticalGap),
+              for (final paragraph in matching.paragraphsBelow)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    paragraph,
+                    textDirection: textDirection,
+                    textAlign: TextAlign.start,
+                    style: textStyle.copyWith(fontWeight: FontWeight.normal),
+                  ),
+                ),
+            ],
+          ],
         ),
       ),
     );
