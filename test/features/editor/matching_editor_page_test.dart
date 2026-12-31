@@ -332,7 +332,7 @@ void main() {
       itemsA: ['أول', 'ثان'],
       itemsB: ['واحد'],
     );
-    tester.view.physicalSize = const Size(360, 700);
+    tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
