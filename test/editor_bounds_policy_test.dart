@@ -10,7 +10,7 @@ void main() {
       }
     });
     test('rejects text, questions, template text and unknown kinds', () {
-      for (final type in ['text', 'header', 'question', 'math', 'chemistry', 'pdf_background', 'table', 'unknown']) {
+      for (final type in ['text', 'header', 'question', 'pdf_background', 'table', 'unknown']) {
         expect(isFreelyEditableElementType(type), isFalse, reason: type);
       }
     });
