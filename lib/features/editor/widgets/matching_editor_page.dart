@@ -666,6 +666,17 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                 _numberingA = v;
                 _isDirty = _hasUnsavedChanges;
               }),
+              headerSpacing: _headerSpacingA,
+              onHeaderSpacingChanged: (v) => setState(() {
+                _headerSpacingA = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+              headerColor: _headerColorA,
+              onHeaderColorChanged: (v) => setState(() {
+                _headerColorA = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+              cellSpacing: _cellSpacingA,
             ),
             const SizedBox(height: 12),
             _columnEditor(
@@ -678,6 +689,71 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                 _numberingB = v;
                 _isDirty = _hasUnsavedChanges;
               }),
+              headerSpacing: _headerSpacingB,
+              onHeaderSpacingChanged: (v) => setState(() {
+                _headerSpacingB = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+              headerColor: _headerColorB,
+              onHeaderColorChanged: (v) => setState(() {
+                _headerColorB = v;
+                _isDirty = _hasUnsavedChanges;
+              }),
+              cellSpacing: _cellSpacingB,
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFD9E1EC)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'فقرات أسفل جدول التوصيل',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  for (var i = 0; i < _paragraphsBelow.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              key: ValueKey('matching-page-paragraph-$i'),
+                              controller: _paragraphsBelow[i],
+                              textDirection: _contentDirection,
+                              minLines: 1,
+                              maxLines: 4,
+                              decoration: InputDecoration(
+                                labelText: 'الفقرة ${i + 1}',
+                                border: const OutlineInputBorder(),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: ValueKey('matching-page-paragraph-remove-$i'),
+                            tooltip: 'حذف الفقرة',
+                            onPressed: () => _removeParagraph(i),
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const ValueKey('matching-page-paragraph-add'),
+                      onPressed: _addParagraph,
+                      icon: const Icon(Icons.add),
+                      label: const Text('إضافة فقرة أسفل الجدول'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
