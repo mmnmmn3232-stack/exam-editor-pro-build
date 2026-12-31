@@ -1990,68 +1990,75 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
               ),
             ),
             if (_selectedElement?.pageId == _page.id)
-              Builder(builder: (context) {
-                final body = editableBodyBoundsForPage(_page, _sheetSettings);
-                return Positioned(
-                  left: body.left * scale,
-                  top: body.top * scale,
-                  width: (body.right - body.left) * scale,
-                  height: (body.bottom - body.top) * scale,
-                  child: ClipRect(
-                    child: Builder(builder: (context) {
-                      final selected = _page.elements.where(
-                        (element) => element.id == _selectedElement?.elementId,
-                      );
-                      if (selected.isEmpty || !isFreelyEditableElementType(selected.first.type)) {
-                        return const SizedBox.shrink();
-                      }
-                      final element = selected.first;
-                      final preview = _resizePreviewBounds;
-                      final delta = _dragDeltaPage ?? Offset.zero;
-                      final candidate = clampEditableElementBounds(
-                        x: preview?.x ?? element.x + delta.dx,
-                        y: preview?.y ?? element.y + delta.dy,
-                        width: preview?.width ?? element.width,
-                        height: preview?.height ?? element.height,
-                        bounds: body,
-                      );
-                      final conflicted = overlapsAnyElement(
-                        page: _page, candidate: candidate, ignoredElementId: element.id,
-                      );
-                      final left = (candidate.x - body.left) * scale;
-                      final top = (candidate.y - body.top) * scale;
-                      final width = candidate.width * scale;
-                      final height = candidate.height * scale;
-                      final handles = <(ResizeCorner, double, double)>[
-                        (ResizeCorner.topLeft, left, top),
-                        (ResizeCorner.topRight, left + width, top),
-                        (ResizeCorner.bottomLeft, left, top + height),
-                        (ResizeCorner.bottomRight, left + width, top + height),
-                      ];
-                      final outlineColor = conflicted ? Colors.red : const Color(0xFF2878D0);
-                      return Stack(clipBehavior: Clip.hardEdge, children: [
-                        Positioned(
-                          left: left, top: top, width: width, height: height,
-                          child: IgnorePointer(child: DecoratedBox(
-                            decoration: BoxDecoration(border: Border.all(color: outlineColor, width: 1.2)),
-                          )),
-                        ),
-                        for (final handle in handles)
-                          Positioned(
-                            left: handle.$2 - 12, top: handle.$3 - 12, width: 24, height: 24,
-                            child: IgnorePointer(child: Center(child: Container(
-                              width: 12, height: 12,
-                              decoration: BoxDecoration(
-                                color: Colors.white, shape: BoxShape.circle,
-                                border: Border.all(color: outlineColor, width: 2),
+              Positioned.fill(
+                child: Builder(builder: (context) {
+                  final body = editableBodyBoundsForPage(_page, _sheetSettings);
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: body.left * scale,
+                        top: body.top * scale,
+                        width: (body.right - body.left) * scale,
+                        height: (body.bottom - body.top) * scale,
+                        child: ClipRect(
+                          child: Builder(builder: (context) {
+                            final selected = _page.elements.where(
+                              (element) => element.id == _selectedElement?.elementId,
+                            );
+                            if (selected.isEmpty || !isFreelyEditableElementType(selected.first.type)) {
+                              return const SizedBox.shrink();
+                            }
+                            final element = selected.first;
+                            final preview = _resizePreviewBounds;
+                            final delta = _dragDeltaPage ?? Offset.zero;
+                            final candidate = clampEditableElementBounds(
+                              x: preview?.x ?? element.x + delta.dx,
+                              y: preview?.y ?? element.y + delta.dy,
+                              width: preview?.width ?? element.width,
+                              height: preview?.height ?? element.height,
+                              bounds: body,
+                            );
+                            final conflicted = overlapsAnyElement(
+                              page: _page, candidate: candidate, ignoredElementId: element.id,
+                            );
+                            final left = (candidate.x - body.left) * scale;
+                            final top = (candidate.y - body.top) * scale;
+                            final width = candidate.width * scale;
+                            final height = candidate.height * scale;
+                            final handles = <(ResizeCorner, double, double)>[
+                              (ResizeCorner.topLeft, left, top),
+                              (ResizeCorner.topRight, left + width, top),
+                              (ResizeCorner.bottomLeft, left, top + height),
+                              (ResizeCorner.bottomRight, left + width, top + height),
+                            ];
+                            final outlineColor = conflicted ? Colors.red : const Color(0xFF2878D0);
+                            return Stack(clipBehavior: Clip.hardEdge, children: [
+                              Positioned(
+                                left: left, top: top, width: width, height: height,
+                                child: IgnorePointer(child: DecoratedBox(
+                                  decoration: BoxDecoration(border: Border.all(color: outlineColor, width: 1.2)),
+                                )),
                               ),
-                            ))),
-                          ),
-                      ]);
-                    }),
-                  ),
-                );
-              }),
+                              for (final handle in handles)
+                                Positioned(
+                                  left: handle.$2 - 12, top: handle.$3 - 12, width: 24, height: 24,
+                                  child: IgnorePointer(child: Center(child: Container(
+                                    width: 12, height: 12,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white, shape: BoxShape.circle,
+                                      border: Border.all(color: outlineColor, width: 2),
+                                    ),
+                                  ))),
+                                ),
+                            ]);
+                          }),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
           ]),
           ),
         ),
