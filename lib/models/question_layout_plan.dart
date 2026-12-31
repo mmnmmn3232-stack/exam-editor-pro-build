@@ -337,6 +337,16 @@ class QuestionLayoutPlan {
   }
 }
 
+/// Exposes the exact matching-table geometry used by the saved-question renderer
+/// so the editor can lay out editable cells against the same plan.
+MatchingLayoutPlan calculateMatchingLayoutPlan({
+  required MatchingQuestionData data,
+  required double width,
+  required PageContentConstraints constraints,
+  required double fontSize,
+  required TextMeasureCallback measureText,
+}) => _matching(data, width, constraints, fontSize, measureText);
+
 TableLayoutPlan _table(
   ExamTableData table,
   double width,
