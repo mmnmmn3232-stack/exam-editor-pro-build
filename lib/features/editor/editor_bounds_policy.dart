@@ -8,7 +8,7 @@ typedef EditableElementBounds = ({double x, double y, double width, double heigh
 /// Only independent visual objects may be freely moved or resized.
 /// Unknown and text-bearing kinds deliberately fail closed.
 bool isFreelyEditableElementType(String type) =>
-    const {'image', 'table', 'matrix', 'geometry'}.contains(type.trim().toLowerCase());
+    const {'image', 'matrix', 'geometry', 'math', 'chemistry'}.contains(type.trim().toLowerCase());
 
 /// Derives the usable body from the fixed template's measured question-panel rails.
 /// Settings change printed text, not the fixed structural panel geometry.
@@ -60,7 +60,7 @@ bool overlapsAnyElement({
   final right = candidate.x + candidate.width + safetyMargin / 2;
   final bottom = candidate.y + candidate.height + safetyMargin / 2;
   for (final element in page.elements) {
-    if (element.id == ignoredElementId) continue;
+    if (element.id == ignoredElementId || element.type == 'pdf_background') continue;
     final otherRight = element.x + element.width;
     final otherBottom = element.y + element.height;
     if (![element.x, element.y, element.width, element.height, otherRight, otherBottom].every((v) => v.isFinite) || element.width <= 0 || element.height <= 0) return true;
