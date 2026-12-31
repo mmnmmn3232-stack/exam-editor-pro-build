@@ -603,13 +603,17 @@ class _TableEditorPageState extends State<TableEditorPage> {
         ],
       ),
       child: SingleChildScrollView(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var r = 0; r < _rows; r++)
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildSelectionAndFormattingToolbar(),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var r = 0; r < _rows; r++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
@@ -673,8 +677,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
                     ],
                   ),
                 ),
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -691,13 +697,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
       isDirty: _isDirty,
       saveConfirmMessage: 'هل تريد حفظ التعديلات على الجدول؟',
       onSave: _saveTable,
-      toolbar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildTableToolbar(context),
-          _buildSelectionAndFormattingToolbar(),
-        ],
-      ),
+      toolbar: _buildTableToolbar(context),
       body: _buildTableBody(),
     );
   }
