@@ -267,7 +267,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
 
   void _removeSelectedColumn() {
     if (_columns <= _minColumns) return;
-    final index = _selectedColumn.clamp(0, _columns - 1);
+    final index = _selectedColumn.clamp(0, _columns - 1).toInt();
     setState(() {
       for (var r = 0; r < _rows; r++) {
         _disposeCellController(_controllers[r].removeAt(index));
