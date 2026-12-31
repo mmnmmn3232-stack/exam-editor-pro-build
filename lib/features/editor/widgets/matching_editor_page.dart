@@ -366,7 +366,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: headerColor == null ? const Color(0xFFF1F5F9) : Color(headerColor),
+        color: headerColor == null ? const Color(0xFFE2E8F0) : Color(headerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
