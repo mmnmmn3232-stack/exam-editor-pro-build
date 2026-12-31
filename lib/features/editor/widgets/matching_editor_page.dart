@@ -54,11 +54,25 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   late final List<String> _initialItemsB;
   late final MatchingNumbering _initialNumberingA;
   late final MatchingNumbering _initialNumberingB;
+  late final int? _initialHeaderColorA;
+  late final int? _initialHeaderColorB;
+  late final MatchingCellSpacing _initialHeaderSpacingA;
+  late final MatchingCellSpacing _initialHeaderSpacingB;
+  late final List<MatchingCellSpacing> _initialCellSpacingA;
+  late final List<MatchingCellSpacing> _initialCellSpacingB;
+  late final List<String> _initialParagraphsBelow;
 
   late final TextEditingController _headerA;
   late final TextEditingController _headerB;
   late final List<TextEditingController> _itemsA;
   late final List<TextEditingController> _itemsB;
+  late final List<TextEditingController> _paragraphsBelow;
+  late List<MatchingCellSpacing> _cellSpacingA;
+  late List<MatchingCellSpacing> _cellSpacingB;
+  late MatchingCellSpacing _headerSpacingA;
+  late MatchingCellSpacing _headerSpacingB;
+  int? _headerColorA;
+  int? _headerColorB;
   late MatchingNumbering _numberingA;
   late MatchingNumbering _numberingB;
   String? _error;
@@ -75,7 +89,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       return false;
     }
     return !_itemsA.any((c) => c.text.trim().isEmpty) &&
-        !_itemsB.any((c) => c.text.trim().isEmpty);
+        !_itemsB.any((c) => c.text.trim().isEmpty) &&
+        !_paragraphsBelow.any((c) => c.text.trim().isEmpty);
   }
 
   // Matching data is normalized with trim() when saved. Compare against the
@@ -86,6 +101,15 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         _headerB.text.trim() != _initialHeaderB.trim() ||
         _numberingA != _initialNumberingA ||
         _numberingB != _initialNumberingB ||
+        _headerColorA != _initialHeaderColorA ||
+        _headerColorB != _initialHeaderColorB ||
+        !_sameSpacing(_headerSpacingA, _initialHeaderSpacingA) ||
+        !_sameSpacing(_headerSpacingB, _initialHeaderSpacingB) ||
+        !_sameSpacingList(_cellSpacingA, _initialCellSpacingA) ||
+        !_sameSpacingList(_cellSpacingB, _initialCellSpacingB) ||
+        _paragraphsBelow.length != _initialParagraphsBelow.length ||
+        _paragraphsBelow.asMap().entries.any((entry) =>
+            entry.value.text.trim() != _initialParagraphsBelow[entry.key].trim()) ||
         _itemsA.length != _initialItemsA.length ||
         _itemsB.length != _initialItemsB.length) {
       return true;
@@ -98,6 +122,14 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     }
     return false;
   }
+
+  bool _sameSpacing(MatchingCellSpacing a, MatchingCellSpacing b) =>
+      a.top == b.top && a.right == b.right &&
+      a.bottom == b.bottom && a.left == b.left;
+
+  bool _sameSpacingList(List<MatchingCellSpacing> a, List<MatchingCellSpacing> b) =>
+      a.length == b.length &&
+      List.generate(a.length, (i) => _sameSpacing(a[i], b[i])).every((x) => x);
 
   TextEditingController _createController(String text) {
     final controller = TextEditingController(text: text);
@@ -140,11 +172,26 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     _initialItemsB = List<String>.from(initial?.itemsB ?? const ['']);
     _initialNumberingA = initial?.numberingA ?? MatchingNumbering.digit;
     _initialNumberingB = initial?.numberingB ?? MatchingNumbering.arabicLetter;
+    _initialHeaderColorA = initial?.headerColorA;
+    _initialHeaderColorB = initial?.headerColorB;
+    _initialHeaderSpacingA = initial?.headerSpacingA ?? const MatchingCellSpacing();
+    _initialHeaderSpacingB = initial?.headerSpacingB ?? const MatchingCellSpacing();
+    _initialCellSpacingA = List.of(initial?.cellSpacingA ?? List.filled(_initialItemsA.length, const MatchingCellSpacing()));
+    _initialCellSpacingB = List.of(initial?.cellSpacingB ?? List.filled(_initialItemsB.length, const MatchingCellSpacing()));
+    _initialParagraphsBelow = List.of(initial?.paragraphsBelow ?? const <String>[]);
+
+    _headerColorA = _initialHeaderColorA;
+    _headerColorB = _initialHeaderColorB;
+    _headerSpacingA = _initialHeaderSpacingA;
+    _headerSpacingB = _initialHeaderSpacingB;
+    _cellSpacingA = List.of(_initialCellSpacingA);
+    _cellSpacingB = List.of(_initialCellSpacingB);
 
     _headerA = _createController(_initialHeaderA);
     _headerB = _createController(_initialHeaderB);
     _itemsA = _initialItemsA.map(_createController).toList();
     _itemsB = _initialItemsB.map(_createController).toList();
+    _paragraphsBelow = _initialParagraphsBelow.map(_createController).toList();
     _numberingA = _initialNumberingA;
     _numberingB = _initialNumberingB;
     _lastValid = _isValid;
@@ -154,7 +201,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   void dispose() {
     _disposeController(_headerA);
     _disposeController(_headerB);
-    for (final controller in [..._itemsA, ..._itemsB]) {
+    for (final controller in [..._itemsA, ..._itemsB, ..._paragraphsBelow]) {
       _disposeController(controller);
     }
     super.dispose();
@@ -163,6 +210,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   void _addItem(List<TextEditingController> items) {
     setState(() {
       items.add(_createController(''));
+      if (identical(items, _itemsA)) {
+        _cellSpacingA.add(const MatchingCellSpacing());
+      } else {
+        _cellSpacingB.add(const MatchingCellSpacing());
+      }
       _error = null;
       _isDirty = _hasUnsavedChanges;
       _lastValid = _isValid;
@@ -172,6 +224,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   void _removeItem(List<TextEditingController> items, int index) {
     setState(() {
       _disposeController(items.removeAt(index));
+      if (identical(items, _itemsA)) {
+        _cellSpacingA.removeAt(index);
+      } else {
+        _cellSpacingB.removeAt(index);
+      }
       _error = null;
       _isDirty = _hasUnsavedChanges;
       _lastValid = _isValid;
@@ -198,6 +255,13 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         itemsB: b,
         numberingA: _numberingA,
         numberingB: _numberingB,
+        headerColorA: _headerColorA,
+        headerColorB: _headerColorB,
+        headerSpacingA: _headerSpacingA,
+        headerSpacingB: _headerSpacingB,
+        cellSpacingA: _cellSpacingA,
+        cellSpacingB: _cellSpacingB,
+        paragraphsBelow: _paragraphsBelow.map((c) => c.text.trim()).toList(),
       ),
     );
   }
