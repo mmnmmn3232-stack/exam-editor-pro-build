@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../core/admission/value_objects.dart';
 import '../../core/history/command_history.dart';
 import '../../models/exam_document.dart';
+import 'editor_bounds_policy.dart';
 
 enum ResizeCorner { topLeft, topRight, bottomLeft, bottomRight }
 
@@ -108,9 +109,17 @@ NoonDocumentCommand<List<ExamPage>> buildElementResizeCommand({
   required String operationId,
   required String documentId,
   required Revision expectedBaseRevision,
+  EditableBodyBounds? editableBounds,
 }) {
+  final boundedResize = editableBounds == null
+      ? resizedBounds
+      : clampEditableElementBounds(
+          x: resizedBounds.x, y: resizedBounds.y,
+          width: resizedBounds.width, height: resizedBounds.height,
+          bounds: editableBounds,
+        );
   final original = [originalX, originalY, originalWidth, originalHeight];
-  final resized = [resizedBounds.x, resizedBounds.y, resizedBounds.width, resizedBounds.height];
+  final resized = [boundedResize.x, boundedResize.y, boundedResize.width, boundedResize.height];
   if (original.any((value) => !value.isFinite) ||
       resized.any((value) => !value.isFinite) ||
       originalWidth <= 0 || originalHeight <= 0 ||
