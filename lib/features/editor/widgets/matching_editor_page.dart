@@ -367,14 +367,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return MatchingTableCell(
       spacing: headerSpacing,
       minHeight: 58,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: headerColor == null
-              ? const Color(0xFFE2E8F0)
-              : Color(headerColor),
-        ),
-        child: Column(
+      contentPadding: const EdgeInsets.all(4),
+      backgroundColor: headerColor == null
+          ? const Color(0xFFE2E8F0)
+          : Color(headerColor),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
@@ -476,12 +473,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     if (index >= items.length) {
       return MatchingTableCell(
         minHeight: 58,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.all(4),
-          color: const Color(0xFFF8FAFC),
-          child: TextButton.icon(
+        contentPadding: const EdgeInsets.all(4),
+        backgroundColor: const Color(0xFFF8FAFC),
+        alignment: Alignment.center,
+        child: TextButton.icon(
             key: ValueKey('matching-page-add-missing-$suffix'),
             onPressed: () => _addItem(items),
             icon: const Icon(Icons.add, size: 17),
@@ -493,10 +488,8 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     return MatchingTableCell(
       spacing: cellSpacing[index],
       minHeight: 58,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
-        constraints: const BoxConstraints(minHeight: 58),
-        child: Row(
+      contentPadding: const EdgeInsets.all(4),
+      child: Row(
           children: [
             SizedBox(
               width: 22,
@@ -578,6 +571,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
             ),
             children: [
             TableRow(
+              decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
               children: [
                 _matchingHeaderCell(
                   header: _headerA,
