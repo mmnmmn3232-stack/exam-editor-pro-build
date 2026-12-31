@@ -21,7 +21,7 @@ NoonDocumentCommand<List<ExamPage>> buildElementMoveCommand({
   required Revision expectedBaseRevision,
   EditableBodyBounds? editableBounds,
 }) {
-  List<ExamPage> move(List<ExamPage> current, double direction) {
+  List<ExamPage> move(List<ExamPage> current, double direction, {bool clampResult = true}) {
     var matchingPages = 0;
     var matchingElements = 0;
 
@@ -42,7 +42,7 @@ NoonDocumentCommand<List<ExamPage>> buildElementMoveCommand({
       if (page.id != pageId) return page;
       final elements = page.elements.map((element) {
         if (element.id != elementId) return element;
-        final moved = editableBounds == null
+        final moved = editableBounds == null || !clampResult
             ? (x: element.x + (deltaX * direction), y: element.y + (deltaY * direction), width: element.width, height: element.height)
             : clampEditableElementBounds(
                 x: element.x + (deltaX * direction),
@@ -88,7 +88,7 @@ NoonDocumentCommand<List<ExamPage>> buildElementMoveCommand({
     expectedBaseRevision: expectedBaseRevision,
     candidateDigest: (candidate) => CandidateDigest(_pagesDigest(candidate)),
     apply: (current) => move(current, 1),
-    invert: (current) => move(current, -1),
+    invert: (current) => move(current, -1, clampResult: false),
   );
 }
 
