@@ -4,6 +4,7 @@ import '../../core/admission/engine_validation.dart';
 import '../../core/admission/value_objects.dart';
 import '../../core/history/command_history.dart';
 import '../../models/exam_document.dart';
+import 'editor_bounds_policy.dart';
 import '../../models/page_workspace.dart';
 
 /// Builds an immutable command that moves exactly one element on [pageId].
@@ -18,6 +19,7 @@ NoonDocumentCommand<List<ExamPage>> buildElementMoveCommand({
   required String operationId,
   required String documentId,
   required Revision expectedBaseRevision,
+  EditableBodyBounds? editableBounds,
 }) {
   List<ExamPage> move(List<ExamPage> current, double direction) {
     var matchingPages = 0;
@@ -40,13 +42,22 @@ NoonDocumentCommand<List<ExamPage>> buildElementMoveCommand({
       if (page.id != pageId) return page;
       final elements = page.elements.map((element) {
         if (element.id != elementId) return element;
+        final moved = editableBounds == null
+            ? (x: element.x + (deltaX * direction), y: element.y + (deltaY * direction), width: element.width, height: element.height)
+            : clampEditableElementBounds(
+                x: element.x + (deltaX * direction),
+                y: element.y + (deltaY * direction),
+                width: element.width,
+                height: element.height,
+                bounds: editableBounds,
+              );
         return ExamElement(
           id: element.id,
           type: element.type,
-          x: element.x + (deltaX * direction),
-          y: element.y + (deltaY * direction),
-          width: element.width,
-          height: element.height,
+          x: moved.x,
+          y: moved.y,
+          width: moved.width,
+          height: moved.height,
           content: element.content,
           fontSize: element.fontSize,
           isBold: element.isBold,
