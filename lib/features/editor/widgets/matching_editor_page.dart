@@ -558,21 +558,25 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     final rowCount = _itemsA.length > _itemsB.length
         ? _itemsA.length
         : _itemsB.length;
-    return MatchingTableSurface(
-      textDirection: _contentDirection,
-      columnWidths: const {
-        0: FlexColumnWidth(1),
-        1: FlexColumnWidth(1),
-      },
-      border: const TableBorder(
-        top: BorderSide(color: Color(0xFF475569), width: 0.9),
-        bottom: BorderSide(color: Color(0xFF475569), width: 0.9),
-        left: BorderSide(color: Color(0xFF475569), width: 0.9),
-        right: BorderSide(color: Color(0xFF475569), width: 0.9),
-        horizontalInside: BorderSide(color: Color(0xFF475569), width: 0.9),
-        verticalInside: BorderSide(color: Color(0xFF475569), width: 0.9),
-      ),
-      children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final borderWidth = 0.9;
+        final cellWidth = (width - borderWidth * 3) / 2;
+        return SizedBox(
+          width: width,
+          child: MatchingTableSurface(
+            textDirection: _contentDirection,
+            columnWidths: {
+              0: FixedColumnWidth(cellWidth),
+              1: FixedColumnWidth(cellWidth),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            border: const TableBorder.all(
+              color: Color(0xFF475569),
+              width: 0.9,
+            ),
+            children: [
             TableRow(
               children: [
                 _matchingHeaderCell(
@@ -658,7 +662,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
+        );
+      },
     );
   }
 
