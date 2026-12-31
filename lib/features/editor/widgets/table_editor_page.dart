@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/exam_table_data.dart';
 import 'noon_content_editor_shell.dart';
+import 'shared_table_grid.dart';
 
 /// Opens the dedicated full-screen table editor backed by [NoonContentEditorShell].
 ///
@@ -368,43 +369,37 @@ class _TableEditorPageState extends State<TableEditorPage> {
       child: SingleChildScrollView(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var r = 0; r < _rows; r++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var c = 0; c < _columns; c++)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: SizedBox(
-                            width: 132,
-                            child: TextField(
-                              key: ValueKey('table-page-cell-$r-$c'),
-                              controller: _controllers[r][c],
-                              textDirection: direction,
-                              minLines: 1,
-                              maxLines: 4,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                filled: _hasHeaderRow && r == 0,
-                                fillColor: const Color(0xFFE2E8F0),
-                                labelText: _hasHeaderRow && r == 0
-                                    ? 'عنوان ${c + 1}'
-                                    : '(${r + 1}, ${c + 1})',
-                                border: const OutlineInputBorder(),
-                              ),
-                            ),
-                          ),
+          child: Directionality(
+            textDirection: direction,
+            child: SharedTableGrid(
+              width: _columns * 132.0 + (_columns - 1) * 8.0,
+              columnWidths: List<double>.filled(_columns, 132),
+              columnGap: 8,
+              rowGap: 10,
+              borderWidth: 0,
+              rows: [
+                for (var r = 0; r < _rows; r++)
+                  [
+                    for (var c = 0; c < _columns; c++)
+                      TextField(
+                        key: ValueKey('table-page-cell-$r-$c'),
+                        controller: _controllers[r][c],
+                        textDirection: direction,
+                        minLines: 1,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: _hasHeaderRow && r == 0,
+                          fillColor: const Color(0xFFE2E8F0),
+                          labelText: _hasHeaderRow && r == 0
+                              ? 'عنوان ${c + 1}'
+                              : '(${r + 1}, ${c + 1})',
+                          border: const OutlineInputBorder(),
                         ),
-                    ],
-                  ),
-                ),
-            ],
+                      ),
+                  ],
+              ],
+            ),
           ),
         ),
       ),

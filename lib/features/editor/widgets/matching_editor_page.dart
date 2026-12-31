@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/matching_question_data.dart';
 import 'noon_content_editor_shell.dart';
+import 'shared_table_grid.dart';
 
 /// Opens the dedicated full-screen matching question editor backed by
 /// [NoonContentEditorShell].
@@ -398,6 +399,81 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     );
   }
 
+  Widget _buildMatchingPreview() {
+    final rowCount = _itemsA.length > _itemsB.length
+        ? _itemsA.length
+        : _itemsB.length;
+    final rows = <List<Widget>>[
+      [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(_headerA.text, textDirection: _contentDirection,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(_headerB.text, textDirection: _contentDirection,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+        ),
+      ],
+      for (var i = 0; i < rowCount; i++)
+        [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              i < _itemsA.length
+                  ? '${_liveLabel(i, true, _numberingA)}. ${_itemsA[i].text}'
+                  : '',
+              textDirection: _contentDirection,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              i < _itemsB.length
+                  ? '${_liveLabel(i, false, _numberingB)}. ${_itemsB[i].text}'
+                  : '',
+              textDirection: _contentDirection,
+            ),
+          ),
+        ],
+    ];
+    return Container(
+      key: const ValueKey('matching-editor-grid-preview'),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFD9E1EC)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'معاينة شبكة التوصيل',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Directionality(
+            textDirection: _contentDirection,
+            child: SharedTableGrid(
+              rows: rows,
+              columnGap: 8,
+              rowGap: 6,
+              borderColor: const Color(0xFFCBD5E1),
+              borderWidth: 1,
+              cellBackgrounds: [
+                [const Color(0xFFE2E8F0), const Color(0xFFE2E8F0)],
+                for (var i = 0; i < rowCount; i++) [null, null],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pageTitle =
@@ -440,6 +516,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
                 _isDirty = _hasUnsavedChanges;
               }),
             ),
+            _buildMatchingPreview(),
           ],
         ),
       ),

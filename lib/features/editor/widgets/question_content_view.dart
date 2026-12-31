@@ -5,6 +5,7 @@ import '../../../models/exam_table_data.dart';
 import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
+import 'shared_table_grid.dart';
 
 /// Builds a [TextMeasureCallback] backed by Flutter's [TextPainter] so
 /// [QuestionLayoutPlan] stays pure Dart with zero Flutter UI imports.
@@ -462,62 +463,155 @@ class _QuestionTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final direction =
-        table.textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
-    final align =
-        table.textDirection == 'ltr' ? TextAlign.left : TextAlign.right;
-    final columnWidths = <int, TableColumnWidth>{
+    final direction = table.textDirection == 'ltr'
+        ? TextDirection.ltr
+        : TextDirection.rtl;
+    final align = table.textDirection == 'ltr'
+        ? TextAlign.left
+        : TextAlign.right;
+    final widths = [
       for (var c = 0; c < table.columns; c++)
-        c: FixedColumnWidth(
-          (c < tablePlan.columnWidths.length ? tablePlan.columnWidths[c] : 24.0) +
-              constraints.cellPadding * 2,
-        ),
-    };
-    return SizedBox(
-      width: tablePlan.totalWidth,
-      child: Directionality(
-        textDirection: direction,
-        child: Table(
-          columnWidths: columnWidths,
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          border: TableBorder.all(
-            color: borderColor,
-            width: constraints.borderWidth,
-          ),
-          children: [
-            for (var r = 0; r < table.rows; r++)
-              TableRow(
-                decoration: table.hasHeaderRow && r == 0
-                    ? BoxDecoration(color: headerColor)
-                    : null,
-                children: [
-                  for (var c = 0; c < table.columns; c++)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: r < tablePlan.rowHeights.length
-                            ? (tablePlan.rowHeights[r] - constraints.borderWidth)
-                                .clamp(0.0, double.infinity)
-                            : 0.0,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(constraints.cellPadding),
-                        child: Text(
-                          formatText?.call(table.cells[r][c]) ??
-                              table.cells[r][c],
-                          textDirection: direction,
-                          textAlign: align,
-                          style: textStyle.copyWith(
-                            fontWeight: table.hasHeaderRow && r == 0
-                                ? FontWeight.w700
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+        (c < tablePlan.columnWidths.length ? tablePlan.columnWidths[c] : 24.0) +
+            constraints.cellPadding * 2,
+    ];
+    final rows = <List<Widget>>[
+      for (var r = 0; r < table.rows; r++)
+        [
+          for (var c = 0; c < table.columns; c++)
+            Padding(
+              padding: EdgeInsets.all(constraints.cellPadding),
+              child: Text(
+                formatText?.call(table.cells[r][c]) ?? table.cells[r][c],
+                textDirection: direction,
+                textAlign: align,
+                style: textStyle.copyWith(
+                  fontWeight: table.hasHeaderRow && r == 0
+                      ? FontWeight.w700
+                      : FontWeight.normal,
+                ),
               ),
-          ],
+            ),
+        ],
+    ];
+    return Directionality(
+      textDirection: direction,
+      child: SharedTableGrid(
+        rows: rows,
+        rowMinHeights: [
+          for (var r = 0; r < table.rows; r++)
+            r < tablePlan.rowHeights.length
+                ? (tablePlan.rowHeights[r] - constraints.borderWidth)
+                    .clamp(0.0, double.infinity)
+                : 0.0,
+        ],
+        columnWidths: widths,
+        width: tablePlan.totalWidth,
+        borderColor: borderColor,
+        borderWidth: constraints.borderWidth,
+        cellBackgrounds: [
+          for (var r = 0; r < table.rows; r++)
+            [
+              for (var c = 0; c < table.columns; c++)
+                table.hasHeaderRow && r == 0 ? headerColor : null,
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MatchingQuestionView extends StatelessWidget {
+  const _MatchingQuestionView({
+    super.key,
+    required this.matching,
+    required this.matchingPlan,
+    required this.constraints,
+    required this.textStyle,
+    required this.borderColor,
+    required this.headerColor,
+    required this.textDirection,
+  });
+
+  final MatchingQuestionData matching;
+  final MatchingLayoutPlan matchingPlan;
+  final PageContentConstraints constraints;
+  final TextStyle textStyle;
+  final Color borderColor;
+  final Color headerColor;
+  final TextDirection textDirection;
+
+  Widget _cell(
+    String text, {
+    required double minHeight,
+    bool header = false,
+  }) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: (minHeight - constraints.borderWidth)
+            .clamp(0.0, double.infinity),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(constraints.cellPadding),
+        child: Text(
+          text,
+          textDirection: textDirection,
+          textAlign: TextAlign.start,
+          style: textStyle.copyWith(
+            fontWeight: header ? FontWeight.w700 : FontWeight.normal,
+          ),
         ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <List<Widget>>[
+      [
+        _cell(
+          matching.headerA,
+          minHeight: matchingPlan.headerHeight,
+          header: true,
+        ),
+        _cell(
+          matching.headerB,
+          minHeight: matchingPlan.headerHeight,
+          header: true,
+        ),
+      ],
+      for (var i = 0; i < matchingPlan.rowHeights.length; i++)
+        [
+          _cell(
+            i < matching.itemsA.length
+                ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
+                : '',
+            minHeight: matchingPlan.rowHeights[i],
+          ),
+          _cell(
+            i < matching.itemsB.length
+                ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
+                : '',
+            minHeight: matchingPlan.rowHeights[i],
+          ),
+        ],
+    ];
+    return Directionality(
+      textDirection: textDirection,
+      child: SharedTableGrid(
+        rows: rows,
+        rowMinHeights: [
+          matchingPlan.headerHeight,
+          ...matchingPlan.rowHeights,
+        ],
+        columnGap: constraints.attachmentGap,
+        rowGap: constraints.cellPadding,
+        borderColor: borderColor,
+        borderWidth: constraints.borderWidth,
+        cellBackgrounds: [
+          [headerColor, headerColor],
+          for (var i = 0; i < matchingPlan.rowHeights.length; i++)
+            [null, null],
+        ],
       ),
     );
   }
