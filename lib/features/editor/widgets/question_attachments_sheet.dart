@@ -201,6 +201,7 @@ Future<String?> showQuestionAttachmentsSheet(
   required TextAlign textAlign,
   bool isEnglish = false,
   Future<String?> Function(String currentBaseText)? onEditBaseText,
+  void Function(bool accepted)? onBaseTextEditStaged,
   String Function()? generateId,
   CommandHistoryController<List<ExamPage>>? history,
   String? elementId,
@@ -222,6 +223,7 @@ Future<String?> showQuestionAttachmentsSheet(
       textAlign: textAlign,
       isEnglish: isEnglish,
       onEditBaseText: onEditBaseText,
+      onBaseTextEditStaged: onBaseTextEditStaged,
       generateId: generateId,
       history: history,
       elementId: elementId,
@@ -241,6 +243,7 @@ class QuestionAttachmentsSheet extends StatefulWidget {
     required this.textAlign,
     this.isEnglish = false,
     this.onEditBaseText,
+    this.onBaseTextEditStaged,
     this.generateId,
     this.history,
     this.elementId,
@@ -255,6 +258,7 @@ class QuestionAttachmentsSheet extends StatefulWidget {
   final TextAlign textAlign;
   final bool isEnglish;
   final Future<String?> Function(String currentBaseText)? onEditBaseText;
+  final void Function(bool accepted)? onBaseTextEditStaged;
   final String Function()? generateId;
   final CommandHistoryController<List<ExamPage>>? history;
   final String? elementId;
@@ -675,7 +679,8 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     final latestPayload = _currentPayload();
     if (updatedText == null || !mounted || latestPayload == null) return;
     final next = QuestionPayload(text: updatedText, slots: latestPayload.slots);
-    _stageCandidate(next, enforceLayout: false);
+    final accepted = _stageCandidate(next, enforceLayout: false);
+    widget.onBaseTextEditStaged?.call(accepted);
   }
 
   void _popSheet([String? result]) {

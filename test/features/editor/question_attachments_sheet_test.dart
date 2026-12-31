@@ -7,6 +7,7 @@ import 'package:professional_exam_editor/core/admission/document_core_admission.
 import 'package:professional_exam_editor/core/admission/engine_validation.dart';
 import 'package:professional_exam_editor/core/admission/value_objects.dart';
 import 'package:professional_exam_editor/core/history/command_history.dart';
+import 'package:professional_exam_editor/features/editor/document_save_queue.dart';
 import 'package:professional_exam_editor/features/editor/element_move_command.dart';
 import 'package:professional_exam_editor/features/editor/widgets/matching_editor_page.dart';
 import 'package:professional_exam_editor/features/editor/widgets/question_attachments_sheet.dart';
@@ -77,9 +78,11 @@ Future<void> _openSheet(
   required ValueSetter<String?> onResult,
   bool isEnglish = false,
   Future<String?> Function(String currentBaseText)? onEditBaseText,
+  void Function(bool accepted)? onBaseTextEditStaged,
   String Function()? generateId,
   CommandHistoryController<List<ExamPage>>? history,
   String? elementId,
+  QuestionAttachmentCommandBuilder? commandBuilder,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -99,9 +102,11 @@ Future<void> _openSheet(
                 textAlign: isEnglish ? TextAlign.left : TextAlign.right,
                 isEnglish: isEnglish,
                 onEditBaseText: onEditBaseText,
+                onBaseTextEditStaged: onBaseTextEditStaged,
                 generateId: generateId,
                 history: history,
                 elementId: elementId,
+                commandBuilder: commandBuilder,
               );
               onResult(value);
             },
@@ -622,6 +627,67 @@ void main() {
       'باقي',
     );
   });
+
+  testWidgets(
+    'rolls back pending base formatting when S2 rejects the base-text stage',
+    (tester) async {
+      var pendingBaseFormatting = 'previous-format';
+      var stageAccepted = true;
+      final history = _createHistory(
+        initialContent: 'سؤال',
+        extraElements: const [
+          ExamElement(
+            id: 'shape-1',
+            type: 'matrix',
+            x: 10,
+            y: 10,
+            width: 80,
+            height: 40,
+            content: 'M',
+          ),
+        ],
+      );
+
+      await _openSheet(
+        tester,
+        initialContent: 'سؤال',
+        history: history,
+        elementId: 'q-1',
+        onEditBaseText: (_) async {
+          pendingBaseFormatting = 'rejected-format';
+          return 'نص جديد';
+        },
+        onBaseTextEditStaged: (accepted) {
+          stageAccepted = accepted;
+          if (!accepted) pendingBaseFormatting = 'previous-format';
+        },
+        commandBuilder: ({
+          required nextContent,
+          required operationId,
+          required expectedBaseRevision,
+        }) => buildElementMoveCommand(
+          pageId: 'page-1',
+          elementId: 'shape-1',
+          deltaX: 1,
+          deltaY: 0,
+          operationId: operationId,
+          documentId: 'wrong-document',
+          expectedBaseRevision: expectedBaseRevision,
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('edit-base-text-button')));
+      await tester.pumpAndSettle();
+
+      expect(stageAccepted, isFalse);
+      expect(pendingBaseFormatting, 'previous-format');
+      expect(history.hasStagedChanges, isFalse);
+      expect(
+        find.textContaining('Command documentId does not match'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     'removing last attachment returns raw plain text without wrapper',

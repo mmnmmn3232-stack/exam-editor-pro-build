@@ -37,6 +37,7 @@ import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
+import 'document_save_queue.dart';
 import 'widgets/noon_content_editor_shell.dart';
 import 'widgets/question_attachments_sheet.dart';
 import 'widgets/question_content_view.dart';
@@ -92,6 +93,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
+  int _documentChangeGeneration = 0;
+  final DocumentSaveQueue _documentSaveQueue = DocumentSaveQueue();
   bool _customLogoExists = false;
   bool _zoomMode = false;
   bool _zoomCanPan = false;
@@ -431,6 +434,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   }
 
   void _changed() {
+    _documentChangeGeneration++;
     if (mounted) setState(() => _dirty = true);
   }
 
@@ -445,7 +449,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     WidgetsBinding.instance.removeObserver(this);
     if (_dirty) {
       final snapshot = _document();
-      unawaited(ExamDatabase.instance.save(snapshot).catchError((Object _) {}));
+      unawaited(
+        _documentSaveQueue.run(() => ExamDatabase.instance.save(snapshot))
+            .catchError((Object _) {}),
+      );
     }
     _title.dispose();
     _subject.dispose();
@@ -470,19 +477,36 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   );
 
   Future<void> _persistPagesSnapshot(List<ExamPage> pages) =>
-      ExamDatabase.instance.save(_document(pages: pages));
+      _documentSaveQueue.run(
+        () => ExamDatabase.instance.save(_document(pages: pages)),
+      );
 
   Future<void> _save({bool quiet = false}) async {
+    // Defer ordinary snapshots while an S2 candidate is staged or committing.
+    // The attachments flow flushes the latest document after it closes.
+    if (_history.hasStagedChanges || _history.isCommitting) {
+      _saveQueued = true;
+      return;
+    }
     if (_saving) {
       _saveQueued = true;
       return;
     }
     _saveQueued = false;
+    final saveGeneration = _documentChangeGeneration;
     setState(() => _saving = true);
     try {
-      await ExamDatabase.instance.save(_document());
+      await _documentSaveQueue.run(
+        () => ExamDatabase.instance.save(_document()),
+      );
       if (!mounted) { return; }
-      setState(() { _saving = false; _dirty = _saveQueued; });
+      setState(() {
+        _saving = false;
+        final changedDuringSave =
+            _documentChangeGeneration != saveGeneration;
+        _dirty = _saveQueued || changedDuringSave;
+        if (changedDuringSave) _saveQueued = true;
+      });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
           _noticeSnackBar(content: Text(_examText('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
@@ -1575,6 +1599,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     final textAlign =
         _examLanguage == 'en' ? TextAlign.left : TextAlign.right;
     _QuestionEditResult? pendingBaseEdit;
+    _QuestionEditResult? pendingBaseEditBeforeLatest;
+    final dirtyBeforeAttachments = _dirty;
+    final changeGenerationBeforeAttachments = _documentChangeGeneration;
 
     final updatedContent = await showQuestionAttachmentsSheet(
       context,
@@ -1587,6 +1614,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
       isEnglish: _examLanguage == 'en',
       history: _history,
       elementId: element.id,
+      onBaseTextEditStaged: (accepted) {
+        if (!accepted) pendingBaseEdit = pendingBaseEditBeforeLatest;
+        pendingBaseEditBeforeLatest = null;
+      },
       commandBuilder: ({
         required String nextContent,
         required String operationId,
@@ -1629,16 +1660,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
           )),
         );
         if (result == null) return null;
+        pendingBaseEditBeforeLatest = pendingBaseEdit;
         pendingBaseEdit = result;
         return result.text;
       },
     );
-    if (updatedContent == null || !mounted) return;
+    if (!mounted) return;
+    final committedAttachments = updatedContent != null;
     setState(() {
-      _pages = List<ExamPage>.of(_history.state);
-      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
-      _dirty = false;
+      if (committedAttachments) {
+        _pages = List<ExamPage>.of(_history.state);
+        _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      }
+      final changedWhileAttachmentsOpen =
+          _documentChangeGeneration != changeGenerationBeforeAttachments;
+      _dirty = committedAttachments
+          ? changedWhileAttachmentsOpen || _saveQueued
+          : dirtyBeforeAttachments || changedWhileAttachmentsOpen || _saveQueued;
     });
+    if (_dirty || _saveQueued) await _save(quiet: true);
   }
 
   Future<void> _edit(ExamElement element) async {
