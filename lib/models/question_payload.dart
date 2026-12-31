@@ -44,7 +44,7 @@ class QuestionPayload {
     final text=map['text'],rawSlots=map['slots'];if(text is! String||rawSlots is! Map)throw const FormatException('Invalid payload');
     if(rawSlots.keys.any((k)=>k is! String||!QuestionAttachmentSlot.values.any((s)=>s.name==k)))throw const FormatException('Unknown slot');
     final slots=<QuestionAttachmentSlot,List<QuestionAttachment>>{};
-    for(final slot in QuestionAttachmentSlot.values){final raw=rawSlots[slot.name]??const [];if(raw is! List)throw FormatException('Invalid \${slot.name} slot');slots[slot]=raw.map((x){if(x is! Map)throw const FormatException('Invalid attachment');return QuestionAttachment.fromMap(Map<String,Object?>.from(x));}).toList();}
+    for(final slot in QuestionAttachmentSlot.values){final raw=rawSlots[slot.name]??const [];if(raw is! List)throw FormatException('Invalid ${slot.name} slot');slots[slot]=raw.map((x){if(x is! Map)throw const FormatException('Invalid attachment');return QuestionAttachment.fromMap(Map<String,Object?>.from(x));}).toList();}
     return QuestionPayload(text:text,slots:slots);
   }
   List<QuestionAttachment> get _all=>slots.values.expand((x)=>x).toList();

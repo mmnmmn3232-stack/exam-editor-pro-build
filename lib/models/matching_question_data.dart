@@ -14,10 +14,10 @@ class MatchingQuestionData {
   String labelForIndex(int index,{required bool columnA}){
     if(index<0)throw RangeError.index(index,columnA?itemsA:itemsB);
     switch(columnA?numberingA:numberingB){
-      case MatchingNumbering.digit:return '\${index+1}';
+      case MatchingNumbering.digit:return '${index+1}';
       case MatchingNumbering.arabicLetter:
         const letters=['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل','م','ن','س','ع','ف','ص','ق','ر','ش','ت','ث','خ','ذ','ض','ظ','غ'];
-        return index<letters.length?letters[index]:'\${letters[index%letters.length]}\${index~/letters.length+1}';
+        return index<letters.length?letters[index]:'${letters[index%letters.length]}${index~/letters.length+1}';
       case MatchingNumbering.latinLetter:
         var n=index+1;var out='';while(n>0){n--;out=String.fromCharCode(97+n%26)+out;n~/=26;}return out;
     }
