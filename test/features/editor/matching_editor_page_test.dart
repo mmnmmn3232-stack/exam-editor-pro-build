@@ -239,7 +239,7 @@ void main() {
   testWidgets(
     'does not mark whitespace-only edits dirty when save trims them',
     (tester) async {
-      const initial = MatchingQuestionData(
+      final initial = MatchingQuestionData(
         headerA: 'Column A',
         headerB: 'Column B',
         itemsA: ['alpha'],
