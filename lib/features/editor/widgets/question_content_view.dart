@@ -6,6 +6,7 @@ import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
 import '../../../models/question_payload.dart';
 import 'matching_table_surface.dart';
+import 'matching_table_cell.dart';
 
 /// Builds a [TextMeasureCallback] backed by Flutter's [TextPainter] so
 /// [QuestionLayoutPlan] stays pure Dart with zero Flutter UI imports.
@@ -383,32 +384,22 @@ class _MatchingQuestionView extends StatelessWidget {
     bool header = false,
     int? backgroundColor,
   }) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        spacing.left,
-        spacing.top,
-        spacing.right,
-        spacing.bottom,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: (minHeight -
-                  spacing.top -
-                  spacing.bottom -
-                  constraints.borderWidth)
-              .clamp(0.0, double.infinity),
-        ),
-        child: Container(
-          color: backgroundColor == null ? null : Color(backgroundColor),
-          padding: EdgeInsets.all(constraints.cellPadding),
-          child: Text(
-            text,
-            textDirection: textDirection,
-            textAlign: TextAlign.start,
-            style: textStyle.copyWith(
-              fontWeight: header ? FontWeight.w700 : FontWeight.normal,
-            ),
-          ),
+    return MatchingTableCell(
+      spacing: spacing,
+      minHeight: (minHeight -
+              spacing.top -
+              spacing.bottom -
+              constraints.borderWidth)
+          .clamp(0.0, double.infinity),
+      contentPadding: EdgeInsets.all(constraints.cellPadding),
+      backgroundColor:
+          backgroundColor == null ? null : Color(backgroundColor),
+      child: Text(
+        text,
+        textDirection: textDirection,
+        textAlign: TextAlign.start,
+        style: textStyle.copyWith(
+          fontWeight: header ? FontWeight.w700 : FontWeight.normal,
         ),
       ),
     );
