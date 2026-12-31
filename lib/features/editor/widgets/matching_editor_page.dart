@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/matching_question_data.dart';
 import 'noon_content_editor_shell.dart';
+import 'matching_table_surface.dart';
 
 /// Opens the dedicated full-screen matching question editor backed by
 /// [NoonContentEditorShell].
@@ -535,25 +536,21 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     final rowCount = _itemsA.length > _itemsB.length
         ? _itemsA.length
         : _itemsB.length;
-    return Directionality(
+    return MatchingTableSurface(
       textDirection: _contentDirection,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: const Color(0xFF94A3B8), width: 1.2),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Table(
-          columnWidths: const {
-            0: FlexColumnWidth(1),
-            1: FlexColumnWidth(1),
-          },
-          border: const TableBorder(
-            horizontalInside: BorderSide(color: Color(0xFFCBD5E1), width: 1),
-            verticalInside: BorderSide(color: Color(0xFFCBD5E1), width: 1),
-          ),
-          children: [
+      columnWidths: const {
+        0: FlexColumnWidth(1),
+        1: FlexColumnWidth(1),
+      },
+      border: const TableBorder(
+        top: BorderSide(color: Color(0xFF475569), width: 0.9),
+        bottom: BorderSide(color: Color(0xFF475569), width: 0.9),
+        left: BorderSide(color: Color(0xFF475569), width: 0.9),
+        right: BorderSide(color: Color(0xFF475569), width: 0.9),
+        horizontalInside: BorderSide(color: Color(0xFF475569), width: 0.9),
+        verticalInside: BorderSide(color: Color(0xFF475569), width: 0.9),
+      ),
+      children: [
             TableRow(
               children: [
                 _matchingHeaderCell(
@@ -640,8 +637,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
               ],
             ),
           ],
-        ),
-      ),
     );
   }
 
