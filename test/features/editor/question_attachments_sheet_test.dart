@@ -652,6 +652,7 @@ void main() {
         initialContent: 'سؤال',
         history: history,
         elementId: 'q-1',
+        onResult: (_) {},
         onEditBaseText: (_) async {
           pendingBaseFormatting = 'rejected-format';
           return 'نص جديد';
