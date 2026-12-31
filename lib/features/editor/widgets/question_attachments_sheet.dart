@@ -14,8 +14,10 @@ import '../../../models/question_payload.dart';
 import '../editor_bounds_policy.dart';
 import '../element_move_command.dart';
 import '../exam_management_pages.dart';
+import 'matching_editor_dialog.dart';
 import 'matching_editor_page.dart';
 import 'question_content_view.dart';
+import 'table_editor_dialog.dart';
 import 'table_editor_page.dart';
 
 /// Builds an immutable S2 command applying [nextContent] to the target question.
@@ -562,9 +564,17 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     }
 
     if (kind == QuestionAttachmentKind.table) {
-      final table = await openTableEditorPage(
+      // Restore the compact creation dialog as the first step. The dedicated
+      // full editor opens immediately afterward with the created structure.
+      final initialTable = await showTableEditorDialog(
         context,
         defaultTextDirection: widget.isEnglish ? 'ltr' : 'rtl',
+      );
+      if (initialTable == null || !mounted) return;
+      final table = await openTableEditorPage(
+        context,
+        initial: initialTable,
+        defaultTextDirection: initialTable.textDirection,
       );
       final payload = _currentPayload();
       if (table == null || !mounted || payload == null) return;
@@ -575,8 +585,15 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
       );
       _stageCandidate(payload.addAttachment(slot, attachment));
     } else {
+      // Matching follows the same compact-create -> full-edit transition.
+      final initialMatching = await showMatchingEditorDialog(
+        context,
+        isEnglish: widget.isEnglish,
+      );
+      if (initialMatching == null || !mounted) return;
       final matching = await openMatchingEditorPage(
         context,
+        initial: initialMatching,
         isEnglish: widget.isEnglish,
       );
       final payload = _currentPayload();
