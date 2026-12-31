@@ -566,10 +566,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
           fullPageUsableHeight: 10000,
         );
         final layoutData = MatchingQuestionData(
-          headerA: _headerA.text.isEmpty ? ' ' : _headerA.text,
-          headerB: _headerB.text.isEmpty ? ' ' : _headerB.text,
-          itemsA: _itemsA.map((x) => x.text.isEmpty ? ' ' : x.text).toList(),
-          itemsB: _itemsB.map((x) => x.text.isEmpty ? ' ' : x.text).toList(),
+          headerA: _headerA.text.isEmpty ? '\u200B' : _headerA.text,
+          headerB: _headerB.text.isEmpty ? '\u200B' : _headerB.text,
+          itemsA: _itemsA.map((x) => x.text.isEmpty ? '\u200B' : x.text).toList(),
+          itemsB: _itemsB.map((x) => x.text.isEmpty ? '\u200B' : x.text).toList(),
           numberingA: _numberingA,
           numberingB: _numberingB,
           headerColorA: _headerColorA,
@@ -579,7 +579,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
           cellSpacingA: _cellSpacingA,
           cellSpacingB: _cellSpacingB,
           paragraphsBelow: _paragraphsBelow
-              .map((x) => x.text.isEmpty ? ' ' : x.text)
+              .map((x) => x.text.isEmpty ? '\u200B' : x.text)
               .toList(),
         );
         final matchingPlan = calculateMatchingLayoutPlan(
