@@ -448,9 +448,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (_dirty) {
-      final snapshot = _document();
+      // Resolve the snapshot when this queued write actually runs. A commit
+      // may still be updating the history state while dispose is enqueuing it.
       unawaited(
-        _documentSaveQueue.run(() => ExamDatabase.instance.save(snapshot))
+        _documentSaveQueue.run(() => ExamDatabase.instance.save(_document()))
             .catchError((Object _) {}),
       );
     }
@@ -469,7 +470,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> with WidgetsBindingObse
     createdAt: widget.document.createdAt,
     schemaVersion: widget.document.schemaVersion,
     grade: widget.document.grade,
-    pages: pages ?? _pages,
+    pages: pages ?? _history.state,
     sheetSettings: _sheetSettings,
     examLanguage: _examLanguage,
     documentType: widget.document.documentType,
