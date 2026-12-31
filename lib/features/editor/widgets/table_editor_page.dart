@@ -305,14 +305,26 @@ class _TableEditorPageState extends State<TableEditorPage> {
   }
 
   void _toggleTextStyle({required bool bold}) {
-    final current = bold
-        ? _cellBold[_selectedRow][_selectedColumn]
-        : _cellItalic[_selectedRow][_selectedColumn];
+    var allEnabled = true;
+    final rows = _selectionScope == 'row' || _selectionScope == 'table'
+        ? Iterable<int>.generate(_rows)
+        : [_selectedRow];
+    final columns = _selectionScope == 'column' || _selectionScope == 'table'
+        ? Iterable<int>.generate(_columns)
+        : [_selectedColumn];
+    for (final row in rows) {
+      for (final column in columns) {
+        final enabled = bold
+            ? _cellBold[row][column]
+            : _cellItalic[row][column];
+        if (!enabled) allEnabled = false;
+      }
+    }
     _applyToSelection((row, column) {
       if (bold) {
-        _cellBold[row][column] = !current;
+        _cellBold[row][column] = !allEnabled;
       } else {
-        _cellItalic[row][column] = !current;
+        _cellItalic[row][column] = !allEnabled;
       }
     });
   }
@@ -628,10 +640,18 @@ class _TableEditorPageState extends State<TableEditorPage> {
                                     : '(${r + 1}, ${c + 1})',
                                 border: OutlineInputBorder(
                                   borderSide: BorderSide(
-                                    color: _selectedRow == r && _selectedColumn == c
+                                    color: (_selectionScope == 'table' ||
+                                            (_selectionScope == 'row' && _selectedRow == r) ||
+                                            (_selectionScope == 'column' && _selectedColumn == c) ||
+                                            (_selectionScope == 'cell' && _selectedRow == r && _selectedColumn == c))
                                         ? Theme.of(context).colorScheme.primary
                                         : const Color(0xFF94A3B8),
-                                    width: _selectedRow == r && _selectedColumn == c ? 2 : 1,
+                                    width: (_selectionScope == 'table' ||
+                                            (_selectionScope == 'row' && _selectedRow == r) ||
+                                            (_selectionScope == 'column' && _selectedColumn == c) ||
+                                            (_selectionScope == 'cell' && _selectedRow == r && _selectedColumn == c))
+                                        ? 2
+                                        : 1,
                                   ),
                                 ),
                               ),
