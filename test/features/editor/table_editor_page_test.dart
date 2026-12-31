@@ -242,8 +242,8 @@ void main() {
         ['1', '2'],
       ],
     );
-    await tester.view.setPhysicalSize(const Size(1200, 2400));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -303,8 +303,8 @@ void main() {
       ['A', 'B'],
       ['1', '2'],
     ]);
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   test('decodes legacy table payloads without formatting fields', () {
