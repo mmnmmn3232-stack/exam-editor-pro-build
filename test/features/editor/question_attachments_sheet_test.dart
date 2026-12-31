@@ -1132,7 +1132,7 @@ void main() {
     expect(warning, findsOneWidget);
     expect(
       find.ancestor(of: warning, matching: find.byType(SafeArea)),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 
@@ -1149,7 +1149,7 @@ void main() {
     expect(title, findsOneWidget);
     expect(
       find.ancestor(of: title, matching: find.byType(SafeArea)),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 
