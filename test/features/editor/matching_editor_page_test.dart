@@ -746,4 +746,64 @@ void main() {
     final field = find.byKey(const ValueKey('matching-page-paragraph-0'));
     expect(tester.getRect(field).bottom, lessThanOrEqualTo(400));
   });
+
+  testWidgets('numbering dialog shows Icons.check on selected option only', (
+    tester,
+  ) async {
+    await _open(tester, initial: sample());
+    await _tapKey(tester, 'matching-page-box-a');
+
+    final dialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: dialog, matching: find.byIcon(Icons.check)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('matching-page-numbering-a-digit')),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(
+          const ValueKey('matching-page-numbering-a-arabicLetter'),
+        ),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('matching-page-numbering-a-latinLetter')),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsNothing,
+    );
+
+    await _tapKey(tester, 'matching-page-numbering-a-arabicLetter');
+    await _tapKey(tester, 'matching-page-box-a');
+
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.byIcon(Icons.check)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(
+          const ValueKey('matching-page-numbering-a-arabicLetter'),
+        ),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('matching-page-numbering-a-digit')),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsNothing,
+    );
+  });
 }

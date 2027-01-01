@@ -636,9 +636,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage>
           for (final option in MatchingNumbering.values)
             _dialogButton(
               key: 'matching-page-numbering-$suffix-${option.name}',
-              label: option == current
-                  ? '✓ ${_numberingLabel(option)}'
-                  : _numberingLabel(option),
+              label: _numberingLabel(option),
               selected: option == current,
               onPressed: () =>
                   Navigator.pop(dialogContext, (option, currentColor)),
@@ -745,7 +743,17 @@ class _MatchingEditorPageState extends State<MatchingEditorPage>
             ),
           ),
           onPressed: onPressed,
-          child: Text(label, textAlign: TextAlign.center),
+          child: selected
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.check, size: 18, color: color),
+                    const SizedBox(width: 6),
+                    Text(label, textAlign: TextAlign.center),
+                  ],
+                )
+              : Text(label, textAlign: TextAlign.center),
         ),
       );
 
