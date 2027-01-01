@@ -385,6 +385,7 @@ class _QuestionTableView extends StatelessWidget {
         cellBackgrounds: table.cellBackgrounds,
         cellBold: table.cellBold,
         cellItalic: table.cellItalic,
+        cellAlignments: table.cellAlignments,
         columnWidths: tablePlan.columnWidths,
         rowHeights: tablePlan.rowHeights,
         totalWidth: tablePlan.totalWidth,

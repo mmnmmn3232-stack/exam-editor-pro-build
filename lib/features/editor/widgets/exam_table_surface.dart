@@ -21,6 +21,7 @@ class ExamTableSurface extends StatelessWidget {
     required this.cellBackgrounds,
     required this.cellBold,
     required this.cellItalic,
+    this.cellAlignments,
     required this.columnWidths,
     required this.rowHeights,
     required this.totalWidth,
@@ -40,6 +41,7 @@ class ExamTableSurface extends StatelessWidget {
   final String tableTextDirection;
   final List<List<int?>> cellBackgrounds;
   final List<List<bool>> cellBold, cellItalic;
+  final List<List<String?>>? cellAlignments;
   final List<double> columnWidths, rowHeights;
   final double totalWidth, cellPadding, borderWidth;
   final Color borderColor, headerColor;
@@ -92,6 +94,12 @@ class ExamTableSurface extends StatelessWidget {
     final isHeader = hasHeaderRow && r == 0;
     final background = cellBackgrounds[r][c];
     final selected = isSelected?.call(r, c) ?? false;
+    final cellAlign = switch (cellAlignments?[r][c]) {
+      'right' => TextAlign.right,
+      'center' => TextAlign.center,
+      'left' => TextAlign.left,
+      _ => align,
+    };
     Widget cell = ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: r < rowHeights.length
@@ -122,7 +130,7 @@ class ExamTableSurface extends StatelessWidget {
                 cellItalic[r][c] ? FontStyle.italic : FontStyle.normal,
           ),
           direction,
-          align,
+          cellAlign,
         ),
       ),
     );

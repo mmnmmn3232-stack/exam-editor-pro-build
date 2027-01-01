@@ -57,7 +57,7 @@ void main() {
         ),
       );
 
-      // 1) Edit TableEditorPage to 3 columns, LTR, custom cell text, then save.
+      // 1) Edit TableEditorPage to 3 columns, custom cell text, then save.
       await tester.tap(find.text('فتح الجدول'));
       await tester.pumpAndSettle();
       expect(
@@ -69,7 +69,6 @@ void main() {
         findsNothing,
       );
       await tester.tap(find.byKey(const ValueKey('table-page-add-column')));
-      await tester.tap(find.text('يسار → يمين'));
       await tester.pump();
       await tester.enterText(
         find.byKey(const ValueKey('table-page-cell-0-2')),
@@ -81,7 +80,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tableResult, isNotNull);
       expect(tableResult!.columns, 3);
-      expect(tableResult!.textDirection, 'ltr');
+      expect(tableResult!.textDirection, 'rtl');
 
       // 2) Open English MatchingEditorPage: fresh matching context, no table leak.
       await tester.tap(find.text('فتح صِل'));
@@ -111,7 +110,8 @@ void main() {
       // 3) Re-open TableEditorPage fresh: no LTR, no matching error, no dirty flag.
       await tester.tap(find.text('فتح الجدول'));
       await tester.pumpAndSettle();
-      expect(find.text('الأعمدة: 2'), findsOneWidget);
+      expect(find.text('الأعمدة'), findsOneWidget);
+      expect(find.text('2'), findsNWidgets(2));
       expect(find.byIcon(Icons.error_outline), findsNothing);
       expect(find.text('term-a'), findsNothing);
       expect(

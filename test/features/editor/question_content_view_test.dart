@@ -250,4 +250,56 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('renders per-cell table alignments with direction fallback', (
+    tester,
+  ) async {
+    final table = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: false,
+      textDirection: 'rtl',
+      cells: const [
+        ['يمين', 'وسط'],
+        ['يسار', 'افتراضي'],
+      ],
+      cellAlignments: const [
+        ['right', 'center'],
+        ['left', null],
+      ],
+    );
+    final payload = QuestionPayload(
+      text: 'سؤال',
+      slots: {
+        QuestionAttachmentSlot.bottom: [
+          QuestionAttachment(
+            id: 't-align',
+            kind: QuestionAttachmentKind.table,
+            tableData: table,
+          ),
+        ],
+      },
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        QuestionContentView(
+          content: payload.encode(),
+          style: const TextStyle(fontSize: 13, color: Colors.black),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+        ),
+        width: 400,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.text('يمين')).textAlign, TextAlign.right);
+    expect(tester.widget<Text>(find.text('وسط')).textAlign, TextAlign.center);
+    expect(tester.widget<Text>(find.text('يسار')).textAlign, TextAlign.left);
+    expect(
+      tester.widget<Text>(find.text('افتراضي')).textAlign,
+      TextAlign.right,
+    );
+  });
 }

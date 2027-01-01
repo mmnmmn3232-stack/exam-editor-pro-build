@@ -16,7 +16,6 @@ import '../element_move_command.dart';
 import '../exam_management_pages.dart';
 import 'matching_editor_page.dart';
 import 'question_content_view.dart';
-import 'table_editor_dialog.dart';
 import 'table_editor_page.dart';
 
 /// Builds an immutable S2 command applying [nextContent] to the target question.
@@ -563,17 +562,10 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     }
 
     if (kind == QuestionAttachmentKind.table) {
-      // Restore the compact creation dialog as the first step. The dedicated
-      // full editor opens immediately afterward with the created structure.
-      final initialTable = await showTableEditorDialog(
-        context,
-        defaultTextDirection: widget.isEnglish ? 'ltr' : 'rtl',
-      );
-      if (initialTable == null || !mounted) return;
+      // Tables open the dedicated visual editor directly (2×2 with header row).
       final table = await openTableEditorPage(
         context,
-        initial: initialTable,
-        defaultTextDirection: initialTable.textDirection,
+        isEnglish: widget.isEnglish,
         fontSize: widget.fontSize,
       );
       final payload = _currentPayload();
@@ -613,7 +605,7 @@ class _QuestionAttachmentsSheetState extends State<QuestionAttachmentsSheet> {
     final updated = await openTableEditorPage(
       context,
       initial: current,
-      defaultTextDirection: current.textDirection,
+      isEnglish: widget.isEnglish,
       fontSize: widget.fontSize,
     );
     final payload = _currentPayload();

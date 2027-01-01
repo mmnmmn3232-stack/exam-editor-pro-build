@@ -38,10 +38,15 @@ void main() {
     expect(scaffold.backgroundColor, const Color(0xFFF4F6FA));
     expect(find.text('إضافة جدول'), findsOneWidget);
 
-    // No question-editor or matching-editor controls leak in.
-    expect(find.byTooltip('عريض'), findsNothing);
+    // No unrelated question-editor or matching-editor controls leak in.
+    expect(find.byTooltip('قوالب ونماذج الأسئلة'), findsNothing);
     expect(find.byTooltip('إضافة صورة (قريبًا)'), findsNothing);
     expect(find.byKey(const ValueKey('matching-page-header-a')), findsNothing);
+    expect(find.byKey(const ValueKey('table-selection-position')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('table-page-direction-selector')),
+      findsNothing,
+    );
 
     final addCol = find.byKey(const ValueKey('table-page-add-column'));
     final removeCol = find.byKey(const ValueKey('table-page-remove-column'));
@@ -52,12 +57,14 @@ void main() {
       await tester.tap(addCol);
       await tester.pump();
     }
-    expect(find.text('الأعمدة: 5'), findsOneWidget);
+    expect(find.text('الأعمدة'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     expect(tester.widget<IconButton>(addCol).onPressed, isNull);
 
     await tester.tap(removeRow);
     await tester.pump();
-    expect(find.text('الصفوف: 1'), findsOneWidget);
+    expect(find.text('الصفوف'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(tester.widget<IconButton>(removeRow).onPressed, isNull);
 
     await tester.enterText(
@@ -89,7 +96,7 @@ void main() {
     expect(saved!.textDirection, 'rtl');
   });
 
-  testWidgets('keeps chrome RTL while switching table body direction to LTR', (
+  testWidgets('keeps chrome RTL and applies LTR direction for English exams', (
     tester,
   ) async {
     ExamTableData? saved;
@@ -97,6 +104,7 @@ void main() {
       columns: 2,
       rows: 2,
       hasHeaderRow: true,
+      textDirection: 'rtl',
       cells: const [
         ['A', 'B'],
         ['1', '2'],
@@ -111,7 +119,11 @@ void main() {
             body: Center(
               child: ElevatedButton(
                 onPressed: () async {
-                  saved = await openTableEditorPage(context, initial: initial);
+                  saved = await openTableEditorPage(
+                    context,
+                    initial: initial,
+                    isEnglish: true,
+                  );
                 },
                 child: const Text('تحرير'),
               ),
@@ -125,8 +137,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تحرير الجدول'), findsOneWidget);
-    await tester.tap(find.text('يسار → يمين'));
-    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('table-page-direction-selector')),
+      findsNothing,
+    );
 
     // Chrome remains RTL.
     expect(
@@ -134,10 +148,10 @@ void main() {
       TextDirection.rtl,
     );
     expect(
-      Directionality.of(tester.element(find.text('صف عنوان'))),
+      Directionality.of(tester.element(find.text('صف العنوان'))),
       TextDirection.rtl,
     );
-    // Body cells switch to LTR.
+    // Body cells follow exam language (LTR).
     final cellFinder = find.byKey(const ValueKey('table-page-cell-0-0'));
     expect(Directionality.of(tester.element(cellFinder)), TextDirection.ltr);
     expect(
@@ -271,8 +285,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('table-selection-row')));
     await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-background-picker')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('table-background-4294964173')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('table-format-bold')));
     await tester.pump();
 
@@ -300,12 +316,177 @@ void main() {
     expect(saved!.cellBackgrounds[0][0], 0xFFFFF3CD);
     expect(saved!.cellBackgrounds[0][1], 0xFFFFF3CD);
     expect(saved!.cellBold[0][0], isTrue);
+    expect(saved!.cellBold[0][1], isTrue);
     expect(saved!.cells, [
       ['A', 'B'],
       ['1', '2'],
     ]);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('toggles bold and italic accurately on row and column scopes', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 3,
+      rows: 3,
+      hasHeaderRow: false,
+      cells: const [
+        ['r0c0', 'r0c1', 'r0c2'],
+        ['r1c0', 'r1c1', 'r1c2'],
+        ['r2c0', 'r2c1', 'r2c2'],
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    // Bold on row 1.
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-1-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-selection-row')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-format-bold')));
+    await tester.pump();
+
+    // Italic on column 2.
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-selection-column')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-format-italic')));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('حفظ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.cellBold, const [
+      [false, false, false],
+      [true, true, true],
+      [false, false, false],
+    ]);
+    expect(saved!.cellItalic, const [
+      [false, false, true],
+      [false, false, true],
+      [false, false, true],
+    ]);
+  });
+
+  testWidgets('keeps cell alignment across column insert/delete and detects dirty state', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: false,
+      cells: const [
+        ['A', 'B'],
+        ['1', '2'],
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    // Align cell (1, 1) to center.
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-1-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-align-center')));
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('table-page-cell-1-1')))
+          .textAlign,
+      TextAlign.center,
+    );
+
+    // Changing only alignment must mark editor dirty.
+    await tester.tap(find.byTooltip('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الإلغاء'), findsOneWidget);
+    await tester.tap(find.text('متابعة التحرير'));
+    await tester.pumpAndSettle();
+
+    // Select column 0 and insert a new column after it; (1, 1) shifts to (1, 2).
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-insert-column-after')));
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('table-page-cell-1-2')))
+          .textAlign,
+      TextAlign.center,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('table-page-cell-1-1')))
+          .textAlign,
+      TextAlign.right,
+    );
+
+    // Delete the newly inserted column (currently selected at index 1); center shifts back to (1, 1).
+    await tester.tap(find.byKey(const ValueKey('table-delete-selected-column')));
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('table-page-cell-1-1')))
+          .textAlign,
+      TextAlign.center,
+    );
+
+    await tester.tap(find.byTooltip('حفظ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.cellAlignments, const [
+      [null, null],
+      [null, 'center'],
+    ]);
   });
 
   testWidgets('edits one connected table and survives removing the selection', (
@@ -335,6 +516,74 @@ void main() {
     expect(cell, findsNothing);
   });
 
+  testWidgets('no overflow on 360x640 with soft keyboard and keeps selected cell visible', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetViewInsets();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final initial = ExamTableData(
+      columns: 3,
+      rows: 6,
+      hasHeaderRow: true,
+      cells: [
+        for (var r = 0; r < 6; r++)
+          [for (var c = 0; c < 3; c++) 'خ$r-$c'],
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: TableEditorPage(initial: initial),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // Touch targets must be at least 40px high.
+    for (final key in const [
+      'table-page-add-column',
+      'table-page-remove-column',
+      'table-page-add-row',
+      'table-page-remove-row',
+      'table-insert-column-after',
+      'table-delete-selected-column',
+      'table-page-header-row-switch',
+      'table-selection-cell',
+      'table-selection-row',
+      'table-selection-column',
+      'table-selection-table',
+      'table-format-bold',
+      'table-format-italic',
+      'table-background-picker',
+      'table-align-right',
+      'table-align-center',
+      'table-align-left',
+    ]) {
+      final size = tester.getSize(find.byKey(ValueKey(key)));
+      expect(size.height, greaterThanOrEqualTo(40), reason: key);
+    }
+
+    // Select a bottom cell and open soft keyboard (260px).
+    final lastCell = find.byKey(const ValueKey('table-page-cell-5-2'));
+    await tester.ensureVisible(lastCell);
+    await tester.tap(lastCell);
+    await tester.pumpAndSettle();
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final cellRect = tester.getRect(lastCell);
+    expect(cellRect.bottom, lessThanOrEqualTo(640 - 260));
+  });
+
   test('decodes legacy table payloads without formatting fields', () {
     final decoded = ExamTableData.tryDecode(
       '{"version":1,"columns":2,"rows":1,"has_header_row":true,'
@@ -349,6 +598,9 @@ void main() {
     ]);
     expect(decoded.cellItalic, [
       [false, false],
+    ]);
+    expect(decoded.cellAlignments, [
+      [null, null],
     ]);
   });
 }

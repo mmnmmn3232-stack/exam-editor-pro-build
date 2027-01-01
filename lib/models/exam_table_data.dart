@@ -13,6 +13,7 @@ class ExamTableData {
     List<List<int?>>? cellBackgrounds,
     List<List<bool>>? cellBold,
     List<List<bool>>? cellItalic,
+    List<List<String?>>? cellAlignments,
   })  : cells = List.unmodifiable(
           cells.map((row) => List<String>.unmodifiable(row)),
         ),
@@ -33,11 +34,18 @@ class ExamTableData {
           rows,
           columns,
           false,
+        ),
+        cellAlignments = _freezeMatrix<String?>(
+          cellAlignments,
+          rows,
+          columns,
+          null,
         ) {
     _validate();
   }
 
   static const currentVersion = 1;
+  static const allowedAlignments = {'right', 'center', 'left'};
   final int version;
   final int columns;
   final int rows;
@@ -47,6 +55,7 @@ class ExamTableData {
   final List<List<int?>> cellBackgrounds;
   final List<List<bool>> cellBold;
   final List<List<bool>> cellItalic;
+  final List<List<String?>> cellAlignments;
 
   static List<List<T>> _freezeMatrix<T>(
     List<List<T>>? source,
@@ -75,7 +84,12 @@ class ExamTableData {
     if (textDirection != 'rtl' && textDirection != 'ltr') {
       throw ArgumentError.value(textDirection, 'textDirection');
     }
-    for (final matrix in [cellBackgrounds, cellBold, cellItalic]) {
+    for (final matrix in [
+      cellBackgrounds,
+      cellBold,
+      cellItalic,
+      cellAlignments,
+    ]) {
       if (matrix.length != rows || matrix.any((r) => r.length != columns)) {
         throw ArgumentError('cell formatting must match rows × columns');
       }
@@ -84,6 +98,13 @@ class ExamTableData {
       for (final color in row) {
         if (color != null && (color < 0 || color > 0xFFFFFFFF)) {
           throw ArgumentError.value(color, 'cellBackgrounds');
+        }
+      }
+    }
+    for (final row in cellAlignments) {
+      for (final alignment in row) {
+        if (alignment != null && !allowedAlignments.contains(alignment)) {
+          throw ArgumentError.value(alignment, 'cellAlignments');
         }
       }
     }
@@ -101,6 +122,9 @@ class ExamTableData {
             .toList(),
         'cell_bold': cellBold.map((r) => List<bool>.from(r)).toList(),
         'cell_italic': cellItalic.map((r) => List<bool>.from(r)).toList(),
+        'cell_alignments': cellAlignments
+            .map((r) => List<String?>.from(r))
+            .toList(),
       };
 
   factory ExamTableData.fromMap(Map<String, Object?> map) {
@@ -158,6 +182,11 @@ class ExamTableData {
       (value) => value is bool,
       'cell_italic',
     );
+    final alignments = readMatrix<String?>(
+      map['cell_alignments'],
+      (value) => value == null || value is String,
+      'cell_alignments',
+    );
 
     return ExamTableData(
       version: v,
@@ -169,6 +198,7 @@ class ExamTableData {
       cellBackgrounds: backgrounds,
       cellBold: bold,
       cellItalic: italic,
+      cellAlignments: alignments,
     );
   }
 
@@ -195,6 +225,7 @@ class ExamTableData {
     List<List<int?>>? cellBackgrounds,
     List<List<bool>>? cellBold,
     List<List<bool>>? cellItalic,
+    List<List<String?>>? cellAlignments,
   }) =>
       ExamTableData(
         version: version ?? this.version,
@@ -206,5 +237,6 @@ class ExamTableData {
         cellBackgrounds: cellBackgrounds ?? this.cellBackgrounds,
         cellBold: cellBold ?? this.cellBold,
         cellItalic: cellItalic ?? this.cellItalic,
+        cellAlignments: cellAlignments ?? this.cellAlignments,
       );
 }

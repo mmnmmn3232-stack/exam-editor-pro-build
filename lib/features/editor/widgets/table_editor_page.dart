@@ -13,7 +13,7 @@ import 'question_content_view.dart';
 Future<ExamTableData?> openTableEditorPage(
   BuildContext context, {
   ExamTableData? initial,
-  String defaultTextDirection = 'rtl',
+  bool isEnglish = false,
   String? title,
   double fontSize = 15,
 }) {
@@ -21,7 +21,7 @@ Future<ExamTableData?> openTableEditorPage(
     MaterialPageRoute(
       builder: (_) => TableEditorPage(
         initial: initial,
-        defaultTextDirection: defaultTextDirection,
+        isEnglish: isEnglish,
         title: title,
         fontSize: fontSize,
       ),
@@ -31,20 +31,20 @@ Future<ExamTableData?> openTableEditorPage(
 
 /// Dedicated editor for [ExamTableData] attachments.
 ///
-/// Keeps all table chrome (dimension controls, header toggle, direction selector,
-/// and shell dialogs) in RTL while applying the table's text direction strictly
-/// to the grid body and cells.
+/// Keeps all table chrome (dimension controls, column actions, header toggle,
+/// selection scope, and formatting bar) fixed at the top in RTL while applying
+/// the exam language direction ([isEnglish]) strictly to the scrollable table.
 class TableEditorPage extends StatefulWidget {
   const TableEditorPage({
     super.key,
     this.initial,
-    this.defaultTextDirection = 'rtl',
+    this.isEnglish = false,
     this.title,
     this.fontSize = 15,
   });
 
   final ExamTableData? initial;
-  final String defaultTextDirection;
+  final bool isEnglish;
   final String? title;
   final double fontSize;
 
@@ -52,15 +52,19 @@ class TableEditorPage extends StatefulWidget {
   State<TableEditorPage> createState() => _TableEditorPageState();
 }
 
-class _TableEditorPageState extends State<TableEditorPage> {
+class _TableEditorPageState extends State<TableEditorPage>
+    with WidgetsBindingObserver {
   static const int _minColumns = 2;
   static const int _maxColumns = 5;
   static const int _minRows = 1;
   static const double _minColumnWidth = 72;
+  static const double _minTouchHeight = 40;
   // TextField keeps this much of its width for the caret.
   static const double _caretReserve = 3;
 
   final Map<TextEditingController, FocusNode> _focusNodes = {};
+  final Map<TextEditingController, GlobalKey> _cellKeys = {};
+  double _lastBottomInset = 0;
 
   late final int _initialColumns;
   late final int _initialRows;
@@ -70,6 +74,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
   late final List<List<int?>> _initialBackgrounds;
   late final List<List<bool>> _initialBold;
   late final List<List<bool>> _initialItalic;
+  late final List<List<String?>> _initialAlignments;
 
   late int _columns;
   late int _rows;
@@ -79,18 +84,30 @@ class _TableEditorPageState extends State<TableEditorPage> {
   late List<List<int?>> _cellBackgrounds;
   late List<List<bool>> _cellBold;
   late List<List<bool>> _cellItalic;
+  late List<List<String?>> _cellAlignments;
   int _selectedRow = 0;
   int _selectedColumn = 0;
   String _selectionScope = 'cell';
   bool _isDirty = false;
 
-  static const List<int> _backgroundPalette = [
-    0xFFFFF3CD, 0xFFDCEBFA, 0xFFDDF3E4,
-    0xFFFCE1E8, 0xFFE9E0F7, 0xFFE5E7EB,
+  static const List<(int color, String label)> _backgroundOptions = [
+    (0xFFFFF3CD, 'أصفر فاتح'),
+    (0xFFDCEBFA, 'أزرق فاتح'),
+    (0xFFDDF3E4, 'أخضر فاتح'),
+    (0xFFFCE1E8, 'وردي فاتح'),
+    (0xFFE9E0F7, 'بنفسجي فاتح'),
+    (0xFFE5E7EB, 'رمادي فاتح'),
   ];
 
   TextDirection get _contentDirection =>
       _textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
+
+  int? get _selectedBackground =>
+      _cellBackgrounds[_selectedRow][_selectedColumn];
+
+  String get _effectiveSelectedAlignment =>
+      _cellAlignments[_selectedRow][_selectedColumn] ??
+      (_textDirection == 'ltr' ? 'left' : 'right');
 
   TextEditingController _createCellController([String text = '']) {
     final controller = TextEditingController(text: text);
@@ -102,6 +119,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
     controller.removeListener(_syncDirtyState);
     controller.dispose();
     _focusNodes.remove(controller)?.dispose();
+    _cellKeys.remove(controller);
   }
 
   bool get _hasUnsavedChanges {
@@ -116,7 +134,8 @@ class _TableEditorPageState extends State<TableEditorPage> {
         if (_controllers[r][c].text != _initialCells[r][c] ||
             _cellBackgrounds[r][c] != _initialBackgrounds[r][c] ||
             _cellBold[r][c] != _initialBold[r][c] ||
-            _cellItalic[r][c] != _initialItalic[r][c]) {
+            _cellItalic[r][c] != _initialItalic[r][c] ||
+            _cellAlignments[r][c] != _initialAlignments[r][c]) {
           return true;
         }
       }
@@ -130,15 +149,32 @@ class _TableEditorPageState extends State<TableEditorPage> {
     setState(() => _isDirty = nextDirty);
   }
 
+  void _ensureSelectedCellVisible() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = _controllers[_selectedRow][_selectedColumn];
+      final cellContext = _cellKeys[controller]?.currentContext;
+      if (cellContext != null && cellContext.mounted) {
+        Scrollable.ensureVisible(
+          cellContext,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 120),
+        );
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final initial = widget.initial;
+    final resolvedDirection = widget.isEnglish ? 'ltr' : 'rtl';
     if (initial != null) {
       _initialColumns = initial.columns;
       _initialRows = initial.rows;
       _initialHasHeaderRow = initial.hasHeaderRow;
-      _initialTextDirection = initial.textDirection;
+      _initialTextDirection = resolvedDirection;
       _initialCells = [
         for (var r = 0; r < initial.rows; r++)
           List<String>.from(initial.cells[r]),
@@ -155,13 +191,15 @@ class _TableEditorPageState extends State<TableEditorPage> {
         for (var r = 0; r < initial.rows; r++)
           List<bool>.from(initial.cellItalic[r]),
       ];
+      _initialAlignments = [
+        for (var r = 0; r < initial.rows; r++)
+          List<String?>.from(initial.cellAlignments[r]),
+      ];
     } else {
       _initialColumns = 2;
       _initialRows = 2;
       _initialHasHeaderRow = true;
-      _initialTextDirection = widget.defaultTextDirection == 'ltr'
-          ? 'ltr'
-          : 'rtl';
+      _initialTextDirection = resolvedDirection;
       _initialCells = [
         for (var r = 0; r < _initialRows; r++)
           List<String>.filled(_initialColumns, ''),
@@ -177,6 +215,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
       _initialItalic = [
         for (var r = 0; r < _initialRows; r++)
           List<bool>.filled(_initialColumns, false),
+      ];
+      _initialAlignments = [
+        for (var r = 0; r < _initialRows; r++)
+          List<String?>.filled(_initialColumns, null),
       ];
     }
 
@@ -196,10 +238,29 @@ class _TableEditorPageState extends State<TableEditorPage> {
     ];
     _cellBold = [for (final row in _initialBold) List<bool>.from(row)];
     _cellItalic = [for (final row in _initialItalic) List<bool>.from(row)];
+    _cellAlignments = [
+      for (final row in _initialAlignments) List<String?>.from(row),
+    ];
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    if (!mounted) return;
+    final view = View.maybeOf(context);
+    if (view == null) return;
+    final bottomInset = view.viewInsets.bottom / view.devicePixelRatio;
+    if (bottomInset != _lastBottomInset) {
+      _lastBottomInset = bottomInset;
+      if (bottomInset > 0) {
+        _ensureSelectedCellVisible();
+      }
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     for (final row in _controllers) {
       for (final controller in row) {
         _disposeCellController(controller);
@@ -214,6 +275,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
       _cellBackgrounds.add(List<int?>.filled(_columns, null));
       _cellBold.add(List<bool>.filled(_columns, false));
       _cellItalic.add(List<bool>.filled(_columns, false));
+      _cellAlignments.add(List<String?>.filled(_columns, null));
       _rows++;
       _isDirty = _hasUnsavedChanges;
     });
@@ -226,6 +288,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
       _cellBackgrounds.removeLast();
       _cellBold.removeLast();
       _cellItalic.removeLast();
+      _cellAlignments.removeLast();
       for (final controller in removed) {
         _disposeCellController(controller);
       }
@@ -243,6 +306,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellBackgrounds[r].add(null);
         _cellBold[r].add(false);
         _cellItalic[r].add(false);
+        _cellAlignments[r].add(null);
       }
       _columns++;
       _isDirty = _hasUnsavedChanges;
@@ -257,6 +321,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellBackgrounds[r].removeLast();
         _cellBold[r].removeLast();
         _cellItalic[r].removeLast();
+        _cellAlignments[r].removeLast();
       }
       _columns--;
       _selectedColumn = _selectedColumn.clamp(0, _columns - 1).toInt();
@@ -273,11 +338,13 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellBackgrounds[r].insert(index, null);
         _cellBold[r].insert(index, false);
         _cellItalic[r].insert(index, false);
+        _cellAlignments[r].insert(index, null);
       }
       _columns++;
       _selectedColumn = index;
       _isDirty = _hasUnsavedChanges;
     });
+    _ensureSelectedCellVisible();
   }
 
   void _removeSelectedColumn() {
@@ -289,23 +356,29 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellBackgrounds[r].removeAt(index);
         _cellBold[r].removeAt(index);
         _cellItalic[r].removeAt(index);
+        _cellAlignments[r].removeAt(index);
       }
       _columns--;
       _selectedColumn = index.clamp(0, _columns - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
+    _ensureSelectedCellVisible();
   }
 
-  void _applyToSelection(void Function(int row, int column) apply) {
-    final rows = _selectionScope == 'column' || _selectionScope == 'table'
+  ({Iterable<int> rows, Iterable<int> columns}) _selectionIndices() => (
+    rows: _selectionScope == 'column' || _selectionScope == 'table'
         ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'row' || _selectionScope == 'table'
+        : [_selectedRow],
+    columns: _selectionScope == 'row' || _selectionScope == 'table'
         ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
+        : [_selectedColumn],
+  );
+
+  void _applyToSelection(void Function(int row, int column) apply) {
+    final selection = _selectionIndices();
     setState(() {
-      for (final row in rows) {
-        for (final column in columns) {
+      for (final row in selection.rows) {
+        for (final column in selection.columns) {
           apply(row, column);
         }
       }
@@ -319,16 +392,17 @@ class _TableEditorPageState extends State<TableEditorPage> {
     });
   }
 
+  void _applyAlignment(String? alignment) {
+    _applyToSelection((row, column) {
+      _cellAlignments[row][column] = alignment;
+    });
+  }
+
   void _toggleTextStyle({required bool bold}) {
+    final selection = _selectionIndices();
     var allEnabled = true;
-    final rows = _selectionScope == 'row' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'column' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
-    for (final row in rows) {
-      for (final column in columns) {
+    for (final row in selection.rows) {
+      for (final column in selection.columns) {
         final enabled = bold
             ? _cellBold[row][column]
             : _cellItalic[row][column];
@@ -362,12 +436,20 @@ class _TableEditorPageState extends State<TableEditorPage> {
       cellBackgrounds: _cellBackgrounds,
       cellBold: _cellBold,
       cellItalic: _cellItalic,
+      cellAlignments: _cellAlignments,
     );
   }
 
-  Widget _buildCounterChip(
+  BoxDecoration _toolbarCardDecoration() => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: const Color(0xFFE1E6EF)),
+  );
+
+  Widget _buildCounterCard(
     BuildContext context, {
     required String label,
+    required int count,
     required VoidCallback? onAdd,
     required VoidCallback? onRemove,
     required Key addKey,
@@ -375,258 +457,491 @@ class _TableEditorPageState extends State<TableEditorPage> {
   }) {
     final iconColor = Theme.of(context).colorScheme.onSurfaceVariant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFCBD5E1)),
-      ),
+      height: _minTouchHeight + 2,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: _toolbarCardDecoration(),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            key: removeKey,
-            tooltip: 'حذف',
-            color: iconColor,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-            onPressed: onRemove,
-            icon: const Icon(Icons.remove, size: 18),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
-          IconButton(
-            key: addKey,
-            tooltip: 'إضافة',
-            color: iconColor,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-            onPressed: onAdd,
-            icon: const Icon(Icons.add, size: 18),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: removeKey,
+                tooltip: 'حذف',
+                color: iconColor,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: _minTouchHeight,
+                ),
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(32, _minTouchHeight),
+                  fixedSize: const Size(32, _minTouchHeight),
+                ),
+                onPressed: onRemove,
+                icon: const Icon(Icons.remove, size: 18),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 16),
+                child: Text(
+                  '$count',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: addKey,
+                tooltip: 'إضافة',
+                color: iconColor,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: _minTouchHeight,
+                ),
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(32, _minTouchHeight),
+                  fixedSize: const Size(32, _minTouchHeight),
+                ),
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 18),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildColumnActionButton({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return OutlinedButton(
+      key: key,
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, _minTouchHeight),
+        maximumSize: const Size(double.infinity, _minTouchHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: const BorderSide(color: Color(0xFFCBD5E1)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15),
+            const SizedBox(width: 3),
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormatIconButton({
+    required Key key,
+    required String tooltip,
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      key: key,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(
+        width: _minTouchHeight,
+        height: _minTouchHeight,
+      ),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const Size(_minTouchHeight, _minTouchHeight),
+        fixedSize: const Size(_minTouchHeight, _minTouchHeight),
+        backgroundColor: isActive ? Colors.indigo.withValues(alpha: 0.12) : null,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      color: isActive ? Colors.indigo : Colors.blueGrey,
+      icon: Icon(icon, size: 20),
+    );
+  }
+
+  Widget _buildBackgroundPicker() {
+    final selected = _selectedBackground;
+    return PopupMenuButton<({int? color})>(
+      key: const ValueKey('table-background-picker'),
+      tooltip: 'لون الخلفية',
+      padding: EdgeInsets.zero,
+      position: PopupMenuPosition.under,
+      onSelected: (choice) => _applyBackground(choice.color),
+      itemBuilder: (context) => [
+        PopupMenuItem<({int? color})>(
+          key: const ValueKey('table-background-none'),
+          value: (color: null),
+          height: _minTouchHeight,
+          child: Row(
+            children: [
+              Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF94A3B8)),
+                ),
+                child: const Icon(Icons.block, size: 12, color: Color(0xFF64748B)),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('بلا', style: TextStyle(fontSize: 13)),
+              ),
+              if (selected == null)
+                const Icon(Icons.check, size: 16, color: Colors.indigo),
+            ],
+          ),
+        ),
+        for (final option in _backgroundOptions)
+          PopupMenuItem<({int? color})>(
+            key: ValueKey('table-background-${option.$1}'),
+            value: (color: option.$1),
+            height: _minTouchHeight,
+            child: Row(
+              children: [
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: Color(option.$1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFF94A3B8)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(option.$2, style: const TextStyle(fontSize: 13)),
+                ),
+                if (selected == option.$1)
+                  const Icon(Icons.check, size: 16, color: Colors.indigo),
+              ],
+            ),
+          ),
+      ],
+      child: SizedBox(
+        width: _minTouchHeight,
+        height: _minTouchHeight,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.format_color_fill,
+              size: 20,
+              color: selected == null ? Colors.blueGrey : Colors.indigo,
+            ),
+            Positioned(
+              bottom: 6,
+              child: Container(
+                width: 18,
+                height: 3.5,
+                decoration: BoxDecoration(
+                  color: selected == null ? Colors.transparent : Color(selected),
+                  border: selected == null
+                      ? Border.all(color: const Color(0xFF94A3B8), width: 0.7)
+                      : Border.all(color: const Color(0xFF64748B), width: 0.5),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTableToolbar(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          margin: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE1E6EF)),
-          ),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.start,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _buildCounterChip(
-                context,
-                label: 'الأعمدة: $_columns',
-                onAdd: _columns < _maxColumns ? _addColumn : null,
-                onRemove: _columns > _minColumns ? _removeColumn : null,
-                addKey: const ValueKey('table-page-add-column'),
-                removeKey: const ValueKey('table-page-remove-column'),
-              ),
-              _buildCounterChip(
-                context,
-                label: 'الصفوف: $_rows',
-                onAdd: _addRow,
-                onRemove: _rows > _minRows ? _removeRow : null,
-                addKey: const ValueKey('table-page-add-row'),
-                removeKey: const ValueKey('table-page-remove-row'),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 14),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE1E6EF)),
-          ),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'صف عنوان',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 6),
-                  Switch(
-                    key: const ValueKey('table-page-header-row-switch'),
-                    value: _hasHeaderRow,
-                    onChanged: (value) => setState(() {
-                      _hasHeaderRow = value;
-                      _isDirty = _hasUnsavedChanges;
-                    }),
-                  ),
-                ],
-              ),
-              SegmentedButton<String>(
-                key: const ValueKey('table-page-direction-selector'),
-                segments: const [
-                  ButtonSegment(value: 'rtl', label: Text('يمين → يسار')),
-                  ButtonSegment(value: 'ltr', label: Text('يسار → يمين')),
-                ],
-                selected: {_textDirection},
-                onSelectionChanged: (selection) {
-                  if (selection.isEmpty) return;
-                  setState(() {
-                    _textDirection = selection.first;
-                    _isDirty = _hasUnsavedChanges;
-                  });
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSelectionAndFormattingToolbar() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE1E6EF)),
-      ),
+    final activeAlignment = _effectiveSelectedAlignment;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('نطاق التحديد', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
+          // Row 1: Two equal-width counter cards («الأعمدة − N +» & «الصفوف − N +»).
+          Row(
             children: [
-              for (final option in const [
-                ('cell', 'خلية'), ('row', 'صف'),
-                ('column', 'عمود'), ('table', 'الجدول'),
-              ])
-                ChoiceChip(
-                  key: ValueKey('table-selection-${option.$1}'),
-                  label: Text(option.$2),
-                  selected: _selectionScope == option.$1,
-                  onSelected: (_) => setState(() => _selectionScope = option.$1),
+              Expanded(
+                child: _buildCounterCard(
+                  context,
+                  label: 'الأعمدة',
+                  count: _columns,
+                  onAdd: _columns < _maxColumns ? _addColumn : null,
+                  onRemove: _columns > _minColumns ? _removeColumn : null,
+                  addKey: const ValueKey('table-page-add-column'),
+                  removeKey: const ValueKey('table-page-remove-column'),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              const Text('الخلفية:'),
-              ChoiceChip(
-                key: const ValueKey('table-background-none'),
-                label: const Text('بلا'),
-                selected: _selectedBackground == null,
-                onSelected: (_) => _applyBackground(null),
               ),
-              for (final color in _backgroundPalette)
-                ChoiceChip(
-                  key: ValueKey('table-background-$color'),
-                  label: const Text(' '),
-                  avatar: CircleAvatar(backgroundColor: Color(color), radius: 9),
-                  selected: _selectedBackground == color,
-                  onSelected: (_) => _applyBackground(color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _buildCounterCard(
+                  context,
+                  label: 'الصفوف',
+                  count: _rows,
+                  onAdd: _addRow,
+                  onRemove: _rows > _minRows ? _removeRow : null,
+                  addKey: const ValueKey('table-page-add-row'),
+                  removeKey: const ValueKey('table-page-remove-row'),
                 ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              FilterChip(
-                key: const ValueKey('table-format-bold'),
-                label: const Text('عريض'),
-                selected: _cellBold[_selectedRow][_selectedColumn],
-                onSelected: (_) => _toggleTextStyle(bold: true),
-              ),
-              FilterChip(
-                key: const ValueKey('table-format-italic'),
-                label: const Text('مائل'),
-                selected: _cellItalic[_selectedRow][_selectedColumn],
-                onSelected: (_) => _toggleTextStyle(bold: false),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('table-insert-column-after'),
-                onPressed: _columns < _maxColumns ? _insertColumnAfterSelection : null,
-                icon: const Icon(Icons.add),
-                label: const Text('إدراج عمود بعد المحدد'),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('table-delete-selected-column'),
-                onPressed: _columns > _minColumns ? _removeSelectedColumn : null,
-                icon: const Icon(Icons.delete_outline),
-                label: const Text('حذف العمود المحدد'),
               ),
             ],
           ),
-          Text(
-            'التحديد الحالي: صف ${_selectedRow + 1}، عمود ${_selectedColumn + 1}',
-            key: const ValueKey('table-selection-position'),
-            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          const SizedBox(height: 4),
+          // Row 2: Insert column, delete column, header row switch.
+          Container(
+            height: _minTouchHeight + 4,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: _toolbarCardDecoration(),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildColumnActionButton(
+                    key: const ValueKey('table-insert-column-after'),
+                    icon: Icons.add,
+                    label: 'إدراج عمود',
+                    onPressed: _columns < _maxColumns
+                        ? _insertColumnAfterSelection
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: _buildColumnActionButton(
+                    key: const ValueKey('table-delete-selected-column'),
+                    icon: Icons.delete_outline,
+                    label: 'حذف العمود',
+                    onPressed: _columns > _minColumns
+                        ? _removeSelectedColumn
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: SizedBox(
+                    height: _minTouchHeight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'صف العنوان',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 46,
+                          height: _minTouchHeight,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Switch(
+                              key: const ValueKey(
+                                'table-page-header-row-switch',
+                              ),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              value: _hasHeaderRow,
+                              onChanged: (value) => setState(() {
+                                _hasHeaderRow = value;
+                                _isDirty = _hasUnsavedChanges;
+                              }),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          // Row 3: Selection scope (خلية، صف، عمود، الجدول).
+          Container(
+            height: _minTouchHeight + 4,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: _toolbarCardDecoration(),
+            child: Semantics(
+              label: 'نطاق التحديد',
+              container: true,
+              child: Row(
+                children: [
+                  for (final (i, option) in const [
+                    ('cell', 'خلية'),
+                    ('row', 'صف'),
+                    ('column', 'عمود'),
+                    ('table', 'الجدول'),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: SizedBox(
+                        height: _minTouchHeight,
+                        child: ChoiceChip(
+                          key: ValueKey('table-selection-${option.$1}'),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          labelPadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                          ),
+                          showCheckmark: false,
+                          label: SizedBox(
+                            width: double.infinity,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                option.$2,
+                                maxLines: 1,
+                                softWrap: false,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          selected: _selectionScope == option.$1,
+                          onSelected: (_) =>
+                              setState(() => _selectionScope = option.$1),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          // Row 4: Bold, italic, background color menu, align right/center/left.
+          Container(
+            height: _minTouchHeight + 2,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: _toolbarCardDecoration(),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildFormatIconButton(
+                  key: const ValueKey('table-format-bold'),
+                  tooltip: 'عريض',
+                  icon: Icons.format_bold,
+                  isActive: _cellBold[_selectedRow][_selectedColumn],
+                  onPressed: () => _toggleTextStyle(bold: true),
+                ),
+                _buildFormatIconButton(
+                  key: const ValueKey('table-format-italic'),
+                  tooltip: 'مائل',
+                  icon: Icons.format_italic,
+                  isActive: _cellItalic[_selectedRow][_selectedColumn],
+                  onPressed: () => _toggleTextStyle(bold: false),
+                ),
+                _buildBackgroundPicker(),
+                Container(
+                  width: 1,
+                  height: 22,
+                  color: const Color(0xFFE1E6EF),
+                ),
+                _buildFormatIconButton(
+                  key: const ValueKey('table-align-right'),
+                  tooltip: 'محاذاة لليمين',
+                  icon: Icons.format_align_right,
+                  isActive: activeAlignment == 'right',
+                  onPressed: () => _applyAlignment('right'),
+                ),
+                _buildFormatIconButton(
+                  key: const ValueKey('table-align-center'),
+                  tooltip: 'توسيط',
+                  icon: Icons.format_align_center,
+                  isActive: activeAlignment == 'center',
+                  onPressed: () => _applyAlignment('center'),
+                ),
+                _buildFormatIconButton(
+                  key: const ValueKey('table-align-left'),
+                  tooltip: 'محاذاة لليسار',
+                  icon: Icons.format_align_left,
+                  isActive: activeAlignment == 'left',
+                  onPressed: () => _applyAlignment('left'),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  int? get _selectedBackground =>
-      _cellBackgrounds[_selectedRow][_selectedColumn];
-
   Widget _buildTableBody() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.fromLTRB(10, 4, 10, 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFD9E1EC)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x120D1B2A),
-            blurRadius: 18,
-            offset: Offset(0, 5),
+            blurRadius: 14,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildSelectionAndFormattingToolbar(),
-            const SizedBox(height: 10),
-            LayoutBuilder(builder: (context, box) => _buildTableSurface(box.maxWidth)),
-          ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final horizontalPadding = 10.0;
+            final availableWidth =
+                (box.maxWidth - horizontalPadding * 2).clamp(0.0, double.infinity);
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(horizontalPadding),
+              child: _buildTableSurface(availableWidth),
+            );
+          },
         ),
       ),
     );
@@ -639,10 +954,13 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _ => _selectedRow == r && _selectedColumn == c,
       };
 
-  void _selectCell(int r, int c) => setState(() {
-        _selectedRow = r;
-        _selectedColumn = c;
-      });
+  void _selectCell(int r, int c) {
+    setState(() {
+      _selectedRow = r;
+      _selectedColumn = c;
+    });
+    _ensureSelectedCellVisible();
+  }
 
   Widget _buildTableSurface(double availableWidth) {
     final minWidth = _columns * _minColumnWidth;
@@ -677,6 +995,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         cellBackgrounds: _cellBackgrounds,
         cellBold: _cellBold,
         cellItalic: _cellItalic,
+        cellAlignments: _cellAlignments,
         columnWidths: plan.columnWidths,
         rowHeights: plan.rowHeights,
         totalWidth: plan.totalWidth,
@@ -695,27 +1014,33 @@ class _TableEditorPageState extends State<TableEditorPage> {
           _selectCell(r, c);
           _focusNodes[_controllers[r][c]]?.requestFocus();
         },
-        cellBuilder: (r, c, style, direction, align) => TextField(
-          key: ValueKey('table-page-cell-$r-$c'),
-          controller: _controllers[r][c],
-          focusNode:
-              _focusNodes.putIfAbsent(_controllers[r][c], FocusNode.new),
-          textDirection: direction,
-          textAlign: align,
-          style: style,
-          minLines: 1,
-          maxLines: null,
-          decoration: const InputDecoration(
-            isCollapsed: true,
-            filled: false,
-            contentPadding: EdgeInsets.zero,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-          onTap: () => _selectCell(r, c),
-          onChanged: (_) => setState(() {}),
-        ),
+        cellBuilder: (r, c, style, direction, align) {
+          final controller = _controllers[r][c];
+          return KeyedSubtree(
+            key: _cellKeys.putIfAbsent(controller, GlobalKey.new),
+            child: TextField(
+              key: ValueKey('table-page-cell-$r-$c'),
+              controller: controller,
+              focusNode: _focusNodes.putIfAbsent(controller, FocusNode.new),
+              textDirection: direction,
+              textAlign: align,
+              style: style,
+              minLines: 1,
+              maxLines: null,
+              scrollPadding: const EdgeInsets.all(24),
+              decoration: const InputDecoration(
+                isCollapsed: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+              onTap: () => _selectCell(r, c),
+              onChanged: (_) => setState(() {}),
+            ),
+          );
+        },
       ),
     );
   }

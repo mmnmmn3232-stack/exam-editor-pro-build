@@ -154,12 +154,10 @@ Future<void> _chooseAddTypeAndSlot(
   await tester.tap(find.byKey(ValueKey(slotKey)));
   await tester.pumpAndSettle();
 
-  // Tables use the compact creation dialog first; matching opens its visual
-  // editor directly.
+  // Both tables and matching open their dedicated visual editors directly.
   if (typeKey == 'attachment-type-table') {
-    expect(find.byKey(const ValueKey('table-save-button')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('table-save-button')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('table-save-button')), findsNothing);
+    expect(find.byType(TableEditorPage), findsOneWidget);
   }
 }
 
@@ -1161,5 +1159,82 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sheetFinder, findsOneWidget);
+  });
+
+  testWidgets('adding a table opens TableEditorPage directly and canceling adds nothing', (
+    tester,
+  ) async {
+    String? result;
+    final history = _createHistory(initialContent: 'سؤال جدول');
+    await _openSheet(
+      tester,
+      initialContent: 'سؤال جدول',
+      history: history,
+      elementId: 'q-1',
+      onResult: (value) => result = value,
+    );
+
+    await _chooseAddTypeAndSlot(
+      tester,
+      typeKey: 'attachment-type-table',
+      slotKey: 'attachment-slot-option-top',
+    );
+    expect(find.byKey(const ValueKey('table-save-button')), findsNothing);
+    expect(find.byType(TableEditorPage), findsOneWidget);
+    expect(find.byKey(const ValueKey('table-page-cell-0-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('table-page-cell-1-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsNothing);
+    expect(find.byKey(const ValueKey('table-page-cell-2-0')), findsNothing);
+    expect(
+      tester
+          .widget<Switch>(
+            find.byKey(const ValueKey('table-page-header-row-switch')),
+          )
+          .value,
+      isTrue,
+    );
+
+    // Cancel without saving adds no attachment.
+    await tester.tap(find.byTooltip('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TableEditorPage), findsNothing);
+    expect(find.byKey(const ValueKey('attachments-empty-state')), findsOneWidget);
+    expect(history.hasStagedChanges, isFalse);
+    expect(result, isNull);
+  });
+
+  testWidgets('adding a table in an English question uses LTR direction', (
+    tester,
+  ) async {
+    String? result;
+    final history = _createHistory(initialContent: 'English question');
+    await _openSheet(
+      tester,
+      initialContent: 'English question',
+      isEnglish: true,
+      history: history,
+      elementId: 'q-1',
+      generateId: () => 'en-table-1',
+      onResult: (value) => result = value,
+    );
+
+    await _chooseAddTypeAndSlot(
+      tester,
+      typeKey: 'attachment-type-table',
+      slotKey: 'attachment-slot-option-bottom',
+    );
+    final cell = find.byKey(const ValueKey('table-page-cell-0-0'));
+    expect(tester.widget<TextField>(cell).textDirection, TextDirection.ltr);
+    await tester.enterText(cell, 'Header');
+    await _saveCurrentEditorPage(tester);
+    await _confirmSave(tester);
+
+    expect(result, isNotNull);
+    final payload =
+        (parseQuestionContent(result!) as StructuredQuestionPayload).payload;
+    expect(
+      payload.slots[QuestionAttachmentSlot.bottom]!.single.tableData!.textDirection,
+      'ltr',
+    );
   });
 }
