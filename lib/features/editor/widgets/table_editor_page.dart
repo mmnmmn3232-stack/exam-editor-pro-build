@@ -249,22 +249,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
     });
   }
 
-  void _insertColumnAfterSelection() {
-    if (_columns >= _maxColumns) return;
-    final index = _selectedColumn + 1;
-    setState(() {
-      for (var r = 0; r < _rows; r++) {
-        _controllers[r].insert(index, _createCellController());
-        _cellBackgrounds[r].insert(index, null);
-        _cellBold[r].insert(index, false);
-        _cellItalic[r].insert(index, false);
-      }
-      _columns++;
-      _selectedColumn = index;
-      _isDirty = _hasUnsavedChanges;
-    });
-  }
-
   void _removeSelectedColumn() {
     if (_columns <= _minColumns) return;
     final index = _selectedColumn.clamp(0, _columns - 1).toInt();
@@ -557,12 +541,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
                 label: const Text('مائل'),
                 selected: _cellItalic[_selectedRow][_selectedColumn],
                 onSelected: (_) => _toggleTextStyle(bold: false),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('table-insert-column-after'),
-                onPressed: _columns < _maxColumns ? _insertColumnAfterSelection : null,
-                icon: const Icon(Icons.add),
-                label: const Text('إدراج عمود بعد المحدد'),
               ),
               OutlinedButton.icon(
                 key: const ValueKey('table-delete-selected-column'),
