@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:material_ui/material_ui.dart';
 
@@ -55,9 +56,12 @@ class MatchingEditorPage extends StatefulWidget {
   State<MatchingEditorPage> createState() => _MatchingEditorPageState();
 }
 
-class _MatchingEditorPageState extends State<MatchingEditorPage> {
+class _MatchingEditorPageState extends State<MatchingEditorPage>
+    with WidgetsBindingObserver {
+  static const double _binGutter = 40;
+
   static const String _validationMessage =
-      'أكمل عناوين العمودين وأدخل عنصراً واحداً على الأقل، دون فقرات فارغة.';
+      'أكمل عناوين العمودين وأدخل عنصراً واحداً على الأقل.';
 
   late final String _initialHeaderA;
   late final String _initialHeaderB;
@@ -99,6 +103,14 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   String? _active;
   FocusNode _cellFocus = FocusNode();
 
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  /// One stable key per cell, used to scroll to a newly added one.
+  final Map<String, GlobalKey> _cellKeys = {};
+
+  /// Cell kept in view until the user scrolls; survives the keyboard opening.
+  String? _scrollTarget;
+
   TextDirection get _contentDirection =>
       widget.isEnglish ? TextDirection.ltr : TextDirection.rtl;
 
@@ -108,8 +120,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   bool get _isValid =>
       _headerA.text.trim().isNotEmpty &&
       _headerB.text.trim().isNotEmpty &&
-      _hasItems &&
-      !_paragraphsBelow.any((c) => c.text.trim().isEmpty);
+      _hasItems;
 
   // Matching data is normalized with trim() when saved. Compare against the
   // same normalized representation so whitespace-only edits do not mark the
@@ -123,32 +134,45 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         _headerColorB != _initialHeaderColorB ||
         _gapMm != _initialGapMm ||
         !_sameSpacing(_headerSpacingA, _initialHeaderSpacingA) ||
-        !_sameSpacing(_headerSpacingB, _initialHeaderSpacingB) ||
-        !_sameSpacingList(_cellSpacingA, _initialCellSpacingA) ||
-        !_sameSpacingList(_cellSpacingB, _initialCellSpacingB) ||
-        _paragraphsBelow.length != _initialParagraphsBelow.length ||
-        _paragraphsBelow.asMap().entries.any((entry) =>
-            entry.value.text.trim() != _initialParagraphsBelow[entry.key].trim()) ||
-        _itemsA.length != _initialItemsA.length ||
-        _itemsB.length != _initialItemsB.length) {
+        !_sameSpacing(_headerSpacingB, _initialHeaderSpacingB)) {
       return true;
     }
-    for (var i = 0; i < _itemsA.length; i++) {
-      if (_itemsA[i].text.trim() != _initialItemsA[i].trim()) return true;
+    // Empty paragraphs and rows are not saved, so they are not changes.
+    List<String> filled(Iterable<String> texts) =>
+        [for (final t in texts) if (t.trim().isNotEmpty) t.trim()];
+    if (!listEquals(
+      filled(_paragraphsBelow.map((c) => c.text)),
+      filled(_initialParagraphsBelow),
+    )) {
+      return true;
     }
-    for (var i = 0; i < _itemsB.length; i++) {
-      if (_itemsB[i].text.trim() != _initialItemsB[i].trim()) return true;
+    final now = _filledRows(
+      _itemsA.map((c) => c.text).toList(),
+      _itemsB.map((c) => c.text).toList(),
+    );
+    final before = _filledRows(_initialItemsA, _initialItemsB);
+    if (now.length != before.length) return true;
+    for (var k = 0; k < now.length; k++) {
+      final i = now[k], j = before[k];
+      if (_itemsA[i].text.trim() != _initialItemsA[j].trim() ||
+          _itemsB[i].text.trim() != _initialItemsB[j].trim() ||
+          !_sameSpacing(_cellSpacingA[i], _initialCellSpacingA[j]) ||
+          !_sameSpacing(_cellSpacingB[i], _initialCellSpacingB[j])) {
+        return true;
+      }
     }
     return false;
   }
 
+  /// Indices of the rows with text in at least one column.
+  List<int> _filledRows(List<String> a, List<String> b) => [
+        for (var i = 0; i < a.length; i++)
+          if (a[i].trim().isNotEmpty || b[i].trim().isNotEmpty) i,
+      ];
+
   bool _sameSpacing(MatchingCellSpacing a, MatchingCellSpacing b) =>
       a.top == b.top && a.right == b.right &&
       a.bottom == b.bottom && a.left == b.left;
-
-  bool _sameSpacingList(List<MatchingCellSpacing> a, List<MatchingCellSpacing> b) =>
-      a.length == b.length &&
-      List.generate(a.length, (i) => _sameSpacing(a[i], b[i])).every((x) => x);
 
   TextEditingController _createController(String text) {
     final controller = TextEditingController(text: text);
@@ -173,6 +197,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final initial = widget.initial;
     _initialHeaderA =
         initial?.headerA ?? (widget.isEnglish ? 'Column A' : 'العمود أ');
@@ -225,6 +250,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cellFocus.dispose();
     _disposeController(_headerA);
     _disposeController(_headerB);
@@ -232,6 +258,49 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       _disposeController(controller);
     }
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() => _scrollToTarget();
+
+  void _scrollToTarget() {
+    if (_scrollTarget == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _cellKeys[_scrollTarget]?.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+  }
+
+  void _showUndo(String message, VoidCallback undo) {
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(color: Colors.white),
+          ),
+          persist: false,
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1F2937),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          action: SnackBarAction(
+            label: 'تراجع',
+            textColor: const Color(0xFF93C5FD),
+            onPressed: () {
+              if (mounted) undo();
+            },
+          ),
+        ),
+      );
   }
 
   /// Inserts one empty row (an item in each column) at [index].
@@ -242,9 +311,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       _itemsB.insert(index, _createController(''));
       _cellSpacingA.insert(index, const MatchingCellSpacing());
       _cellSpacingB.insert(index, const MatchingCellSpacing());
+      _scrollTarget = 'item-a-$index';
       _error = null;
       _isDirty = _hasUnsavedChanges;
     });
+    _scrollToTarget();
   }
 
   void _edit(String id) {
@@ -255,7 +326,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       _cellFocus = FocusNode();
       WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
     }
-    setState(() => _active = id);
+    setState(() {
+      _active = id;
+      if (_scrollTarget != id) _scrollTarget = null;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _cellFocus.requestFocus();
     });
@@ -263,23 +337,47 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
 
   /// Removes an item with its counterpart. The last row is only cleared.
   void _removeRow(int index) {
-    if (_itemsA.length == 1) {
-      setState(() => _active = null);
-      _itemsA.first.clear();
-      _itemsB.first.clear();
-      return;
-    }
+    final textA = _itemsA[index].text;
+    final textB = _itemsB[index].text;
+    final spacingA = _cellSpacingA[index];
+    final spacingB = _cellSpacingB[index];
+    final only = _itemsA.length == 1;
     setState(() {
       _active = null;
-      final a = _itemsA.removeAt(index);
-      final b = _itemsB.removeAt(index);
-      _cellSpacingA.removeAt(index);
-      _cellSpacingB.removeAt(index);
+      _scrollTarget = null;
+      if (only) {
+        _itemsA.first.clear();
+        _itemsB.first.clear();
+      } else {
+        final a = _itemsA.removeAt(index);
+        final b = _itemsB.removeAt(index);
+        _cellSpacingA.removeAt(index);
+        _cellSpacingB.removeAt(index);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _disposeController(a);
+          _disposeController(b);
+        });
+      }
       _error = null;
       _isDirty = _hasUnsavedChanges;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _disposeController(a);
-        _disposeController(b);
+    });
+    _showUndo('تم حذف الصف', () {
+      setState(() {
+        _active = null;
+        // A cleared last row is filled again, unless typed in since.
+        if (only && _itemsA.first.text.isEmpty && _itemsB.first.text.isEmpty) {
+          _itemsA.first.text = textA;
+          _itemsB.first.text = textB;
+          _cellSpacingA[0] = spacingA;
+          _cellSpacingB[0] = spacingB;
+        } else {
+          final at = index.clamp(0, _itemsA.length).toInt();
+          _itemsA.insert(at, _createController(textA));
+          _itemsB.insert(at, _createController(textB));
+          _cellSpacingA.insert(at, spacingA);
+          _cellSpacingB.insert(at, spacingB);
+        }
+        _isDirty = _hasUnsavedChanges;
       });
     });
   }
@@ -290,12 +388,10 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       return;
     }
     // Rows that are empty in both columns are dropped wherever they are.
-    final kept = [
-      for (var i = 0; i < _itemsA.length; i++)
-        if (_itemsA[i].text.trim().isNotEmpty ||
-            _itemsB[i].text.trim().isNotEmpty)
-          i,
-    ];
+    final kept = _filledRows(
+      _itemsA.map((c) => c.text).toList(),
+      _itemsB.map((c) => c.text).toList(),
+    );
     final data = MatchingQuestionData(
       headerA: _headerA.text.trim(),
       headerB: _headerB.text.trim(),
@@ -309,11 +405,17 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       headerSpacingB: _headerSpacingB,
       cellSpacingA: [for (final i in kept) _cellSpacingA[i]],
       cellSpacingB: [for (final i in kept) _cellSpacingB[i]],
-      paragraphsBelow: _paragraphsBelow.map((c) => c.text.trim()).toList(),
+      paragraphsBelow: [
+        for (final c in _paragraphsBelow)
+          if (c.text.trim().isNotEmpty) c.text.trim(),
+      ],
+      columnGapMm: _gapMm,
     );
     // Measured on the saved text, so a new question lands mid-range.
     Navigator.of(context).pop(
-      data.copyWith(columnGapMm: _gapMm ?? _maxGapMm(_plan(data)) / 2),
+      data.copyWith(
+        columnGapMm: _gapMm ?? _plan(data).columnGap / layoutUnitsPerMm,
+      ),
     );
   }
 
@@ -327,7 +429,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   MatchingQuestionData _previewData() {
     String item(TextEditingController c) =>
         c.text.trim().isEmpty ? '' : c.text;
-    final data = MatchingQuestionData(
+    return MatchingQuestionData(
       headerA: _headerA.text,
       headerB: _headerB.text,
       itemsA: _itemsA.map(item).toList(),
@@ -345,8 +447,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
           .toList(),
       columnGapMm: _gapMm,
     );
-    if (_gapMm != null) return data;
-    return data.copyWith(columnGapMm: _maxGapMm(_plan(data)) / 2);
   }
 
   PageContentConstraints get _boardConstraints =>
@@ -361,52 +461,65 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         width: MatchingEditorPage.boardTableWidth,
         constraints: _boardConstraints,
         fontSize: widget.fontSize,
+        centerUnsetGap: true,
         measureText: buildQuestionTextMeasureCallback(
           textDirection: _contentDirection,
           textAlign: TextAlign.center,
         ),
       );
 
-  double _maxGapMm(MatchingLayoutPlan plan) =>
-      plan.maxColumnGap / layoutUnitsPerMm;
+  static final ButtonStyle _toolStyle = IconButton.styleFrom(
+    backgroundColor: const Color(0xFFD6E3FA),
+    foregroundColor: const Color(0xFF1F2937),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  );
 
-  Widget _buildGapBar() {
-    final data = _previewData();
-    final max = _maxGapMm(_plan(data));
-    final requested = data.columnGapMm ?? 0;
-    final value = requested > max ? max : requested;
-    const color = Color(0xFF475569);
+  /// Add row on the right, gap slider in the middle, add paragraph on the left.
+  Widget _buildToolbar(MatchingLayoutPlan plan) {
+    final min = plan.minColumnGap / layoutUnitsPerMm;
+    final max = plan.maxColumnGap / layoutUnitsPerMm;
+    final value = (plan.columnGap / layoutUnitsPerMm).clamp(min, max).toDouble();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-      child: SizedBox(
-        height: 40,
-        child: Row(
-          children: [
-            const Icon(Icons.close_fullscreen, size: 18, color: color),
-            Expanded(
-              child: Slider(
-                key: const ValueKey('matching-page-gap'),
-                value: value,
-                max: max,
-                onChangeStart: (_) => setState(() => _draggingGap = true),
-                onChangeEnd: (_) => setState(() => _draggingGap = false),
-                onChanged: (next) => setState(() {
-                  _gapMm = next;
-                  _isDirty = _hasUnsavedChanges;
-                }),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+      child: Row(
+        children: [
+          IconButton.filledTonal(
+            key: const ValueKey('matching-page-row-add'),
+            tooltip: 'إضافة صف',
+            style: _toolStyle,
+            onPressed: () => _insertRow(_itemsA.length),
+            icon: const Icon(Icons.add),
+          ),
+          Expanded(
+            child: Slider(
+              key: const ValueKey('matching-page-gap'),
+              min: min,
+              value: value,
+              max: max,
+              onChangeStart: (_) => setState(() => _draggingGap = true),
+              onChangeEnd: (_) => setState(() => _draggingGap = false),
+              onChanged: (next) => setState(() {
+                _gapMm = next;
+                _isDirty = _hasUnsavedChanges;
+              }),
+            ),
+          ),
+          if (_draggingGap)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Text(
+                '${value.round()} مم',
+                style: const TextStyle(fontSize: 12),
               ),
             ),
-            const Icon(Icons.open_in_full, size: 18, color: color),
-            if (_draggingGap)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 8),
-                child: Text(
-                  '${value.round()} مم',
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
-          ],
-        ),
+          IconButton.filledTonal(
+            key: const ValueKey('matching-page-paragraph-add'),
+            tooltip: 'إضافة فقرة',
+            style: _toolStyle,
+            onPressed: _addParagraph,
+            icon: const Icon(Icons.playlist_add),
+          ),
+        ],
       ),
     );
   }
@@ -433,6 +546,35 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   }
 
   Widget _cellContent(String id, Widget child, TextStyle style) {
+    var content = _cellBody(id, child, style);
+    final parts = id.split('-');
+    if (parts[0] == 'paragraph') {
+      final index = int.parse(parts[1]);
+      // The bin sits in a gutter outside the paragraph's own width, so that
+      // the text wraps as it does on paper.
+      content = Row(
+        children: [
+          Expanded(child: content),
+          SizedBox(
+            width: _binGutter,
+            child: IconButton(
+              key: ValueKey('matching-page-paragraph-remove-$index'),
+              tooltip: 'حذف الفقرة',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _removeParagraph(index),
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+            ),
+          ),
+        ],
+      );
+    }
+    return KeyedSubtree(
+      key: _cellKeys.putIfAbsent(id, GlobalKey.new),
+      child: content,
+    );
+  }
+
+  Widget _cellBody(String id, Widget child, TextStyle style) {
     final parts = id.split('-');
     final columnA = parts[1] == 'a';
 
@@ -441,7 +583,6 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         key: ValueKey('matching-page-box-${parts[1]}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => _chooseNumbering(columnA),
-        onLongPress: () => _chooseHeaderColor(columnA),
         child: const SizedBox(
           width: double.infinity,
           child: Icon(
@@ -479,92 +620,161 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     );
   }
 
+  /// Small centred window: numbering of the column and its header colour.
   Future<void> _chooseNumbering(bool columnA) async {
+    const colors = <int>[
+      0xFFFFF3C4, 0xFFDCEBFA, 0xFFDDF3E4, 0xFFFCE0E8, 0xFFFFFFFF,
+    ];
     final suffix = columnA ? 'a' : 'b';
     final current = columnA ? _numberingA : _numberingB;
-    final value = await showDialog<MatchingNumbering>(
+    final currentColor = columnA ? _headerColorA : _headerColorB;
+    final result = await showDialog<(MatchingNumbering, int?)>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: SimpleDialog(
-          title: Text(columnA ? 'ترقيم العمود أ' : 'ترقيم العمود ب'),
-          children: [
-            for (final option in MatchingNumbering.values)
-              ListTile(
-                key: ValueKey(
-                  'matching-page-numbering-$suffix-${option.name}',
+      builder: (dialogContext) => _smallDialog(
+        columnA ? 'ترقيم العمود أ' : 'ترقيم العمود ب',
+        [
+          for (final option in MatchingNumbering.values)
+            _dialogButton(
+              key: 'matching-page-numbering-$suffix-${option.name}',
+              label: option == current
+                  ? '✓ ${_numberingLabel(option)}'
+                  : _numberingLabel(option),
+              selected: option == current,
+              onPressed: () =>
+                  Navigator.pop(dialogContext, (option, currentColor)),
+            ),
+          const SizedBox(height: 8),
+          const Text('لون العنوان', textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final color in colors)
+                InkWell(
+                  // Tapping the chosen colour again removes it.
+                  onTap: () => Navigator.pop(
+                    dialogContext,
+                    (current, currentColor == color ? null : color),
+                  ),
+                  child: Container(
+                    key: ValueKey('matching-header-color-$color'),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Color(color),
+                      border: Border.all(
+                        color: currentColor == color
+                            ? Colors.black
+                            : const Color(0xFF64748B),
+                        width: currentColor == color ? 3 : 1,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                 ),
-                title: Text(_numberingLabel(option)),
-                trailing:
-                    option == current ? const Icon(Icons.check) : null,
-                onTap: () => Navigator.pop(dialogContext, option),
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
-    if (value == null || !mounted) return;
+    if (result == null || !mounted) return;
     setState(() {
       if (columnA) {
-        _numberingA = value;
-      } else {
-        _numberingB = value;
-      }
-      _isDirty = _hasUnsavedChanges;
-    });
-  }
-
-  Future<void> _chooseHeaderColor(bool columnA) async {
-    final result =
-        await _showHeaderColorDialog(columnA ? _headerColorA : _headerColorB);
-    if (!result.$1 || !mounted) return;
-    setState(() {
-      if (columnA) {
+        _numberingA = result.$1;
         _headerColorA = result.$2;
       } else {
+        _numberingB = result.$1;
         _headerColorB = result.$2;
       }
       _isDirty = _hasUnsavedChanges;
     });
   }
 
-  Future<void> _showRowActions(int index) async {
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => Directionality(
+  Widget _smallDialog(String title, List<Widget> children) => Directionality(
         textDirection: TextDirection.rtl,
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                key: const ValueKey('matching-page-row-insert'),
-                leading: const Icon(Icons.add),
-                title: const Text('إضافة صف بعده'),
-                onTap: () => Navigator.pop(sheetContext, 'insert'),
+        child: Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: SizedBox(
+            width: 272,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...children,
+                ],
               ),
-              const Divider(height: 1),
-              ListTile(
-                key: const ValueKey('matching-page-row-delete'),
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: const Text(
-                  'حذف الصف',
-                  style: TextStyle(color: Colors.red),
-                ),
-                onTap: () => Navigator.pop(sheetContext, 'delete'),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+      );
+
+  Widget _dialogButton({
+    required String key,
+    required String label,
+    required VoidCallback onPressed,
+    bool selected = false,
+    Color color = const Color(0xFF111827),
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: TextButton(
+          key: ValueKey(key),
+          style: TextButton.styleFrom(
+            backgroundColor:
+                selected ? const Color(0xFFD6E3FA) : const Color(0xFFF1F4F9),
+            foregroundColor: color,
+            minimumSize: const Size.fromHeight(42),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: onPressed,
+          child: Text(label, textAlign: TextAlign.center),
+        ),
+      );
+
+  Future<void> _showRowActions(int index) async {
+    final action = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => _smallDialog('الصف ${index + 1}', [
+        _dialogButton(
+          key: 'matching-page-row-insert',
+          label: 'إضافة صف بعده',
+          onPressed: () => Navigator.pop(dialogContext, 'insert'),
+        ),
+        _dialogButton(
+          key: 'matching-page-row-delete',
+          label: 'حذف الصف',
+          color: const Color(0xFFB91C1C),
+          onPressed: () => Navigator.pop(dialogContext, 'delete'),
+        ),
+      ]),
     );
     if (!mounted) return;
     if (action == 'insert') _insertRow(index + 1);
     if (action == 'delete') _removeRow(index);
   }
 
-  Widget _buildMatchingTable() {
-    final data = _previewData();
+  Widget _buildMatchingTable(
+    MatchingQuestionData data,
+    MatchingLayoutPlan plan,
+  ) {
     final style = TextStyle(
       color: Colors.black,
       fontSize: widget.fontSize,
@@ -579,137 +789,79 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         alignment: Alignment.topCenter,
         child: MatchingQuestionView(
           matching: data,
-          matchingPlan: _plan(data),
+          matchingPlan: plan,
           constraints: _boardConstraints,
           textStyle: style,
           borderColor: const Color(0xFF475569),
           headerColor: const Color(0xFFE2E8F0),
           textDirection: _contentDirection,
           cellBuilder: _cellContent,
+          paragraphGutter: _binGutter,
           numberBlankItems: true,
         ),
       ),
     );
   }
 
-  /// Removal of the paragraph being edited, kept outside the table.
-  Widget _activeControls() {
-    final parts = _active?.split('-');
-    if (parts == null || parts[0] != 'paragraph') {
-      return const SizedBox.shrink();
-    }
-    final index = int.parse(parts[1]);
-    return TextButton.icon(
-      key: ValueKey('matching-page-paragraph-remove-$index'),
-      onPressed: () => _removeParagraph(index),
-      icon: const Icon(Icons.remove_circle_outline),
-      label: Text('حذف الفقرة ${index + 1}'),
-    );
-  }
-
-  Future<(bool, int?)> _showHeaderColorDialog(int? current) async {
-    const colors = <int>[
-      0xFFFFF3C4, 0xFFDCEBFA, 0xFFDDF3E4, 0xFFFCE0E8,
-      0xFFE9DDF8, 0xFFE5E7EB, 0xFFFFFFFF,
-    ];
-    final result = await showDialog<(bool, int?)>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('خلفية خلية العنوان'),
-        content: Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final color in colors)
-              InkWell(
-                onTap: () => Navigator.pop(dialogContext, (true, color)),
-                child: Container(
-                  key: ValueKey('matching-header-color-$color'),
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: Color(color),
-                    border: Border.all(
-                      color: current == color ? Colors.black : const Color(0xFF9CA3AF),
-                      width: current == color ? 3 : 1,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, (true, null)),
-            child: const Text('إزالة اللون'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, (false, current)),
-            child: const Text('إلغاء'),
-          ),
-        ],
-      ),
-    );
-    return result ?? (false, current);
-  }
-
   void _addParagraph() {
+    final index = _paragraphsBelow.length;
     setState(() {
       _paragraphsBelow.add(_createController(''));
+      _scrollTarget = 'paragraph-$index';
       _isDirty = _hasUnsavedChanges;
     });
-    _edit('paragraph-${_paragraphsBelow.length - 1}');
+    _edit('paragraph-$index');
+    _scrollToTarget();
   }
 
   void _removeParagraph(int index) {
+    final text = _paragraphsBelow[index].text;
     setState(() {
       _active = null;
-      _disposeController(_paragraphsBelow.removeAt(index));
+      _scrollTarget = null;
+      final removed = _paragraphsBelow.removeAt(index);
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _disposeController(removed));
       _isDirty = _hasUnsavedChanges;
+    });
+    if (text.trim().isEmpty) return;
+    _showUndo('تم حذف الفقرة', () {
+      setState(() {
+        _active = null;
+        final at = index.clamp(0, _paragraphsBelow.length).toInt();
+        _paragraphsBelow.insert(at, _createController(text));
+        _isDirty = _hasUnsavedChanges;
+      });
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final pageTitle = widget.title ?? 'تحرير صل';
-    return NoonContentEditorShell(
-      title: pageTitle,
-      centerTitle: true,
-      contentDirection: _contentDirection,
-      isDirty: _isDirty,
-      errorText: _error,
-      confirmSave: _isValid,
-      saveConfirmMessage: 'هل تريد حفظ التعديلات على سؤال صل؟',
-      onSave: _saveMatching,
-      toolbar: _buildGapBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildMatchingTable(),
-            const SizedBox(height: 4),
-            const Text(
-              'اضغط أي خلية للكتابة فيها',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-            ),
-            _activeControls(),
-            const SizedBox(height: 8),
-            FilledButton.tonalIcon(
-              key: const ValueKey('matching-page-row-add'),
-              onPressed: () => _insertRow(_itemsA.length),
-              icon: const Icon(Icons.add),
-              label: const Text('إضافة صف'),
-            ),
-            TextButton.icon(
-              key: const ValueKey('matching-page-paragraph-add'),
-              onPressed: _addParagraph,
-              icon: const Icon(Icons.add),
-              label: const Text('إضافة فقرة أسفل الجدول'),
-            ),
-          ],
+    // Measured once and shared by the toolbar and the table.
+    final data = _previewData();
+    final plan = _plan(data);
+    return ScaffoldMessenger(
+      key: _messenger,
+      child: NoonContentEditorShell(
+        title: pageTitle,
+        centerTitle: true,
+        contentDirection: _contentDirection,
+        isDirty: _isDirty,
+        errorText: _error,
+        confirmSave: _isValid,
+        saveConfirmMessage: 'هل تريد حفظ التعديلات على سؤال صل؟',
+        onSave: _saveMatching,
+        toolbar: _buildToolbar(plan),
+        body: NotificationListener<ScrollStartNotification>(
+          onNotification: (notification) {
+            if (notification.dragDetails != null) _scrollTarget = null;
+            return false;
+          },
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+            child: _buildMatchingTable(data, plan),
+          ),
         ),
       ),
     );

@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/features/editor/widgets/matching_editor_page.dart';
+import 'package:professional_exam_editor/features/editor/widgets/matching_table_border.dart';
 import 'package:professional_exam_editor/features/editor/widgets/noon_content_editor_shell.dart';
 import 'package:professional_exam_editor/features/editor/widgets/question_content_view.dart';
 import 'package:professional_exam_editor/models/matching_question_data.dart';
+import 'package:professional_exam_editor/models/question_layout_plan.dart';
 import 'package:professional_exam_editor/models/question_payload.dart';
 
 Future<void> _enterCell(WidgetTester tester, String id, String text) async {
@@ -103,7 +105,7 @@ void main() {
       find.byKey(const ValueKey('matching-page-gap')),
     );
     expect(slider.max, greaterThan(0));
-    expect(slider.value, closeTo(slider.max / 2, 0.001));
+    expect(slider.value, closeTo((slider.min + slider.max) / 2, 0.001));
 
     final saved = await _save(tester);
     expect(saved.itemsA, ['alpha']);
@@ -595,5 +597,153 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(Table)), boardSize);
+  });
+
+  MatchingQuestionData sample({List<String> paragraphs = const []}) =>
+      MatchingQuestionData(
+        headerA: 'A',
+        headerB: 'B',
+        itemsA: ['a1', 'a2'],
+        itemsB: ['b1', ''],
+        cellSpacingA: const [
+          MatchingCellSpacing(top: 3),
+          MatchingCellSpacing(),
+        ],
+        paragraphsBelow: paragraphs,
+      );
+
+  MatchingTableBorder border(WidgetTester tester) =>
+      tester.widget<Table>(find.byType(Table)).border! as MatchingTableBorder;
+
+  testWidgets('saved zero gap is widened for the dots without being changed', (
+    tester,
+  ) async {
+    await _open(tester, initial: sample());
+    final slider = tester.widget<Slider>(
+      find.byKey(const ValueKey('matching-page-gap')),
+    );
+    expect(slider.min, closeTo(matchingMinColumnGapMm, 0.001));
+    expect(slider.value, slider.min);
+    expect(border(tester).gap, greaterThan(0));
+    // The editor numbers, and dots, every cell.
+    expect(border(tester).dotsB, [true, true]);
+    final saved = await _save(tester);
+    expect(saved.columnGapMm, 0);
+  });
+
+  testWidgets('board draws no dot beside an unnumbered cell', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: QuestionContentView(
+            content: QuestionPayload(
+              text: 'q',
+              slots: {
+                QuestionAttachmentSlot.bottom: [
+                  QuestionAttachment(
+                    id: 'm',
+                    kind: QuestionAttachmentKind.matching,
+                    matchingData: sample(),
+                  ),
+                ],
+              },
+            ).encode(),
+            style: const TextStyle(fontSize: 15),
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            fullPageUsableHeight: 10000,
+          ),
+        ),
+      ),
+    );
+    expect(border(tester).dotsA, [true, true]);
+    expect(border(tester).dotsB, [true, false]);
+  });
+
+  test('dots sit inside the gap in both directions', () {
+    for (final direction in TextDirection.values) {
+      final line = MatchingTableBorder(
+        color: Colors.black,
+        lineWidth: 1,
+        numberWidth: 20,
+        textWidth: 80,
+        gap: 30,
+        textDirection: direction,
+        dotsA: const [true],
+        dotsB: const [false],
+      );
+      final dot = line
+          .dotCenters(const Rect.fromLTWH(0, 0, 230, 60), [20])
+          .single;
+      expect(dot.dx, direction == TextDirection.rtl ? 123 : 107);
+      expect(dot.dy, 40);
+    }
+  });
+
+  testWidgets('undo restores a deleted row with its spacing', (tester) async {
+    await _open(tester, initial: sample());
+    await _tapKey(tester, 'matching-page-number-a-0');
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    await _tapKey(tester, 'matching-page-row-delete');
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+    final saved = await _save(tester);
+    expect(saved.itemsA, ['a1', 'a2']);
+    expect(saved.itemsB, ['b1', '']);
+    expect(saved.cellSpacingA.first.top, 3);
+  });
+
+  testWidgets('paragraph bin deletes, with undo for written text only', (
+    tester,
+  ) async {
+    await _open(tester, initial: sample(paragraphs: ['note']));
+    await _tapKey(tester, 'matching-page-paragraph-add');
+    await _tapKey(tester, 'matching-page-paragraph-remove-1');
+    expect(find.text('تراجع'), findsNothing);
+    await _tapKey(tester, 'matching-page-paragraph-remove-0');
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+    final saved = await _save(tester);
+    expect(saved.paragraphsBelow, ['note']);
+  });
+
+  testWidgets('empty rows and paragraphs neither dirty nor block saving', (
+    tester,
+  ) async {
+    await _open(tester, initial: sample());
+    await _tapKey(tester, 'matching-page-row-add');
+    await _tapKey(tester, 'matching-page-paragraph-add');
+    await tester.tap(find.byTooltip('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الإلغاء'), findsNothing);
+    expect(find.byType(MatchingEditorPage), findsNothing);
+
+    await _open(tester, initial: sample());
+    await _tapKey(tester, 'matching-page-paragraph-add');
+    final saved = await _save(tester);
+    expect(saved.paragraphsBelow, isEmpty);
+  });
+
+  testWidgets('a new paragraph is scrolled into view above the keyboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _open(
+      tester,
+      initial: MatchingQuestionData(
+        headerA: 'A',
+        headerB: 'B',
+        itemsA: List.filled(20, 'x'),
+        itemsB: List.filled(20, 'y'),
+      ),
+    );
+    await _tapKey(tester, 'matching-page-paragraph-add');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('matching-page-paragraph-0'));
+    expect(tester.getRect(field).bottom, lessThanOrEqualTo(400));
   });
 }

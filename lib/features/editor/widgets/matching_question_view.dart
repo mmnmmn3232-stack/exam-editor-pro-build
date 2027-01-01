@@ -26,6 +26,7 @@ class MatchingQuestionView extends StatelessWidget {
     required this.textDirection,
     this.cellBuilder,
     this.numberBlankItems = false,
+    this.paragraphGutter = 0,
   });
 
   final MatchingQuestionData matching;
@@ -43,6 +44,10 @@ class MatchingQuestionView extends StatelessWidget {
 
   /// The editor numbers every cell; the exam board leaves blank ones bare.
   final bool numberBlankItems;
+
+  /// Extra room after each paragraph for the editor's controls; the text keeps
+  /// the table's width. Zero on the board.
+  final double paragraphGutter;
 
   Widget _content(String id, String text, TextStyle style) {
     final child = Text(
@@ -106,6 +111,12 @@ class MatchingQuestionView extends StatelessWidget {
     );
   }
 
+  bool _hasDot(bool columnA, int i) {
+    final items = columnA ? matching.itemsA : matching.itemsB;
+    if (numberBlankItems) return i < items.length;
+    return matching.visibleLabelForIndex(i, columnA: columnA) != null;
+  }
+
   Widget _headerCell(bool columnA, {required bool box}) {
     final suffix = columnA ? 'a' : 'b';
     final color = columnA ? matching.headerColorA : matching.headerColorB;
@@ -128,8 +139,8 @@ class MatchingQuestionView extends StatelessWidget {
     final rows = <TableRow>[
       TableRow(
         children: [
-          _headerCell(true, box: true),
           _headerCell(true, box: false),
+          _headerCell(true, box: true),
           gap,
           _headerCell(false, box: true),
           _headerCell(false, box: false),
@@ -138,8 +149,8 @@ class MatchingQuestionView extends StatelessWidget {
       for (var i = 0; i < matchingPlan.rowHeights.length; i++)
         TableRow(
           children: [
-            _numberCell(true, i),
             _itemCell(true, i),
+            _numberCell(true, i),
             gap,
             _numberCell(false, i),
             _itemCell(false, i),
@@ -147,19 +158,22 @@ class MatchingQuestionView extends StatelessWidget {
         ),
     ];
     final number = FixedColumnWidth(matchingPlan.numberWidth);
+    final gutter = matching.paragraphsBelow.isEmpty ? 0.0 : paragraphGutter;
     return SizedBox(
-      width: matchingPlan.totalWidth,
+      width: matchingPlan.totalWidth + gutter,
       child: Directionality(
         textDirection: textDirection,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            MatchingTableSurface(
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: gutter),
+              child: MatchingTableSurface(
               textDirection: textDirection,
               columnWidths: {
-                0: number,
-                1: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
+                0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
+                1: number,
                 2: FixedColumnWidth(matchingPlan.columnGap),
                 3: number,
                 4: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
@@ -172,8 +186,18 @@ class MatchingQuestionView extends StatelessWidget {
                     matchingPlan.colAWidth + constraints.cellPadding * 2,
                 gap: matchingPlan.columnGap,
                 textDirection: textDirection,
+                unitScale: constraints.unitScale,
+                dotsA: [
+                  for (var i = 0; i < matchingPlan.rowHeights.length; i++)
+                    _hasDot(true, i),
+                ],
+                dotsB: [
+                  for (var i = 0; i < matchingPlan.rowHeights.length; i++)
+                    _hasDot(false, i),
+                ],
               ),
               children: rows,
+            ),
             ),
             if (matching.paragraphsBelow.isNotEmpty) ...[
               SizedBox(height: constraints.verticalGap),

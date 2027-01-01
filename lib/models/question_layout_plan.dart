@@ -74,9 +74,10 @@ class MatchingLayoutPlan {
     required this.numberWidth,
     required this.columnGap,
     required this.maxColumnGap,
+    required this.minColumnGap,
   });
   /// Full width of each numbering cell, and the applied and largest gap.
-  final double numberWidth, columnGap, maxColumnGap;
+  final double numberWidth, columnGap, maxColumnGap, minColumnGap;
   final double headerHeight, colAWidth, colBWidth, totalWidth, totalHeight;
   final List<double> rowHeights;
   final List<double> paragraphHeights;
@@ -155,7 +156,8 @@ class QuestionLayoutPlan {
           : 2;
       const minimumReadableTextWidth = 24.0;
       final numbering = a.kind == QuestionAttachmentKind.matching
-          ? 2 * (_minimumNumberTextWidth + constraints.cellPadding * 2)
+          ? 2 * (_minimumNumberTextWidth + constraints.cellPadding * 2) +
+              matchingMinColumnGapMm * layoutUnitsPerMm * constraints.unitScale
           : 0.0;
       return numbering +
           columns *
@@ -194,7 +196,9 @@ class QuestionLayoutPlan {
           : 2;
       final matchingExtra = a.kind == QuestionAttachmentKind.matching
           ? 2 * (_minimumNumberTextWidth + constraints.cellPadding * 2) +
-              (a.matchingData!.columnGapMm ?? 0) *
+              ((a.matchingData!.columnGapMm ?? 0) > matchingMinColumnGapMm
+                      ? a.matchingData!.columnGapMm!
+                      : matchingMinColumnGapMm) *
                   layoutUnitsPerMm *
                   constraints.unitScale
           : 0.0;
@@ -362,6 +366,10 @@ const double layoutUnitsPerMm = 72 / 25.4;
 
 const double _minimumNumberTextWidth = 18.0;
 
+/// Narrowest gap between the matching columns: room for the two joining dots.
+/// Also applied to saved questions with a smaller (or no) gap.
+const double matchingMinColumnGapMm = 8;
+
 /// Exposes the exact matching-table geometry used by the saved-question renderer
 /// so the editor can lay out editable cells against the same plan.
 MatchingLayoutPlan calculateMatchingLayoutPlan({
@@ -370,7 +378,10 @@ MatchingLayoutPlan calculateMatchingLayoutPlan({
   required PageContentConstraints constraints,
   required double fontSize,
   required TextMeasureCallback measureText,
-}) => _matching(data, width, constraints, fontSize, measureText);
+  /// Puts a gap that was never set (null) in the middle of its range.
+  bool centerUnsetGap = false,
+}) => _matching(data, width, constraints, fontSize, measureText,
+    centerUnsetGap: centerUnsetGap);
 
 /// Table-only layout, so the editor sizes cells like the question renderer.
 TableLayoutPlan calculateTableLayout({
@@ -421,8 +432,9 @@ MatchingLayoutPlan _matching(
   double width,
   PageContentConstraints constraints,
   double fontSize,
-  TextMeasureCallback measure,
-) {
+  TextMeasureCallback measure, {
+  bool centerUnsetGap = false,
+}) {
   final count = data.itemsA.length > data.itemsB.length
       ? data.itemsA.length
       : data.itemsB.length;
@@ -466,10 +478,17 @@ MatchingLayoutPlan _matching(
   final room = width -
       numberWidth * 2 -
       (longestWord + constraints.cellPadding * 2) * 2;
-  final maxGap = room > 0 ? room : 0.0;
-  final requested =
-      (data.columnGapMm ?? 0) * layoutUnitsPerMm * constraints.unitScale;
-  final gap = requested < maxGap ? requested : maxGap;
+  // The dots need their gap even when the words no longer fit whole.
+  final widest = width - numberWidth * 2 - constraints.cellPadding * 4 - 2;
+  final wantedMin =
+      matchingMinColumnGapMm * layoutUnitsPerMm * constraints.unitScale;
+  final minGap = wantedMin < widest ? wantedMin : (widest > 0 ? widest : 0.0);
+  final maxGap = room > minGap ? room : minGap;
+  final unset = data.columnGapMm == null && centerUnsetGap;
+  final requested = unset
+      ? (minGap + maxGap) / 2
+      : (data.columnGapMm ?? 0) * layoutUnitsPerMm * constraints.unitScale;
+  final gap = requested.clamp(minGap, maxGap).toDouble();
   final available = (width - numberWidth * 2 - gap) / 2 -
       constraints.cellPadding * 2;
   final cellWidth = available > 1 ? available : 1.0;
@@ -520,6 +539,7 @@ MatchingLayoutPlan _matching(
     numberWidth: numberWidth,
     columnGap: gap,
     maxColumnGap: maxGap,
+    minColumnGap: minGap,
     rowHeights: rows,
     paragraphHeights: paragraphHeights,
     totalWidth: width,
