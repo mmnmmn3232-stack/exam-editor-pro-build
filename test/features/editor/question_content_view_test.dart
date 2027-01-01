@@ -186,7 +186,8 @@ void main() {
     expect(find.byKey(const ValueKey('question-matching-m-top')), findsOneWidget);
     expect(find.byKey(const ValueKey('question-matching-m-right')), findsOneWidget);
     expect(find.byKey(const ValueKey('question-matching-m-bottom')), findsOneWidget);
-    expect(find.text('1. أ'), findsOneWidget);
+    // Numbers sit in their own cells, one first row per matching table.
+    expect(find.text('1.'), findsNWidgets(4));
     expect(
       find.byKey(const ValueKey('question-table-t-bottom')),
       findsOneWidget,

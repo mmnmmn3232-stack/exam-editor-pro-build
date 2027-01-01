@@ -16,6 +16,7 @@ class NoonContentEditorShell extends StatefulWidget {
     required this.body,
     required this.onSave,
     this.toolbar,
+    this.centerTitle,
     this.contentDirection = TextDirection.rtl,
     this.isDirty = false,
     this.errorText,
@@ -35,6 +36,7 @@ class NoonContentEditorShell extends StatefulWidget {
   });
 
   final String title;
+  final bool? centerTitle;
   final Widget? toolbar;
   final Widget body;
   final TextDirection contentDirection;
@@ -202,6 +204,7 @@ class _NoonContentEditorShellState extends State<NoonContentEditorShell> {
               onPressed: _isSaving ? null : _handleCancel,
               icon: const Icon(Icons.close),
             ),
+            centerTitle: widget.centerTitle,
             title: Text(
               widget.title,
               style: const TextStyle(fontWeight: FontWeight.w700),

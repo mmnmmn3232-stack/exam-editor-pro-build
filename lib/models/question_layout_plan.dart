@@ -20,7 +20,11 @@ class PageContentConstraints {
     required this.attachmentGap,
     required this.cellPadding,
     required this.borderWidth,
+    this.unitScale = 1.0,
   });
+
+  /// Layout units per page point, used to turn millimetres into layout units.
+  final double unitScale;
 
   final double contentWidth, fullPageUsableHeight, verticalGap, sideGap;
   final double minCenterWidth, attachmentGap, cellPadding, borderWidth;
@@ -67,7 +71,12 @@ class MatchingLayoutPlan {
     required this.paragraphHeights,
     required this.totalWidth,
     required this.totalHeight,
+    required this.numberWidth,
+    required this.columnGap,
+    required this.maxColumnGap,
   });
+  /// Full width of each numbering cell, and the applied and largest gap.
+  final double numberWidth, columnGap, maxColumnGap;
   final double headerHeight, colAWidth, colBWidth, totalWidth, totalHeight;
   final List<double> rowHeights;
   final List<double> paragraphHeights;
@@ -145,7 +154,11 @@ class QuestionLayoutPlan {
           ? a.tableData!.columns
           : 2;
       const minimumReadableTextWidth = 24.0;
-      return columns *
+      final numbering = a.kind == QuestionAttachmentKind.matching
+          ? 2 * (_minimumNumberTextWidth + constraints.cellPadding * 2)
+          : 0.0;
+      return numbering +
+          columns *
           (constraints.cellPadding * 2 +
               constraints.borderWidth +
               minimumReadableTextWidth) +
@@ -179,7 +192,14 @@ class QuestionLayoutPlan {
       final columns = a.kind == QuestionAttachmentKind.table
           ? a.tableData!.columns
           : 2;
-      final preferred = maxTextWidth * columns +
+      final matchingExtra = a.kind == QuestionAttachmentKind.matching
+          ? 2 * (_minimumNumberTextWidth + constraints.cellPadding * 2) +
+              (a.matchingData!.columnGapMm ?? 0) *
+                  layoutUnitsPerMm *
+                  constraints.unitScale
+          : 0.0;
+      final preferred = matchingExtra +
+          maxTextWidth * columns +
           constraints.cellPadding * 2 * columns +
           constraints.borderWidth * (columns + 1);
       return preferred
@@ -337,6 +357,11 @@ class QuestionLayoutPlan {
   }
 }
 
+/// A page point is 1/72 inch, and the exam page is 595 x 842 points (A4).
+const double layoutUnitsPerMm = 72 / 25.4;
+
+const double _minimumNumberTextWidth = 18.0;
+
 /// Exposes the exact matching-table geometry used by the saved-question renderer
 /// so the editor can lay out editable cells against the same plan.
 MatchingLayoutPlan calculateMatchingLayoutPlan({
@@ -398,10 +423,56 @@ MatchingLayoutPlan _matching(
   double fontSize,
   TextMeasureCallback measure,
 ) {
-  final cellWidth = (width -
-          constraints.borderWidth * 3 -
-          constraints.cellPadding * 4) /
-      2;
+  final count = data.itemsA.length > data.itemsB.length
+      ? data.itemsA.length
+      : data.itemsB.length;
+  double textWidth(String text, {bool bold = false}) => measure(
+        text,
+        100000,
+        fontSize,
+        isBold: bold,
+        isItalic: false,
+      ).width;
+
+  var labelWidth = _minimumNumberTextWidth;
+  for (var i = 0; i < count; i++) {
+    for (final columnA in [true, false]) {
+      final measured =
+          textWidth('${data.labelForIndex(i, columnA: columnA)}.') + 1;
+      if (measured > labelWidth) labelWidth = measured;
+    }
+  }
+  final numberWidth = labelWidth + constraints.cellPadding * 2;
+
+  // The gap may grow only while the longest word still fits on one line.
+  var longestWord = 24.0;
+  void consider(String text, MatchingCellSpacing spacing, {bool bold = false}) {
+    for (final word in text.split(RegExp(r'\s+'))) {
+      if (word.isEmpty) continue;
+      final needed =
+          textWidth(word, bold: bold) + spacing.left + spacing.right + 1;
+      if (needed > longestWord) longestWord = needed;
+    }
+  }
+
+  consider(data.headerA, data.headerSpacingA, bold: true);
+  consider(data.headerB, data.headerSpacingB, bold: true);
+  for (var i = 0; i < data.itemsA.length; i++) {
+    consider(data.itemsA[i], data.cellSpacingA[i]);
+  }
+  for (var i = 0; i < data.itemsB.length; i++) {
+    consider(data.itemsB[i], data.cellSpacingB[i]);
+  }
+  final room = width -
+      numberWidth * 2 -
+      (longestWord + constraints.cellPadding * 2) * 2;
+  final maxGap = room > 0 ? room : 0.0;
+  final requested =
+      (data.columnGapMm ?? 0) * layoutUnitsPerMm * constraints.unitScale;
+  final gap = requested < maxGap ? requested : maxGap;
+  final available = (width - numberWidth * 2 - gap) / 2 -
+      constraints.cellPadding * 2;
+  final cellWidth = available > 1 ? available : 1.0;
   double measuredCellHeight(String text, MatchingCellSpacing spacing,
       {required bool bold}) {
     final availableWidth = (cellWidth - spacing.left - spacing.right)
@@ -418,9 +489,6 @@ MatchingLayoutPlan _matching(
   final headerB = measuredCellHeight(data.headerB, data.headerSpacingB, bold: true);
   final headerHeight = (headerA > headerB ? headerA : headerB) +
       constraints.cellPadding * 2 + constraints.borderWidth;
-  final count = data.itemsA.length > data.itemsB.length
-      ? data.itemsA.length
-      : data.itemsB.length;
   final rows = <double>[];
   for (var i = 0; i < count; i++) {
     final a = i < data.itemsA.length
@@ -449,6 +517,9 @@ MatchingLayoutPlan _matching(
     headerHeight: headerHeight,
     colAWidth: cellWidth,
     colBWidth: cellWidth,
+    numberWidth: numberWidth,
+    columnGap: gap,
+    maxColumnGap: maxGap,
     rowHeights: rows,
     paragraphHeights: paragraphHeights,
     totalWidth: width,

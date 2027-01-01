@@ -73,6 +73,7 @@ class MatchingQuestionData {
     List<MatchingCellSpacing>? cellSpacingA,
     List<MatchingCellSpacing>? cellSpacingB,
     List<String> paragraphsBelow = const [],
+    this.columnGapMm,
   })  : itemsA = List.unmodifiable(itemsA),
         itemsB = List.unmodifiable(itemsB),
         cellSpacingA = List.unmodifiable(
@@ -103,11 +104,31 @@ class MatchingQuestionData {
   final List<MatchingCellSpacing> cellSpacingB;
   final List<String> paragraphsBelow;
 
+  /// White space between the two columns, in millimetres of the printed page.
+  /// Null (older questions) keeps the columns adjacent.
+  final double? columnGapMm;
+
+  /// An item left empty on purpose: it is printed without a label.
+  static bool isBlank(String item) => item.trim().isEmpty;
+
+  /// Printed label of an item. Blank items have none and do not take a number.
+  String? visibleLabelForIndex(int index, {required bool columnA}) {
+    final items = columnA ? itemsA : itemsB;
+    if (index < 0 || index >= items.length || isBlank(items[index])) return null;
+    final before = items.take(index).where((item) => !isBlank(item)).length;
+    return labelForIndex(before, columnA: columnA);
+  }
+
   void _validate() {
     if (version != currentVersion) throw ArgumentError.value(version, 'version');
-    if (itemsA.any((x) => x.trim().isEmpty) ||
-        itemsB.any((x) => x.trim().isEmpty)) {
-      throw ArgumentError('Matching items cannot be blank');
+    // An empty string is a deliberate blank cell; stray whitespace is not.
+    if (itemsA.any((x) => x.isNotEmpty && isBlank(x)) ||
+        itemsB.any((x) => x.isNotEmpty && isBlank(x))) {
+      throw ArgumentError('Matching items cannot be whitespace only');
+    }
+    final gap = columnGapMm;
+    if (gap != null && (!gap.isFinite || gap < 0)) {
+      throw ArgumentError.value(gap, 'columnGapMm');
     }
     if (cellSpacingA.length != itemsA.length ||
         cellSpacingB.length != itemsB.length) {
@@ -158,6 +179,7 @@ class MatchingQuestionData {
         'cell_spacing_a': cellSpacingA.map((x) => x.toMap()).toList(),
         'cell_spacing_b': cellSpacingB.map((x) => x.toMap()).toList(),
         'paragraphs_below': paragraphsBelow,
+        if (columnGapMm != null) 'column_gap_mm': columnGapMm,
       };
 
   factory MatchingQuestionData.fromMap(Map<String, Object?> map) {
@@ -199,6 +221,10 @@ class MatchingQuestionData {
           (x) => x.name == name,
           orElse: () => throw FormatException('Unknown numbering $name'),
         );
+    final gap = map['column_gap_mm'];
+    if (gap != null && (gap is! num || !gap.isFinite || gap < 0)) {
+      throw const FormatException('Invalid matching column gap');
+    }
     return MatchingQuestionData(
       version: v,
       headerA: a,
@@ -214,6 +240,7 @@ class MatchingQuestionData {
       cellSpacingA: readSpacing('cell_spacing_a', ia.length),
       cellSpacingB: readSpacing('cell_spacing_b', ib.length),
       paragraphsBelow: paragraphs.cast<String>(),
+      columnGapMm: (gap as num?)?.toDouble(),
     );
   }
 
@@ -246,6 +273,7 @@ class MatchingQuestionData {
     List<MatchingCellSpacing>? cellSpacingA,
     List<MatchingCellSpacing>? cellSpacingB,
     List<String>? paragraphsBelow,
+    double? columnGapMm,
   }) {
     List<MatchingCellSpacing> resized(
       List<MatchingCellSpacing> source,
@@ -273,6 +301,7 @@ class MatchingQuestionData {
         cellSpacingA: cellSpacingA ?? resized(this.cellSpacingA, nextItemsA.length),
         cellSpacingB: cellSpacingB ?? resized(this.cellSpacingB, nextItemsB.length),
         paragraphsBelow: paragraphsBelow ?? this.paragraphsBelow,
+        columnGapMm: columnGapMm ?? this.columnGapMm,
       );
   }
 }

@@ -21,7 +21,96 @@ Future<void> _enterCell(WidgetTester tester, String id, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey(key));
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _open(
+  WidgetTester tester, {
+  MatchingQuestionData? initial,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: ElevatedButton(
+            onPressed: () => openMatchingEditorPage(context, initial: initial),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}
+
+Future<MatchingQuestionData> _save(WidgetTester tester) async {
+  MatchingQuestionData? saved;
+  final route = ModalRoute.of(
+    tester.element(find.byType(MatchingEditorPage)),
+  )!;
+  route.popped.then((value) => saved = value as MatchingQuestionData?);
+  await tester.tap(find.byTooltip('حفظ'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
+  await tester.pumpAndSettle();
+  return saved!;
+}
+
 void main() {
+  testWidgets('inserts after a row and deletes both items of a row', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      initial: MatchingQuestionData(
+        headerA: 'A',
+        headerB: 'B',
+        itemsA: ['a1', 'a2'],
+        itemsB: ['b1', 'b2'],
+      ),
+    );
+
+    await _tapKey(tester, 'matching-page-number-a-0');
+    await _tapKey(tester, 'matching-page-row-insert');
+    // Blank rows are numbered while editing.
+    expect(find.text('3.'), findsOneWidget);
+    await _enterCell(tester, 'item-a-1', 'new');
+    await _tapKey(tester, 'matching-page-number-b-0');
+    await _tapKey(tester, 'matching-page-row-delete');
+
+    final saved = await _save(tester);
+    expect(saved.itemsA, ['new', 'a2']);
+    expect(saved.itemsB, ['', 'b2']);
+    expect(saved.visibleLabelForIndex(0, columnA: false), isNull);
+    expect(saved.visibleLabelForIndex(1, columnA: false), 'أ');
+    expect(saved.columnGapMm, 0);
+  });
+
+  testWidgets('new question starts mid-range and drops empty rows', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _enterCell(tester, 'item-a-0', 'alpha');
+    await _tapKey(tester, 'matching-page-row-add');
+    final slider = tester.widget<Slider>(
+      find.byKey(const ValueKey('matching-page-gap')),
+    );
+    expect(slider.max, greaterThan(0));
+    expect(slider.value, closeTo(slider.max / 2, 0.001));
+
+    final saved = await _save(tester);
+    expect(saved.itemsA, ['alpha']);
+    expect(saved.itemsB, ['']);
+    expect(saved.columnGapMm, greaterThan(0));
+  });
+
   testWidgets(
     'uses NoonContentEditorShell, edits headers/numbering/rows, and confirms save',
     (tester) async {
@@ -50,7 +139,7 @@ void main() {
       expect(find.byType(NoonContentEditorShell), findsOneWidget);
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
       expect(scaffold.backgroundColor, const Color(0xFFF4F6FA));
-      expect(find.text('إضافة سؤال صل'), findsOneWidget);
+      expect(find.text('تحرير صل'), findsOneWidget);
 
       // No question-editor or table-editor controls leak in.
       expect(find.byTooltip('عريض'), findsNothing);
@@ -62,30 +151,21 @@ void main() {
 
       await _enterCell(tester, 'header-a', 'المفاهيم');
       await _enterCell(tester, 'header-b', 'التعريفات');
-      await tester.tap(find.byKey(const ValueKey('matching-page-numbering-a')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('a، b، c').last);
-      await tester.pumpAndSettle();
+      await _tapKey(tester, 'matching-page-box-a');
+      await _tapKey(tester, 'matching-page-numbering-a-latinLetter');
 
       await _enterCell(tester, 'item-a-0', 'الأول');
       await _enterCell(tester, 'item-b-0', 'واحد');
 
-      // Use quick-add toolbar button for Column A, then remove added row.
-      await tester.tap(find.byKey(const ValueKey('matching-page-quick-add-a')));
-      await tester.pumpAndSettle();
-      expect(find.text('العمود أ: 2'), findsOneWidget);
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('matching-page-item-a-1')),
-      );
+      // Add a row below the table, then delete it from its number.
+      await _tapKey(tester, 'matching-page-row-add');
       await _enterCell(tester, 'item-a-1', 'الثاني');
-      final removeSecondItem = find.byKey(
-        const ValueKey('matching-page-remove-a-1'),
+      await _tapKey(tester, 'matching-page-number-a-1');
+      await _tapKey(tester, 'matching-page-row-delete');
+      expect(
+        find.byKey(const ValueKey('matching-page-number-a-1')),
+        findsNothing,
       );
-      await tester.ensureVisible(removeSecondItem);
-      await tester.pumpAndSettle();
-      await tester.tap(removeSecondItem);
-      await tester.pumpAndSettle();
-      expect(find.text('العمود أ: 1'), findsOneWidget);
 
       // Save triggers shell confirmation dialog.
       await tester.tap(find.byTooltip('حفظ'));
@@ -141,11 +221,13 @@ void main() {
 
       // Chrome remains RTL while body content is LTR.
       expect(
-        Directionality.of(tester.element(find.text('إضافة سؤال صل'))),
+        Directionality.of(tester.element(find.text('تحرير صل'))),
         TextDirection.rtl,
       );
       expect(
-        Directionality.of(tester.element(find.text('العمود أ: 1'))),
+        Directionality.of(
+          tester.element(find.byKey(const ValueKey('matching-page-gap'))),
+        ),
         TextDirection.rtl,
       );
       await tester.tap(find.byKey(const ValueKey('matching-page-cell-header-a')));
@@ -225,7 +307,7 @@ void main() {
     expect(find.text('تأكيد الإلغاء'), findsOneWidget);
     await tester.tap(find.text('متابعة التحرير'));
     await tester.pumpAndSettle();
-    expect(find.text('إضافة سؤال صل'), findsOneWidget);
+    expect(find.text('تحرير صل'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -316,7 +398,7 @@ void main() {
     );
   });
 
-  testWidgets('shows an add-only cell for the shorter column and adds its missing item', (tester) async {
+  testWidgets('pads the shorter column so its missing item can be typed', (tester) async {
     MatchingQuestionData? result;
     final initial = MatchingQuestionData(
       headerA: 'المفاهيم',
@@ -350,14 +432,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('matching-page-cell-item-a-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('matching-page-cell-item-b-1')), findsNothing);
-    final missingCellAdd = find.byKey(const ValueKey('matching-page-add-missing-b'));
-    expect(missingCellAdd, findsOneWidget);
-    await tester.tap(missingCellAdd);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('matching-page-item-b-1')), findsOneWidget);
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('matching-page-item-b-1')),
+    expect(
+      find.byKey(const ValueKey('matching-page-cell-item-b-1')),
+      findsOneWidget,
     );
     await _enterCell(tester, 'item-b-1', 'اثنان');
     // Dismiss the keyboard before interacting with the shell app-bar action.

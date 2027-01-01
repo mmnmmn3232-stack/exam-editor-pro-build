@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/matching_question_data.dart';
 import '../../../models/question_layout_plan.dart';
+import 'matching_table_border.dart';
 import 'matching_table_cell.dart';
 import 'matching_table_surface.dart';
 
@@ -24,6 +25,7 @@ class MatchingQuestionView extends StatelessWidget {
     required this.headerColor,
     required this.textDirection,
     this.cellBuilder,
+    this.numberBlankItems = false,
   });
 
   final MatchingQuestionData matching;
@@ -35,14 +37,18 @@ class MatchingQuestionView extends StatelessWidget {
   final TextDirection textDirection;
 
   /// Lets the editor make a cell or paragraph editable without redrawing the
-  /// table. Ids: `header-a`, `item-b-2`, `paragraph-0`.
+  /// table. Ids: `header-a`, `item-b-2`, `paragraph-0`, and the numbering
+  /// cells `box-a` (above the numbers) and `num-b-2`.
   final MatchingCellBuilder? cellBuilder;
+
+  /// The editor numbers every cell; the exam board leaves blank ones bare.
+  final bool numberBlankItems;
 
   Widget _content(String id, String text, TextStyle style) {
     final child = Text(
       text,
       textDirection: textDirection,
-      textAlign: TextAlign.start,
+      textAlign: TextAlign.center,
       style: style,
     );
     return cellBuilder?.call(id, child, style) ?? child;
@@ -76,56 +82,71 @@ class MatchingQuestionView extends StatelessWidget {
     );
   }
 
+  Widget _itemCell(bool columnA, int i) {
+    final items = columnA ? matching.itemsA : matching.itemsB;
+    final spacing = columnA ? matching.cellSpacingA : matching.cellSpacingB;
+    return _cell(
+      'item-${columnA ? 'a' : 'b'}-$i',
+      i < items.length ? items[i] : '',
+      minHeight: matchingPlan.rowHeights[i],
+      spacing: i < spacing.length ? spacing[i] : const MatchingCellSpacing(),
+    );
+  }
+
+  Widget _numberCell(bool columnA, int i) {
+    final items = columnA ? matching.itemsA : matching.itemsB;
+    final label = numberBlankItems && i < items.length
+        ? matching.labelForIndex(i, columnA: columnA)
+        : matching.visibleLabelForIndex(i, columnA: columnA);
+    return _cell(
+      'num-${columnA ? 'a' : 'b'}-$i',
+      label == null ? '' : '$label.',
+      minHeight: matchingPlan.rowHeights[i],
+      spacing: const MatchingCellSpacing(),
+    );
+  }
+
+  Widget _headerCell(bool columnA, {required bool box}) {
+    final suffix = columnA ? 'a' : 'b';
+    final color = columnA ? matching.headerColorA : matching.headerColorB;
+    return _cell(
+      '${box ? 'box' : 'header'}-$suffix',
+      box ? '' : (columnA ? matching.headerA : matching.headerB),
+      minHeight: matchingPlan.headerHeight,
+      spacing: box
+          ? const MatchingCellSpacing()
+          : (columnA ? matching.headerSpacingA : matching.headerSpacingB),
+      header: true,
+      // Coloured per cell so that the gap between the columns stays white.
+      backgroundColor: color ?? headerColor.toARGB32(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    const gap = SizedBox.shrink();
     final rows = <TableRow>[
       TableRow(
-        decoration: BoxDecoration(color: headerColor),
         children: [
-          _cell(
-            'header-a',
-            matching.headerA,
-            minHeight: matchingPlan.headerHeight,
-            spacing: matching.headerSpacingA,
-            header: true,
-            backgroundColor: matching.headerColorA,
-          ),
-          _cell(
-            'header-b',
-            matching.headerB,
-            minHeight: matchingPlan.headerHeight,
-            spacing: matching.headerSpacingB,
-            header: true,
-            backgroundColor: matching.headerColorB,
-          ),
+          _headerCell(true, box: true),
+          _headerCell(true, box: false),
+          gap,
+          _headerCell(false, box: true),
+          _headerCell(false, box: false),
         ],
       ),
       for (var i = 0; i < matchingPlan.rowHeights.length; i++)
         TableRow(
           children: [
-            _cell(
-              'item-a-$i',
-              i < matching.itemsA.length
-                  ? '${matching.labelForIndex(i, columnA: true)}. ${matching.itemsA[i]}'
-                  : '',
-              minHeight: matchingPlan.rowHeights[i],
-              spacing: i < matching.cellSpacingA.length
-                  ? matching.cellSpacingA[i]
-                  : const MatchingCellSpacing(),
-            ),
-            _cell(
-              'item-b-$i',
-              i < matching.itemsB.length
-                  ? '${matching.labelForIndex(i, columnA: false)}. ${matching.itemsB[i]}'
-                  : '',
-              minHeight: matchingPlan.rowHeights[i],
-              spacing: i < matching.cellSpacingB.length
-                  ? matching.cellSpacingB[i]
-                  : const MatchingCellSpacing(),
-            ),
+            _numberCell(true, i),
+            _itemCell(true, i),
+            gap,
+            _numberCell(false, i),
+            _itemCell(false, i),
           ],
         ),
     ];
+    final number = FixedColumnWidth(matchingPlan.numberWidth);
     return SizedBox(
       width: matchingPlan.totalWidth,
       child: Directionality(
@@ -137,10 +158,21 @@ class MatchingQuestionView extends StatelessWidget {
             MatchingTableSurface(
               textDirection: textDirection,
               columnWidths: {
-                0: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
-                1: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
+                0: number,
+                1: FixedColumnWidth(matchingPlan.colAWidth + constraints.cellPadding * 2),
+                2: FixedColumnWidth(matchingPlan.columnGap),
+                3: number,
+                4: FixedColumnWidth(matchingPlan.colBWidth + constraints.cellPadding * 2),
               },
-              border: TableBorder.all(color: borderColor, width: constraints.borderWidth),
+              border: MatchingTableBorder(
+                color: borderColor,
+                lineWidth: constraints.borderWidth,
+                numberWidth: matchingPlan.numberWidth,
+                textWidth:
+                    matchingPlan.colAWidth + constraints.cellPadding * 2,
+                gap: matchingPlan.columnGap,
+                textDirection: textDirection,
+              ),
               children: rows,
             ),
             if (matching.paragraphsBelow.isNotEmpty) ...[

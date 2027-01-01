@@ -63,6 +63,7 @@ PageContentConstraints questionContentConstraintsForWidth({
     attachmentGap: 8 * safeScale,
     cellPadding: 4 * safeScale,
     borderWidth: 0.9 * safeScale,
+    unitScale: safeScale,
   );
 }
 

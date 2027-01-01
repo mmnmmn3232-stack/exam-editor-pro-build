@@ -57,7 +57,7 @@ class MatchingEditorPage extends StatefulWidget {
 
 class _MatchingEditorPageState extends State<MatchingEditorPage> {
   static const String _validationMessage =
-      'أكمل عناوين العمودين وجميع العناصر قبل الحفظ. لا يُسمح بترك عنصر فارغ.';
+      'أكمل عناوين العمودين وأدخل عنصراً واحداً على الأقل، دون فقرات فارغة.';
 
   late final String _initialHeaderA;
   late final String _initialHeaderB;
@@ -72,6 +72,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   late final List<MatchingCellSpacing> _initialCellSpacingA;
   late final List<MatchingCellSpacing> _initialCellSpacingB;
   late final List<String> _initialParagraphsBelow;
+  late final double? _initialGapMm;
 
   late final TextEditingController _headerA;
   late final TextEditingController _headerB;
@@ -86,6 +87,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   int? _headerColorB;
   late MatchingNumbering _numberingA;
   late MatchingNumbering _numberingB;
+
+  /// Null only in a new question whose slider was not touched: the gap then
+  /// stays in the middle of its range.
+  double? _gapMm;
+  bool _draggingGap = false;
   String? _error;
   bool _isDirty = false;
 
@@ -96,17 +102,14 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   TextDirection get _contentDirection =>
       widget.isEnglish ? TextDirection.ltr : TextDirection.rtl;
 
-  bool get _isValid {
-    if (_headerA.text.trim().isEmpty || _headerB.text.trim().isEmpty) {
-      return false;
-    }
-    if (_itemsA.isEmpty || _itemsB.isEmpty) {
-      return false;
-    }
-    return !_itemsA.any((c) => c.text.trim().isEmpty) &&
-        !_itemsB.any((c) => c.text.trim().isEmpty) &&
-        !_paragraphsBelow.any((c) => c.text.trim().isEmpty);
-  }
+  bool get _hasItems => [..._itemsA, ..._itemsB]
+      .any((c) => c.text.trim().isNotEmpty);
+
+  bool get _isValid =>
+      _headerA.text.trim().isNotEmpty &&
+      _headerB.text.trim().isNotEmpty &&
+      _hasItems &&
+      !_paragraphsBelow.any((c) => c.text.trim().isEmpty);
 
   // Matching data is normalized with trim() when saved. Compare against the
   // same normalized representation so whitespace-only edits do not mark the
@@ -118,6 +121,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         _numberingB != _initialNumberingB ||
         _headerColorA != _initialHeaderColorA ||
         _headerColorB != _initialHeaderColorB ||
+        _gapMm != _initialGapMm ||
         !_sameSpacing(_headerSpacingA, _initialHeaderSpacingA) ||
         !_sameSpacing(_headerSpacingB, _initialHeaderSpacingB) ||
         !_sameSpacingList(_cellSpacingA, _initialCellSpacingA) ||
@@ -174,16 +178,33 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         initial?.headerA ?? (widget.isEnglish ? 'Column A' : 'العمود أ');
     _initialHeaderB =
         initial?.headerB ?? (widget.isEnglish ? 'Column B' : 'العمود ب');
-    _initialItemsA = List<String>.from(initial?.itemsA ?? const ['']);
-    _initialItemsB = List<String>.from(initial?.itemsB ?? const ['']);
+    // The editor works on whole rows, so the shorter column is padded.
+    final itemsA = initial?.itemsA ?? const [''];
+    final itemsB = initial?.itemsB ?? const [''];
+    var count = itemsA.length > itemsB.length ? itemsA.length : itemsB.length;
+    if (count == 0) count = 1;
+    List<String> padded(List<String> items) =>
+        [...items, ...List.filled(count - items.length, '')];
+    List<MatchingCellSpacing> paddedSpacing(List<MatchingCellSpacing>? list) => [
+          ...?list,
+          ...List.filled(
+            count - (list?.length ?? 0),
+            const MatchingCellSpacing(),
+          ),
+        ];
+    _initialItemsA = padded(itemsA);
+    _initialItemsB = padded(itemsB);
+    // A saved question without the field has adjacent columns.
+    _initialGapMm = initial == null ? null : initial.columnGapMm ?? 0;
+    _gapMm = _initialGapMm;
     _initialNumberingA = initial?.numberingA ?? MatchingNumbering.digit;
     _initialNumberingB = initial?.numberingB ?? MatchingNumbering.arabicLetter;
     _initialHeaderColorA = initial?.headerColorA;
     _initialHeaderColorB = initial?.headerColorB;
     _initialHeaderSpacingA = initial?.headerSpacingA ?? const MatchingCellSpacing();
     _initialHeaderSpacingB = initial?.headerSpacingB ?? const MatchingCellSpacing();
-    _initialCellSpacingA = List.of(initial?.cellSpacingA ?? List.filled(_initialItemsA.length, const MatchingCellSpacing()));
-    _initialCellSpacingB = List.of(initial?.cellSpacingB ?? List.filled(_initialItemsB.length, const MatchingCellSpacing()));
+    _initialCellSpacingA = paddedSpacing(initial?.cellSpacingA);
+    _initialCellSpacingB = paddedSpacing(initial?.cellSpacingB);
     _initialParagraphsBelow = List.of(initial?.paragraphsBelow ?? const <String>[]);
 
     _headerColorA = _initialHeaderColorA;
@@ -213,19 +234,17 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     super.dispose();
   }
 
-  void _addItem(List<TextEditingController> items) {
+  /// Inserts one empty row (an item in each column) at [index].
+  void _insertRow(int index) {
     setState(() {
-      items.add(_createController(''));
-      if (identical(items, _itemsA)) {
-        _cellSpacingA.add(const MatchingCellSpacing());
-      } else {
-        _cellSpacingB.add(const MatchingCellSpacing());
-      }
+      _active = null;
+      _itemsA.insert(index, _createController(''));
+      _itemsB.insert(index, _createController(''));
+      _cellSpacingA.insert(index, const MatchingCellSpacing());
+      _cellSpacingB.insert(index, const MatchingCellSpacing());
       _error = null;
       _isDirty = _hasUnsavedChanges;
     });
-    final column = identical(items, _itemsA) ? 'a' : 'b';
-    _edit('item-$column-${items.length - 1}');
   }
 
   void _edit(String id) {
@@ -242,48 +261,59 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     });
   }
 
-  void _removeItem(List<TextEditingController> items, int index) {
+  /// Removes an item with its counterpart. The last row is only cleared.
+  void _removeRow(int index) {
+    if (_itemsA.length == 1) {
+      setState(() => _active = null);
+      _itemsA.first.clear();
+      _itemsB.first.clear();
+      return;
+    }
     setState(() {
       _active = null;
-      _disposeController(items.removeAt(index));
-      if (identical(items, _itemsA)) {
-        _cellSpacingA.removeAt(index);
-      } else {
-        _cellSpacingB.removeAt(index);
-      }
+      final a = _itemsA.removeAt(index);
+      final b = _itemsB.removeAt(index);
+      _cellSpacingA.removeAt(index);
+      _cellSpacingB.removeAt(index);
       _error = null;
       _isDirty = _hasUnsavedChanges;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _disposeController(a);
+        _disposeController(b);
+      });
     });
   }
 
   void _saveMatching() {
-    final a = _itemsA.map((c) => c.text.trim()).toList(growable: false);
-    final b = _itemsB.map((c) => c.text.trim()).toList(growable: false);
-    if (_headerA.text.trim().isEmpty ||
-        _headerB.text.trim().isEmpty ||
-        a.isEmpty ||
-        b.isEmpty ||
-        a.any((x) => x.isEmpty) ||
-        b.any((x) => x.isEmpty)) {
+    if (!_isValid) {
       setState(() => _error = _validationMessage);
       return;
     }
+    // Rows that are empty in both columns are dropped wherever they are.
+    final kept = [
+      for (var i = 0; i < _itemsA.length; i++)
+        if (_itemsA[i].text.trim().isNotEmpty ||
+            _itemsB[i].text.trim().isNotEmpty)
+          i,
+    ];
+    final data = MatchingQuestionData(
+      headerA: _headerA.text.trim(),
+      headerB: _headerB.text.trim(),
+      itemsA: [for (final i in kept) _itemsA[i].text.trim()],
+      itemsB: [for (final i in kept) _itemsB[i].text.trim()],
+      numberingA: _numberingA,
+      numberingB: _numberingB,
+      headerColorA: _headerColorA,
+      headerColorB: _headerColorB,
+      headerSpacingA: _headerSpacingA,
+      headerSpacingB: _headerSpacingB,
+      cellSpacingA: [for (final i in kept) _cellSpacingA[i]],
+      cellSpacingB: [for (final i in kept) _cellSpacingB[i]],
+      paragraphsBelow: _paragraphsBelow.map((c) => c.text.trim()).toList(),
+    );
+    // Measured on the saved text, so a new question lands mid-range.
     Navigator.of(context).pop(
-      MatchingQuestionData(
-        headerA: _headerA.text.trim(),
-        headerB: _headerB.text.trim(),
-        itemsA: a,
-        itemsB: b,
-        numberingA: _numberingA,
-        numberingB: _numberingB,
-        headerColorA: _headerColorA,
-        headerColorB: _headerColorB,
-        headerSpacingA: _headerSpacingA,
-        headerSpacingB: _headerSpacingB,
-        cellSpacingA: _cellSpacingA,
-        cellSpacingB: _cellSpacingB,
-        paragraphsBelow: _paragraphsBelow.map((c) => c.text.trim()).toList(),
-      ),
+      data.copyWith(columnGapMm: _gapMm ?? _maxGapMm(_plan(data)) / 2),
     );
   }
 
@@ -293,81 +323,90 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
     MatchingNumbering.latinLetter => 'a، b، c',
   };
 
-  String _liveLabel(int index, bool columnA, MatchingNumbering numbering) {
+  /// Current content as the table draws it, including half-typed cells.
+  MatchingQuestionData _previewData() {
+    String item(TextEditingController c) =>
+        c.text.trim().isEmpty ? '' : c.text;
     final data = MatchingQuestionData(
-      headerA: 'A',
-      headerB: 'B',
-      itemsA: List.filled(index + 1, 'x'),
-      itemsB: List.filled(index + 1, 'x'),
-      numberingA: columnA ? numbering : MatchingNumbering.digit,
-      numberingB: columnA ? MatchingNumbering.digit : numbering,
+      headerA: _headerA.text,
+      headerB: _headerB.text,
+      itemsA: _itemsA.map(item).toList(),
+      itemsB: _itemsB.map(item).toList(),
+      numberingA: _numberingA,
+      numberingB: _numberingB,
+      headerColorA: _headerColorA,
+      headerColorB: _headerColorB,
+      headerSpacingA: _headerSpacingA,
+      headerSpacingB: _headerSpacingB,
+      cellSpacingA: _cellSpacingA,
+      cellSpacingB: _cellSpacingB,
+      paragraphsBelow: _paragraphsBelow
+          .map((c) => c.text.trim().isEmpty ? '\u200B' : c.text)
+          .toList(),
+      columnGapMm: _gapMm,
     );
-    return data.labelForIndex(index, columnA: columnA);
+    if (_gapMm != null) return data;
+    return data.copyWith(columnGapMm: _maxGapMm(_plan(data)) / 2);
   }
 
-  Widget _buildMatchingToolbar() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE1E6EF)),
-      ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          _summaryActionChip(
-            label: 'العمود أ: ${_itemsA.length}',
-            tooltip: 'إضافة عنصر إلى العمود أ',
-            buttonKey: const ValueKey('matching-page-quick-add-a'),
-            onAdd: () => _addItem(_itemsA),
-          ),
-          _summaryActionChip(
-            label: 'العمود ب: ${_itemsB.length}',
-            tooltip: 'إضافة عنصر إلى العمود ب',
-            buttonKey: const ValueKey('matching-page-quick-add-b'),
-            onAdd: () => _addItem(_itemsB),
-          ),
-        ],
-      ),
-    );
-  }
+  PageContentConstraints get _boardConstraints =>
+      questionContentConstraintsForWidth(
+        contentWidth: MatchingEditorPage.boardTableWidth,
+        fullPageUsableHeight: 10000,
+      );
 
-  Widget _summaryActionChip({
-    required String label,
-    required String tooltip,
-    required Key buttonKey,
-    required VoidCallback onAdd,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFCBD5E1)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            key: buttonKey,
-            tooltip: tooltip,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-            onPressed: onAdd,
-            icon: const Icon(Icons.add, size: 18),
-          ),
-        ],
+  MatchingLayoutPlan _plan(MatchingQuestionData data) =>
+      calculateMatchingLayoutPlan(
+        data: data,
+        width: MatchingEditorPage.boardTableWidth,
+        constraints: _boardConstraints,
+        fontSize: widget.fontSize,
+        measureText: buildQuestionTextMeasureCallback(
+          textDirection: _contentDirection,
+          textAlign: TextAlign.center,
+        ),
+      );
+
+  double _maxGapMm(MatchingLayoutPlan plan) =>
+      plan.maxColumnGap / layoutUnitsPerMm;
+
+  Widget _buildGapBar() {
+    final data = _previewData();
+    final max = _maxGapMm(_plan(data));
+    final requested = data.columnGapMm ?? 0;
+    final value = requested > max ? max : requested;
+    const color = Color(0xFF475569);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+      child: SizedBox(
+        height: 40,
+        child: Row(
+          children: [
+            const Icon(Icons.close_fullscreen, size: 18, color: color),
+            Expanded(
+              child: Slider(
+                key: const ValueKey('matching-page-gap'),
+                value: value,
+                max: max,
+                onChangeStart: (_) => setState(() => _draggingGap = true),
+                onChangeEnd: (_) => setState(() => _draggingGap = false),
+                onChanged: (next) => setState(() {
+                  _gapMm = next;
+                  _isDirty = _hasUnsavedChanges;
+                }),
+              ),
+            ),
+            const Icon(Icons.open_in_full, size: 18, color: color),
+            if (_draggingGap)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8),
+                child: Text(
+                  '${value.round()} مم',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -378,7 +417,7 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
       controller: controller,
       focusNode: _cellFocus,
       textDirection: _contentDirection,
-      textAlign: TextAlign.start,
+      textAlign: TextAlign.center,
       style: style,
       minLines: 1,
       maxLines: null,
@@ -396,88 +435,141 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
   Widget _cellContent(String id, Widget child, TextStyle style) {
     final parts = id.split('-');
     final columnA = parts[1] == 'a';
-    final items = columnA ? _itemsA : _itemsB;
-    final index = parts[0] == 'item' ? int.parse(parts[2]) : null;
-    final missing = index != null && index >= items.length;
 
-    if (_active == id && !missing) {
-      if (parts[0] == 'header') {
-        return _field(
-          'matching-page-$id',
-          columnA ? _headerA : _headerB,
-          style,
-        );
-      }
-      if (parts[0] == 'paragraph') {
-        return _field(
-          'matching-page-$id',
-          _paragraphsBelow[int.parse(parts[1])],
-          style,
-        );
-      }
-      final label =
-          _liveLabel(index!, columnA, columnA ? _numberingA : _numberingB);
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('$label. ', style: style),
-          Expanded(
-            child: _field('matching-page-$id', items[index], style),
+    if (parts[0] == 'box') {
+      return GestureDetector(
+        key: ValueKey('matching-page-box-${parts[1]}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _chooseNumbering(columnA),
+        onLongPress: () => _chooseHeaderColor(columnA),
+        child: const SizedBox(
+          width: double.infinity,
+          child: Icon(
+            Icons.arrow_drop_down,
+            size: 16,
+            color: Color(0xFF475569),
           ),
-        ],
+        ),
+      );
+    }
+    if (parts[0] == 'num') {
+      final index = int.parse(parts[2]);
+      return GestureDetector(
+        key: ValueKey('matching-page-number-${parts[1]}-$index'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _showRowActions(index),
+        child: SizedBox(width: double.infinity, child: child),
       );
     }
 
+    if (_active == id) {
+      final controller = switch (parts[0]) {
+        'header' => columnA ? _headerA : _headerB,
+        'paragraph' => _paragraphsBelow[int.parse(parts[1])],
+        _ => (columnA ? _itemsA : _itemsB)[int.parse(parts[2])],
+      };
+      return _field('matching-page-$id', controller, style);
+    }
+
     return GestureDetector(
-      key: ValueKey(
-        missing
-            ? 'matching-page-add-missing-${parts[1]}'
-            : 'matching-page-cell-$id',
-      ),
+      key: ValueKey('matching-page-cell-$id'),
       behavior: HitTestBehavior.opaque,
-      onTap: () => missing ? _addItem(items) : _edit(id),
+      onTap: () => _edit(id),
       child: SizedBox(width: double.infinity, child: child),
     );
   }
 
+  Future<void> _chooseNumbering(bool columnA) async {
+    final suffix = columnA ? 'a' : 'b';
+    final current = columnA ? _numberingA : _numberingB;
+    final value = await showDialog<MatchingNumbering>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SimpleDialog(
+          title: Text(columnA ? 'ترقيم العمود أ' : 'ترقيم العمود ب'),
+          children: [
+            for (final option in MatchingNumbering.values)
+              ListTile(
+                key: ValueKey(
+                  'matching-page-numbering-$suffix-${option.name}',
+                ),
+                title: Text(_numberingLabel(option)),
+                trailing:
+                    option == current ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.pop(dialogContext, option),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (value == null || !mounted) return;
+    setState(() {
+      if (columnA) {
+        _numberingA = value;
+      } else {
+        _numberingB = value;
+      }
+      _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  Future<void> _chooseHeaderColor(bool columnA) async {
+    final result =
+        await _showHeaderColorDialog(columnA ? _headerColorA : _headerColorB);
+    if (!result.$1 || !mounted) return;
+    setState(() {
+      if (columnA) {
+        _headerColorA = result.$2;
+      } else {
+        _headerColorB = result.$2;
+      }
+      _isDirty = _hasUnsavedChanges;
+    });
+  }
+
+  Future<void> _showRowActions(int index) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                key: const ValueKey('matching-page-row-insert'),
+                leading: const Icon(Icons.add),
+                title: const Text('إضافة صف بعده'),
+                onTap: () => Navigator.pop(sheetContext, 'insert'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('matching-page-row-delete'),
+                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                title: const Text(
+                  'حذف الصف',
+                  style: TextStyle(color: Colors.red),
+                ),
+                onTap: () => Navigator.pop(sheetContext, 'delete'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'insert') _insertRow(index + 1);
+    if (action == 'delete') _removeRow(index);
+  }
+
   Widget _buildMatchingTable() {
-    String visible(TextEditingController c) =>
-        c.text.isEmpty ? '\u200B' : c.text;
-    final data = MatchingQuestionData(
-      headerA: visible(_headerA),
-      headerB: visible(_headerB),
-      itemsA: _itemsA.map(visible).toList(),
-      itemsB: _itemsB.map(visible).toList(),
-      numberingA: _numberingA,
-      numberingB: _numberingB,
-      headerColorA: _headerColorA,
-      headerColorB: _headerColorB,
-      headerSpacingA: _headerSpacingA,
-      headerSpacingB: _headerSpacingB,
-      cellSpacingA: _cellSpacingA,
-      cellSpacingB: _cellSpacingB,
-      paragraphsBelow: _paragraphsBelow.map(visible).toList(),
-    );
-    const width = MatchingEditorPage.boardTableWidth;
-    final constraints = questionContentConstraintsForWidth(
-      contentWidth: width,
-      fullPageUsableHeight: 10000,
-    );
+    final data = _previewData();
     final style = TextStyle(
       color: Colors.black,
       fontSize: widget.fontSize,
       height: 1.45,
       fontWeight: FontWeight.normal,
-    );
-    final plan = calculateMatchingLayoutPlan(
-      data: data,
-      width: width,
-      constraints: constraints,
-      fontSize: widget.fontSize,
-      measureText: buildQuestionTextMeasureCallback(
-        textDirection: _contentDirection,
-        textAlign: TextAlign.start,
-      ),
     );
     return Container(
       color: Colors.white,
@@ -487,218 +579,32 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
         alignment: Alignment.topCenter,
         child: MatchingQuestionView(
           matching: data,
-          matchingPlan: plan,
-          constraints: constraints,
+          matchingPlan: _plan(data),
+          constraints: _boardConstraints,
           textStyle: style,
           borderColor: const Color(0xFF475569),
           headerColor: const Color(0xFFE2E8F0),
           textDirection: _contentDirection,
           cellBuilder: _cellContent,
+          numberBlankItems: true,
         ),
       ),
     );
   }
 
-  Widget _columnControls(bool columnA) {
-    final suffix = columnA ? 'a' : 'b';
-    final items = columnA ? _itemsA : _itemsB;
-    final numbering = columnA ? _numberingA : _numberingB;
-    final spacing = columnA ? _headerSpacingA : _headerSpacingB;
-    final color = columnA ? _headerColorA : _headerColorB;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DropdownButtonFormField<MatchingNumbering>(
-          key: ValueKey('matching-page-numbering-$suffix'),
-          initialValue: numbering,
-          isDense: true,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: columnA ? 'ترقيم العمود أ' : 'ترقيم العمود ب',
-            border: const OutlineInputBorder(),
-            isDense: true,
-          ),
-          items: MatchingNumbering.values
-              .map((v) => DropdownMenuItem(
-                    value: v,
-                    child: Text(_numberingLabel(v)),
-                  ))
-              .toList(),
-          onChanged: (value) {
-            if (value == null) return;
-            setState(() {
-              if (columnA) {
-                _numberingA = value;
-              } else {
-                _numberingB = value;
-              }
-              _isDirty = _hasUnsavedChanges;
-            });
-          },
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              key: ValueKey('matching-page-header-color-$suffix'),
-              tooltip: 'خلفية العنوان',
-              onPressed: () async {
-                final value = await _showHeaderColorDialog(color);
-                if (!value.$1 || !mounted) return;
-                setState(() {
-                  if (columnA) {
-                    _headerColorA = value.$2;
-                  } else {
-                    _headerColorB = value.$2;
-                  }
-                  _isDirty = _hasUnsavedChanges;
-                });
-              },
-              icon: Icon(
-                Icons.format_color_fill,
-                color: color == null ? null : Color(color),
-              ),
-            ),
-            IconButton(
-              key: ValueKey('matching-page-header-spacing-$suffix'),
-              tooltip: 'تباعد العنوان',
-              onPressed: () async {
-                final value = await _showSpacingDialog(spacing);
-                if (value == null || !mounted) return;
-                setState(() {
-                  if (columnA) {
-                    _headerSpacingA = value;
-                  } else {
-                    _headerSpacingB = value;
-                  }
-                  _isDirty = _hasUnsavedChanges;
-                });
-              },
-              icon: const Icon(Icons.space_bar),
-            ),
-          ],
-        ),
-        TextButton.icon(
-          key: ValueKey('matching-page-add-$suffix'),
-          onPressed: () => _addItem(items),
-          icon: const Icon(Icons.add, size: 17),
-          label: const Text('إضافة عنصر'),
-        ),
-      ],
-    );
-  }
-
-  /// Actions for the cell being edited. Kept outside the table so that they
-  /// never change its layout.
+  /// Removal of the paragraph being edited, kept outside the table.
   Widget _activeControls() {
     final parts = _active?.split('-');
-    if (parts == null || parts[0] == 'header') return const SizedBox.shrink();
-    if (parts[0] == 'paragraph') {
-      final index = int.parse(parts[1]);
-      return TextButton.icon(
-        key: ValueKey('matching-page-paragraph-remove-$index'),
-        onPressed: () => _removeParagraph(index),
-        icon: const Icon(Icons.remove_circle_outline),
-        label: Text('حذف الفقرة ${index + 1}'),
-      );
+    if (parts == null || parts[0] != 'paragraph') {
+      return const SizedBox.shrink();
     }
-    final suffix = parts[1];
-    final index = int.parse(parts[2]);
-    final items = suffix == 'a' ? _itemsA : _itemsB;
-    final spacing = suffix == 'a' ? _cellSpacingA : _cellSpacingB;
-    if (index >= items.length) return const SizedBox.shrink();
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 8,
-      children: [
-        TextButton.icon(
-          key: ValueKey('matching-page-cell-spacing-$suffix-$index'),
-          onPressed: () async {
-            final value = await _showSpacingDialog(spacing[index]);
-            if (value == null || !mounted) return;
-            setState(() {
-              spacing[index] = value;
-              _isDirty = _hasUnsavedChanges;
-            });
-          },
-          icon: const Icon(Icons.space_bar, size: 16),
-          label: const Text('تباعد الخلية'),
-        ),
-        TextButton.icon(
-          key: ValueKey('matching-page-remove-$suffix-$index'),
-          onPressed: () => _removeItem(items, index),
-          icon: const Icon(Icons.remove_circle_outline, size: 16),
-          label: const Text('حذف العنصر'),
-        ),
-      ],
+    final index = int.parse(parts[1]);
+    return TextButton.icon(
+      key: ValueKey('matching-page-paragraph-remove-$index'),
+      onPressed: () => _removeParagraph(index),
+      icon: const Icon(Icons.remove_circle_outline),
+      label: Text('حذف الفقرة ${index + 1}'),
     );
-  }
-
-  Future<MatchingCellSpacing?> _showSpacingDialog(
-    MatchingCellSpacing initial,
-  ) async {
-    final fields = <String, TextEditingController>{
-      'top': TextEditingController(text: initial.top.toString()),
-      'right': TextEditingController(text: initial.right.toString()),
-      'bottom': TextEditingController(text: initial.bottom.toString()),
-      'left': TextEditingController(text: initial.left.toString()),
-    };
-    try {
-      return await showDialog<MatchingCellSpacing>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('التباعد الخارجي للخلية (بكسل منطقي)'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final side in ['top', 'right', 'bottom', 'left'])
-                  TextField(
-                    controller: fields[side],
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: switch (side) {
-                        'top' => 'أعلى',
-                        'right' => 'يمين',
-                        'bottom' => 'أسفل',
-                        _ => 'يسار',
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء'),
-            ),
-            TextButton(
-              key: const ValueKey('matching-spacing-apply'),
-              onPressed: () {
-                final parsed = fields.map((key, controller) =>
-                    MapEntry(key, double.tryParse(controller.text.trim())));
-                if (parsed.values.any((v) => v == null || !v.isFinite || v < 0)) return;
-                Navigator.pop(
-                  dialogContext,
-                  MatchingCellSpacing(
-                    top: parsed['top']!,
-                    right: parsed['right']!,
-                    bottom: parsed['bottom']!,
-                    left: parsed['left']!,
-                  ),
-                );
-              },
-              child: const Text('تطبيق'),
-            ),
-          ],
-        ),
-      );
-    } finally {
-      for (final controller in fields.values) {
-        controller.dispose();
-      }
-    }
   }
 
   Future<(bool, int?)> _showHeaderColorDialog(int? current) async {
@@ -766,18 +672,17 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final pageTitle =
-        widget.title ??
-        (widget.initial == null ? 'إضافة سؤال صل' : 'تحرير سؤال صل');
+    final pageTitle = widget.title ?? 'تحرير صل';
     return NoonContentEditorShell(
       title: pageTitle,
+      centerTitle: true,
       contentDirection: _contentDirection,
       isDirty: _isDirty,
       errorText: _error,
       confirmSave: _isValid,
       saveConfirmMessage: 'هل تريد حفظ التعديلات على سؤال صل؟',
       onSave: _saveMatching,
-      toolbar: _buildMatchingToolbar(),
+      toolbar: _buildGapBar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
         child: Column(
@@ -792,13 +697,11 @@ class _MatchingEditorPageState extends State<MatchingEditorPage> {
             ),
             _activeControls(),
             const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _columnControls(true)),
-                const SizedBox(width: 10),
-                Expanded(child: _columnControls(false)),
-              ],
+            FilledButton.tonalIcon(
+              key: const ValueKey('matching-page-row-add'),
+              onPressed: () => _insertRow(_itemsA.length),
+              icon: const Icon(Icons.add),
+              label: const Text('إضافة صف'),
             ),
             TextButton.icon(
               key: const ValueKey('matching-page-paragraph-add'),
