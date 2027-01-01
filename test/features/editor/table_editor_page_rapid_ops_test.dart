@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
+import 'package:professional_exam_editor/models/exam_table_data.dart';
 import 'package:professional_exam_editor/features/editor/widgets/table_editor_page.dart';
 
 const _addColumn = ValueKey('table-page-add-column');
@@ -50,13 +51,23 @@ Future<void> _open(
   WidgetTester tester, {
   required Size size,
   required bool keyboard,
+  int initialRows = 2,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
 
+  final initial = ExamTableData(
+    columns: 2,
+    rows: initialRows,
+    hasHeaderRow: true,
+    cells: List.generate(initialRows, (_) => List<String>.filled(2, '')),
+  );
   await tester.pumpWidget(
-    MaterialApp(theme: AppTheme.lightTheme, home: const TableEditorPage()),
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: TableEditorPage(initial: initial),
+    ),
   );
 
   if (keyboard) {
@@ -79,6 +90,27 @@ void main() {
         testWidgets('rapid add column then add row: $variant', (tester) async {
           await _captureErrors(tester, () async {
             await _open(tester, size: size, keyboard: keyboard);
+            for (var i = 0; i < 6; i++) {
+              await _tap(tester, _addColumn, frame: frame);
+            }
+            for (var i = 0; i < 6; i++) {
+              await _tap(tester, _addRow, frame: frame);
+            }
+          });
+        });
+
+        testWidgets('16x2 table: rapid add columns then add rows: $variant', (
+          tester,
+        ) async {
+          await _captureErrors(tester, () async {
+            await _open(
+              tester,
+              size: size,
+              keyboard: keyboard,
+              initialRows: 16,
+            );
+            // Reproduce the reported sequence on a realistic existing table:
+            // repeatedly press + column, then immediately + row.
             for (var i = 0; i < 6; i++) {
               await _tap(tester, _addColumn, frame: frame);
             }
