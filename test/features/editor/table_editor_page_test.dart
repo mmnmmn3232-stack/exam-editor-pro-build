@@ -323,4 +323,128 @@ void main() {
       [false, false],
     ]);
   });
+
+  testWidgets('keeps cell and formatting matrices aligned during rapid column then row additions', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: true,
+      cells: const [
+        ['', ''],
+        ['', ''],
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    final addColumn = find.byKey(const ValueKey('table-page-add-column'));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(addColumn);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+
+    final addRow = find.byKey(const ValueKey('table-page-add-row'));
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(addRow);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+
+    expect(find.text('الأعمدة: 5'), findsOneWidget);
+    expect(find.text('الصفوف: 7'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('table-page-cell-6-4')),
+      findsOneWidget,
+    );
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.columns, 5);
+    expect(saved!.rows, 7);
+    expect(saved!.cells, hasLength(7));
+    expect(saved!.cellBackgrounds, hasLength(7));
+    expect(saved!.cellBold, hasLength(7));
+    expect(saved!.cellItalic, hasLength(7));
+    for (var row = 0; row < 7; row++) {
+      expect(saved!.cells[row], hasLength(5));
+      expect(saved!.cellBackgrounds[row], hasLength(5));
+      expect(saved!.cellBold[row], hasLength(5));
+      expect(saved!.cellItalic[row], hasLength(5));
+    }
+  });
+
+  testWidgets('reproduces stale selected-column index after removing the last column', (
+    tester,
+  ) async {
+    final initial = ExamTableData(
+      columns: 5,
+      rows: 2,
+      hasHeaderRow: true,
+      cells: const [
+        ['', '', '', '', ''],
+        ['', '', '', '', ''],
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => openTableEditorPage(context, initial: initial),
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    final lastCell = find.byKey(const ValueKey('table-page-cell-0-4'));
+    await tester.ensureVisible(lastCell);
+    await tester.tap(lastCell);
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('table-page-remove-column')));
+    await tester.pump();
+
+    final exception = tester.takeException();
+    expect(exception, isNotNull);
+    expect(exception.toString(), contains('RangeError'));
+  });
+
 }
