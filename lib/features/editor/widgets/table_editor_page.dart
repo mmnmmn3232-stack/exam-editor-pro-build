@@ -69,11 +69,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
   late List<List<bool>> _cellItalic;
   bool _isDirty = false;
 
-  static const List<int> _backgroundPalette = [
-    0xFFFFF3CD, 0xFFDCEBFA, 0xFFDDF3E4,
-    0xFFFCE1E8, 0xFFE9E0F7, 0xFFE5E7EB,
-  ];
-
   TextDirection get _contentDirection =>
       _textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
 
