@@ -356,9 +356,8 @@ TableLayoutPlan _table(
         table.cells[row][column],
         cellWidth,
         fontSize,
-        isBold: table.cellBold[row][column] ||
-            (table.hasHeaderRow && row == 0),
-        isItalic: table.cellItalic[row][column],
+        isBold: table.hasHeaderRow && row == 0,
+        isItalic: false,
       );
       if (measured.height > maxHeight) maxHeight = measured.height;
     }
