@@ -198,9 +198,9 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _addRow() {
     setState(() {
       _controllers.add(List.generate(_columns, (_) => _createCellController()));
-      _cellBackgrounds.add(List<int?>.filled(_columns, null));
-      _cellBold.add(List<bool>.filled(_columns, false));
-      _cellItalic.add(List<bool>.filled(_columns, false));
+      _cellBackgrounds.add(List<int?>.filled(_columns, null, growable: true));
+      _cellBold.add(List<bool>.filled(_columns, false, growable: true));
+      _cellItalic.add(List<bool>.filled(_columns, false, growable: true));
       _rows++;
       _isDirty = _hasUnsavedChanges;
     });
@@ -217,6 +217,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _disposeCellController(controller);
       }
       _rows--;
+      _selectedRow = _selectedRow.clamp(0, _rows - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
   }
@@ -245,6 +246,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
         _cellItalic[r].removeLast();
       }
       _columns--;
+      _selectedColumn = _selectedColumn.clamp(0, _columns - 1).toInt();
       _isDirty = _hasUnsavedChanges;
     });
   }
