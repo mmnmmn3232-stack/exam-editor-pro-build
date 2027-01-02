@@ -307,6 +307,154 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+
+  testWidgets('keeps formatting matrices and selection valid after row and column edits', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    final addRow = find.byKey(const ValueKey('table-page-add-row'));
+    final removeRow = find.byKey(const ValueKey('table-page-remove-row'));
+    final addColumn = find.byKey(const ValueKey('table-page-add-column'));
+    final removeColumn = find.byKey(const ValueKey('table-page-remove-column'));
+
+    await tester.tap(addRow);
+    await tester.pump();
+    await tester.tap(addColumn);
+    await tester.pump();
+    await tester.tap(removeColumn);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-2-1')));
+    await tester.pump();
+    await tester.tap(removeRow);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(addColumn);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-2')));
+    await tester.pump();
+    await tester.tap(removeColumn);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.rows, 2);
+    expect(saved!.columns, 2);
+    for (var row = 0; row < saved!.rows; row++) {
+      expect(saved!.cells[row], hasLength(saved!.columns));
+      expect(saved!.cellBackgrounds[row], hasLength(saved!.columns));
+      expect(saved!.cellBold[row], hasLength(saved!.columns));
+      expect(saved!.cellItalic[row], hasLength(saved!.columns));
+    }
+  });
+
+
+  testWidgets('toggles bold by column and italic by row scope', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: false,
+      cells: const [
+        ['A', 'B'],
+        ['1', '2'],
+      ],
+    );
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-0')));
+    await tester.pump();
+
+    final columnScope = find.byKey(const ValueKey('table-selection-column'));
+    await tester.ensureVisible(columnScope);
+    await tester.tap(columnScope);
+    await tester.pump();
+    final bold = find.byKey(const ValueKey('table-format-bold'));
+    await tester.ensureVisible(bold);
+    await tester.tap(bold);
+    await tester.pump();
+
+    final rowScope = find.byKey(const ValueKey('table-selection-row'));
+    await tester.ensureVisible(rowScope);
+    await tester.tap(rowScope);
+    await tester.pump();
+    final italic = find.byKey(const ValueKey('table-format-italic'));
+    await tester.ensureVisible(italic);
+    await tester.tap(italic);
+    await tester.pump();
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.cellBold, [
+      [true, false],
+      [true, false],
+    ]);
+    expect(saved!.cellItalic, [
+      [true, true],
+      [false, false],
+    ]);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   test('decodes legacy table payloads without formatting fields', () {
     final decoded = ExamTableData.tryDecode(
       '{"version":1,"columns":2,"rows":1,"has_header_row":true,'
