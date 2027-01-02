@@ -229,7 +229,7 @@ void main() {
     expect(find.text('فتح'), findsOneWidget);
   });
 
-  testWidgets('supports scoped backgrounds, text formatting and selected-column edits', (
+  testWidgets('removes formatting tools while retaining selection and column edits', (
     tester,
   ) async {
     ExamTableData? saved;
@@ -265,14 +265,15 @@ void main() {
     await tester.tap(find.text('فتح'));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('table-selection-row')), findsOneWidget);
+    expect(find.byKey(const ValueKey('table-background-none')), findsNothing);
+    expect(find.byKey(const ValueKey('table-format-bold')), findsNothing);
+    expect(find.byKey(const ValueKey('table-format-italic')), findsNothing);
+
     final cell = find.byKey(const ValueKey('table-page-cell-0-0'));
     await tester.tap(cell);
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('table-selection-row')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-background-4294964173')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-format-bold')));
     await tester.pump();
 
     final insert = find.byKey(const ValueKey('table-insert-column-after'));
@@ -296,9 +297,6 @@ void main() {
 
     expect(saved, isNotNull);
     expect(saved!.columns, 2);
-    expect(saved!.cellBackgrounds[0][0], 0xFFFFF3CD);
-    expect(saved!.cellBackgrounds[0][1], 0xFFFFF3CD);
-    expect(saved!.cellBold[0][0], isTrue);
     expect(saved!.cells, [
       ['A', 'B'],
       ['1', '2'],
