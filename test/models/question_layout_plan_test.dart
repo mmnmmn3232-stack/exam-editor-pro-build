@@ -66,6 +66,47 @@ void main() {
         measureText: measure,
       ) as QuestionLayoutSuccess).plan;
 
+  test('table height measurement ignores per-cell bold and italic metadata', () {
+    final measuredStyles = <({bool bold, bool italic})>[];
+    final payload = QuestionPayload(text: 'q').addAttachment(
+      QuestionAttachmentSlot.top,
+      QuestionAttachment(
+        id: 'formatted-table',
+        kind: QuestionAttachmentKind.table,
+        tableData: ExamTableData(
+          columns: 2,
+          rows: 1,
+          hasHeaderRow: false,
+          cells: const [['a', 'b']],
+          cellBold: const [[true, false]],
+          cellItalic: const [[true, true]],
+        ),
+      ),
+    );
+
+    QuestionLayoutPlan.calculate(
+      payload: payload,
+      constraints: constraints,
+      remainingHeight: 700,
+      fontSize: 12,
+      measureText: (
+        String text,
+        double maxWidth,
+        double fontSize, {
+        required bool isBold,
+        required bool isItalic,
+      }) {
+        measuredStyles.add((bold: isBold, italic: isItalic));
+        return (width: 10.0, height: 20.0);
+      },
+    );
+
+    expect(
+      measuredStyles,
+      everyElement((bold: false, italic: false)),
+    );
+  });
+
   test('allocates width with no side, right, left and both sides', () {
     expect(planFor(QuestionPayload(text: 'q')).centerWidth, 600);
     final right = planFor(
