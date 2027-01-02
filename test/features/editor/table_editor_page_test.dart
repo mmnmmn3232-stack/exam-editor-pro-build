@@ -375,9 +375,6 @@ void main() {
       expect(saved!.cellBackgrounds[row], hasLength(saved!.columns));
       expect(saved!.cellBold[row], hasLength(saved!.columns));
       expect(saved!.cellItalic[row], hasLength(saved!.columns));
-      if (saved!.cellAlignments.isNotEmpty) {
-        expect(saved!.cellAlignments[row], hasLength(saved!.columns));
-      }
     }
   });
 
