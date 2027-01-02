@@ -296,9 +296,9 @@ void main() {
 
     expect(saved, isNotNull);
     expect(saved!.columns, 2);
-    expect(saved!.cellBackgrounds[0][0], 0xFFFFF3CD);
-    expect(saved!.cellBackgrounds[0][1], 0xFFFFF3CD);
-    expect(saved!.cellBold[0][0], isTrue);
+    expect(saved!.toMap().containsKey('cell_backgrounds'), isFalse);
+    expect(saved!.toMap().containsKey('cell_bold'), isFalse);
+    expect(saved!.toMap().containsKey('cell_italic'), isFalse);
     expect(saved!.cells, [
       ['A', 'B'],
       ['1', '2'],
@@ -313,14 +313,8 @@ void main() {
       '"cells":[["A","B"]],"text_direction":"rtl"}',
     );
     expect(decoded, isNotNull);
-    expect(decoded!.cellBackgrounds, [
-      [null, null],
-    ]);
-    expect(decoded.cellBold, [
-      [false, false],
-    ]);
-    expect(decoded.cellItalic, [
-      [false, false],
-    ]);
+    expect(decoded!.toMap().containsKey('cell_backgrounds'), isFalse);
+    expect(decoded.toMap().containsKey('cell_bold'), isFalse);
+    expect(decoded.toMap().containsKey('cell_italic'), isFalse);
   });
 }
