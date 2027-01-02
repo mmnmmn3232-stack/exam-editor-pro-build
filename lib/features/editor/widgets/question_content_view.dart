@@ -551,10 +551,7 @@ class _QuestionTableView extends StatelessWidget {
                                 .clamp(0.0, double.infinity)
                             : 0.0,
                       ),
-                      child: Container(
-                        color: table.cellBackgrounds[r][c] == null
-                            ? (table.hasHeaderRow && r == 0 ? headerColor : null)
-                            : Color(table.cellBackgrounds[r][c]!),
+                      child: Padding(
                         padding: EdgeInsets.all(constraints.cellPadding),
                         child: Text(
                           formatText?.call(table.cells[r][c]) ??
@@ -562,13 +559,9 @@ class _QuestionTableView extends StatelessWidget {
                           textDirection: direction,
                           textAlign: align,
                           style: textStyle.copyWith(
-                            fontWeight: table.cellBold[r][c] ||
-                                    (table.hasHeaderRow && r == 0)
+                            fontWeight: table.hasHeaderRow && r == 0
                                 ? FontWeight.w700
                                 : FontWeight.normal,
-                            fontStyle: table.cellItalic[r][c]
-                                ? FontStyle.italic
-                                : FontStyle.normal,
                           ),
                         ),
                       ),
