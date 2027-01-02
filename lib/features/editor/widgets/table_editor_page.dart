@@ -632,13 +632,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
                               maxLines: 4,
                               decoration: InputDecoration(
                                 isDense: true,
-                                filled: (_hasHeaderRow && r == 0) ||
-                                    _cellBackgrounds[r][c] != null,
-                                fillColor: _cellBackgrounds[r][c] == null
-                                    ? (_hasHeaderRow && r == 0
-                                        ? const Color(0xFFE2E8F0)
-                                        : null)
-                                    : Color(_cellBackgrounds[r][c]!),
+                                filled: _hasHeaderRow && r == 0,
+                                fillColor: _hasHeaderRow && r == 0
+                                    ? const Color(0xFFE2E8F0)
+                                    : null,
                                 labelText: _hasHeaderRow && r == 0
                                     ? 'عنوان ${c + 1}'
                                     : '(${r + 1}, ${c + 1})',
@@ -659,14 +656,7 @@ class _TableEditorPageState extends State<TableEditorPage> {
                                   ),
                                 ),
                               ),
-                              style: TextStyle(
-                                fontWeight: _cellBold[r][c]
-                                    ? FontWeight.w700
-                                    : FontWeight.normal,
-                                fontStyle: _cellItalic[r][c]
-                                    ? FontStyle.italic
-                                    : FontStyle.normal,
-                              ),
+
                               onTap: () => setState(() {
                                 _selectedRow = r;
                                 _selectedColumn = c;
