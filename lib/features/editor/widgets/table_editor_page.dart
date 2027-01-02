@@ -466,6 +466,12 @@ class _TableEditorPageState extends State<TableEditorPage> {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
               OutlinedButton.icon(
                 key: const ValueKey('table-insert-column-after'),
                 onPressed: _columns < _maxColumns ? _insertColumnAfterSelection : null,
