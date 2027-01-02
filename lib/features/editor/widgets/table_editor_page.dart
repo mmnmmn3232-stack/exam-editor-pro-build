@@ -272,10 +272,10 @@ class _TableEditorPageState extends State<TableEditorPage>
   void _addRow() {
     setState(() {
       _controllers.add(List.generate(_columns, (_) => _createCellController()));
-      _cellBackgrounds.add(List<int?>.filled(_columns, null));
-      _cellBold.add(List<bool>.filled(_columns, false));
+      _cellBackgrounds.add(List<int?>.filled(_columns, null, growable: true));
+      _cellBold.add(List<bool>.filled(_columns, false, growable: true));
       _cellItalic.add(List<bool>.filled(_columns, false));
-      _cellAlignments.add(List<String?>.filled(_columns, null));
+      _cellAlignments.add(List<String?>.filled(_columns, null, growable: true));
       _rows++;
       _isDirty = _hasUnsavedChanges;
     });
