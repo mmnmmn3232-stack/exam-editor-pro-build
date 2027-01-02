@@ -378,6 +378,83 @@ void main() {
     }
   });
 
+
+  testWidgets('toggles bold by column and italic by row scope', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    final initial = ExamTableData(
+      columns: 2,
+      rows: 2,
+      hasHeaderRow: false,
+      cells: const [
+        ['A', 'B'],
+        ['1', '2'],
+      ],
+    );
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context, initial: initial);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-0')));
+    await tester.pump();
+
+    final columnScope = find.byKey(const ValueKey('table-selection-column'));
+    await tester.ensureVisible(columnScope);
+    await tester.tap(columnScope);
+    await tester.pump();
+    final bold = find.byKey(const ValueKey('table-format-bold'));
+    await tester.ensureVisible(bold);
+    await tester.tap(bold);
+    await tester.pump();
+
+    final rowScope = find.byKey(const ValueKey('table-selection-row'));
+    await tester.ensureVisible(rowScope);
+    await tester.tap(rowScope);
+    await tester.pump();
+    final italic = find.byKey(const ValueKey('table-format-italic'));
+    await tester.ensureVisible(italic);
+    await tester.tap(italic);
+    await tester.pump();
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.cellBold, [
+      [true, false],
+      [true, false],
+    ]);
+    expect(saved!.cellItalic, [
+      [true, true],
+      [false, false],
+    ]);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   test('decodes legacy table payloads without formatting fields', () {
     final decoded = ExamTableData.tryDecode(
       '{"version":1,"columns":2,"rows":1,"has_header_row":true,'
