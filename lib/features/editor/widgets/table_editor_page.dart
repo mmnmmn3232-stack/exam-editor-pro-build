@@ -130,18 +130,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
         for (var r = 0; r < initial.rows; r++)
           List<String>.from(initial.cells[r]),
       ];
-      _initialBackgrounds = [
-        for (var r = 0; r < initial.rows; r++)
-          List<int?>.from(initial.cellBackgrounds[r]),
-      ];
-      _initialBold = [
-        for (var r = 0; r < initial.rows; r++)
-          List<bool>.from(initial.cellBold[r]),
-      ];
-      _initialItalic = [
-        for (var r = 0; r < initial.rows; r++)
-          List<bool>.from(initial.cellItalic[r]),
-      ];
     } else {
       _initialColumns = 2;
       _initialRows = 2;
@@ -153,20 +141,20 @@ class _TableEditorPageState extends State<TableEditorPage> {
         for (var r = 0; r < _initialRows; r++)
           List<String>.filled(_initialColumns, ''),
       ];
-      _initialBackgrounds = [
-        for (var r = 0; r < _initialRows; r++)
-          List<int?>.filled(_initialColumns, null),
-      ];
-      _initialBold = [
-        for (var r = 0; r < _initialRows; r++)
-          List<bool>.filled(_initialColumns, false),
-      ];
-      _initialItalic = [
-        for (var r = 0; r < _initialRows; r++)
-          List<bool>.filled(_initialColumns, false),
-      ];
     }
 
+    _initialBackgrounds = [
+      for (var r = 0; r < _initialRows; r++)
+        List<int?>.filled(_initialColumns, null),
+    ];
+    _initialBold = [
+      for (var r = 0; r < _initialRows; r++)
+        List<bool>.filled(_initialColumns, false),
+    ];
+    _initialItalic = [
+      for (var r = 0; r < _initialRows; r++)
+        List<bool>.filled(_initialColumns, false),
+    ];
     _columns = _initialColumns;
     _rows = _initialRows;
     _hasHeaderRow = _initialHasHeaderRow;
@@ -340,9 +328,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
       hasHeaderRow: _hasHeaderRow,
       cells: cells,
       textDirection: _textDirection,
-      cellBackgrounds: _cellBackgrounds,
-      cellBold: _cellBold,
-      cellItalic: _cellItalic,
     );
     Navigator.of(context).pop(table);
   }
