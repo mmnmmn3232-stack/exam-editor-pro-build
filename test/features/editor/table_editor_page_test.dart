@@ -307,6 +307,80 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+
+  testWidgets('keeps formatting matrices and selection valid after row and column edits', (
+    tester,
+  ) async {
+    ExamTableData? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  saved = await openTableEditorPage(context);
+                },
+                child: const Text('فتح'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح'));
+    await tester.pumpAndSettle();
+
+    final addRow = find.byKey(const ValueKey('table-page-add-row'));
+    final removeRow = find.byKey(const ValueKey('table-page-remove-row'));
+    final addColumn = find.byKey(const ValueKey('table-page-add-column'));
+    final removeColumn = find.byKey(const ValueKey('table-page-remove-column'));
+
+    await tester.tap(addRow);
+    await tester.pump();
+    await tester.tap(addColumn);
+    await tester.pump();
+    await tester.tap(removeColumn);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-2-1')));
+    await tester.pump();
+    await tester.tap(removeRow);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(addColumn);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('table-page-cell-0-2')));
+    await tester.pump();
+    await tester.tap(removeColumn);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    final save = find.byTooltip('حفظ');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(saved, isNotNull);
+    expect(saved!.rows, 2);
+    expect(saved!.columns, 2);
+    for (var row = 0; row < saved!.rows; row++) {
+      expect(saved!.cells[row], hasLength(saved!.columns));
+      expect(saved!.cellBackgrounds[row], hasLength(saved!.columns));
+      expect(saved!.cellBold[row], hasLength(saved!.columns));
+      expect(saved!.cellItalic[row], hasLength(saved!.columns));
+      if (saved!.cellAlignments.isNotEmpty) {
+        expect(saved!.cellAlignments[row], hasLength(saved!.columns));
+      }
+    }
+  });
+
   test('decodes legacy table payloads without formatting fields', () {
     final decoded = ExamTableData.tryDecode(
       '{"version":1,"columns":2,"rows":1,"has_header_row":true,'
