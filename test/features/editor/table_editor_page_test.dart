@@ -229,21 +229,9 @@ void main() {
     expect(find.text('فتح'), findsOneWidget);
   });
 
-  testWidgets('supports scoped backgrounds, text formatting and selected-column edits', (
+  testWidgets('section 2 isolation removes selection and formatting controls', (
     tester,
   ) async {
-    ExamTableData? saved;
-    final initial = ExamTableData(
-      columns: 2,
-      rows: 2,
-      hasHeaderRow: true,
-      cells: const [
-        ['A', 'B'],
-        ['1', '2'],
-      ],
-    );
-    tester.view.physicalSize = const Size(1200, 2400);
-    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -251,9 +239,7 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () async {
-                  saved = await openTableEditorPage(context, initial: initial);
-                },
+                onPressed: () => openTableEditorPage(context),
                 child: const Text('فتح'),
               ),
             ),
@@ -265,46 +251,17 @@ void main() {
     await tester.tap(find.text('فتح'));
     await tester.pumpAndSettle();
 
-    final cell = find.byKey(const ValueKey('table-page-cell-0-0'));
-    await tester.tap(cell);
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-selection-row')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-background-4294964173')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('table-format-bold')));
-    await tester.pump();
+    // Section 2 is intentionally isolated: selection state, scoped formatting,
+    // and selected-column operations must not be exposed by the editor.
+    expect(find.byKey(const ValueKey('table-selection-row')), findsNothing);
+    expect(find.byKey(const ValueKey('table-format-bold')), findsNothing);
+    expect(find.byKey(const ValueKey('table-insert-column-after')), findsNothing);
+    expect(find.byKey(const ValueKey('table-delete-selected-column')), findsNothing);
 
-    final insert = find.byKey(const ValueKey('table-insert-column-after'));
-    await tester.ensureVisible(insert);
-    await tester.tap(insert);
+    // Ordinary table editing remains available.
+    await tester.tap(find.byKey(const ValueKey('table-page-add-column')));
     await tester.pump();
-    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsOneWidget);
-
-    final delete = find.byKey(const ValueKey('table-delete-selected-column'));
-    await tester.ensureVisible(delete);
-    await tester.tap(delete);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsNothing);
-
-    final save = find.byTooltip('حفظ');
-    await tester.ensureVisible(save);
-    await tester.tap(save);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('حفظ'));
-    await tester.pumpAndSettle();
-
-    expect(saved, isNotNull);
-    expect(saved!.columns, 2);
-    expect(saved!.cellBackgrounds[0][0], 0xFFFFF3CD);
-    expect(saved!.cellBackgrounds[0][1], 0xFFFFF3CD);
-    expect(saved!.cellBold[0][0], isTrue);
-    expect(saved!.cells, [
-      ['A', 'B'],
-      ['1', '2'],
-    ]);
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
+    expect(find.text('الأعمدة: 3'), findsOneWidget);
   });
 
   test('decodes legacy table payloads without formatting fields', () {
