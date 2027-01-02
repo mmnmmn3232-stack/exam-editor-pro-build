@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-/// Persistent table attachment data. Optional cell formatting fields are
-/// backward-compatible: older payloads decode to unformatted cells.
+/// Persistent table attachment data. Cell formatting is intentionally
+/// session-local and is not part of the stored table model.
 class ExamTableData {
   ExamTableData({
     this.version = 1,
@@ -10,29 +10,8 @@ class ExamTableData {
     required this.hasHeaderRow,
     required List<List<String>> cells,
     this.textDirection = 'rtl',
-    List<List<int?>>? cellBackgrounds,
-    List<List<bool>>? cellBold,
-    List<List<bool>>? cellItalic,
-  })  : cells = List.unmodifiable(
+  }) : cells = List.unmodifiable(
           cells.map((row) => List<String>.unmodifiable(row)),
-        ),
-        cellBackgrounds = _freezeMatrix<int?>(
-          cellBackgrounds,
-          rows,
-          columns,
-          null,
-        ),
-        cellBold = _freezeMatrix<bool>(
-          cellBold,
-          rows,
-          columns,
-          false,
-        ),
-        cellItalic = _freezeMatrix<bool>(
-          cellItalic,
-          rows,
-          columns,
-          false,
         ) {
     _validate();
   }
@@ -44,22 +23,6 @@ class ExamTableData {
   final bool hasHeaderRow;
   final List<List<String>> cells;
   final String textDirection;
-  final List<List<int?>> cellBackgrounds;
-  final List<List<bool>> cellBold;
-  final List<List<bool>> cellItalic;
-
-  static List<List<T>> _freezeMatrix<T>(
-    List<List<T>>? source,
-    int rows,
-    int columns,
-    T fallback,
-  ) {
-    final matrix = source ??
-        List.generate(rows, (_) => List<T>.filled(columns, fallback));
-    return List.unmodifiable(
-      matrix.map((row) => List<T>.unmodifiable(row)),
-    );
-  }
 
   void _validate() {
     if (version != currentVersion) {
@@ -75,18 +38,6 @@ class ExamTableData {
     if (textDirection != 'rtl' && textDirection != 'ltr') {
       throw ArgumentError.value(textDirection, 'textDirection');
     }
-    for (final matrix in [cellBackgrounds, cellBold, cellItalic]) {
-      if (matrix.length != rows || matrix.any((r) => r.length != columns)) {
-        throw ArgumentError('cell formatting must match rows × columns');
-      }
-    }
-    for (final row in cellBackgrounds) {
-      for (final color in row) {
-        if (color != null && (color < 0 || color > 0xFFFFFFFF)) {
-          throw ArgumentError.value(color, 'cellBackgrounds');
-        }
-      }
-    }
   }
 
   Map<String, Object?> toMap() => {
@@ -96,11 +47,6 @@ class ExamTableData {
         'has_header_row': hasHeaderRow,
         'cells': cells.map((r) => List<String>.from(r)).toList(),
         'text_direction': textDirection,
-        'cell_backgrounds': cellBackgrounds
-            .map((r) => List<int?>.from(r))
-            .toList(),
-        'cell_bold': cellBold.map((r) => List<bool>.from(r)).toList(),
-        'cell_italic': cellItalic.map((r) => List<bool>.from(r)).toList(),
       };
 
   factory ExamTableData.fromMap(Map<String, Object?> map) {
@@ -126,39 +72,7 @@ class ExamTableData {
       cells.add(row.cast<String>());
     }
 
-    List<List<T>>? readMatrix<T>(
-      Object? raw,
-      bool Function(Object?) accepts,
-      String field,
-    ) {
-      if (raw == null) return null;
-      if (raw is! List) throw FormatException('Invalid $field');
-      final result = <List<T>>[];
-      for (final row in raw) {
-        if (row is! List || row.any((value) => !accepts(value))) {
-          throw FormatException('Invalid $field row');
-        }
-        result.add(row.cast<T>());
-      }
-      return result;
-    }
-
-    final backgrounds = readMatrix<int?>(
-      map['cell_backgrounds'],
-      (value) => value == null || value is int,
-      'cell_backgrounds',
-    );
-    final bold = readMatrix<bool>(
-      map['cell_bold'],
-      (value) => value is bool,
-      'cell_bold',
-    );
-    final italic = readMatrix<bool>(
-      map['cell_italic'],
-      (value) => value is bool,
-      'cell_italic',
-    );
-
+    // Legacy cell-formatting keys are deliberately ignored.
     return ExamTableData(
       version: v,
       columns: co,
@@ -166,9 +80,6 @@ class ExamTableData {
       hasHeaderRow: h,
       cells: cells,
       textDirection: d as String? ?? 'rtl',
-      cellBackgrounds: backgrounds,
-      cellBold: bold,
-      cellItalic: italic,
     );
   }
 
@@ -192,9 +103,6 @@ class ExamTableData {
     bool? hasHeaderRow,
     List<List<String>>? cells,
     String? textDirection,
-    List<List<int?>>? cellBackgrounds,
-    List<List<bool>>? cellBold,
-    List<List<bool>>? cellItalic,
   }) =>
       ExamTableData(
         version: version ?? this.version,
@@ -203,8 +111,5 @@ class ExamTableData {
         hasHeaderRow: hasHeaderRow ?? this.hasHeaderRow,
         cells: cells ?? this.cells,
         textDirection: textDirection ?? this.textDirection,
-        cellBackgrounds: cellBackgrounds ?? this.cellBackgrounds,
-        cellBold: cellBold ?? this.cellBold,
-        cellItalic: cellItalic ?? this.cellItalic,
       );
 }
