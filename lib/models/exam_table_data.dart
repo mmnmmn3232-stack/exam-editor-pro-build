@@ -95,7 +95,7 @@ class ExamTableData {
         co is! int ||
         r is! int ||
         h is! bool ||
-        (d != null && d is! String)) {
+        d is! String) {
       throw const FormatException('Invalid table fields');
     }
 
@@ -128,7 +128,7 @@ class ExamTableData {
       rows: r,
       hasHeaderRow: h,
       cells: cells,
-      textDirection: d as String? ?? 'rtl',
+      textDirection: d,
       cellBackgrounds: backgrounds,
     );
   }
