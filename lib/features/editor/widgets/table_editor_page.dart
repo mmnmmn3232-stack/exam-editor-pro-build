@@ -283,16 +283,20 @@ class _TableEditorPageState extends State<TableEditorPage> {
     });
   }
 
-  void _applyToSelection(void Function(int row, int column) apply) {
-    final rows = _selectionScope == 'column' || _selectionScope == 'table'
+  ({Iterable<int> rows, Iterable<int> columns}) _selectionIndices() => (
+    rows: _selectionScope == 'column' || _selectionScope == 'table'
         ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'row' || _selectionScope == 'table'
+        : [_selectedRow],
+    columns: _selectionScope == 'row' || _selectionScope == 'table'
         ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
+        : [_selectedColumn],
+  );
+
+  void _applyToSelection(void Function(int row, int column) apply) {
+    final selection = _selectionIndices();
     setState(() {
-      for (final row in rows) {
-        for (final column in columns) {
+      for (final row in selection.rows) {
+        for (final column in selection.columns) {
           apply(row, column);
         }
       }
@@ -307,15 +311,10 @@ class _TableEditorPageState extends State<TableEditorPage> {
   }
 
   void _toggleTextStyle({required bool bold}) {
+    final selection = _selectionIndices();
     var allEnabled = true;
-    final rows = _selectionScope == 'row' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'column' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
-    for (final row in rows) {
-      for (final column in columns) {
+    for (final row in selection.rows) {
+      for (final column in selection.columns) {
         final enabled = bold
             ? _cellBold[row][column]
             : _cellItalic[row][column];
