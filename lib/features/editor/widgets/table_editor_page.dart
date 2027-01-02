@@ -195,13 +195,36 @@ class _TableEditorPageState extends State<TableEditorPage> {
     super.dispose();
   }
 
+  // Rebuild formatting matrices from the live controller dimensions after
+  // structural additions. Existing cell formatting is retained by coordinate;
+  // newly-created cells receive neutral formatting defaults.
+  void _syncFormattingMatricesToControllerDimensions() {
+    final nextRows = _controllers.length;
+    final nextColumns = nextRows == 0 ? 0 : _controllers.first.length;
+
+    List<List<T>> resize<T>(
+      List<List<T>> current,
+      T fallback,
+    ) => [
+      for (var row = 0; row < nextRows; row++)
+        [
+          for (var column = 0; column < nextColumns; column++)
+            row < current.length && column < current[row].length
+                ? current[row][column]
+                : fallback,
+        ],
+    ];
+
+    _cellBackgrounds = resize<int?>(_cellBackgrounds, null);
+    _cellBold = resize<bool>(_cellBold, false);
+    _cellItalic = resize<bool>(_cellItalic, false);
+  }
+
   void _addRow() {
     setState(() {
       _controllers.add(List.generate(_columns, (_) => _createCellController()));
-      _cellBackgrounds.add(List<int?>.filled(_columns, null));
-      _cellBold.add(List<bool>.filled(_columns, false));
-      _cellItalic.add(List<bool>.filled(_columns, false));
       _rows++;
+      _syncFormattingMatricesToControllerDimensions();
       _isDirty = _hasUnsavedChanges;
     });
   }
@@ -224,13 +247,11 @@ class _TableEditorPageState extends State<TableEditorPage> {
   void _addColumn() {
     if (_columns >= _maxColumns) return;
     setState(() {
-      for (var r = 0; r < _controllers.length; r++) {
-        _controllers[r].add(_createCellController());
-        _cellBackgrounds[r].add(null);
-        _cellBold[r].add(false);
-        _cellItalic[r].add(false);
+      for (final row in _controllers) {
+        row.add(_createCellController());
       }
       _columns++;
+      _syncFormattingMatricesToControllerDimensions();
       _isDirty = _hasUnsavedChanges;
     });
   }
