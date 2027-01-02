@@ -72,11 +72,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
   String _selectionScope = 'cell';
   bool _isDirty = false;
 
-  static const List<int> _backgroundPalette = [
-    0xFFFFF3CD, 0xFFDCEBFA, 0xFFDDF3E4,
-    0xFFFCE1E8, 0xFFE9E0F7, 0xFFE5E7EB,
-  ];
-
   TextDirection get _contentDirection =>
       _textDirection == 'ltr' ? TextDirection.ltr : TextDirection.rtl;
 
@@ -281,54 +276,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
     });
   }
 
-  void _applyToSelection(void Function(int row, int column) apply) {
-    final rows = _selectionScope == 'column' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'row' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
-    setState(() {
-      for (final row in rows) {
-        for (final column in columns) {
-          apply(row, column);
-        }
-      }
-      _isDirty = _hasUnsavedChanges;
-    });
-  }
-
-  void _applyBackground(int? color) {
-    _applyToSelection((row, column) {
-      _cellBackgrounds[row][column] = color;
-    });
-  }
-
-  void _toggleTextStyle({required bool bold}) {
-    var allEnabled = true;
-    final rows = _selectionScope == 'row' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_rows)
-        : [_selectedRow];
-    final columns = _selectionScope == 'column' || _selectionScope == 'table'
-        ? Iterable<int>.generate(_columns)
-        : [_selectedColumn];
-    for (final row in rows) {
-      for (final column in columns) {
-        final enabled = bold
-            ? _cellBold[row][column]
-            : _cellItalic[row][column];
-        if (!enabled) allEnabled = false;
-      }
-    }
-    _applyToSelection((row, column) {
-      if (bold) {
-        _cellBold[row][column] = !allEnabled;
-      } else {
-        _cellItalic[row][column] = !allEnabled;
-      }
-    });
-  }
-
   void _saveTable() {
     final cells = <List<String>>[
       for (var r = 0; r < _rows; r++)
@@ -519,45 +466,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              const Text('الخلفية:'),
-              ChoiceChip(
-                key: const ValueKey('table-background-none'),
-                label: const Text('بلا'),
-                selected: _selectedBackground == null,
-                onSelected: (_) => _applyBackground(null),
-              ),
-              for (final color in _backgroundPalette)
-                ChoiceChip(
-                  key: ValueKey('table-background-$color'),
-                  label: const Text(' '),
-                  avatar: CircleAvatar(backgroundColor: Color(color), radius: 9),
-                  selected: _selectedBackground == color,
-                  onSelected: (_) => _applyBackground(color),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              FilterChip(
-                key: const ValueKey('table-format-bold'),
-                label: const Text('عريض'),
-                selected: _cellBold[_selectedRow][_selectedColumn],
-                onSelected: (_) => _toggleTextStyle(bold: true),
-              ),
-              FilterChip(
-                key: const ValueKey('table-format-italic'),
-                label: const Text('مائل'),
-                selected: _cellItalic[_selectedRow][_selectedColumn],
-                onSelected: (_) => _toggleTextStyle(bold: false),
-              ),
               OutlinedButton.icon(
                 key: const ValueKey('table-insert-column-after'),
                 onPressed: _columns < _maxColumns ? _insertColumnAfterSelection : null,
@@ -581,9 +489,6 @@ class _TableEditorPageState extends State<TableEditorPage> {
       ),
     );
   }
-
-  int? get _selectedBackground =>
-      _cellBackgrounds[_selectedRow][_selectedColumn];
 
   Widget _buildTableBody() {
     final direction = _contentDirection;
