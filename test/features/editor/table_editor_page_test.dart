@@ -229,7 +229,7 @@ void main() {
     expect(find.text('فتح'), findsOneWidget);
   });
 
-  testWidgets('supports scoped backgrounds, text formatting and selected-column edits', (
+  testWidgets('supports scoped backgrounds and text formatting without selected-column operations', (
     tester,
   ) async {
     ExamTableData? saved;
@@ -274,18 +274,6 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('table-format-bold')));
     await tester.pump();
-
-    final insert = find.byKey(const ValueKey('table-insert-column-after'));
-    await tester.ensureVisible(insert);
-    await tester.tap(insert);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsOneWidget);
-
-    final delete = find.byKey(const ValueKey('table-delete-selected-column'));
-    await tester.ensureVisible(delete);
-    await tester.tap(delete);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('table-page-cell-0-2')), findsNothing);
 
     final save = find.byTooltip('حفظ');
     await tester.ensureVisible(save);
